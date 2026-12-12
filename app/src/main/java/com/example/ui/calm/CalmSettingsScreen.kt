@@ -158,6 +158,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
+        item(key = "reading_style") { ReadingStyleSettingsCard() }
         item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
         item(key = "figure_font") { com.example.ui.calm.reading.FigureFontSettingsCard() }
         item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }

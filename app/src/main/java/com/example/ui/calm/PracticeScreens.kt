@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TrackChanges
@@ -349,6 +350,21 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             }
             return@Column
         }
+        // «سبک خواندن»: کشویی / صفحه‌به‌صفحه / فهرست جمع‌وجور. عمودی = همان نمای قبلی پایین.
+        val cardStyle = rememberReadingStyle()
+        if (cardStyle != ReadingStyle.VERTICAL && deck.size > 1) {
+            StyledFlashcards(
+                style = cardStyle,
+                deck = deck,
+                index = index,
+                flipped = flipped,
+                accent = accent,
+                onIndex = { i -> if (i != index) { index = i.coerceIn(0, deck.lastIndex); flipped = false } },
+                onFlip = { flipped = !flipped },
+                onAnswer = { c, knew -> viewModel.answerFlashcard(c, knew); flipped = false; index++ }
+            )
+            return@Column
+        }
         ThinProgress((index + 1f) / deck.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
         val card = deck[index]
         Column(
@@ -569,6 +585,31 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
         } else {
             ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
         }
+        // «سبک خواندن»: یک سؤال در هر کارت/صفحه یا فهرست جمع‌وجور. ثبت پاسخ و زمان دقیقاً همان کد پایین.
+        val quizStyle = rememberReadingStyle()
+        if (quizStyle != ReadingStyle.VERTICAL && questions.size > 1) {
+            StyledQuiz(
+                style = quizStyle,
+                questions = questions,
+                index = index,
+                answers = answers,
+                accent = accent,
+                uiState = uiState,
+                viewModel = viewModel,
+                nav = nav,
+                onIndex = { i -> index = i.coerceIn(0, questions.lastIndex) },
+                onChoose = { qq, i ->
+                    if ((answers[qq.id] ?: -1) == -1) {
+                        val elapsedSec = ((SystemClock.elapsedRealtime() - questionStartMillis) / 1000L)
+                            .toInt().coerceIn(1, 600)
+                        questionTimes[qq.id] = elapsedSec
+                        answers[qq.id] = i
+                    }
+                },
+                onPrimary = { index++ }
+            )
+            return@Column
+        }
         val q = questions[index]
         val chosen = answers[q.id] ?: -1
         Column(
@@ -638,6 +679,361 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
                 modifier = Modifier.fillMaxWidth()
             ) { index++ }
+        }
+    }
+}
+
+
+/* ───────────── «سبک خواندن» برای فلش‌کارت و آزمون کوتاه (افزوده؛ حالت عمودی همان کد بالا) ───────────── */
+
+/** روی یک فلش‌کارت: همان محتوای کارت بالا (پرسش/پاسخ، قلاب حافظه). */
+@Composable
+private fun FlashcardFace(
+    card: com.example.data.curriculum.FlashcardItem,
+    number: Int,
+    total: Int,
+    flipped: Boolean,
+    recorded: Boolean,
+    accent: Color,
+    onFlip: () -> Unit
+) {
+    val themeController = LocalAppThemeController.current
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StatusPill(text = "کارت ${faDigits(number)} از ${faDigits(total)}", color = accent)
+            StatusPill(
+                text = if (recorded) "پاسخ ثبت شد" else if (flipped) "پاسخ" else "سؤال",
+                color = if (flipped || recorded) CalmSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        CalmCard(
+            onClick = onFlip,
+            accentBorder = if (flipped) CalmSuccess else accent,
+            contentPadding = PaddingValues(24.dp),
+            modifier = Modifier.heightIn(min = 240.dp).testTag("flashcard_face")
+        ) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 192.dp)) {
+                Column {
+                    ReadingText(if (flipped) card.backAnswer else card.frontQuestion, accent = if (flipped) CalmSuccess else accent)
+                    if (flipped && themeController.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook).isNotBlank()) {
+                        Spacer(Modifier.height(16.dp))
+                        QuietBox(title = "قلاب حافظه") { ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook), accent = accent) }
+                    }
+                    if (!flipped) {
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            "اول در ذهنت جواب بده، بعد روی کارت بزن.",
+                            style = MaterialTheme.typography.bodyMedium.atLeast14(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** دکمه‌های همان فلش‌کارت: «نمایش پاسخ» / «بلد نبودم»، «بلد بودم». کارتی که پاسخش ثبت شده دوباره ثبت نمی‌شود. */
+@Composable
+private fun FlashcardActions(flipped: Boolean, recorded: Boolean, isLast: Boolean, onFlip: () -> Unit, onAnswer: (Boolean) -> Unit, onNext: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        when {
+            recorded -> PrimaryAction("کارت بعدی", modifier = Modifier.fillMaxWidth(), enabled = !isLast) { onNext() }
+            !flipped -> PrimaryAction("نمایش پاسخ", modifier = Modifier.fillMaxWidth()) { onFlip() }
+            else -> {
+                SecondaryAction("بلد نبودم", modifier = Modifier.weight(1f)) { onAnswer(false) }
+                PrimaryAction("بلد بودم", modifier = Modifier.weight(1f)) { onAnswer(true) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StyledFlashcards(
+    style: ReadingStyle,
+    deck: List<com.example.data.curriculum.FlashcardItem>,
+    index: Int,
+    flipped: Boolean,
+    accent: Color,
+    onIndex: (Int) -> Unit,
+    onFlip: () -> Unit,
+    onAnswer: (com.example.data.curriculum.FlashcardItem, Boolean) -> Unit
+) {
+    // کارت‌هایی که در همین دسته پاسخشان ثبت شد (فقط برای نمایش؛ از دوباره‌ثبت جلوگیری می‌کند).
+    val recordedIds = rememberSaveable(deck.map { it.id }, saver = listSaver<androidx.compose.runtime.snapshots.SnapshotStateList<String>, String>(save = { it.toList() }, restore = { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(it) } })) {
+        androidx.compose.runtime.mutableStateListOf<String>()
+    }
+    val answer: (com.example.data.curriculum.FlashcardItem, Boolean) -> Unit = { c, knew ->
+        if (c.id !in recordedIds) { recordedIds.add(c.id); onAnswer(c, knew) }
+    }
+    val goNext: () -> Unit = { if (index < deck.lastIndex) onIndex(index + 1) }
+    val keyScroll = remember { arrayOfNulls<androidx.compose.foundation.gestures.ScrollableState>(1) }
+    RegisterCardKeys(
+        enabled = true,
+        scroll = { keyScroll[0] },
+        onPrev = { if (index > 0) onIndex(index - 1) },
+        onNext = { if (index < deck.lastIndex) onIndex(index + 1) },
+        onConfirm = { if (!flipped) onFlip() }
+    )
+    val card = deck[index]
+    val recorded = card.id in recordedIds
+    Column(Modifier.fillMaxSize()) {
+        when (style) {
+            ReadingStyle.SWIPE -> {
+                SyncedSwipePager(
+                    count = deck.size,
+                    index = index,
+                    onIndexChange = onIndex,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    key = { deck[it].id }
+                ) { p ->
+                    val sc = rememberScrollState()
+                    androidx.compose.runtime.SideEffect { if (p == index) keyScroll[0] = sc }
+                    Column(Modifier.fillMaxSize().verticalScroll(sc).padding(ScreenPadding)) {
+                        FlashcardFace(deck[p], p + 1, deck.size, flipped && p == index, deck[p].id in recordedIds, accent) { if (p == index) onFlip() }
+                    }
+                }
+                PageDotsAndCounter(deck.size, index, accent, Modifier.padding(horizontal = ScreenPadding))
+            }
+            ReadingStyle.PAGED -> {
+                val sc = rememberScrollState()
+                androidx.compose.runtime.SideEffect { keyScroll[0] = sc }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(sc).padding(ScreenPadding)) {
+                    FlashcardFace(card, index + 1, deck.size, flipped, recorded, accent, onFlip)
+                }
+            }
+            else -> {
+                // فهرست جمع‌وجور: پرسش هر کارت؛ با لمس، فقط همان کارت باز می‌شود.
+                val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = index)
+                androidx.compose.runtime.SideEffect { keyScroll[0] = listState }
+                val rm = com.example.ui.calm.art.reduceMotion()
+                androidx.compose.runtime.LaunchedEffect(index) {
+                    if (listState.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= 0 }) {
+                        if (rm) listState.scrollToItem(index) else listState.animateScrollToItem(index)
+                    }
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth().testTag("reading_compact_list"),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(deck.size, key = { deck[it].id }) { i ->
+                        val c = deck[i]
+                        val open = i == index
+                        val rec = c.id in recordedIds
+                        CompactRowFrame(open, accent) {
+                            CompactRowHeader(
+                                title = c.frontQuestion.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "کارت ${faDigits(i + 1)}",
+                                subtitle = "کارت ${faDigits(i + 1)} از ${faDigits(deck.size)}" + if (rec) " — پاسخ ثبت شد" else "",
+                                expanded = open,
+                                accent = accent,
+                                leading = {
+                                    Box(Modifier.size(32.dp).background(if (rec) CalmSuccess.copy(alpha = 0.15f) else accent.copy(alpha = 0.12f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                        Icon(if (rec) Icons.Filled.Check else Icons.Filled.Style, null, tint = if (rec) CalmSuccess else accent, modifier = Modifier.size(20.dp))
+                                    }
+                                }
+                            ) { onIndex(i) }
+                            if (open) {
+                                Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 16.dp)) {
+                                    FlashcardFace(c, i + 1, deck.size, flipped, rec, accent, onFlip)
+                                    Spacer(Modifier.height(12.dp))
+                                    FlashcardActions(flipped, rec, i == deck.lastIndex, onFlip, { knew -> answer(c, knew) }, goNext)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (style != ReadingStyle.COMPACT) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (style == ReadingStyle.PAGED) {
+                    BigPrevNextBar(deck.size, index, accent, onPrev = { if (index > 0) onIndex(index - 1) }, onNext = { if (index < deck.lastIndex) onIndex(index + 1) })
+                }
+                FlashcardActions(flipped, recorded, index == deck.lastIndex, onFlip, { knew -> answer(card, knew) }, goNext)
+            }
+        }
+    }
+}
+
+/** بدنهٔ یک سؤال آزمون کوتاه (همان اجزای نمای عمودی بالا). */
+@Composable
+private fun QuizQuestionBody(
+    q: com.example.data.curriculum.QuizQuestionItem,
+    number: Int,
+    total: Int,
+    chosen: Int,
+    accent: Color,
+    uiState: KonkoorUiState,
+    viewModel: KonkoorViewModel,
+    nav: CalmNavigator,
+    onChoose: (Int) -> Unit
+) {
+    Column {
+        StatusPill(text = "سؤال ${faDigits(number)} از ${faDigits(total)}", color = accent)
+        Spacer(Modifier.height(14.dp))
+        LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") {
+            val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
+            ReadingText(stem.text, accent = accent)
+            com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
+        }
+        Spacer(Modifier.height(10.dp))
+        var stuckLesson by remember(q.id) { mutableStateOf<com.example.data.curriculum.ZeroLesson?>(null) }
+        StuckButton(modifier = Modifier.fillMaxWidth()) {
+            stuckLesson = StuckResolver.lessonForQuestion(q, uiState.allLessons)
+            if (stuckLesson == null) viewModel.showMessage("برای این سؤال درس مرتبطی پیدا نشد.")
+        }
+        stuckLesson?.let { related ->
+            StuckOnTopicSheet(
+                lesson = related,
+                uiState = uiState,
+                onOpenLesson = { id -> stuckLesson = null; nav.push(Route.Lesson(id)) },
+                onDismiss = { stuckLesson = null }
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            q.options.forEachIndexed { i, opt ->
+                OptionCard(
+                    text = opt,
+                    optionNumber = i + 1,
+                    state = when {
+                        chosen == -1 -> OptionState.IDLE
+                        i == q.correctOptionIndex -> OptionState.CORRECT
+                        i == chosen -> OptionState.WRONG
+                        else -> OptionState.DIM
+                    },
+                    onClick = { onChoose(i) }
+                )
+            }
+        }
+        if (chosen != -1 && (q.zeroLevelSolution.isNotBlank() || q.shortcutTechnique.isNotBlank())) {
+            Spacer(Modifier.height(18.dp))
+            LessonPartCard(LessonPart.SOLUTION, title = null) {
+                com.example.ui.answers.AnswerSheetBlock(q.zeroLevelSolution, q.shortcutTechnique, q.correctOptionIndex)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StyledQuiz(
+    style: ReadingStyle,
+    questions: List<com.example.data.curriculum.QuizQuestionItem>,
+    index: Int,
+    answers: Map<String, Int>,
+    accent: Color,
+    uiState: KonkoorUiState,
+    viewModel: KonkoorViewModel,
+    nav: CalmNavigator,
+    onIndex: (Int) -> Unit,
+    onChoose: (com.example.data.curriculum.QuizQuestionItem, Int) -> Unit,
+    onPrimary: () -> Unit
+) {
+    val keyScroll = remember { arrayOfNulls<androidx.compose.foundation.gestures.ScrollableState>(1) }
+    RegisterCardKeys(
+        enabled = true,
+        scroll = { keyScroll[0] },
+        onPrev = { if (index > 0) onIndex(index - 1) },
+        onNext = { if (index < questions.lastIndex) onIndex(index + 1) },
+        onConfirm = onPrimary
+    )
+    val q = questions[index]
+    val chosen = answers[q.id] ?: -1
+    Column(Modifier.fillMaxSize()) {
+        when (style) {
+            ReadingStyle.SWIPE -> {
+                SyncedSwipePager(
+                    count = questions.size,
+                    index = index,
+                    onIndexChange = onIndex,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    key = { questions[it].id }
+                ) { p ->
+                    val sc = rememberScrollState()
+                    androidx.compose.runtime.SideEffect { if (p == index) keyScroll[0] = sc }
+                    val pq = questions[p]
+                    Column(Modifier.fillMaxSize().verticalScroll(sc).padding(ScreenPadding)) {
+                        QuizQuestionBody(pq, p + 1, questions.size, answers[pq.id] ?: -1, accent, uiState, viewModel, nav) { i -> if (p == index) onChoose(pq, i) }
+                    }
+                }
+                PageDotsAndCounter(questions.size, index, accent, Modifier.padding(horizontal = ScreenPadding))
+            }
+            ReadingStyle.PAGED -> {
+                val sc = rememberScrollState()
+                androidx.compose.runtime.SideEffect { keyScroll[0] = sc }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(sc).padding(ScreenPadding)) {
+                    QuizQuestionBody(q, index + 1, questions.size, chosen, accent, uiState, viewModel, nav) { i -> onChoose(q, i) }
+                }
+            }
+            else -> {
+                val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = index)
+                androidx.compose.runtime.SideEffect { keyScroll[0] = listState }
+                val rm = com.example.ui.calm.art.reduceMotion()
+                androidx.compose.runtime.LaunchedEffect(index) {
+                    if (listState.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= 0 }) {
+                        if (rm) listState.scrollToItem(index) else listState.animateScrollToItem(index)
+                    }
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth().testTag("reading_compact_list"),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(questions.size, key = { questions[it].id }) { i ->
+                        val qq = questions[i]
+                        val a = answers[qq.id]
+                        val open = i == index
+                        CompactRowFrame(open, accent) {
+                            CompactRowHeader(
+                                title = "سؤال ${faDigits(i + 1)} از ${faDigits(questions.size)}",
+                                subtitle = remember(qq.id) { com.example.data.exam.QuestionDisplayText.forQuestion(qq.id, qq.questionText).text.lineSequence().firstOrNull { it.isNotBlank() }?.trim() },
+                                expanded = open,
+                                accent = accent,
+                                leading = {
+                                    val stateColor = when {
+                                        a == null -> accent
+                                        a == qq.correctOptionIndex -> CalmSuccess
+                                        else -> MaterialTheme.colorScheme.error
+                                    }
+                                    Box(Modifier.size(32.dp).background(stateColor.copy(alpha = 0.14f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.Quiz, null, tint = stateColor, modifier = Modifier.size(20.dp))
+                                    }
+                                }
+                            ) { onIndex(i) }
+                            if (open) {
+                                Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 16.dp)) {
+                                    QuizQuestionBody(qq, i + 1, questions.size, a ?: -1, accent, uiState, viewModel, nav) { opt -> onChoose(qq, opt) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (style == ReadingStyle.PAGED) {
+                BigPrevNextBar(questions.size, index, accent, onPrev = { if (index > 0) onIndex(index - 1) }, onNext = { if (index < questions.lastIndex) onIndex(index + 1) })
+            }
+            PrimaryAction(
+                if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
+                modifier = Modifier.fillMaxWidth()
+            ) { onPrimary() }
         }
     }
 }

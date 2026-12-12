@@ -1,0 +1,442 @@
+package com.example.ui.calm
+
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.ViewCarousel
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.ui.calm.reading.ArabicAwareText as Text
+
+/*
+ * «سبک خواندن» (reading_style_prefs_v1)
+ * -------------------------------------
+ * فقط شیوهٔ نمایش عوض می‌شود؛ هیچ بخش، متن، شکل، سؤال، امتیاز یا منطقی حذف یا عوض نمی‌شود.
+ *  • اسکرول عمودی (پیش‌فرض): دقیقاً همان رفتار قبلی برنامه.
+ *  • کارت‌های کشویی: کشیدن افقی راست‌به‌چپ (بخش بعدی از سمت چپ می‌آید) + نقطه‌های صفحه + شمارنده.
+ *  • صفحه‌به‌صفحه: یک بخش در هر صفحه با دکمه‌های بزرگ «قبلی / بعدی» (بی‌نیاز به کشیدن).
+ *  • فهرست جمع‌وجور: فهرست عنوان‌ها؛ با لمس، هر بار فقط یک بخش باز می‌شود.
+ * حرکت: فقط یک جابه‌جایی کوتاه صفحه (بی‌حلقه)؛ با «کاهش حرکت» بی‌حرکت.
+ */
+enum class ReadingStyle(val label: String, val subtitle: String) {
+    VERTICAL("اسکرول عمودی", "همان حالت همیشگی: هر بخش با پیمایش بالا و پایین"),
+    SWIPE("کارت‌های کشویی", "ورق زدن افقی کارت‌ها؛ کارت بعدی از سمت چپ می‌آید"),
+    PAGED("صفحه‌به‌صفحه", "یک بخش در هر صفحه با دکمه‌های بزرگ قبلی و بعدی"),
+    COMPACT("فهرست جمع‌وجور", "فهرست عنوان‌ها؛ با لمس، هر بار یک بخش باز می‌شود");
+
+    val icon: ImageVector
+        get() = when (this) {
+            VERTICAL -> Icons.Outlined.ViewAgenda
+            SWIPE -> Icons.Outlined.ViewCarousel
+            PAGED -> Icons.Outlined.AutoStories
+            COMPACT -> Icons.AutoMirrored.Outlined.List
+        }
+}
+
+object ReadingStyleState {
+    private const val PREFS = "reading_style_prefs_v1"
+    private const val KEY = "reading_style"
+    @Volatile private var loaded = false
+
+    var style by mutableStateOf(ReadingStyle.VERTICAL)
+        private set
+
+    fun init(context: Context) {
+        if (loaded) return
+        synchronized(this) {
+            if (loaded) return
+            runCatching {
+                val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+                style = ReadingStyle.entries.firstOrNull { it.name == raw } ?: ReadingStyle.VERTICAL
+            }
+            loaded = true
+        }
+    }
+
+    fun update(context: Context, value: ReadingStyle) {
+        style = value
+        loaded = true
+        runCatching {
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, value.name).apply()
+        }
+    }
+}
+
+@Composable
+fun rememberReadingStyle(): ReadingStyle {
+    ReadingStyleState.init(LocalContext.current)
+    return ReadingStyleState.style
+}
+
+/** هیچ متنی در این بخش زیر ۱۴sp نیست. */
+internal fun TextStyle.atLeast14(): TextStyle =
+    if (fontSize.isSp && fontSize.value < 14f) copy(fontSize = 14.sp) else this
+
+/* ───────────── تنظیمات ───────────── */
+
+/** تنظیمات › «سبک خواندن»: درس، فلش‌کارت و آزمون کوتاه. */
+@Composable
+fun ReadingStyleSettingsCard(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val current = rememberReadingStyle()
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = c.surfaceContainerLow,
+        modifier = modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("settings_reading_style")
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("سبک خواندن", style = MaterialTheme.typography.titleMedium.atLeast14(), fontWeight = FontWeight.Bold, color = c.onSurface)
+            Text(
+                "برای درس‌ها (همهٔ بخش‌ها، «با شکل ببین» و «حفظ کن»)، فلش‌کارت‌ها و آزمون کوتاه. چیزی حذف نمی‌شود؛ فقط شیوهٔ نمایش عوض می‌شود.",
+                style = MaterialTheme.typography.bodyMedium.atLeast14(),
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+            )
+            ReadingStyle.entries.forEach { s ->
+                val selected = s == current
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clip16()
+                        .clickable(role = Role.RadioButton) { ReadingStyleState.update(ctx, s) }
+                        .background(if (selected) c.primary.copy(alpha = 0.10f) else androidx.compose.ui.graphics.Color.Transparent)
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                        .testTag("reading_style_${s.name.lowercase()}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = selected, onClick = { ReadingStyleState.update(ctx, s) })
+                    Icon(s.icon, contentDescription = null, tint = if (selected) c.primary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            s.label + if (s == ReadingStyle.VERTICAL) " (پیش‌فرض)" else "",
+                            style = MaterialTheme.typography.titleSmall.atLeast14(),
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (selected) c.primary else c.onSurface
+                        )
+                        Text(s.subtitle, style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.clip16(): Modifier = this.clip(RoundedCornerShape(12.dp))
+
+/** کلید تغییر سریع سبک خواندن در سربرگ درس (منوی کشویی، بی‌ترک صفحه). */
+@Composable
+fun ReadingStyleQuickSwitch(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val current = rememberReadingStyle()
+    var open by androidx.compose.runtime.remember { mutableStateOf(false) }
+    Box(modifier) {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("reading_style_switch")) {
+            Icon(current.icon, contentDescription = "سبک خواندن: ${current.label}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Text(
+                "سبک خواندن",
+                style = MaterialTheme.typography.titleSmall.atLeast14(),
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+            ReadingStyle.entries.forEach { s ->
+                val selected = s == current
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            s.label,
+                            style = MaterialTheme.typography.bodyLarge.atLeast14(),
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    leadingIcon = { Icon(s.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                    onClick = { ReadingStyleState.update(ctx, s); open = false },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("reading_style_menu_${s.name.lowercase()}")
+                )
+            }
+        }
+    }
+}
+
+/* ───────────── اجزای مشترک ───────────── */
+
+/** نقطه‌های صفحه (تا ۱۵ نقطه) + شمارندهٔ «۳ از ۹». ترتیب نقطه‌ها راست‌به‌چپ مثل خود کارت‌ها. */
+@Composable
+fun PageDotsAndCounter(count: Int, current: Int, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("reading_page_indicator")
+            .semantics { contentDescription = "${faDigits(current + 1)} از ${faDigits(count)}" },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (count in 2..15) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(count) { i ->
+                    val on = i == current
+                    Box(
+                        Modifier
+                            .size(if (on) 12.dp else 8.dp)
+                            .background(if (on) accent else c.outline.copy(alpha = 0.55f), CircleShape)
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            "${faDigits(current + 1)} از ${faDigits(count)}",
+            style = MaterialTheme.typography.labelLarge.atLeast14(),
+            fontWeight = FontWeight.Bold,
+            color = accent
+        )
+    }
+}
+
+/** دکمه‌های بزرگ «قبلی / بعدی» (حالت صفحه‌به‌صفحه)، با شمارنده در وسط. */
+@Composable
+fun BigPrevNextBar(
+    count: Int,
+    current: Int,
+    accent: androidx.compose.ui.graphics.Color,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+    nextEnabled: Boolean = current < count - 1,
+    prevEnabled: Boolean = current > 0
+) {
+    Row(
+        modifier.fillMaxWidth().testTag("reading_paged_bar"),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BigNavButton("قبلی", Icons.AutoMirrored.Filled.KeyboardArrowRight, iconFirst = true, enabled = prevEnabled, accent = accent,
+            modifier = Modifier.weight(1f).testTag("reading_prev"), onClick = onPrev)
+        Text(
+            "${faDigits(current + 1)} از ${faDigits(count)}",
+            style = MaterialTheme.typography.titleSmall.atLeast14(),
+            fontWeight = FontWeight.Bold,
+            color = accent
+        )
+        BigNavButton("بعدی", Icons.AutoMirrored.Filled.KeyboardArrowLeft, iconFirst = false, enabled = nextEnabled, accent = accent,
+            modifier = Modifier.weight(1f).testTag("reading_next"), onClick = onNext)
+    }
+}
+
+@Composable
+private fun BigNavButton(
+    text: String,
+    icon: ImageVector,
+    iconFirst: Boolean,
+    enabled: Boolean,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val fg = if (enabled) accent else c.onSurfaceVariant.copy(alpha = 0.6f)
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        color = if (enabled) accent.copy(alpha = 0.10f) else c.surfaceContainerLow,
+        border = BorderStroke(2.dp, if (enabled) accent else c.outlineVariant),
+        modifier = modifier.heightIn(min = 60.dp)
+    ) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (iconFirst) Icon(icon, null, tint = fg, modifier = Modifier.size(28.dp))
+            Text(text, style = MaterialTheme.typography.titleMedium.atLeast14(), fontWeight = FontWeight.Bold, color = fg)
+            if (!iconFirst) Icon(icon, null, tint = fg, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+/** سرِ هر ردیف در «فهرست جمع‌وجور» (لمس = باز/بسته). */
+@Composable
+fun CompactRowHeader(
+    title: String,
+    subtitle: String?,
+    expanded: Boolean,
+    accent: androidx.compose.ui.graphics.Color,
+    leading: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClickLabel = if (expanded) "بستن" else "باز کردن") { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        leading()
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall.atLeast14(),
+                fontWeight = FontWeight.Bold,
+                color = if (expanded) accent else c.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium.atLeast14(),
+                    color = c.onSurfaceVariant,
+                    maxLines = if (expanded) 3 else 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Icon(
+            if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = if (expanded) accent else c.onSurfaceVariant,
+            modifier = Modifier.size(28.dp)
+        )
+    }
+}
+
+/** قاب هر ردیف «فهرست جمع‌وجور». */
+@Composable
+fun CompactRowFrame(expanded: Boolean, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (expanded) c.surface else c.surfaceContainerLow,
+        border = BorderStroke(if (expanded) 2.dp else 1.dp, if (expanded) accent else c.outlineVariant),
+        modifier = modifier.fillMaxWidth()
+    ) { Column { content() } }
+}
+
+/**
+ * کارت‌های کشویی: HorizontalPager همگام با [index]. در چیدمان راست‌به‌چپ کارت بعدی از سمت چپ می‌آید.
+ * جابه‌جایی با دکمه/کلید: یک حرکت کوتاه؛ با «کاهش حرکت» بی‌حرکت.
+ */
+@Composable
+fun SyncedSwipePager(
+    count: Int,
+    index: Int,
+    onIndexChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    key: ((Int) -> Any)? = null,
+    page: @Composable (Int) -> Unit
+) {
+    val reduceMotion = com.example.ui.calm.art.reduceMotion()
+    val pagerState: PagerState = rememberPagerState(initialPage = index.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+    val onChange by rememberUpdatedState(onIndexChange)
+    val currentIndex by rememberUpdatedState(index)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { p -> if (p != currentIndex) onChange(p) }
+    }
+    LaunchedEffect(index, count) {
+        val target = index.coerceIn(0, (count - 1).coerceAtLeast(0))
+        if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) {
+            if (reduceMotion) pagerState.scrollToPage(target)
+            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(260))
+        }
+    }
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier.testTag("reading_swipe_pager"),
+        contentPadding = PaddingValues(horizontal = 0.dp),
+        pageSpacing = 12.dp,
+        key = key
+    ) { p -> Box(Modifier.fillMaxSize()) { page(p) } }
+}
+
+/** کلیدهای هانوفر برای فلش‌کارت و آزمون در حالت‌های کشویی/صفحه‌ای/فهرست (حالت عمودی: مثل قبل، ثبت نمی‌شود). */
+@Composable
+fun RegisterCardKeys(
+    enabled: Boolean,
+    scroll: () -> ScrollableState?,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    if (!enabled) return
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    com.example.ui.keypad.RegisterReaderKeys { k ->
+        when (k) {
+            com.example.ui.keypad.ReaderKey.PREV -> { onPrev(); true }
+            com.example.ui.keypad.ReaderKey.NEXT -> { onNext(); true }
+            com.example.ui.keypad.ReaderKey.CONFIRM -> { onConfirm(); true }
+            com.example.ui.keypad.ReaderKey.SCROLL_UP, com.example.ui.keypad.ReaderKey.SCROLL_DOWN -> {
+                val sc = scroll()
+                if (sc != null) {
+                    val dy = if (k == com.example.ui.keypad.ReaderKey.SCROLL_UP) -260f else 260f
+                    scope.launch { sc.animateScrollBy(dy) }
+                }
+                true
+            }
+        }
+    }
+}
