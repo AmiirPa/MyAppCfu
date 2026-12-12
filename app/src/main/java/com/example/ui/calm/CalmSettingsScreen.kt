@@ -776,6 +776,13 @@ private fun MinimalSettingsMain(nav: CalmNavigator, onOpenSub: (MinimalSettingsS
                 }
             }
         }
+        item(key = "g_wash_fonts") {
+            if (com.example.ui.theme.isWashUi()) {
+                MinimalSettingsCard("فونت", CalmSvgIcons.TypographyScale, c.tertiary, "settings_group_wash_fonts") {
+                    com.example.ui.wash.WashFontSettings(onOpenArabicFont = { onOpenSub(MinimalSettingsSub.ARABIC_FONT) })
+                }
+            }
+        }
         item(key = "g_wash_keypad") {
             if (com.example.ui.theme.isWashUi()) {
                 MinimalSettingsCard("حالت هانوفر / گوشی دکمه‌ای", CalmSvgIcons.PathCompass, c.secondary, "settings_group_keypad") {

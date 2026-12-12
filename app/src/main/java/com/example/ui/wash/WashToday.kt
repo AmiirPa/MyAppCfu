@@ -549,7 +549,7 @@ internal fun WashStreakBadge(streak: Int, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         WashIllustration("streak", wc, Modifier.size(34.dp), idle = false)
-        Text(faDigits(animated), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = c.onSurface)
+        Text(faDigits(animated), style = MaterialTheme.typography.titleLarge.withNumberFont(), fontWeight = FontWeight.Black, color = c.onSurface)
     }
 }
 
@@ -571,7 +571,7 @@ private fun WashWeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             WashIllustration("streak", wc, Modifier.size(64.dp))
             Spacer(Modifier.width(10.dp))
-            Text(faDigits(tick), style = MaterialTheme.typography.displayMedium, color = c.onSurface)
+            Text(faDigits(tick), style = MaterialTheme.typography.displayMedium.withNumberFont(), color = c.onSurface)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(

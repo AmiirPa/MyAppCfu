@@ -234,14 +234,20 @@ object WashFocus {
  * مقیاس تایپ «موج رنگ»: همان خانوادهٔ قلم و تنظیمات کاربر، ولی درشت‌تر و پررنگ‌تر از مینیمال
  * (روی صفحهٔ ۲٫۸ اینچی ۱۲۰dpi متن بدنه ۱۶sp و برچسب‌ها ۱۴sp).
  */
-fun washTypography(base: Typography, keypad: Boolean = false): Typography {
-    val boost = if (keypad) 1.08f else 1f
+fun washTypography(
+    base: Typography,
+    keypad: Boolean = false,
+    family: androidx.compose.ui.text.font.FontFamily? = null,
+    uiScale: Float = 1f
+): Typography {
+    val boost = (if (keypad) 1.08f else 1f) * uiScale
     fun scaled(s: androidx.compose.ui.text.TextStyle, size: Float, line: Float, w: FontWeight?): androidx.compose.ui.text.TextStyle {
         val ratio = (if (base.bodyMedium.fontSize.value > 0f) base.bodyMedium.fontSize.value / 14f else 1f) * (if (size <= 20f) boost else 1f)
         val lineRatio = if (base.bodyMedium.lineHeight.value > 0f && base.bodyMedium.fontSize.value > 0f)
             (base.bodyMedium.lineHeight.value / base.bodyMedium.fontSize.value) / (24f / 14f) else 1f
         return s.copy(
-            fontSize = (size * ratio).sp,
+            fontFamily = family ?: s.fontFamily,
+            fontSize = (size * ratio * (if (size > 20f) uiScale else 1f)).sp,
             lineHeight = (line * ratio * lineRatio).sp,
             fontWeight = w ?: s.fontWeight
         )
