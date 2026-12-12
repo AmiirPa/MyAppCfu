@@ -14,7 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.example.ui.theme.BuiltInFontPreset
 import java.io.File
 
@@ -183,6 +186,27 @@ fun Typography.withFontFamily(f: FontFamily): Typography = copy(
     labelSmall = labelSmall.copy(fontFamily = f)
 )
 
+/** کف اندازهٔ نوشته‌های شکل‌ها، جدول‌ها و نمودارها (خوانا روی گوشی؛ ریزتر از این بی‌فایده است). */
+val FigureMinTextSize = 14.sp
+
+private fun TextStyle.atLeast(min: TextUnit): TextStyle {
+    if (!fontSize.isSp || fontSize.value >= min.value) return this
+    val k = min.value / fontSize.value
+    val lh = if (lineHeight.isSp) (lineHeight.value * k).sp else lineHeight
+    return copy(fontSize = min, lineHeight = lh)
+}
+
+/** همهٔ سبک‌های ریزتر از [FigureMinTextSize] (labelSmall/Medium/Large، bodySmall، titleSmall) تا آن اندازه بزرگ می‌شوند. */
+fun Typography.withFigureMinSize(min: TextUnit = FigureMinTextSize): Typography = copy(
+    titleSmall = titleSmall.atLeast(min),
+    titleMedium = titleMedium.atLeast(min),
+    bodyMedium = bodyMedium.atLeast(min),
+    bodySmall = bodySmall.atLeast(min),
+    labelLarge = labelLarge.atLeast(min),
+    labelMedium = labelMedium.atLeast(min),
+    labelSmall = labelSmall.atLeast(min)
+)
+
 /**
  * محتوای یک کارت شکل/نمودار را با «فونت شکل‌ها و نمودارها» می‌کشد. تودرتو فقط یک بار اعمال می‌شود.
  */
@@ -194,7 +218,7 @@ fun ProvideFigureFont(content: @Composable () -> Unit) {
     val typography = MaterialTheme.typography
     val appFamily = typography.bodyLarge.fontFamily ?: FontFamily.Default
     val family = remember(cfg, appFamily) { store.family(cfg, appFamily) }
-    val figTypography = remember(typography, family) { typography.withFontFamily(family) }
+    val figTypography = remember(typography, family) { typography.withFontFamily(family).withFigureMinSize() }
     CompositionLocalProvider(LocalFigureFontFamily provides family) {
         MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = figTypography, shapes = MaterialTheme.shapes, content = content)
     }

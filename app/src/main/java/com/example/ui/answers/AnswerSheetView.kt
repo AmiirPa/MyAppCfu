@@ -124,7 +124,7 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
                     Box(
                         Modifier
                             .padding(top = 3.dp)
-                            .size(22.dp)
+                            .size(28.dp)
                             .clip(CircleShape)
                             .background(c.primary.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
@@ -152,7 +152,7 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
             }
         }
         sheet.source?.let { src ->
-            AnswerText(src, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = soft.copy(alpha = 0.8f))
+            AnswerText(src, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp), color = soft.copy(alpha = 0.8f))
         }
     }
 }

@@ -111,7 +111,7 @@ private fun MemoFigureBody(figure: MemoFigure) {
     when (figure) {
         is MemoSvgFigure -> {
             val doc = remember(figure.svg) { runCatching { MiniSvg.parse(figure.svg) }.getOrNull() }
-            if (doc != null) MiniSvgImage(doc, Modifier.fillMaxWidth())
+            if (doc != null) MiniSvgImage(doc, Modifier.fillMaxWidth(), interactive = false)
             else Text("این شکل قابل نمایش نیست.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         is MemoTable -> MemoTableView(figure)
@@ -207,7 +207,7 @@ private fun MemoTableRow(
                     color = if (header) cs.onPrimary else cs.onSurface,
                     fontWeight = if (header || isRowHead) FontWeight.Bold else FontWeight.Normal,
                     fontFamily = if (!header) cellFont else null,
-                    fontSize = if (header) 13.sp else cellSize,
+                    fontSize = if (header) 14.sp else cellSize,
                     lineHeight = if (t.arabic && !header) 26.sp else 20.sp,
                     textAlign = TextAlign.Center
                 )
