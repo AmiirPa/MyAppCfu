@@ -54,8 +54,8 @@ private fun createDualFontFamily(
 )
 
 /*
- * v7-ui: قلم رابط کاربری فقط «وزیرمتن» (Regular / Medium / Bold). همهٔ قلم‌های دیگر حذف شدند
- * (حدود ۴٫۸ مگابایت کم‌تر در APK). متن عربی با Scheherazade New (ReadingDecorations.ArabicNaskh) نمایش داده می‌شود.
+ * قلم وزیرمتن (Regular / Medium / Bold)؛ یکی از قلم‌های قابل انتخاب. پیش‌فرض برنامه «فونت گوشی» است
+ * (BuiltInFontPreset.SYSTEM) و متن عربی هم به‌طور پیش‌فرض همان قلم برنامه را می‌گیرد.
  */
 val VazirmatnFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn, FontWeight.Light),
@@ -75,21 +75,37 @@ val VazirmatnBoldFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn_bold, FontWeight.Black)
 )
 
-/** قلم‌های فارسی آماده (همه با مجوز آزاد OFL). مقدار ذخیره‌شدهٔ ناشناخته به وزیرمتن برمی‌گردد. */
+/**
+ * قلم‌های فارسی برنامه. «فونت گوشی» (SYSTEM) قلم خود اندروید است و پیش‌فرض؛ بقیه قلم‌های داخلی برنامه‌اند
+ * (همه با مجوز آزاد OFL). مقدار ذخیره‌شدهٔ ناشناخته به «فونت گوشی» برمی‌گردد.
+ * شناسهٔ منابع (res) برای جاهایی است که Typeface اندرویدی می‌خواهند (ویجت، PDF)؛ ۰ یعنی قلم گوشی.
+ */
 enum class BuiltInFontPreset(
     val persianTitle: String,
-    val persianSubtitle: String
+    val persianSubtitle: String,
+    @param:FontRes val regularRes: Int = 0,
+    @param:FontRes val mediumRes: Int = regularRes,
+    @param:FontRes val boldRes: Int = regularRes
 ) {
-    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "پیش‌فرض؛ خوانا و مدرن"),
-    ESTEDAD(persianTitle = "استعداد", persianSubtitle = "گرد و نرم، برای متن بلند"),
-    SHABNAM(persianTitle = "شبنم", persianSubtitle = "ساده و سبک"),
-    NOON(persianTitle = "نون", persianSubtitle = "کتابی و رسمی");
+    SYSTEM(persianTitle = "فونت گوشی", persianSubtitle = "پیش‌فرض؛ قلم خود اندروید"),
+    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "خوانا و مدرن", regularRes = R.font.vazirmatn, mediumRes = R.font.vazirmatn_medium, boldRes = R.font.vazirmatn_bold),
+    ESTEDAD(persianTitle = "استعداد", persianSubtitle = "گرد و نرم، برای متن بلند", regularRes = R.font.estedad, boldRes = R.font.estedad_bold),
+    SHABNAM(persianTitle = "شبنم", persianSubtitle = "ساده و سبک", regularRes = R.font.shabnam, boldRes = R.font.shabnam_bold),
+    NOON(persianTitle = "نون", persianSubtitle = "کتابی و رسمی", regularRes = R.font.noon);
+
+    /** true = قلم خود گوشی (FontFamily.Default / Typeface.DEFAULT). */
+    val isSystem: Boolean get() = regularRes == 0
 
     fun toFontFamily(forceBold: Boolean = false): FontFamily = when (this) {
+        SYSTEM -> FontFamily.Default
         VAZIRMATN -> if (forceBold) VazirmatnBoldFontFamily else VazirmatnFontFamily
         ESTEDAD -> if (forceBold) EstedadBold else Estedad
         SHABNAM -> if (forceBold) ShabnamBold else Shabnam
         NOON -> Noon
+    }
+
+    companion object {
+        val DEFAULT = SYSTEM
     }
 }
 

@@ -1025,7 +1025,7 @@ fun buildExternalPdfViewIntent(pdfUrl: String): Intent =
     }
 
 /**
- * تولیدکننده فایل PDF چندصفحه‌ای با فونت رسمی وزیرمتن، کادربندی استاندارد دولایه، راست‌چین دقیق و گرافیک کتاب درسی
+ * تولیدکننده فایل PDF چندصفحه‌ای با قلم برنامه (پیش‌فرض فونت گوشی)، کادربندی استاندارد دولایه، راست‌چین دقیق و گرافیک کتاب درسی
  */
 object NativeTextbookPdfGenerator {
 
@@ -1036,7 +1036,9 @@ object NativeTextbookPdfGenerator {
     ): File {
         val dir = File(context.filesDir, "textbooks_pdf")
         if (!dir.exists()) dir.mkdirs()
-        val outFile = File(dir, "${book.bookId}_v6.pdf")
+        // نام فایل قلم را هم دارد: با عوض شدن قلم برنامه، کتاب با قلم تازه دوباره ساخته می‌شود
+        val fontKey = runCatching { com.example.ui.theme.AppFontTypeface.key(context) }.getOrDefault("system")
+        val outFile = File(dir, "${book.bookId}_v6_$fontKey.pdf")
         if (outFile.exists() && outFile.length() > 2048L) {
             return outFile
         }
@@ -1048,13 +1050,13 @@ object NativeTextbookPdfGenerator {
         val contentMargin = 38f
         val contentWidth = (pageWidth - contentMargin * 2).toInt()
 
-        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (وزیرمتن) باشد، نه وزیرمتن.
+        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (پیش‌فرض: فونت گوشی) باشد.
         val appRegular = runCatching {
-            ResourcesCompat.getFont(context, R.font.vazirmatn)
+            com.example.ui.theme.AppFontTypeface.get(context, com.example.ui.theme.AppFontTypeface.Weight.REGULAR)
         }.getOrNull() ?: Typeface.DEFAULT
 
         val appBold = runCatching {
-            ResourcesCompat.getFont(context, R.font.vazirmatn_bold)
+            com.example.ui.theme.AppFontTypeface.get(context, com.example.ui.theme.AppFontTypeface.Weight.BOLD)
         }.getOrNull() ?: Typeface.create(appRegular, Typeface.BOLD)
 
         val pdfDocument = PdfDocument()
@@ -1355,7 +1357,7 @@ object NativeTextbookPdfGenerator {
 
             y = drawFramedBox(
                 canvas = canvas,
-                text = "در این کتاب تمام فصول رسمی آموزش و پرورش با کادربندی استاندارد، فونت وزیرمتن و نمودارهای درختی چیدمان شده‌اند:",
+                text = "در این کتاب تمام فصول رسمی آموزش و پرورش با کادربندی استاندارد، فونت برنامه و نمودارهای درختی چیدمان شده‌اند:",
                 paint = bodyPaint,
                 topY = y,
                 bgPaint = boxBgPaint,
@@ -1380,7 +1382,7 @@ object NativeTextbookPdfGenerator {
             if (y < pageHeight - 90f) {
                 y = drawFramedBox(
                     canvas,
-                    "✨ در صفحات بعدی: آموزش گام‌به‌گام، کادرهای گرافیکی فرمول و جدول، تکنیک‌های ابداعی ۵ ثانیه‌ای و نمونه سوالات حل‌شده هر فصل با فونت وزیرمتن آورده شده است.",
+                    "✨ در صفحات بعدی: آموزش گام‌به‌گام، کادرهای گرافیکی فرمول و جدول، تکنیک‌های ابداعی ۵ ثانیه‌ای و نمونه سوالات حل‌شده هر فصل با فونت برنامه آورده شده است.",
                     subtitlePaint,
                     y + 4f,
                     boxBgPaint,
@@ -2495,7 +2497,7 @@ fun InAppTextbookPdfViewerDialog(
                             ) {
                                 CircularProgressIndicator(color = accentColor)
                                 Text(
-                                    text = BidiFormatter.formatMixedPersianText("در حال صفحه‌آرایی و کادربندی PDF با فونت وزیرمتن..."),
+                                    text = BidiFormatter.formatMixedPersianText("در حال صفحه‌آرایی و کادربندی PDF با فونت برنامه..."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface

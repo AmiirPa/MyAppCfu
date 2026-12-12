@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_bar_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="3dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layoutDirection="rtl">
+        <TextView android:id="@+id/a_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:fontFamily="sans-serif" android:textStyle="bold" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/a_label_img" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/a_value" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:singleLine="true" android:textSize="11.5sp" android:fontFamily="sans-serif" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/a_value_img" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="3dp" android:layoutDirection="rtl">
+        <ImageView android:id="@+id/a_track" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/w4_bar_track" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/a_fill" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/w4_bar_clip" android:importantForAccessibility="no" />
+    </FrameLayout>
+</LinearLayout>

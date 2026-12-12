@@ -244,7 +244,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     }
     val arabicFontStore = com.example.ui.calm.reading.rememberArabicFontStore()
     val arabicFontConfig = arabicFontStore.config
-    val arabicFontSpec = remember(arabicFontConfig) { arabicFontStore.spec(arabicFontConfig) }
+    // «همان فونت برنامه» (پیش‌فرض): عبارت‌های عربی همان قلم برنامه را می‌گیرند، مگر کاربر فونت عربی جدا انتخاب کند
+    val arabicFontSpec = remember(arabicFontConfig, fontFamily) { arabicFontStore.spec(arabicFontConfig, fontFamily) }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
