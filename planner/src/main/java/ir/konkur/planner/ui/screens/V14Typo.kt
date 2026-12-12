@@ -83,7 +83,7 @@ fun TypoScreen(vm: MainViewModel, onBack: () -> Unit) {
             V14Section("فونت فارسی")
             FontList(faList, faSel, if (w) "پیش‌فرض (فونت برنامه)" else "مثل ویجت") { id -> set { if (w) it.copy(wFa = id) else it.copy(nFa = id) } }
             V14Section("فونت عربی (آیه و متن اعراب‌دار)")
-            FontList(arList, arSel, if (w) "پیش‌فرض (امیری قرآن)" else "مثل ویجت") { id -> set { if (w) it.copy(wAr = id) else it.copy(nAr = id) } }
+            FontList(arList, arSel, if (w) "پیش‌فرض (فونت آیه‌ها)" else "مثل ویجت") { id -> set { if (w) it.copy(wAr = id) else it.copy(nAr = id) } }
             V14Section("رنگ متن فارسی")
             ColorPick(faCol, if (w) "خودکار" else "مثل ویجت") { c -> set { if (w) it.copy(wFaColor = c) else it.copy(nFaColor = c) } }
             V14Section("رنگ متن عربی")

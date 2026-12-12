@@ -7,7 +7,9 @@ package com.example.ui.calm.reading
  */
 
 enum class ArabicFontChoice(val id: String, val title: String, val note: String) {
-    SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "پیش‌فرض؛ حرکات درشت و جدا (SIL)"),
+    /** همان قلم برنامه (پیش‌فرض «فونت گوشی»)؛ اگر قلم برنامه عوض شود، عبارت‌های عربی هم با آن عوض می‌شوند. */
+    FOLLOW_APP("follow_app", "همان فونت برنامه", "پیش‌فرض؛ فونت گوشی، یا هر فونتی که برای برنامه انتخاب کنی"),
+    SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "حرکات درشت و جدا (SIL)"),
     AMIRI("amiri", "امیری", "نسخ کتابی کلاسیک، شبیه کتاب درسی"),
     NOTO_NASKH("noto_naskh", "نوتو نسخ", "نسخ ساده و تمیز (Google Noto)"),
     LATEEF("lateef", "لطیف", "نستعلیق‌گونهٔ خوانا با حرکات واضح (SIL)"),
@@ -18,7 +20,7 @@ enum class ArabicFontChoice(val id: String, val title: String, val note: String)
     CUSTOM("custom", "فونت دلخواه", "فایل ttf/otf خودت از گوشی");
 
     companion object {
-        val DEFAULT = SCHEHERAZADE_NEW
+        val DEFAULT = FOLLOW_APP
         fun fromId(id: String?): ArabicFontChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
         /** فونت‌های داخلی برنامه + «پیش‌فرض گوشی» (بدون «فونت دلخواه» که فهرست جدا دارد). */
         val builtIns: List<ArabicFontChoice> get() = entries.filter { it != CUSTOM }

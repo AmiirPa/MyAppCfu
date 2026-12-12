@@ -103,7 +103,9 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
             }
         }
     }
-    val spec = remember(cfg) { store.spec(cfg) }
+    // قلم فعلی برنامه (پیش‌فرض «فونت گوشی») برای «همان فونت برنامه»
+    val appFamily = MaterialTheme.typography.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
+    val spec = remember(cfg, appFamily) { store.spec(cfg, appFamily) }
 
     Surface(
         shape = RoundedCornerShape(Radius.l),
@@ -144,7 +146,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     FontRow(
                         title = ch.title,
                         note = ch.note,
-                        family = ArabicFontStore.builtInFamily(ch),
+                        family = if (ch == ArabicFontChoice.FOLLOW_APP) appFamily else ArabicFontStore.builtInFamily(ch),
                         selected = cfg.choice == ch,
                         tag = "arabic_font_${ch.id}"
                     ) { store.select(ch); message = null }

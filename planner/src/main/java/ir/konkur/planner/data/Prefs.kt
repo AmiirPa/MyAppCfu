@@ -37,7 +37,8 @@ data class V7Prefs(
     val verseFreq: String = "daily",
     /** font per element: vazirmatn | nastaliq | naskh */
     val verseFont: String = "vazirmatn",
-    val verseArabicFont: String = "amiri",
+    /** v58.3 (host): verses in the phone font by default ("system"); "amiri" = the former Amiri Quran default */
+    val verseArabicFont: String = "system",
     val quoteFont: String = "vazirmatn",
     val verseSize: Float = 1f,
     /** v13 «رنگ اعراب»: "off" (same as the text) | "auto" (accent) | "#AARRGGBB" from the picker */
@@ -169,8 +170,8 @@ data class AppPrefs(
     /* ---------------- v3 ---------------- */
     /** Material You colours from the wallpaper (Android 12+) instead of the accent palette */
     val dynamicColor: Boolean = true,
-    /** bundled app font: vazirmatn | shabnam | sahel | samim (custom file wins when set) */
-    val appFont: String = "vazirmatn",
+    /** app font: system (default since host v58.3: the phone font) | vazirmatn | shabnam | sahel | samim | … (custom file wins when set) */
+    val appFont: String = "system",
     /** v9: «اعداد انگلیسی» — false (default) = Persian digits everywhere, true = Latin digits everywhere */
     val englishDigits: Boolean = false,
     /** status colours: done, partial, missed, running, tested (ARGB) */

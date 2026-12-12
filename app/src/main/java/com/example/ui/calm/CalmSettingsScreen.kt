@@ -264,7 +264,7 @@ private fun PersianFontRow() {
         }
     }
     controller.customFontName?.let {
-        Text("فونت گوشی: $it", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
+        Text("فونت واردشده: $it", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Space.s).testTag("persian_font_current"))
     }
     Row(Modifier.fillMaxWidth().padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -274,9 +274,9 @@ private fun PersianFontRow() {
         ) { Text("فونت از گوشی") }
         if (controller.customFontName != null) {
             OutlinedButton(
-                onClick = { controller.resetToDefaultFont(); message = "برگشت به وزیرمتن" },
+                onClick = { controller.resetToDefaultFont(); message = "برگشت به فونت گوشی" },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("persian_font_reset")
-            ) { Text("برگشت به وزیرمتن") }
+            ) { Text("برگشت به فونت گوشی") }
         }
     }
     message?.let { SettingHint(it) }

@@ -300,12 +300,8 @@ private fun StudyWidgetConfigureScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         WidgetFontChoice.entries.forEach { fontChoice ->
                             val selected = config.font == fontChoice
-                            val previewFamily = remember(fontChoice) {
-                                FontFamily(
-                                    Font(fontChoice.regularRes, FontWeight.Normal),
-                                    Font(fontChoice.boldRes, FontWeight.Bold)
-                                )
-                            }
+                            val fontCtx = androidx.compose.ui.platform.LocalContext.current
+                            val previewFamily = remember(fontChoice) { widgetPreviewFontFamily(fontCtx, fontChoice) }
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -657,13 +653,7 @@ private fun WidgetLivePreviewCard(
     val theme = if (config.theme == WidgetThemeStyle.AUTO_SYSTEM) pixelTheme(previewContext, isHostDarkMode)
     else config.theme.resolve(isDarkMode = isHostDarkMode, preferAmoled = preferAmoled)
     val alphaFactor = config.backgroundOpacityPercent / 100f
-    val previewFamily = remember(config.font) {
-        FontFamily(
-            Font(config.font.regularRes, FontWeight.Normal),
-            Font(config.font.mediumRes, FontWeight.Medium),
-            Font(config.font.boldRes, FontWeight.Bold)
-        )
-    }
+    val previewFamily = remember(config.font) { widgetPreviewFontFamily(previewContext, config.font) }
     val scale = config.textScale.multiplier
 
     Box(
@@ -832,5 +822,21 @@ private fun WidgetLivePreviewCard(
                 }
             }
         }
+    }
+}
+
+/** پیش‌نمایش قلم ویجت: قلم داخلی، فونت گوشی، یا «همان فونت برنامه» (قلم انتخابی برنامه؛ پیش‌فرض فونت گوشی). */
+internal fun widgetPreviewFontFamily(context: android.content.Context, choice: WidgetFontChoice): FontFamily = when {
+    choice.isBundled -> FontFamily(
+        Font(choice.regularRes, FontWeight.Normal),
+        Font(choice.mediumRes, FontWeight.Medium),
+        Font(choice.boldRes, FontWeight.Bold)
+    )
+    choice == WidgetFontChoice.SYSTEM -> FontFamily.Default
+    else -> {
+        val (preset, customPath) = com.example.ui.theme.AppThemeController.readFontSelection(context)
+        customPath?.let { p ->
+            runCatching { FontFamily(androidx.compose.ui.text.font.Typeface(android.graphics.Typeface.createFromFile(p))) }.getOrNull()
+        } ?: preset.toFontFamily()
     }
 }

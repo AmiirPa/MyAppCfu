@@ -296,12 +296,28 @@ fun pixelTheme(context: Context, dark: Boolean): ResolvedWidgetTheme {
     )
 }
 
+/**
+ * قلم ویجت. «همان فونت برنامه» (پیش‌فرض) قلم انتخابی برنامه را دنبال می‌کند (پیش‌فرض آن «فونت گوشی»)؛
+ * «فونت گوشی» قلم خود اندروید است. برای این دو، شناسهٔ منابع ۰ است (قلم داخلی ندارند).
+ */
 enum class WidgetFontChoice(
     val persianTitle: String,
     @param:FontRes val regularRes: Int,
     @param:FontRes val mediumRes: Int,
     @param:FontRes val boldRes: Int
 ) {
+    FOLLOW_APP(
+        persianTitle = "همان فونت برنامه",
+        regularRes = 0,
+        mediumRes = 0,
+        boldRes = 0
+    ),
+    SYSTEM(
+        persianTitle = "فونت گوشی",
+        regularRes = 0,
+        mediumRes = 0,
+        boldRes = 0
+    ),
     IRANSANSX(
         persianTitle = "ایران‌سنس ایکس",
         regularRes = R.font.iransansx,
@@ -331,7 +347,14 @@ enum class WidgetFontChoice(
         regularRes = R.font.shabnam,
         mediumRes = R.font.shabnam,
         boldRes = R.font.shabnam_bold
-    )
+    );
+
+    /** true = قلم داخلی برنامه (فایل فونت در res/font). */
+    val isBundled: Boolean get() = regularRes != 0
+
+    companion object {
+        val DEFAULT = FOLLOW_APP
+    }
 }
 
 enum class WidgetDisplayMode(val persianTitle: String, val subtitle: String) {
@@ -357,7 +380,7 @@ enum class WidgetTextScale(val persianTitle: String, val multiplier: Float) {
 
 data class StudyWidgetConfig(
     val theme: WidgetThemeStyle = WidgetThemeStyle.AUTO_SYSTEM,
-    val font: WidgetFontChoice = WidgetFontChoice.IRANSANSX,
+    val font: WidgetFontChoice = WidgetFontChoice.DEFAULT,
     val textScale: WidgetTextScale = WidgetTextScale.STANDARD,
     val displayMode: WidgetDisplayMode = WidgetDisplayMode.NEXT_TASK_AND_PROGRESS,
     val dailyGoalMinutes: Int = 120,
@@ -380,6 +403,8 @@ object WidgetPrefs {
     private const val KEY_CUSTOM_NOTE = "note_"
 
     fun load(context: Context, appWidgetId: Int): StudyWidgetConfig {
+        // نسخهٔ ۵۸٫۳: ویجت ممکن است پیش از باز شدن برنامه به‌روز شود؛ تغییر یک‌بارهٔ قلم پیش‌فرض همین‌جا هم اجرا می‌شود
+        runCatching { com.example.ui.theme.SystemFontMigration.runOnce(context) }
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val suffix = appWidgetId.toString()
         val theme = runCatching {
@@ -389,9 +414,9 @@ object WidgetPrefs {
         }.getOrDefault(WidgetThemeStyle.AUTO_SYSTEM)
         val font = runCatching {
             WidgetFontChoice.valueOf(
-                prefs.getString("$KEY_FONT$suffix", WidgetFontChoice.IRANSANSX.name)!!
+                prefs.getString("$KEY_FONT$suffix", WidgetFontChoice.DEFAULT.name)!!
             )
-        }.getOrDefault(WidgetFontChoice.IRANSANSX)
+        }.getOrDefault(WidgetFontChoice.DEFAULT)
         val scale = runCatching {
             WidgetTextScale.valueOf(
                 prefs.getString("$KEY_SCALE$suffix", WidgetTextScale.STANDARD.name)!!

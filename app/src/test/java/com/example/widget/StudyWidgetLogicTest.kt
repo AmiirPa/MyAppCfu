@@ -22,7 +22,10 @@ class StudyWidgetLogicTest {
     @Test
     fun widgetFontChoices_pointToValidNonZeroFontResources() {
         assertTrue(WidgetFontChoice.entries.size >= 5)
-        WidgetFontChoice.entries.forEach { choice ->
+        // v58.3: «همان فونت برنامه» (default) and «فونت گوشی» use no bundled file; every bundled choice still has one
+        assertEquals(WidgetFontChoice.FOLLOW_APP, WidgetFontChoice.DEFAULT)
+        assertTrue(WidgetFontChoice.entries.count { it.isBundled } >= 5)
+        WidgetFontChoice.entries.filter { it.isBundled }.forEach { choice ->
             assertTrue(choice.persianTitle.isNotBlank())
             assertTrue(choice.regularRes != 0)
             assertTrue(choice.mediumRes != 0)

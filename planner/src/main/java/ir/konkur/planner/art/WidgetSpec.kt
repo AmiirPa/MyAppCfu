@@ -14,7 +14,7 @@ data class WidgetSpec(
 ) {
     companion object {
         /** layout variants generated per font (TextView fallback); other fonts are drawn as bitmaps */
-        val LAYOUT_FONTS = listOf("vazirmatn", "shabnam", "sahel", "samim")
+        val LAYOUT_FONTS = listOf("vazirmatn", "shabnam", "sahel", "samim", "system")
         /** android.view.Gravity values (kept here as numbers so this file stays pure) */
         /** v9: bgOpacity (percent) under which a widget counts as see-through */
         const val SEE_THROUGH_BELOW = 60

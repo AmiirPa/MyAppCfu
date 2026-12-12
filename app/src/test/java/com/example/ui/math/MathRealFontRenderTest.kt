@@ -60,6 +60,20 @@ class MathRealFontRenderTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    /**
+     * v58.3: the app's default font is now the phone font (FontFamily.Default), which would make "app font" and
+     * "platform font" identical. This test checks that formulas follow the APP font, so it picks Vazirmatn as the app
+     * font first (as a student can in Settings) and keeps its Vazirmatn-vs-platform comparison meaningful.
+     */
+    @org.junit.Before
+    fun pickVazirmatnAsAppFont() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        ctx.getSharedPreferences(com.example.ui.theme.SystemFontMigration.PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putBoolean(com.example.ui.theme.SystemFontMigration.KEY_DONE, true).commit()
+        ctx.getSharedPreferences("konkoor_expressive_theme_prefs", android.content.Context.MODE_PRIVATE).edit()
+            .putString("font_preset_v35", com.example.ui.theme.BuiltInFontPreset.VAZIRMATN.name).commit()
+    }
+
     private val paragraph =
         "در اقتصاد، نرخ رشد از رابطهٔ \\(r=\\frac{Y_{2}-Y_{1}}{Y_{1}}\\times 100\\) به دست می‌آید و اگر تولید از ۲۴۰ به ۲۶۴ برسد، " +
             "رشد برابر \\(\\frac{264-240}{240}\\times 100=10\\) درصد است. در آمار، میانگین \\(\\bar{x}=\\frac{\\sum x_{i}}{n}\\) " +
