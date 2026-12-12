@@ -1,6 +1,6 @@
 package com.example.ui.calm
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,16 +8,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.Foundation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.example.ui.calm.reading.ArabicAwareText as Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,11 +32,13 @@ import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.LessonPrerequisites
 import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorUiState
+import com.example.ui.calm.art.HeroBar
+import com.example.ui.calm.art.HeroStats
+import com.example.ui.calm.art.IllustratedHero
+import com.example.ui.calm.ds.Minimal
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
 
-/**
- * «پایه‌های لازم»: درس‌های کتاب‌های دهم که درس‌های یازدهم و دوازدهم بر آن‌ها بنا شده‌اند، با پیشرفت.
- * تنها جای این بخش: زیر تب «دروس» (کارت بالای صفحه).
- */
 @Composable
 fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val subjects = remember(uiState.allLessons) { LessonPrerequisites.build(uiState.allLessons) }
@@ -46,21 +50,15 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item(key = "hdr") {
-            com.example.ui.calm.art.IllustratedHero(
+            IllustratedHero(
                 title = "پایه‌های لازم",
                 subtitle = "درس‌های دهم که یازدهم و دوازدهم روی آن‌ها ساخته شده",
                 accent = colors.tertiary,
                 onBack = { nav.pop() },
                 tag = "foundations_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = colors.tertiary) },
                 footer = {
-                    com.example.ui.calm.art.SteppingPathArt(
-                        done = progress.done, total = progress.total, accent = colors.tertiary, onDark = true,
-                        modifier = Modifier.fillMaxWidth().height(64.dp)
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    com.example.ui.calm.art.HeroStats(
+                    HeroStats(
                         listOf(
                             "${faDigits(progress.done)}/${faDigits(progress.total)}" to "درس پایه خوانده شده",
                             "${faDigits(progress.keyDone)}/${faDigits(progress.keyTotal)}" to "پایه‌های کلیدی"
@@ -83,10 +81,10 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 ) {
                     SubjectSvgBadge(subjectId = s.subjectId, size = 36.dp, iconSize = 18.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("${meta.shortTitle} دهم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                    Text("${meta.shortTitle} دهم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     ProgressRing(
                         fraction = if (s.items.isEmpty()) 0f else done.toFloat() / s.items.size,
-                        size = 36.dp, stroke = 4.dp,
+                        size = 34.dp, stroke = 3.5.dp,
                         label = null,
                         barColor = readableAccent(meta.color)
                     )
@@ -129,22 +127,25 @@ private fun FoundationRow(title: String, subtitle: String?, read: Boolean, accen
     )
 }
 
-/** کارت ورودی «پایه‌های لازم» بالای تب دروس (مصوّر، با مسیر گام‌ها). */
 @Composable
 fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
     val subjects = remember(uiState.allLessons) { LessonPrerequisites.build(uiState.allLessons) }
     val p = remember(subjects, uiState.lessonProgressMap) { LessonPrerequisites.progress(subjects, uiState.lessonProgressMap) }
     val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    androidx.compose.material3.Surface(
+    val isDark = c.background.red < 0.5f
+    Surface(
         onClick = onClick,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        color = c.tertiaryContainer.copy(alpha = if (dark) 0.35f else 0.55f),
+        shape = RoundedCornerShape(Minimal.card),
+        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            SvgIconBox(icon = Icons.Outlined.Foundation, tint = c.tertiary, size = 44.dp, iconSize = 22.dp)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface)
+                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "درس‌های دهم که پیش‌نیاز یازدهم و دوازدهم‌اند",
@@ -153,41 +154,35 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(8.dp))
-                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.tertiary)
             }
             Spacer(Modifier.width(8.dp))
-            com.example.ui.calm.art.SteppingPathArt(done = p.done, total = p.total, accent = c.tertiary, modifier = Modifier.size(width = 112.dp, height = 72.dp))
+            StatusPill("${faDigits(p.done)}/${faDigits(p.total)}", color = c.tertiary)
         }
     }
 }
 
-/** جایگاه اصلی و برجستهٔ «فرهنگیان» (بالای تب دروس؛ در فهرست گروه‌ها تکرار نمی‌شود). */
 @Composable
 fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
-    com.example.ui.calm.art.IllustratedHero(
+    val c = MaterialTheme.colorScheme
+    IllustratedHero(
         title = "دانشگاه فرهنگیان ۱۴۰۶",
         eyebrow = "مسیر ویژه",
         subtitle = "قرائتی، هوش و استعداد معلمی، مصاحبه و دینی فرهنگیان",
         accent = summary.meta.color,
         onClick = onClick,
         titleLarge = false,
-        artSize = 104.dp,
-        minHeight = 150.dp,
         tag = "farhangian_hero",
         modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
-        motifSubjectId = summary.meta.id,
-        art = { m -> com.example.ui.calm.art.SubjectIllustration(summary.meta.id, m) },
         footer = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurfaceVariant
                 )
                 Spacer(Modifier.width(12.dp))
-                com.example.ui.calm.art.HeroBar(summary.fraction, Modifier.weight(1f))
+                HeroBar(summary.fraction, Modifier.weight(1f))
             }
         }
     )

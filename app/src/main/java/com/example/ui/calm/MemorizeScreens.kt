@@ -221,14 +221,13 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 tag = "memorize_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = heroAccent) },
                 footer = {
                     if (totalAll > 0) {
                         Text(
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
@@ -436,6 +435,11 @@ private fun SubjectTabSwitch(
             Triple(0, "نکات و جدول‌های کتاب (${faDigits(bookCount)})", Icons.Filled.MenuBook),
             Triple(1, "درس‌به‌درس و فلش‌کارت (${faDigits(lessonTotalCount)})", Icons.Filled.Style)
         )
+        val selectedFg = if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.6f) {
+            Color(0xFF111413)
+        } else {
+            Color.White
+        }
         tabs.forEach { (idx, label, icon) ->
             val selected = selectedTab == idx
             Surface(
@@ -457,7 +461,7 @@ private fun SubjectTabSwitch(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (selected) Color.White else c.onSurfaceVariant,
+                        tint = if (selected) selectedFg else c.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(6.dp))
@@ -465,7 +469,7 @@ private fun SubjectTabSwitch(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (selected) Color.White else c.onSurfaceVariant,
+                        color = if (selected) selectedFg else c.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -551,15 +555,13 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                 titleLarge = false,
                 tag = "memorize_subject_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                motifSubjectId = subjectId,
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     if (totalAll > 0) {
                         Text(
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)

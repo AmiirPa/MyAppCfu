@@ -105,7 +105,6 @@ fun ProfileScreen(
             minHeight = 150.dp,
             tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-            art = { m -> com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = m) },
             footer = {
                 com.example.ui.calm.art.HeroStats(
                     listOf(
@@ -178,7 +177,7 @@ fun SavedLessonsScreen(
         }
         if (saved.isEmpty()) {
             item {
-                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.", art = { m -> com.example.ui.calm.art.BookmarkHeartArt(m) })
+                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.")
             }
         } else {
             items(saved, key = { it.id }) { lesson ->

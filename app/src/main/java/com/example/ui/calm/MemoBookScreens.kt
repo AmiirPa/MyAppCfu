@@ -205,14 +205,13 @@ fun MemoBookScreen(subjectId: String?, nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 tag = "memo_book_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = accent) },
                 footer = {
                     if (scopeKeys.isNotEmpty()) {
                         Text(
                             "${faDigits(done)} از ${faDigits(scopeKeys.size)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(done.toFloat() / scopeKeys.size)
@@ -428,20 +427,25 @@ private fun ChipRow(tag: String, content: @Composable () -> Unit) {
     }
 }
 
+private fun contrastOn(bg: Color): Color =
+    if (bg.red * 0.299f + bg.green * 0.587f + bg.blue * 0.114f > 0.6f) Color(0xFF111413) else Color.White
+
 @Composable
 private fun Chip(label: String, selected: Boolean, accent: Color, tag: String, onClick: () -> Unit) {
+    val fg = contrastOn(accent)
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label, maxLines = 1, softWrap = false) },
         shape = RoundedCornerShape(14.dp),
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.White),
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = fg),
         modifier = Modifier.minimumInteractiveComponentSize().testTag(tag)
     )
 }
 
 @Composable
 private fun IconChip(label: String, selected: Boolean, accent: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+    val fg = contrastOn(accent)
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -450,8 +454,8 @@ private fun IconChip(label: String, selected: Boolean, accent: Color, icon: andr
         shape = RoundedCornerShape(14.dp),
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = accent,
-            selectedLabelColor = Color.White,
-            selectedLeadingIconColor = Color.White
+            selectedLabelColor = fg,
+            selectedLeadingIconColor = fg
         ),
         modifier = Modifier.minimumInteractiveComponentSize().testTag(tag)
     )
@@ -664,7 +668,7 @@ fun MemoFlipDeck(entries: List<MemoEntry>, store: MemorizedStore, accent: Color)
                     if (!memorized) store.toggle(e.storeKey)
                     if (i < entries.lastIndex) index = i + 1
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = contrastOn(accent)),
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("memo_flip_known")
             ) {
                 Icon(Icons.Filled.Check, null, modifier = Modifier.size(18.dp))
