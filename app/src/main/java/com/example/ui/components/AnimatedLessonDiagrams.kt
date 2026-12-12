@@ -4058,6 +4058,22 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
         )
     }
 
+    // redesign-wash: جدول صیغهٔ «موج رنگ» (غائب/مخاطب/متکلم × مفرد/مثنی/جمع × مذکر/مؤنث، شناسه‌ها رنگی، لمس = معنی).
+    // داده‌ها همین ردیف‌ها هستند؛ نمای قبلی (کارت‌ها، رمزها و نقشهٔ شکلی) با یک لمس در دسترس است.
+    var washLegacyView by remember { mutableStateOf(false) }
+    if (com.example.ui.theme.isWashUi() && !washLegacyView) {
+        com.example.ui.wash.WashSighaGrid(
+            rootLabels = roots.map { it.label },
+            selectedRoot = selectedRootIdx,
+            onRoot = { selectedRootIdx = it },
+            maziStem = maziStem,
+            mozareStem = mozareStem,
+            cells = sighaRows.map { com.example.ui.wash.SighaCell(it.num, it.roomIdx, it.roomName, it.pronoun, it.mazi, it.mozare, it.amr, it.keyHint) },
+            onShowClassic = { washLegacyView = true }
+        )
+        return
+    }
+
     val filteredRows = remember(sighaRows, selectedRoomFilter) {
         if (selectedRoomFilter == 0) sighaRows else sighaRows.filter { it.roomIdx == selectedRoomFilter }
     }
