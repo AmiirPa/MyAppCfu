@@ -589,8 +589,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         CompactRowFrame(open, pAccent) {
                             CompactRowHeader(
                                 title = "${sectionShortLabel(sec)} — ${faDigits(secIdx + 1)} از ${faDigits(sections.size)}",
-                                subtitle = (sec as? LessonSection.Step)?.step?.title?.takeIf { it.isNotBlank() }
-                                    ?: if (sec == LessonSection.Intro) lesson.title else null,
+                                subtitle = (sec as? LessonSection.Step)?.step?.title?.takeIf { it.isNotBlank() },
                                 expanded = open,
                                 accent = pAccent,
                                 leading = {
