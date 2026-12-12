@@ -1548,7 +1548,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                                         "${subj.shortTitle} (${intToPersianDigits(subCount)})"
                                     ),
                                     fontWeight = if (isSel) FontWeight.ExtraBold else FontWeight.Medium,
-                                    fontSize = 12.sp
+                                    fontSize = 14.sp
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
@@ -1878,7 +1878,7 @@ private fun MeaningfulCodesSection(lesson: ZeroLesson, accent: Color) {
                         Text(BidiFormatter.formatMixedPersianText(cm.code), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = accent)
                         Text(BidiFormatter.formatMixedPersianText(cm.howItMaps), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                     }
-                    Text("منبع: ${cm.source}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("منبع: ${cm.source}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
