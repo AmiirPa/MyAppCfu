@@ -140,6 +140,10 @@ sealed interface Route {
     data object Foundations : Route { override val key get() = "foundations" }
     /** «کتابخانهٔ اختیاری»: null = فهرست بخش‌ها، در غیر این صورت یک بخش (درس‌های غیرضروری برای کنکور/نهایی). */
     data class OptionalLibrary(val sectionId: String?) : Route { override val key get() = "optlib/$sectionId" }
+    /** redesign-wash: «ابزارها» به‌صورت صفحه (در «موج رنگ» از منوی کوچک باز می‌شود؛ در کلاسیک/مینیمال استفاده نمی‌شود). */
+    data object WashTools : Route { override val key get() = "wash_tools" }
+    /** redesign-wash: «من» (پروفایل، پیشرفت، ذخیره‌ها و تنظیمات) به‌صورت صفحه از منوی کوچک. */
+    data object WashMe : Route { override val key get() = "wash_me" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -169,6 +173,8 @@ sealed interface Route {
             is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
             is MemoBook -> listOf("memobook", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
+            WashTools -> "wash_tools"
+            WashMe -> "wash_me"
         }
 
         fun decode(raw: String): Route? {
@@ -205,6 +211,8 @@ sealed interface Route {
                 "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
                 "memobook" -> MemoBook(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "wash_tools" -> WashTools
+                "wash_me" -> WashMe
                 else -> null
             }
         }
@@ -264,11 +272,26 @@ private data class ScreenKey(val route: Route?, val depth: Int) {
     val key: String get() = route?.key ?: "tabs"
 }
 
-private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
+internal fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
+
+@Composable
+fun CalmAppRoot(
+    viewModel: KonkoorViewModel,
+    currentUserId: String?,
+    userDisplayName: String?
+) {
+    // redesign-wash: سبک «موج رنگ» ریشهٔ ناوبری خودش را دارد (امروز / درس‌ها + منوی کوچک)؛
+    // کلاسیک و مینیمال دقیقاً همان ریشهٔ قبلی را اجرا می‌کنند.
+    if (com.example.ui.theme.isWashUi()) {
+        com.example.ui.wash.WashAppRoot(viewModel, currentUserId, userDisplayName)
+    } else {
+        CalmAppRootTabs(viewModel, currentUserId, userDisplayName)
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-fun CalmAppRoot(
+private fun CalmAppRootTabs(
     viewModel: KonkoorViewModel,
     currentUserId: String?,
     userDisplayName: String?
@@ -599,7 +622,7 @@ fun CalmAppRoot(
 }
 
 @Composable
-private fun RouteContent(
+internal fun RouteContent(
     route: Route,
     viewModel: KonkoorViewModel,
     uiState: com.example.ui.KonkoorUiState,
@@ -635,6 +658,8 @@ private fun RouteContent(
         is Route.MemoBook -> MemoBookScreen(route.subjectId, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
+        is Route.WashTools -> ToolsHubScreen(viewModel, nav, asTab = false)
+        is Route.WashMe -> com.example.ui.wash.WashMeScreen(viewModel, uiState, nav, currentUserId)
     }
 }
 

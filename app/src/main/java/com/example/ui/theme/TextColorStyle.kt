@@ -22,7 +22,7 @@ enum class TextColorStyle(val label: String) {
 
 object TextColorState {
     private const val PREFS = "ui_style_prefs"
-    private fun key(style: UiStyle) = "text_colors_${style.name}"
+    private fun key(style: UiStyle) = "text_colors_${(if (style == UiStyle.WASH) UiStyle.MINIMAL else style).name}"
 
     @Volatile private var loaded = false
 
@@ -51,7 +51,7 @@ object TextColorState {
     /** انتخاب کاربر برای سبک فعلی رابط کاربری (بی‌درنگ اعمال می‌شود). */
     fun update(context: Context, value: TextColorStyle) {
         val style = UiStyleState.style
-        if (style == UiStyle.MINIMAL) forMinimal = value else forClassic = value
+        if (style != UiStyle.CLASSIC) forMinimal = value else forClassic = value
         loaded = true
         runCatching {
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key(style), value.name).apply()

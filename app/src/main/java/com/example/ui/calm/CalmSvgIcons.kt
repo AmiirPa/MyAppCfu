@@ -1370,7 +1370,7 @@ fun SubjectSvgBadge(
     iconSize: Dp = 24.dp,
     modifier: Modifier = Modifier
 ) {
-    if (com.example.ui.theme.isMinimalUi()) SubjectSvgBadgeMinimal(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier) else SubjectSvgBadgeClassic(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.SubjectBadgeWash(subjectId, size, modifier) else if (com.example.ui.theme.isMinimalUi()) SubjectSvgBadgeMinimal(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier) else SubjectSvgBadgeClassic(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier)
 }
 
 @Composable

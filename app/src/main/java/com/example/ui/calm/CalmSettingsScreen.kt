@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -683,12 +684,16 @@ private fun MinimalSettingsMain(nav: CalmNavigator, onOpenSub: (MinimalSettingsS
             val styles = com.example.ui.theme.UiStyle.entries
             MinimalSettingsCard("ظاهر", CalmSvgIcons.ThemeSunMoon, c.primary, "settings_group_appearance") {
                 SettingLabel("سبک رابط کاربری")
+                // redesign-wash: سه سبک — «موج رنگ» (پیش‌فرض تازه)، مینیمال و کلاسیک؛ هر سه همیشه قابل انتخاب‌اند.
+                val styleOrder = listOf(com.example.ui.theme.UiStyle.WASH, com.example.ui.theme.UiStyle.MINIMAL, com.example.ui.theme.UiStyle.CLASSIC)
                 Segmented(
-                    options = listOf("مینیمال", "کلاسیک"),
-                    selected = styles.indexOf(style),
+                    options = styleOrder.map { it.label },
+                    selected = styleOrder.indexOf(style),
                     tagPrefix = "ui_style"
-                ) { i -> com.example.ui.theme.UiStyleState.update(context, styles[i]) }
-                SettingHint(
+                ) { i -> com.example.ui.theme.UiStyleState.update(context, styleOrder[i]) }
+                if (style == com.example.ui.theme.UiStyle.WASH) SettingHint(
+                    "هر درس رنگ پررنگ و تصویر خودش را دارد؛ برنامه مستقیم با درس بعدی باز می‌شود و بقیهٔ بخش‌ها در منوی کوچک‌اند."
+                ) else SettingHint(
                     if (style == com.example.ui.theme.UiStyle.MINIMAL)
                         "ساده و گرم: رنگ‌های نرم هر درس، تصویرهای کوچک، بدون شلوغی و پس‌زمینهٔ تزئینی. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
                     else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
@@ -756,6 +761,43 @@ private fun MinimalSettingsMain(nav: CalmNavigator, onOpenSub: (MinimalSettingsS
                     SettingLabel("پس‌زمینه")
                     com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                     SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                }
+            }
+        }
+
+        // ───────── redesign-wash: حالت خواندن و «حالت هانوفر» (فقط در سبک «موج رنگ») ─────────
+        item(key = "g_wash_reading") {
+            if (com.example.ui.theme.isWashUi()) {
+                MinimalSettingsCard("حالت خواندن", CalmSvgIcons.TypographyScale, c.primary, "settings_group_reading_mode") {
+                    val readingMode = com.example.ui.wash.rememberReadingMode()
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    com.example.ui.wash.ReadingModeOptions(readingMode) { m -> com.example.ui.wash.ReadingModeState.update(ctx, m) }
+                    SettingHint("از داخل هر درس هم با دکمهٔ کتاب بالای صفحه عوض می‌شود. واژه‌نامه و همهٔ کادرها در هر حالت هستند.")
+                }
+            }
+        }
+        item(key = "g_wash_keypad") {
+            if (com.example.ui.theme.isWashUi()) {
+                MinimalSettingsCard("حالت هانوفر / گوشی دکمه‌ای", CalmSvgIcons.PathCompass, c.secondary, "settings_group_keypad") {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val km = com.example.ui.wash.rememberKeypadMode()
+                    val kOptions = com.example.ui.wash.KeypadMode.entries
+                    Segmented(kOptions.map { it.label }, kOptions.indexOf(km), "keypad_mode") { i ->
+                        com.example.ui.wash.KeypadModeState.update(ctx, kOptions[i])
+                    }
+                    SettingHint(
+                        "برای صفحه‌های کوچک (مثل هانوفر ۵۳۰۰) و گوشی‌های دکمه‌ای: حروف درشت، رنگ پرکنتراست، حلقهٔ فوکوس روی همه‌چیز، " +
+                            "منوی فهرستی، برنامه‌ریز فشرده و حرکت ساده. «خودکار» وقتی عرض صفحه کمتر از ۳۶۰dp باشد یا صفحه‌کلید/D-pad داشته باشد روشن می‌شود."
+                    )
+                    SettingDivider()
+                    SettingLabel("میان‌برهای کلیدها")
+                    com.example.ui.wash.keypadShortcutHelp.forEach { (k, v) ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(k, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.onSurface, modifier = Modifier.widthIn(min = 64.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(v, style = MaterialTheme.typography.bodySmall, color = c.onSurface)
+                        }
+                    }
                 }
             }
         }

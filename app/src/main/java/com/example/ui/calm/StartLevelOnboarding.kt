@@ -51,7 +51,7 @@ fun StartLevelOnboarding(
     onChoose: (StartLevel) -> Unit,
     onLevelCheck: () -> Unit
 ) {
-    if (com.example.ui.theme.isMinimalUi()) StartLevelOnboardingMinimal(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck) else StartLevelOnboardingClassic(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.WashStartLevelOnboarding(hasFromZeroLessons, onChoose, onLevelCheck) else if (com.example.ui.theme.isMinimalUi()) StartLevelOnboardingMinimal(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck) else StartLevelOnboardingClassic(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck)
 }
 
 @Composable

@@ -299,14 +299,20 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val prefs = remember { CalmPrefs(context) }
     // دو سبک رابط کاربری (docs/ui-dual-style-plan.md): مینیمال (پیش‌فرض) یا کلاسیک (= main).
     val minimalUi = com.example.ui.theme.isMinimalUi()
+    // redesign-wash: «موج رنگ» پالت، تایپ و شکل خودش را دارد (کلاسیک و مینیمال دست‌نخورده).
+    val washUi = com.example.ui.theme.isWashUi()
+    val keypadUi = washUi && com.example.ui.wash.keypadModeActive()
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
     val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
-    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimalUi) {
-        val base = if (minimalUi) {
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimalUi, washUi, keypadUi) {
+        if (washUi) com.example.ui.wash.WashPalette.highContrast = keypadUi
+        val base = if (washUi) {
+            com.example.ui.wash.WashPalette.scheme(com.example.ui.wash.WashPalette.colors("today", dark))
+        } else if (minimalUi) {
             // مینیمال گرم: زمینهٔ کاغذی/زغالی‌سبز با رنگ تأکیدی پالت انتخابی کاربر (رنگ پویا فقط در کلاسیک).
             if (dark) com.example.ui.calm.ds.MinimalScheme.dark(calmPalette) else com.example.ui.calm.ds.MinimalScheme.light(calmPalette)
         } else if (dynamicEnabled) {
@@ -326,15 +332,16 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val fontFamily = com.example.ui.theme.VazirmatnFontFamily
     val typography = remember(
         controller.fontScale, controller.lineSpacingScale,
-        controller.fontWeightLevel, textDirection
+        controller.fontWeightLevel, textDirection, washUi, keypadUi
     ) {
-        calmTypography(
+        val t = calmTypography(
             fontFamily = fontFamily,
             fontScale = controller.fontScale,
             lineSpacingScale = controller.lineSpacingScale,
             fontWeightLevel = controller.fontWeightLevel,
             textDirection = textDirection
         )
+        if (washUi) com.example.ui.wash.washTypography(t, keypadUi) else t
     }
     val baseDensity = androidx.compose.ui.platform.LocalDensity.current
     val responsiveDensity = remember(baseDensity) {
@@ -359,11 +366,26 @@ fun CalmTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = remember(ui.cornerStyle, minimalUi) {
-                if (minimalUi) com.example.ui.calm.ds.MinimalTokens.shapes() else calmShapes(ui.cornerStyle.factor)
+            shapes = remember(ui.cornerStyle, minimalUi, washUi) {
+                if (washUi) com.example.ui.wash.WashShapes.material()
+                else if (minimalUi) com.example.ui.calm.ds.MinimalTokens.shapes() else calmShapes(ui.cornerStyle.factor)
             }
         ) {
-            ProvideTextStyle(typography.bodyMedium) { content() }
+            if (washUi) {
+                // redesign-wash: حلقهٔ فوکوس ضخیم دورنگ برای D-pad/صفحه‌کلید روی همهٔ clickableها.
+                val ind = remember(dark) {
+                    com.example.ui.wash.WashIndication(
+                        ring = if (dark) Color.White else Color(0xFF111316),
+                        ringInner = if (dark) Color(0xFF111316) else Color.White,
+                        press = (if (dark) Color.White else Color.Black).copy(alpha = 0.10f)
+                    )
+                }
+                CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides ind) {
+                    ProvideTextStyle(typography.bodyMedium) { content() }
+                }
+            } else {
+                ProvideTextStyle(typography.bodyMedium) { content() }
+            }
         }
     }
 }

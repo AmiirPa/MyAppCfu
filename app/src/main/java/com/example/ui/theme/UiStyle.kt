@@ -16,7 +16,14 @@ import androidx.compose.ui.platform.LocalContext
  */
 enum class UiStyle(val label: String, val subtitle: String) {
     MINIMAL("مینیمال", "ساده، گرم و آرام"),
-    CLASSIC("کلاسیک", "گرافیک‌های کامل، رنگ‌ها و انیمیشن‌ها")
+    CLASSIC("کلاسیک", "گرافیک‌های کامل، رنگ‌ها و انیمیشن‌ها"),
+    /**
+     * «موج رنگ» (پیش‌فرض تازه، redesign-wash): هر درس رنگ پررنگ خودش را دارد که کل صفحه را پر می‌کند،
+     * برنامه مستقیم با «درس بعدی» باز می‌شود و فقط دو جای اصلی دارد (امروز / درس‌ها)؛ بقیه در منوی کوچک.
+     * روی همان مسیرهای ساده‌شدهٔ مینیمال ساخته شده (isMinimalUi() برایش true است) و هر جا لازم بود
+     * شاخهٔ isWashUi() جدا دارد. ترتیب ورودی‌ها عمداً عوض نشده تا انتخابگر دوگزینه‌ای کلاسیک دست‌نخورده بماند.
+     */
+    WASH("موج رنگ", "هر درس رنگ و تصویر خودش؛ کارت‌ها و حالت‌های خواندن")
 }
 
 object UiStyleState {
@@ -28,11 +35,14 @@ object UiStyleState {
     /** آیا مقدار از تنظیمات خوانده شده است؟ (MainActivity.onCreate پیش از اولین قاب init را صدا می‌زند.) */
     val isLoaded: Boolean get() = loaded
 
-    var style by mutableStateOf(UiStyle.MINIMAL)
+    var style by mutableStateOf(UiStyle.WASH)
         private set
 
-    /** برای کدهای غیرکامپوزبل (Modifierها، رنگ‌های کمکی). */
-    val minimal: Boolean get() = style == UiStyle.MINIMAL
+    /** برای کدهای غیرکامپوزبل (Modifierها، رنگ‌های کمکی). «موج رنگ» هم خانوادهٔ مسیرهای ساده (غیرکلاسیک) است. */
+    val minimal: Boolean get() = style != UiStyle.CLASSIC
+
+    /** آیا سبک «موج رنگ» فعال است؟ (برای کدهای غیرکامپوزبل) */
+    val wash: Boolean get() = style == UiStyle.WASH
 
     fun init(context: Context) {
         if (loaded) return
@@ -41,7 +51,7 @@ object UiStyleState {
             val raw = runCatching {
                 context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
             }.getOrNull()
-            style = UiStyle.entries.firstOrNull { it.name == raw } ?: UiStyle.MINIMAL
+            style = UiStyle.entries.firstOrNull { it.name == raw } ?: UiStyle.WASH
             loaded = true
         }
     }
@@ -78,6 +88,10 @@ fun rememberUiStyle(): UiStyle {
     return UiStyleState.style
 }
 
-/** آیا سبک مینیمال فعال است؟ */
+/** آیا یکی از سبک‌های ساده (مینیمال یا «موج رنگ») فعال است؟ کلاسیک همیشه false می‌گیرد. */
 @Composable
-fun isMinimalUi(): Boolean = rememberUiStyle() == UiStyle.MINIMAL
+fun isMinimalUi(): Boolean = rememberUiStyle() != UiStyle.CLASSIC
+
+/** آیا سبک «موج رنگ» (redesign-wash) فعال است؟ */
+@Composable
+fun isWashUi(): Boolean = rememberUiStyle() == UiStyle.WASH
