@@ -397,6 +397,7 @@ fun WashMathVisual(kind: MathKind) {
     val ink = c.onSurface
     val acc = c.primary
     val acc2 = c.tertiary
+    val baseStyle = MaterialTheme.typography.labelLarge
     Column {
         Text(kind.title + " — مثال نمونه", style = MaterialTheme.typography.titleSmall, color = ink)
         Spacer(Modifier.height(4.dp))
@@ -418,7 +419,7 @@ fun WashMathVisual(kind: MathKind) {
         Canvas(Modifier.fillMaxWidth().height(190.dp)) {
             val t = p.value
             val w = size.width; val h = size.height
-            val label = TextStyle(fontSize = 13.sp, color = ink, fontWeight = FontWeight.Bold)
+            val label = baseStyle.copy(fontSize = 13.sp, color = ink, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr)
             fun txt(s: String, x: Float, y: Float, col: Color = ink) {
                 drawText(tm, s, Offset(x, y), label.copy(color = col))
             }

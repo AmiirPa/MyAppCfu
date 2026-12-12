@@ -254,6 +254,21 @@ fun WashReaderFrame(
             if (!small) Box(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) { track() }
         }
 
+        // قلم و اندازهٔ «متن درس» (و «متن انگلیسی» برای درس‌های انگلیسی) از تنظیمات «فونت»
+        val fontArea = if (subjectId == "english") WashFontArea.ENGLISH else WashFontArea.LESSON
+        val fonts = rememberWashFonts()
+        val lessonFamily = fonts.fonts[fontArea]?.family()
+        val lessonScale = fonts.scales[fontArea] ?: 1f
+        val baseTypo = MaterialTheme.typography
+        val lessonTypo = remember(baseTypo, lessonFamily, lessonScale) {
+            baseTypo.copy(
+                bodyLarge = baseTypo.bodyLarge.copy(fontFamily = lessonFamily ?: baseTypo.bodyLarge.fontFamily, fontSize = baseTypo.bodyLarge.fontSize * lessonScale, lineHeight = baseTypo.bodyLarge.lineHeight * lessonScale),
+                bodyMedium = baseTypo.bodyMedium.copy(fontFamily = lessonFamily ?: baseTypo.bodyMedium.fontFamily, fontSize = baseTypo.bodyMedium.fontSize * lessonScale, lineHeight = baseTypo.bodyMedium.lineHeight * lessonScale)
+            )
+        }
+        val keepIndication = androidx.compose.foundation.LocalIndication.current
+        MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = lessonTypo, shapes = MaterialTheme.shapes) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides keepIndication) {
         Box(
             Modifier
                 .weight(1f)
@@ -370,6 +385,8 @@ fun WashReaderFrame(
             }
         }
 
+        }
+        }
         // ── پایین: قبلی / شمارنده / متوجه شدم ──
         if (!finished && (mode == ReadingMode.HORIZONTAL_RTL || mode == ReadingMode.VERTICAL_PAGER || mode == ReadingMode.STEP_CARDS)) {
             Column(
@@ -380,7 +397,7 @@ fun WashReaderFrame(
             ) {
                 Text(
                     "${faDigits(index + 1)} از ${faDigits(count)}",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.withNumberFont(),
                     color = c.onSurface,
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "بخش ${faDigits(index + 1)} از ${faDigits(count)}" },
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

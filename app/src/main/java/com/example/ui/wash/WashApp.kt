@@ -135,10 +135,13 @@ fun WashScope(key: String, background: Boolean = true, content: @Composable () -
         val indication = remember(wc) {
             WashIndication(ring = if (wc.dark) Color.White else Color(0xFF111316), ringInner = if (wc.dark) Color(0xFF111316) else Color.White, press = wc.ink.copy(alpha = 0.10f))
         }
+        val fonts = rememberWashFonts()
+        val numberFont = fonts.fonts[WashFontArea.NUMBERS]
         CompositionLocalProvider(
             LocalWashColors provides wc,
             LocalIndication provides indication,
-            LocalContentColor provides wc.ink
+            LocalContentColor provides wc.ink,
+            LocalWashNumberFont provides numberFont?.family()
         ) {
             ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
                 if (background) {

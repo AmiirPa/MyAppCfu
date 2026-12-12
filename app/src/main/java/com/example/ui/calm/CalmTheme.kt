@@ -302,6 +302,9 @@ fun CalmTheme(content: @Composable () -> Unit) {
     // redesign-wash: «موج رنگ» پالت، تایپ و شکل خودش را دارد (کلاسیک و مینیمال دست‌نخورده).
     val washUi = com.example.ui.theme.isWashUi()
     val keypadUi = washUi && com.example.ui.wash.keypadModeActive()
+    val washFonts = if (washUi) com.example.ui.wash.rememberWashFonts() else null
+    val washUiFont = washFonts?.fonts?.get(com.example.ui.wash.WashFontArea.UI)
+    val washUiScale = washFonts?.scales?.get(com.example.ui.wash.WashFontArea.UI) ?: 1f
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
     val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
@@ -332,7 +335,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val fontFamily = com.example.ui.theme.VazirmatnFontFamily
     val typography = remember(
         controller.fontScale, controller.lineSpacingScale,
-        controller.fontWeightLevel, textDirection, washUi, keypadUi
+        controller.fontWeightLevel, textDirection, washUi, keypadUi, washUiFont, washUiScale
     ) {
         val t = calmTypography(
             fontFamily = fontFamily,
@@ -341,7 +344,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
             fontWeightLevel = controller.fontWeightLevel,
             textDirection = textDirection
         )
-        if (washUi) com.example.ui.wash.washTypography(t, keypadUi) else t
+        if (washUi) com.example.ui.wash.washTypography(t, keypadUi, washUiFont?.family(), washUiScale) else t
     }
     val baseDensity = androidx.compose.ui.platform.LocalDensity.current
     val responsiveDensity = remember(baseDensity) {
