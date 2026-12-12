@@ -240,7 +240,7 @@ private fun SighaPicCell(p: SighaPic, data: SighaPictureData, modifier: Modifier
     ) {
         Text("صیغهٔ ${(p.index + 1).fa()}", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium), color = CellSoftInk)
         GenderPictogram(p.count, p.gender, unit = 26.dp)
-        Text("$who · $howMany", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = line, textAlign = TextAlign.Center)
+        Text("$who، $howMany", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = line, textAlign = TextAlign.Center)
         FigText(p.pronoun, arabic = true, style = TextStyle(fontSize = 22.sp, lineHeight = 36.sp), color = CellSoftInk, textAlign = TextAlign.Center)
         FigText(verb, style = TextStyle(fontSize = 28.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
         if (p.meaning.isNotBlank()) {
