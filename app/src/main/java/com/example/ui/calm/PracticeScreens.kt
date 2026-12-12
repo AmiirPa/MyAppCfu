@@ -704,8 +704,8 @@ private fun FlashcardFace(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            StatusPill(text = "کارت ${faDigits(number)} از ${faDigits(total)}", color = accent)
-            StatusPill(
+            ReadingPill(text = "کارت ${faDigits(number)} از ${faDigits(total)}", color = accent)
+            ReadingPill(
                 text = if (recorded) "پاسخ ثبت شد" else if (flipped) "پاسخ" else "سؤال",
                 color = if (flipped || recorded) CalmSuccess else MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -880,7 +880,7 @@ private fun QuizQuestionBody(
     onChoose: (Int) -> Unit
 ) {
     Column {
-        StatusPill(text = "سؤال ${faDigits(number)} از ${faDigits(total)}", color = accent)
+        ReadingPill(text = "سؤال ${faDigits(number)} از ${faDigits(total)}", color = accent)
         Spacer(Modifier.height(14.dp))
         LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") {
             val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
