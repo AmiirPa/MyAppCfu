@@ -33,8 +33,9 @@ class WashDiagramCoverageTest {
         runCatching {
             val dir = File("build/reports").apply { mkdirs() }
             File(dir, "wash-diagram-coverage.txt").writeText(report)
-            val tdir = File("build/reports/tests").apply { mkdirs() }
-            File(tdir, "wash-diagram-coverage.txt").writeText(report)
+            // math-shots/ is uploaded as a CI artifact, so the numbers can be read from the run.
+            val sdir = File("build/math-shots").apply { mkdirs() }
+            File(sdir, "wash-diagram-coverage.txt").writeText(report)
         }
         assertTrue("lessons without any diagram card: ${missing.take(5).map { it.id }}", missing.isEmpty())
     }
