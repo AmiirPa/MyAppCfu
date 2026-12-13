@@ -16,7 +16,8 @@ class SimpleLayer1406Test {
         assertEquals(ids.size, ids.toSet().size)
         assertTrue(ids.isNotEmpty())
         for (id in ids) {
-            val raw = byId[id]
+            // پایهٔ ۷ تا ۹: درس‌های «کتابخانهٔ اختیاری» (OptionalLibrary1406) در فهرست اصلی نیستند
+            val raw = byId[id] ?: com.example.data.catalog.OptionalLibrary1406.byId[id]
             assertNotNull("no lesson $id", raw)
             val l = FlashcardAndQuizBank.getEnrichedLesson(raw!!)
             val s = SimpleLayer1406.forLesson(id)!!
@@ -28,6 +29,16 @@ class SimpleLayer1406Test {
             val all = s.intro + s.ideas.flatMap { listOf(it.text, it.example) } + s.worked + s.remember + s.mistake +
                 s.diagram.flatMap { listOf(it.label, it.text) } + s.recall.flatMap { listOf(it.question, it.stem, it.answer) + it.options }
             all.forEach { assertTrue("$id emoji: $it", !emoji(it)) }
+        }
+    }
+
+    @Test
+    fun middleLayersOnlyOnGrade7to9OptionalLessons() {
+        val opt = com.example.data.catalog.OptionalLibrary1406.byId
+        for (id in SimpleLayerMiddle1406.ids) {
+            val l = opt[id]
+            assertNotNull("mid layer $id has no optional lesson", l)
+            assertTrue("$id grade ${l!!.grade.number}", l.grade.number in 7..9)
         }
     }
 

@@ -45,7 +45,9 @@ class SimpleLayerShotsTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun lesson(id: String) = FlashcardAndQuizBank.getEnrichedLesson(FlashcardAndQuizBank.allLessons.first { it.id == id })
+    private fun lesson(id: String) = FlashcardAndQuizBank.getEnrichedLesson(
+        FlashcardAndQuizBank.allLessons.firstOrNull { it.id == id } ?: com.example.data.catalog.OptionalLibrary1406.byId.getValue(id)
+    )
 
     private fun shoot(name: String, readyTag: String, expandTag: String? = null, content: @Composable () -> Unit) {
         rule.setContent {
@@ -138,4 +140,23 @@ class SimpleLayerShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun book_psychology_card_light_411() = card("simple_book_psychology_card_light_411", "psych11-book-04")
+
+    // پایهٔ ۷ تا ۹ («کتابخانهٔ اختیاری»): یک تصویر برای هر موضوع (لایهٔ «خیلی ساده»، ۴۱۱dp روشن).
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_math_card_light_411() = card("simple_mid_math_card_light_411", "mid7-math-01-problem-strategies")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_arabic_card_light_411() = card("simple_mid_arabic_card_light_411", "opt-mid7-arabic-17-arbaeen-story-third-plural")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_farsi_card_light_411() = card("simple_mid_farsi_card_light_411", "mid7-farsi-08-zendegi-lahzeha")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_social_card_light_411() = card("simple_mid_social_card_light_411", "mid7-social_studies-11-climate-diversity")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_payam_card_light_411() = card("simple_mid_payam_card_light_411", "mid7-payam-04-obour-asan")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_english_card_light_411() = card("simple_mid_english_card_light_411", "mid7-english-03-my-age")
 }
