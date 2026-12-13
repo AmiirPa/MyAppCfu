@@ -1,6 +1,6 @@
 """Generate SimpleLayerData1406_*.kt from tools/simple_layer/<group>.py.
 
-Usage: python3 gen.py <dump lessons.jsonl>
+Usage: python3 gen.py <dump lessons.jsonl> [<middle-lessons.jsonl>]   (env MID_INCLUDE=mid_math,... limits grade 7-9 groups)
 Each group module defines LESSONS = [dict(id=..., intro=[...], ideas=[(stepN|0, text, example)], worked=(title,[lines]),
 remember=[...], mistake=str, diagram=(title, [(label,text)], flow:bool), recall=[(q, stem, answer, [options])], chk=[(expr, expected)])].
 """
@@ -10,6 +10,11 @@ from fractions import Fraction as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '../../app/src/main/java/com/example/data/curriculum')
 GROUPS = {'math': 'Math', 'arabic': 'Arabic', 'farsi': 'Farsi', 'english': 'English', 'social': 'Social', 'dini': 'Dini', 'farhangian': 'Farhangian'}
+# پایهٔ هفتم تا نهم (متوسطهٔ اول؛ درس‌های «کتابخانهٔ اختیاری»): هر موضوع یک فایل mid_<subject>_layer.py
+MID_GROUPS = {'mid_math': 'MidMath', 'mid_arabic': 'MidArabic', 'mid_farsi': 'MidFarsi', 'mid_english': 'MidEnglish',
+              'mid_social': 'MidSocial', 'mid_payam': 'MidPayam', 'mid_quran': 'MidQuran', 'mid_science': 'MidScience',
+              'mid_tafakkor': 'MidTafakkor'}
+GROUPS.update(MID_GROUPS)
 
 def is_emoji(ch):
     o = ord(ch)
@@ -42,6 +47,7 @@ def arith_lint(text, where, errs):
     """Check «a op b … = c = …» chains written with Persian digits (all sides must be equal)."""
     t = text.translate(FA).replace('−', '-').replace('٫', '.').replace('٬', '')
     for m in CHAIN.finditer(t):
+        if t[:m.start()].rstrip().endswith((')', 'توان', '+', '-', '×', '÷')): continue  # «(۶ + ۸) ÷ ۲ = …» / «۲ به توان ۵ = …»: left side starts earlier
         parts = m.group(0).split('=')
         if not any(re.search(r'[+\-×÷]', p.strip()[1:]) for p in parts): continue
         try:
@@ -50,14 +56,22 @@ def arith_lint(text, where, errs):
             continue
         if len(set(vals)) != 1: errs.append(f'{where}: arithmetic «{m.group(0)}» -> {vals}')
 
-def main(dump):
+def main(dump, mid_dump=None):
     L = {}
     for line in open(dump):
         x = json.loads(line); L[x['id']] = x
+    if mid_dump:  # middle-lessons.jsonl از MiddleLessonsDumpTest
+        for line in open(mid_dump):
+            x = json.loads(line)
+            if x['id'] in L: print('ERROR mid id clashes with core lesson', x['id']); return 1
+            x['mid'] = True; L[x['id']] = x
     errs = []; counts = {}; global BOOKC; BOOKC = {}
     for g, kt in GROUPS.items():
         path = os.path.join(HERE, g + '_layer.py')
-        if not os.path.exists(path):
+        inc = os.environ.get('MID_INCLUDE')  # «mid_math,mid_arabic»: فقط این گروه‌های میانی داده می‌گیرند، بقیه شیء خالی
+        if g in MID_GROUPS and inc is not None and g not in inc.split(','):
+            lessons = []
+        elif not os.path.exists(path):
             lessons = []
         else:
             sys.path.insert(0, HERE)
@@ -69,7 +83,9 @@ def main(dump):
             seen.add(i)
             if i not in L: errs.append(f'unknown lesson {i}'); continue
             les = L[i]
-            if 'پایه از صفر' not in les['title'] and not d.get('book'): errs.append(f'{i}: not a «پایه از صفر» lesson')
+            if d.get('mid'):
+                if not les.get('mid') or les['grade'] not in ('G7', 'G8', 'G9'): errs.append(f'{i}: mid lesson outside grades 7-9')
+            elif 'پایه از صفر' not in les['title'] and not d.get('book'): errs.append(f'{i}: not a «پایه از صفر» lesson')
             if d.get('book') and les['grade'] not in ('G10', 'G11', 'G12'): errs.append(f'{i}: book lesson outside grades 10-12')
             nmap = {s['n']: idx for idx, s in enumerate(les['steps'])}
             ideas = []
@@ -97,6 +113,7 @@ def main(dump):
                 v = eval(expr, {'F': F})
                 exp = eval(exp, {'F': F}) if isinstance(exp, str) else exp
                 if F(v) != F(exp): errs.append(f'{i}: chk {expr} = {v} != {exp}')
+            if d.get('mid'): BOOKC['mid:' + g] = BOOKC.get('mid:' + g, 0) + 1
             if d.get('book'): BOOKC[les['subject']] = BOOKC.get(les['subject'], 0) + 1
             fn = f'l{k}'
             ids.append(i)
@@ -128,4 +145,4 @@ def main(dump):
     return 1 if errs else 0
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))

@@ -45,7 +45,7 @@ object SimpleLayer1406 {
         SimpleLayerData1406_Social::get,
         SimpleLayerData1406_Dini::get,
         SimpleLayerData1406_Farhangian::get
-    )
+    ) + SimpleLayerMiddle1406.sources
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<SimpleLessonLayer>>()
 
@@ -59,5 +59,5 @@ object SimpleLayer1406 {
     val allIds: List<String> get() =
         SimpleLayerData1406_Math.ids + SimpleLayerData1406_Arabic.ids + SimpleLayerData1406_Farsi.ids +
             SimpleLayerData1406_English.ids + SimpleLayerData1406_Social.ids + SimpleLayerData1406_Dini.ids +
-            SimpleLayerData1406_Farhangian.ids
+            SimpleLayerData1406_Farhangian.ids + SimpleLayerMiddle1406.ids
 }
