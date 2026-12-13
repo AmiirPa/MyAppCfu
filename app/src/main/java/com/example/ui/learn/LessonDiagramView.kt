@@ -520,11 +520,13 @@ fun LessonMathVisual(kind: MathKind) {
                     arrowHead(Offset(w - margin * 0.2f, axisY), 1f, ink, 9.dp.toPx())
                     arrowHead(Offset(margin * 0.2f, axisY), -1f, ink, 9.dp.toPx())
                     val tickStyle = label.copy(fontSize = 15.sp)
+                    // قرمز منفی‌ها در حالت تیره روشن‌تر تا روی زمینهٔ تیره خوانا بماند (فقط رنگ)
+                    val negInk = if ((ink.red + ink.green + ink.blue) / 3f > 0.5f) Color(0xFFFF8A80) else Color(0xFFB3261E)
                     for (k in -5..5) {
                         val x = xOf(k)
                         drawLine(ink, Offset(x, axisY - 6.dp.toPx()), Offset(x, axisY + 6.dp.toPx()), 1.5.dp.toPx())
                         val t = MathDisplay.forDisplay(k.toString())
-                        val lay = tm.measure(t, tickStyle.copy(color = if (k < 0) Color(0xFFB3261E) else ink))
+                        val lay = tm.measure(t, tickStyle.copy(color = if (k < 0) negInk else ink))
                         drawText(lay, topLeft = Offset(x - lay.size.width / 2f, axisY + 9.dp.toPx()))
                     }
                     // نیم‌خط x > −2 بالاتر از محور، دایرهٔ توخالی در −2 و فلش در +5
@@ -532,7 +534,7 @@ fun LessonMathVisual(kind: MathKind) {
                     val start = xOf(-2)
                     val end = xOf(5) + unit * 0.45f
                     val r = 6.dp.toPx()
-                    drawLine(acc, Offset(start, axisY - 6.dp.toPx()), Offset(start, rayY), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                    drawLine(acc, Offset(start, axisY - 6.dp.toPx()), Offset(start, rayY + r + 1.dp.toPx()), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
                     drawLine(acc, Offset(start + r, rayY), Offset(end - 8.dp.toPx(), rayY), 4.dp.toPx())
                     arrowHead(Offset(end, rayY), 1f, acc, 12.dp.toPx())
                     drawCircle(acc, r, Offset(start, rayY), style = Stroke(2.dp.toPx()))
