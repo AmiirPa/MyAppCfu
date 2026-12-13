@@ -351,7 +351,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             return@Column
         }
         // «سبک خواندن»: کشویی / صفحه‌به‌صفحه / فهرست جمع‌وجور. عمودی = همان نمای قبلی پایین.
-        val cardStyle = rememberReadingStyle()
+        val cardStyle = rememberReadingStyle().forCards()
         if (cardStyle != ReadingStyle.VERTICAL && deck.size > 1) {
             StyledFlashcards(
                 style = cardStyle,
@@ -586,7 +586,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
         }
         // «سبک خواندن»: یک سؤال در هر کارت/صفحه یا فهرست جمع‌وجور. ثبت پاسخ و زمان دقیقاً همان کد پایین.
-        val quizStyle = rememberReadingStyle()
+        val quizStyle = rememberReadingStyle().forCards()
         if (quizStyle != ReadingStyle.VERTICAL && questions.size > 1) {
             StyledQuiz(
                 style = quizStyle,

@@ -76,6 +76,50 @@ class ReadingStyleShotsTest {
         ReadingStyleState.update(ApplicationProvider.getApplicationContext(), ReadingStyle.VERTICAL)
     }
 
+    /** مثل [shoot] ولی پیش از عکس، با کلید «بعدی» هانوفر به گام اول درس می‌رود (سبک‌های افزوده روی گام‌ها دیده می‌شوند). */
+    private fun shootStep(name: String, style: ReadingStyle, styleTag: String, steps: Int = 1, after: (() -> Unit)? = null) {
+        ReadingStyleState.update(ApplicationProvider.getApplicationContext(), style)
+        val vm = KonkoorViewModel(null, null)
+        val state = uiState()
+        val nav = CalmNavigator()
+        rule.setContent {
+            MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize()) { LessonReaderScreen(lessonId, vm, state, nav) } } } }
+        }
+        rule.waitUntil(60_000) { rule.onAllNodesWithTag("lesson_outline_btn").fetchSemanticsNodes().isNotEmpty() }
+        repeat(steps) {
+            rule.runOnUiThread { com.example.ui.keypad.KeypadKeys.reader?.invoke(com.example.ui.keypad.ReaderKey.NEXT) }
+            rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        }
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag(styleTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        after?.invoke()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.waitForIdle()
+        val bmp = rule.runOnUiThread {
+            val root = rule.activity.window.decorView
+            Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        }
+        System.getProperty("user.dir")?.let { File(it, "build/math-shots") }?.let { dir ->
+            dir.mkdirs()
+            File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        ReadingStyleState.update(ApplicationProvider.getApplicationContext(), ReadingStyle.VERTICAL)
+    }
+
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun lesson_focus_light_411() = shootStep("reading_lesson_focus_light_411", ReadingStyle.FOCUS, "reading_focus_card")
+
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun lesson_qa_light_411() = shootStep("reading_lesson_qa_light_411", ReadingStyle.QA, "reading_qa_card")
+
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun lesson_keypoints_light_411() = shootStep("reading_lesson_keypoints_light_411", ReadingStyle.KEYPOINTS, "reading_keypoints")
+
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun lesson_vpager_light_411() = shootStep("reading_lesson_vpager_light_411", ReadingStyle.VPAGER, "reading_vertical_pager")
+
+    @Test @Config(qualifiers = "w840dp-h1200dp-xhdpi")
+    fun lesson_book_light_840() = shootStep("reading_lesson_book_light_840", ReadingStyle.BOOK, "reading_book_spread")
+
     @Test
     fun default_is_vertical() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -85,7 +129,9 @@ class ReadingStyleShotsTest {
         ReadingStyleState.update(ctx, ReadingStyle.SWIPE)
         assertEquals("SWIPE", ctx.getSharedPreferences("reading_style_prefs_v1", 0).getString("reading_style", null))
         ReadingStyleState.update(ctx, ReadingStyle.VERTICAL)
-        assertTrue(ReadingStyle.entries.size == 4)
+        // چهار سبک قبلی + پنج سبک افزوده (۱۴۰۵/۰۹/۲۳)؛ ترتیب و نام سبک‌های قبلی دست‌نخورده
+        assertTrue(ReadingStyle.entries.size == 9)
+        assertEquals(listOf("VERTICAL", "SWIPE", "PAGED", "COMPACT"), ReadingStyle.entries.take(4).map { it.name })
     }
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
