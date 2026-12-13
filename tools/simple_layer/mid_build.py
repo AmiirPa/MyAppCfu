@@ -242,6 +242,11 @@ def build_lesson(x, ctx):
         for e in x['examples']:
             mistake = ctx.ok(short(trap_of(e['t']), 220))
             if mistake: break
+    if not mistake:  # «چرا دانش‌آموزان گیر می‌کنند» of the same lesson
+        for sen in sentences(x['why']):
+            if re.match(r'(خیلی‌ها|بعضی‌ها|بیشتر بچه‌ها|اشتباه)', sen) or 'اشتباه' in sen:
+                mistake = ctx.ok(short(sen, 220))
+                if mistake: break
     # diagram: the lesson's own step titles
     boxes = []
     for st in steps:

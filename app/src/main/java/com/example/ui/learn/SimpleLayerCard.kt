@@ -35,7 +35,8 @@ import com.example.ui.calm.reading.ProvideFigureFont
  * متن کامل خود درس دست‌نخورده زیر عنوان «متن کامل درس» می‌ماند.
  */
 
-private val bodyBig @Composable get() = MaterialTheme.typography.bodyLarge // ۱۶sp
+// ۱۶sp؛ همیشه راست‌به‌چپ تا سطری که با فرمول یا کلمهٔ انگلیسی شروع می‌شود هم از راست چیده شود (فرمول خودش جزیرهٔ LTR است)
+private val bodyBig @Composable get() = MaterialTheme.typography.bodyLarge.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl)
 private val headBig @Composable get() = MaterialTheme.typography.titleMedium
 
 /** کارت «خیلی ساده» بالای درس + عنوان «متن کامل درس» برای متن اصلی زیر آن. */
