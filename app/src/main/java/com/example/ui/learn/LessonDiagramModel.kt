@@ -40,6 +40,8 @@ enum class MathKind(val title: String) {
 }
 data class DMath(val kind: MathKind) : DBlock
 data class DNote(val text: String) : DBlock
+/** شکل جعبه‌ای برچسب‌دار «خیلی ساده» (لایهٔ افزودهٔ درس‌های «پایه از صفر»). flow = جعبه‌ها با فلش پشت سر هم. */
+data class DBoxes(val title: String, val boxes: List<Pair<String, String>>, val flow: Boolean) : DBlock
 /** کارت یادآوری: آدمک (یا متن) ← کاربر جواب را به یاد می‌آورد / انتخاب می‌کند؛ اشتباه = دوباره می‌آید. */
 data class RecallCard(
     val count: Int, val gender: Int, // ۰ مرد، ۱ زن، ۲ زن یا مرد، -۱ بدون آدمک
@@ -65,7 +67,17 @@ object LessonDiagramPlanner {
 
     /** کارت «حفظ کن» صفحهٔ پایان درس (یا null اگر درس واژه/رمزی ندارد). */
     fun recall(lesson: ZeroLesson): BeginnerStep? =
-        recallCache.getOrPut(lesson.id) { java.util.Optional.ofNullable(memorizeStep(lesson, lesson.normalizedSubjectId())) }.orElse(null)
+        recallCache.getOrPut(lesson.id) { java.util.Optional.ofNullable(withSimpleRecall(lesson, memorizeStep(lesson, lesson.normalizedSubjectId()))) }.orElse(null)
+
+    /** کارت‌های یادآوری «خیلی ساده» (افزوده) پس از کارت‌های قبلی همان درس. */
+    private fun withSimpleRecall(lesson: ZeroLesson, base: BeginnerStep?): BeginnerStep? {
+        val sl = com.example.data.curriculum.SimpleLayer1406.forLesson(lesson.id) ?: return base
+        if (sl.recall.isEmpty()) return base
+        val cards = sl.recall.map { r -> RecallCard(-1, -1, r.question, r.stem, r.answer, r.options, clip(r.answer, 18), ltr = r.stem.isNotBlank() && r.stem.all { !isArabicChar(it) } && hasLatin(r.stem)) }
+        val block = DRecall("یادآوری خیلی ساده", cards, null)
+        return base?.copy(blocks = base.blocks + block)
+            ?: BeginnerStep("حفظ کن", "اول خودت در ذهنت بگو، بعد «جواب را نشان بده».", listOf(block))
+    }
 
     private fun isArabicChar(c: Char) = c in '\u0600'..'\u06FF'
     private fun hasHaraka(s: String) = s.any { com.example.ui.calm.reading.ArabicScript.isCombiningMark(it) }
@@ -98,6 +110,10 @@ object LessonDiagramPlanner {
         if (!hand) {
             val auto = autoCard(lesson, subject)
             steps.add(auto)
+        }
+        // «خیلی ساده» (افزوده): شکل جعبه‌ای برچسب‌دار درس‌های «پایه از صفر»، قدم اول کارت.
+        com.example.data.curriculum.SimpleLayer1406.forLesson(lesson.id)?.let { sl ->
+            steps.add(0, BeginnerStep("خیلی ساده با شکل", "هر جعبه یک تکهٔ درس است.", listOf(DBoxes(sl.diagramTitle, sl.diagram.map { it.label to it.text }, sl.diagramFlow))))
         }
         return LessonDiagramPlan(steps, hand, flags)
     }
