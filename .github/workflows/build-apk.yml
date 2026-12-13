@@ -148,6 +148,15 @@ jobs:
           fi
           cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-b${BUILD_NUMBER}.apk"
 
+      - name: Upload lesson gaps dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-gaps-dump
+          path: app/build/reports/lesson-gaps/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload memorization coverage report
         if: always()
         uses: actions/upload-artifact@v4
