@@ -126,7 +126,8 @@ def pick_example(bullets, avoid, ctx):
                 rest = sentences(b)[sentences(b).index(sen) + 1:] if sen in sentences(b) else []
                 if rest and len(seg + ' ' + rest[0]) <= 260 and balanced(rest[0]): seg = seg + ' ' + rest[0]
             seg = ctx.ok(seg)
-            if seg.startswith(('و ', 'یعنی')): continue
+            seg = re.sub(r'^مثال(\s*روزمره)?\s*:\s*', '', seg)  # کارت خودش «مثال:» می‌نویسد
+            if len(seg) < 20 or seg.startswith(('و ', 'یعنی')): continue
             if seg and any(seg in a or a in seg for a in avoid): continue
             if seg and seg not in avoid and len(seg) >= 25: return seg
     return ''
