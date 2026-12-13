@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 // تولیدشده از tools/simple_layer/social.py با gen.py — دستی ویرایش نکن.
 object SimpleLayerData1406_Social {
-    val ids: List<String> = listOf("logic-z01-vazheh-mana-mafhoom", "logic-z02-tarif-chist", "logic-z03-jomleh-gozareh", "logic-z04-dalil-estedlal", "logic-z05-vazhehaye-falsafe", "psych-z01-vazhehaye-paye", "econ-z01-pool-bazar-sood", "soc0-01", "soc0-02", "soc0-03", "soc0-04", "soc0-05", "hist0-01", "hist0-02", "hist0-03", "hist0-04", "hist0-05", "geo0-01", "geo0-02", "geo0-03", "geo0-04", "geo0-05", "logic10-01-manatigh-meaning", "logic10-02-lafz-delalat", "logic10-03-mafhoom-mesdagh", "logic10-04-tarif", "logic10-05-estedlal-esteghrayi", "logic10-06-ghaziyeh-hamli", "logic10-07-taghabol-aks", "logic10-08-ghiyas-eghterani", "logic10-09-ghiyas-estesnayi", "logic10-10-sanjeshgari", "phil1-01-ashnayi-ba-falsafeh", "phil1-02-rishe-va-shakheha", "phil1-03-falsafe-va-zendegi", "phil1-04-aghaz-tarikhi", "phil1-05-zendegi-bar-asas-andishe", "phil1-06-emkan-shenakht", "phil1-07-abzar-shenakht", "phil1-08-tarikhche-marefat", "phil1-09-chisti-ensan-1", "phil1-10-chisti-ensan-2", "phil1-11-ensan-mowjud-akhlaqgara", "phil2-01-hasti-va-chisti", "phil2-02-jahan-momkenat", "phil2-03-jahan-elli-malooli", "phil2-04-kodam-tasvir", "phil2-05-khoda-dar-falsafe-1", "phil2-06-khoda-dar-falsafe-2", "phil2-07-aghl-1", "phil2-08-aghl-2", "phil2-09-aghaz-falsafeh", "phil2-10-dowreh-miyani", "phil2-11-dowran-motakhkher", "phil2-12-hekmat-moaser", "soc1-01", "soc1-02", "soc1-03", "soc1-04", "soc1-05", "soc1-06", "soc1-07", "soc1-08", "soc1-09", "soc1-10", "soc1-11", "soc1-12", "soc1-13", "soc1-14", "soc1-15", "soc1-16", "soc2-01", "soc2-02", "soc2-03", "soc2-04", "soc2-05", "soc2-06", "soc2-07", "soc2-08", "soc2-09", "soc2-10", "soc2-11", "soc2-12", "soc2-13", "soc2-14", "soc2-15", "soc3-01", "soc3-02", "soc3-03", "soc3-04", "soc3-05", "soc3-06", "soc3-07", "soc3-08", "soc3-09", "soc3-10", "eco-new-01-kasbokar-karafarini", "eco-new-02-entekhab-noe-kasbokar", "eco-new-03-osul-entekhab-dorost", "eco-new-04-marz-emkanat-tolid", "eco-new-05-bazar", "eco-new-06-naghsh-dolat", "eco-new-07-tejarat-beynolmelal", "eco-new-08-rokud-bikari-faqr", "eco-new-09-tavarom", "eco-new-10-moqavemsazi", "eco-new-11-roshd-pishraft", "eco-new-12-budjebandi", "eco-new-13-tasmimgiri-makharej", "eco-new-14-pasandaz-sarmayegozari", "hist1-01", "hist1-02", "hist1-03", "hist1-04", "hist1-05", "hist1-06", "hist1-07", "hist1-08", "hist1-09", "hist1-10", "hist1-11", "hist1-12", "hist1-13", "hist1-14", "hist1-15", "hist1-16", "hist2-01", "hist2-02", "hist2-03", "hist2-04", "hist2-05", "hist2-06", "hist2-07", "hist2-08", "hist2-09", "hist2-10", "hist2-11", "hist2-12", "hist2-13", "hist2-14", "hist2-15", "hist2-16", "hist3-01", "hist3-02", "hist3-03", "hist3-04", "hist3-05", "hist3-06", "hist3-07", "hist3-08", "hist3-09", "hist3-10", "hist3-11", "hist3-12", "geo1-01-joghrafia-elmi-baraye-zendegi-behtar", "geo1-02-ravesh-motalee-va-pazhuhesh", "geo1-03-mogheiyat-joghrafiayi-iran", "geo1-04-nahamvarihaye-iran", "geo1-05-ab-va-havaye-iran", "geo1-06-manabe-ab-iran", "geo1-07-vizhegihaye-jamiyat-iran", "geo1-08-taqsimat-keshvari-iran", "geo1-09-sokonatgahhaye-iran", "geo1-10-tavanhaye-eqtesadi-iran", "geo2-01-mana-va-mafhum-nahiye", "geo2-02-ensan-va-nahiye", "geo2-03-navahi-ab-va-havayi", "geo2-04-nahamvariha-va-ashkal-zamin", "geo2-05-navahi-zisti", "geo2-06-navahi-farhangi", "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati", "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani", "geo2-09-mana-va-mafhum-nahiye-siyasi", "geo2-10-keshvar-yek-nahiye-siyasi", "geo2-11-geopolitik", "geo2-case2-islamic-world", "geo3-01", "geo3-02", "geo3-03", "geo3-04", "geo3-05", "geo3-06")
+    val ids: List<String> = listOf("logic-z01-vazheh-mana-mafhoom", "logic-z02-tarif-chist", "logic-z03-jomleh-gozareh", "logic-z04-dalil-estedlal", "logic-z05-vazhehaye-falsafe", "psych-z01-vazhehaye-paye", "econ-z01-pool-bazar-sood", "soc0-01", "soc0-02", "soc0-03", "soc0-04", "soc0-05", "hist0-01", "hist0-02", "hist0-03", "hist0-04", "hist0-05", "geo0-01", "geo0-02", "geo0-03", "geo0-04", "geo0-05", "logic10-01-manatigh-meaning", "logic10-02-lafz-delalat", "logic10-03-mafhoom-mesdagh", "logic10-04-tarif", "logic10-05-estedlal-esteghrayi", "logic10-06-ghaziyeh-hamli", "logic10-07-taghabol-aks", "logic10-08-ghiyas-eghterani", "logic10-09-ghiyas-estesnayi", "logic10-10-sanjeshgari", "phil1-01-ashnayi-ba-falsafeh", "phil1-02-rishe-va-shakheha", "phil1-03-falsafe-va-zendegi", "phil1-04-aghaz-tarikhi", "phil1-05-zendegi-bar-asas-andishe", "phil1-06-emkan-shenakht", "phil1-07-abzar-shenakht", "phil1-08-tarikhche-marefat", "phil1-09-chisti-ensan-1", "phil1-10-chisti-ensan-2", "phil1-11-ensan-mowjud-akhlaqgara", "phil2-01-hasti-va-chisti", "phil2-02-jahan-momkenat", "phil2-03-jahan-elli-malooli", "phil2-04-kodam-tasvir", "phil2-05-khoda-dar-falsafe-1", "phil2-06-khoda-dar-falsafe-2", "phil2-07-aghl-1", "phil2-08-aghl-2", "phil2-09-aghaz-falsafeh", "phil2-10-dowreh-miyani", "phil2-11-dowran-motakhkher", "phil2-12-hekmat-moaser", "soc1-01", "soc1-02", "soc1-03", "soc1-04", "soc1-05", "soc1-06", "soc1-07", "soc1-08", "soc1-09", "soc1-10", "soc1-11", "soc1-12", "soc1-13", "soc1-14", "soc1-15", "soc1-16", "soc2-01", "soc2-02", "soc2-03", "soc2-04", "soc2-05", "soc2-06", "soc2-07", "soc2-08", "soc2-09", "soc2-10", "soc2-11", "soc2-12", "soc2-13", "soc2-14", "soc2-15", "soc3-01", "soc3-02", "soc3-03", "soc3-04", "soc3-05", "soc3-06", "soc3-07", "soc3-08", "soc3-09", "soc3-10", "eco-new-01-kasbokar-karafarini", "eco-new-02-entekhab-noe-kasbokar", "eco-new-03-osul-entekhab-dorost", "eco-new-04-marz-emkanat-tolid", "eco-new-05-bazar", "eco-new-06-naghsh-dolat", "eco-new-07-tejarat-beynolmelal", "eco-new-08-rokud-bikari-faqr", "eco-new-09-tavarom", "eco-new-10-moqavemsazi", "eco-new-11-roshd-pishraft", "eco-new-12-budjebandi", "eco-new-13-tasmimgiri-makharej", "eco-new-14-pasandaz-sarmayegozari", "hist1-01", "hist1-02", "hist1-03", "hist1-04", "hist1-05", "hist1-06", "hist1-07", "hist1-08", "hist1-09", "hist1-10", "hist1-11", "hist1-12", "hist1-13", "hist1-14", "hist1-15", "hist1-16", "hist2-01", "hist2-02", "hist2-03", "hist2-04", "hist2-05", "hist2-06", "hist2-07", "hist2-08", "hist2-09", "hist2-10", "hist2-11", "hist2-12", "hist2-13", "hist2-14", "hist2-15", "hist2-16", "hist3-01", "hist3-02", "hist3-03", "hist3-04", "hist3-05", "hist3-06", "hist3-07", "hist3-08", "hist3-09", "hist3-10", "hist3-11", "hist3-12", "geo1-01-joghrafia-elmi-baraye-zendegi-behtar", "geo1-02-ravesh-motalee-va-pazhuhesh", "geo1-03-mogheiyat-joghrafiayi-iran", "geo1-04-nahamvarihaye-iran", "geo1-05-ab-va-havaye-iran", "geo1-06-manabe-ab-iran", "geo1-07-vizhegihaye-jamiyat-iran", "geo1-08-taqsimat-keshvari-iran", "geo1-09-sokonatgahhaye-iran", "geo1-10-tavanhaye-eqtesadi-iran", "geo2-01-mana-va-mafhum-nahiye", "geo2-02-ensan-va-nahiye", "geo2-03-navahi-ab-va-havayi", "geo2-04-nahamvariha-va-ashkal-zamin", "geo2-05-navahi-zisti", "geo2-06-navahi-farhangi", "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati", "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani", "geo2-09-mana-va-mafhum-nahiye-siyasi", "geo2-10-keshvar-yek-nahiye-siyasi", "geo2-11-geopolitik", "geo2-case2-islamic-world", "geo3-01", "geo3-02", "geo3-03", "geo3-04", "geo3-05", "geo3-06", "psych11-book-01", "psych11-book-02", "psych11-book-03", "psych11-book-04", "psych11-book-05", "psych11-book-06", "psych11-book-07", "psych11-book-08")
 
     fun get(id: String): SimpleLessonLayer? = when (id) {
         "logic-z01-vazheh-mana-mafhoom" -> l0()
@@ -187,6 +187,14 @@ object SimpleLayerData1406_Social {
         "geo3-04" -> l179()
         "geo3-05" -> l180()
         "geo3-06" -> l181()
+        "psych11-book-01" -> l182()
+        "psych11-book-02" -> l183()
+        "psych11-book-03" -> l184()
+        "psych11-book-04" -> l185()
+        "psych11-book-05" -> l186()
+        "psych11-book-06" -> l187()
+        "psych11-book-07" -> l188()
+        "psych11-book-08" -> l189()
         else -> null
     }
 
@@ -2555,5 +2563,109 @@ object SimpleLayerData1406_Social {
         diagram = listOf(SimpleBox("پیش از وقوع", "آمادگی"), SimpleBox("حین وقوع", "نجات"), SimpleBox("پس از وقوع", "بازسازی")),
         diagramFlow = true,
         recall = listOf(SimpleRecall("مدیریت بحران وابسته به؟", "", "وزارت کشور", listOf()), SimpleRecall("حریم سیل‌گیر؟", "", "دورهٔ بازگشت صدساله", listOf()), SimpleRecall("زلزله پیش‌بینی‌پذیر است؟", "", "نه", listOf()))
+    )
+    private fun l182() = SimpleLessonLayer(
+        lessonId = "psych11-book-01",
+        intro = listOf("«روان‌شناسی» علم مطالعهٔ رفتار و فرایندهای ذهنی است.", "«رفتار» یعنی کاری که دیده می‌شود؛ «فرایند ذهنی» یعنی کار درون ذهن، مثل فکر کردن.", "روان‌شناسی با روش علمی کار می‌کند."),
+        ideas = listOf(SimpleIdea("زنجیرهٔ علم: مسئله، فرضیه، قانون، نظریه.", "اول سؤال، بعد حدس، بعد آزمایش‌های تکرارپذیر، بعد توضیح کلی.", -1), SimpleIdea("چهار هدف علم: توصیف، تبیین (چرایی)، پیش‌بینی، کنترل.", "توصیف: «او مضطرب است»؛ تبیین: «چون امتحان دارد».", -1), SimpleIdea("«تعریف عملیاتی» یعنی متغیر را طوری تعریف کنیم که اندازه‌گیری شود.", "«اضطراب» = نمره در یک پرسش‌نامه.", -1), SimpleIdea("روش‌های گردآوری: مشاهده، پرسش‌نامه، مصاحبه، آزمون، علم اعصاب.", "پرسش‌نامه یعنی فهرست سؤال‌های نوشته‌شده.", -1)),
+        workedTitle = "مثال گام‌به‌گام: توصیف یا تبیین؟",
+        worked = listOf("«علی سر امتحان دستش می‌لرزد»: فقط می‌گوید چه هست.", "این توصیف است.", "«چون شب نخوابیده»: چرایی را می‌گوید.", "این تبیین است."),
+        remember = listOf("روان‌شناسی: رفتار + فرایندهای ذهنی.", "مسئله، فرضیه، قانون، نظریه.", "توصیف، تبیین، پیش‌بینی، کنترل."),
+        mistake = "پذیرفته شدن یک نظریه را به معنای درستی همیشگی‌اش نگیر.",
+        diagramTitle = "چهار هدف علم",
+        diagram = listOf(SimpleBox("توصیف", "چه هست"), SimpleBox("تبیین", "چرا"), SimpleBox("پیش‌بینی", "چه می‌شود"), SimpleBox("کنترل", "تغییر دادن")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("روان‌شناسی علم چیست؟", "", "رفتار و فرایندهای ذهنی", listOf()), SimpleRecall("بیان چرایی؟", "", "تبیین", listOf()), SimpleRecall("قابل اندازه‌گیری کردن متغیر؟", "", "تعریف عملیاتی", listOf()))
+    )
+    private fun l183() = SimpleLessonLayer(
+        lessonId = "psych11-book-02",
+        intro = listOf("«روان‌شناسی رشد» تغییرات انسان را از پیش از تولد تا پیری بررسی می‌کند.", "سه عامل رشد: وراثت، رسش، محیط (یادگیری).", "«رسش» یعنی رشدی که از درون و طبق برنامهٔ زیستی رخ می‌دهد."),
+        ideas = listOf(SimpleIdea("انسان ۴۶ کروموزوم دارد؛ عوامل پیش از تولد هم روی رشد اثر دارند.", "وراثت از راه کروموزوم‌ها منتقل می‌شود.", -1), SimpleIdea("نشانه‌های رشد: لبخند در ۲ تا ۳ ماهگی، ترس از غریبه در ۸ ماهگی، بازی موازی در ۲ تا ۳ سالگی.", "بازی موازی یعنی دو کودک کنار هم ولی جدا بازی می‌کنند.", -1), SimpleIdea("کودک بیشتر پردازش ادراکی دارد و نوجوان مفهومی؛ نوجوان می‌تواند «فرضی» فکر کند.", "«اگر جای او بودم چه می‌کردم؟»", -1), SimpleIdea("هویت در نوجوانی شکل می‌گیرد؛ «بحران هویت» با «سردرگمی نقش» فرق دارد. «خود واقعی» و «خود آرمانی» هم داریم.", "خود آرمانی یعنی کسی که دوست داریم باشیم.", -1)),
+        workedTitle = "مثال گام‌به‌گام: رسش یا محیط؟",
+        worked = listOf("کودک در حدود یک‌سالگی راه می‌افتد.", "این طبق برنامهٔ زیستی بدن است.", "آموزش آن را خیلی جلو نمی‌اندازد.", "پس رسش است، نه فقط محیط."),
+        remember = listOf("سه عامل: وراثت، رسش، محیط.", "۴۶ کروموزوم.", "تفکر فرضی در نوجوانی."),
+        mistake = "بحران هویت و سردرگمی نقش را یکی نگیر.",
+        diagramTitle = "سه عامل رشد",
+        diagram = listOf(SimpleBox("وراثت", "ژن‌ها"), SimpleBox("رسش", "برنامهٔ زیستی"), SimpleBox("محیط", "یادگیری")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("تعداد کروموزوم؟", "", "۴۶", listOf()), SimpleRecall("ترس از غریبه؟", "", "۸ ماهگی", listOf()), SimpleRecall("تفکر ویژهٔ نوجوان؟", "", "فرضی", listOf()))
+    )
+    private fun l184() = SimpleLessonLayer(
+        lessonId = "psych11-book-03",
+        intro = listOf("سه مرحله: احساس، توجه، ادراک.", "«احساس» یعنی گرفتن محرک با حس‌ها؛ «ادراک» یعنی معنا دادن به آن.", "«توجه» یعنی انتخاب بخشی از محرک‌ها؛ توجه با تمرکز یکی نیست."),
+        ideas = listOf(SimpleIdea("«آستانهٔ مطلق» یعنی کمترین شدت محرک که حس می‌شود.", "کمترین صدایی که می‌شنوی.", -1), SimpleIdea("منابع توجه: خود محرک، حافظه، سبک پردازش. «خوگیری» یعنی محرک تکراری کم‌کم دیده نمی‌شود.", "صدای یخچال که پس از مدتی نمی‌شنوی.", -1), SimpleIdea("چهار حالت در تشخیص محرک: اصابت، از دست دادن، هشدار کاذب، رد درست.", "مثل نگهبانی که باید صدای دزد را تشخیص دهد.", -1), SimpleIdea("گشتالت: کل بیشتر از جمع اجزاست؛ پنج اصل دارد.", "چند نقطه کنار هم را یک دایره می‌بینیم.", -1)),
+        workedTitle = "مثال گام‌به‌گام: هشدار کاذب یا از دست دادن؟",
+        worked = listOf("محرکی نبود، ولی گفتی «بود»: هشدار کاذب.", "محرکی بود، ولی گفتی «نبود»: از دست دادن.", "بود و گفتی بود: اصابت.", "نبود و گفتی نبود: رد درست."),
+        remember = listOf("احساس، توجه، ادراک.", "توجه ≠ تمرکز.", "گشتالت: کل بیشتر از جمع اجزا."),
+        mistake = "هشدار کاذب را با از دست دادن جابه‌جا نکن.",
+        diagramTitle = "چهار حالت تشخیص",
+        diagram = listOf(SimpleBox("اصابت", "بود، دیدی"), SimpleBox("از دست دادن", "بود، ندیدی"), SimpleBox("هشدار کاذب", "نبود، دیدی"), SimpleBox("رد درست", "نبود، ندیدی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("کمترین شدت حس‌شدنی؟", "", "آستانهٔ مطلق", listOf()), SimpleRecall("کم‌رنگ شدن محرک تکراری؟", "", "خوگیری", listOf()), SimpleRecall("اصل گشتالت؟", "", "کل بیشتر از اجزا", listOf()))
+    )
+    private fun l185() = SimpleLessonLayer(
+        lessonId = "psych11-book-04",
+        intro = listOf("حافظه سه بخش دارد: حسی، کوتاه‌مدت، بلندمدت.", "حافظهٔ کوتاه‌مدت حدود ۷ به‌اضافه یا منهای ۲ مورد را نگه می‌دارد.", "حافظه مادهٔ خام فکر کردن است."),
+        ideas = listOf(SimpleIdea("حافظهٔ بلندمدت دو نوع دارد: معنایی (دانسته‌ها) و رویدادی (خاطره‌ها).", "«پایتخت ایران تهران است» معنایی است؛ «تولد پارسالم» رویدادی.", -1), SimpleIdea("خطای حافظه: حذف و اضافه؛ و «حافظهٔ کاذب» یعنی چیزی که رخ نداده را به یاد آوری.", "حافظه مثل فیلم ضبط‌شده نیست.", -1), SimpleIdea("منحنی ابینگهاوس: بیشترین فراموشی کمی پس از یادگیری است، نه روزها بعد.", "برای همین مرور زودهنگام مهم است.", -1), SimpleIdea("راه‌های بهتر به یاد سپردن: پس‌خبا، بسط معنایی، تمایزبخشی، اثر آزمون. نشانهٔ درونی (معنایی) بهتر از بیرونی است.", "خودت را امتحان کن تا بهتر یادت بماند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: معنایی یا رویدادی؟",
+        worked = listOf("«آب در صد درجه می‌جوشد»: یک دانسته.", "این معنایی است.", "«روزی که اولین بار دوچرخه سوار شدم»: یک خاطره.", "این رویدادی است."),
+        remember = listOf("حسی، کوتاه‌مدت (۷±۲)، بلندمدت.", "بیشترین فراموشی کمی پس از یادگیری.", "اثر آزمون: امتحان دادن یادگیری را محکم می‌کند."),
+        mistake = "حافظهٔ حسی را محدود نگیر؛ و بیشترین فراموشی را روزها بعد ندان.",
+        diagramTitle = "سه بخش حافظه",
+        diagram = listOf(SimpleBox("حسی", "لحظه‌ای"), SimpleBox("کوتاه‌مدت", "۷±۲ مورد"), SimpleBox("بلندمدت", "معنایی و رویدادی")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("ظرفیت کوتاه‌مدت؟", "", "۷±۲", listOf()), SimpleRecall("حافظهٔ خاطره‌ها؟", "", "رویدادی", listOf()), SimpleRecall("منحنی فراموشی از کیست؟", "", "ابینگهاوس", listOf()))
+    )
+    private fun l186() = SimpleLessonLayer(
+        lessonId = "psych11-book-05",
+        intro = listOf("«تفکر» کاری آگاهانه است.", "«مسئله» یعنی هدفی داریم، مانعی سر راه است و امکاناتمان محدود است.", "این درس مراحل حل مسئله را می‌گوید."),
+        ideas = listOf(SimpleIdea("مسئله یا خوب‌تعریف‌شده است (هدف و راه روشن) یا بد‌تعریف‌شده؛ کتاب چهار شاخص برایش دارد.", "مسئلهٔ ریاضی خوب‌تعریف‌شده است؛ «چطور خوشبخت شوم؟» نه.", -1), SimpleIdea("حل مسئله پنج مرحله دارد. اثرگذارها: تجربهٔ گذشته و انتقال، نوع نگاه، اثر نهفتگی.", "اثر نهفتگی: گاهی پس از کنار گذاشتن مسئله، راه‌حل ناگهان به ذهن می‌رسد.", -1), SimpleIdea("دو راه: تحلیلی (گام‌به‌گام و منطقی) و اکتشافی (میان‌بُر)؛ کتاب چهار روش اکتشافی دارد.", "بارش مغزی یک روش اکتشافی است.", -1)),
+        workedTitle = "مثال گام‌به‌گام: بارش مغزی تحلیلی است؟",
+        worked = listOf("در بارش مغزی هر فکری را بی‌قضاوت می‌گوییم.", "گام‌به‌گام و منطقی نیست.", "میان‌بُری برای یافتن ایده است.", "پس اکتشافی است، نه تحلیلی."),
+        remember = listOf("مسئله: هدف، مانع، امکانات محدود.", "خوب‌تعریف‌شده و بد‌تعریف‌شده.", "تحلیلی در برابر اکتشافی."),
+        mistake = "بارش مغزی را روش تحلیلی نگیر؛ اکتشافی است.",
+        diagramTitle = "سه جزء مسئله",
+        diagram = listOf(SimpleBox("هدف", "جایی که می‌خواهیم برسیم"), SimpleBox("مانع", "چیزی سر راه"), SimpleBox("امکانات محدود", "ابزار کم")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("سه جزء مسئله؟", "", "هدف، مانع، امکانات", listOf()), SimpleRecall("بارش مغزی چه روشی؟", "", "اکتشافی", listOf()), SimpleRecall("تفکر آگاهانه است؟", "", "بله", listOf()))
+    )
+    private fun l187() = SimpleLessonLayer(
+        lessonId = "psych11-book-06",
+        intro = listOf("«تصمیم‌گیری» یعنی سنجیدن گزینه‌ها و انتخاب مناسب‌ترین.", "تصمیم‌گیری با حل مسئله فرق دارد.", "ملاک تصمیم: سودمندی و خطر."),
+        ideas = listOf(SimpleIdea("پنج سبک تصمیم‌گیری هست و سبک منطقی بهترین است.", "منطقی یعنی با سنجیدن دلیل‌ها.", -1), SimpleIdea("تصمیم‌گیری هفت مرحله دارد.", "این مراحل را از متن درس به ترتیب حفظ کن.", -1), SimpleIdea("موانع: سوگیری تأیید، اعتماد افراطی، اعتماد به نفس پایین، هیجان.", "سوگیری تأیید یعنی فقط دنبال دلیل‌هایی بگردی که نظر خودت را تأیید کند.", -1), SimpleIdea("سه نوع تعارض: گرایش‌ـگرایش، اجتناب‌ـاجتناب، گرایش‌ـاجتناب.", "دو غذای خوب که فقط یکی را می‌توانی بخوری: گرایش‌ـگرایش.", -1)),
+        workedTitle = "مثال گام‌به‌گام: نوع تعارض",
+        worked = listOf("باید یا درس بخوانی یا اتاق را تمیز کنی و هیچ‌کدام را دوست نداری.", "هر دو گزینه ناخوشایند است.", "از هر دو می‌خواهی دور شوی.", "پس اجتناب‌ـاجتناب است."),
+        remember = listOf("تصمیم = سنجش گزینه‌ها و انتخاب.", "ملاک: سودمندی و خطر.", "سبک منطقی بهترین."),
+        mistake = "گرایش‌ـاجتناب را با اجتناب‌ـاجتناب اشتباه نگیر.",
+        diagramTitle = "سه نوع تعارض",
+        diagram = listOf(SimpleBox("گرایش‌ـگرایش", "دو خوب"), SimpleBox("اجتناب‌ـاجتناب", "دو بد"), SimpleBox("گرایش‌ـاجتناب", "یک چیز با خوب و بد")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("ملاک تصمیم؟", "", "سودمندی و خطر", listOf()), SimpleRecall("بهترین سبک؟", "", "منطقی", listOf()), SimpleRecall("یک مانع تصمیم؟", "", "هیجان", listOf()))
+    )
+    private fun l188() = SimpleLessonLayer(
+        lessonId = "psych11-book-07",
+        intro = listOf("«انگیزه» یعنی نیرویی که کار را شروع می‌کند و جهت و شدت می‌دهد.", "انگیزهٔ درونی: لذت از خود کار؛ انگیزهٔ بیرونی: پاداش.", "«نگرش» یعنی دید و احساس ما دربارهٔ یک چیز."),
+        ideas = listOf(SimpleIdea("«باور» یعنی اعتقاد محکم به بودن یا نبودن یا شدنی بودن چیزی.", "«من می‌توانم این درس را یاد بگیرم».", -1), SimpleIdea("«ناهماهنگی شناختی»: وقتی رفتار و نگرش با هم جور نیستند، یکی را عوض می‌کنیم.", "کسی که سیگار می‌کشد و می‌داند ضرر دارد.", -1), SimpleIdea("«اسناد» یعنی علت موفقیت یا شکست را به چه چیزی نسبت می‌دهیم. اسناد مفید: کنترل‌پذیر، ناپایدار، درونی.", "«کم تلاش کردم» بهتر از «کار خیلی سخت بود».", -1), SimpleIdea("«درماندگی آموخته‌شده» یعنی پس از شکست‌های پیاپی، دیگر تلاش نکنیم.", "مثل کسی که پس از چند شکست می‌گوید «من نمی‌توانم».", -1)),
+        workedTitle = "مثال گام‌به‌گام: کدام اسناد مفید است؟",
+        worked = listOf("«شکست خوردم چون کم تلاش کردم».", "تلاش کنترل‌پذیر و درونی است.", "و دفعهٔ بعد می‌شود عوضش کرد (ناپایدار).", "پس این اسناد مفید است."),
+        remember = listOf("انگیزه: شدت و جهت.", "درونی: لذت کار؛ بیرونی: پاداش.", "اسناد مفید: کنترل‌پذیر، ناپایدار، درونی."),
+        mistake = "پاداش را انگیزهٔ درونی نگیر؛ بیرونی است.",
+        diagramTitle = "دو نوع انگیزه",
+        diagram = listOf(SimpleBox("درونی", "لذت از خود کار"), SimpleBox("بیرونی", "پاداش"), SimpleBox("اسناد مفید", "کنترل‌پذیر و درونی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("پاداش چه انگیزه‌ای؟", "", "بیرونی", listOf()), SimpleRecall("ناهماهنگی رفتار و نگرش؟", "", "ناهماهنگی شناختی", listOf()), SimpleRecall("دست کشیدن پس از شکست‌ها؟", "", "درماندگی آموخته‌شده", listOf()))
+    )
+    private fun l189() = SimpleLessonLayer(
+        lessonId = "psych11-book-08",
+        intro = listOf("«روان‌شناسی سلامت» رابطهٔ جسم و روان را بررسی می‌کند.", "جسم و روان روی هم اثر متقابل دارند.", "سلامت یک «پیوستار» است؛ یعنی طیفی از کاملاً سالم تا بیمار."),
+        ideas = listOf(SimpleIdea("عوامل روانی هم می‌توانند بیماری بسازند و هم از بیماری پدید بیایند.", "نگرانی زیاد معده را درد می‌آورد.", -1), SimpleIdea("سبک زندگی: تغذیه، ورزش، فشار روانی. فشار روانی مثبت هم داریم.", "هیجان پیش از مسابقه می‌تواند انگیزه بدهد.", -1), SimpleIdea("مقابله با فشار روانی: سازگارانه (کوتاه‌مدت و بلندمدت) و ناسازگارانه. شوخ‌طبعی سازگارانه است.", "سازگارانه یعنی کمک می‌کند با مشکل کنار بیاییم.", -1), SimpleIdea("مذهب از راه مستقیم و غیرمستقیم به سلامت کمک می‌کند.", "مثلاً با امید و آرامش.", -1)),
+        workedTitle = "مثال گام‌به‌گام: آیا هر فشار روانی بد است؟",
+        worked = listOf("فشار روانی دو نوع است.", "منفی: آسیب می‌زند.", "مثبت: انگیزه و نشاط می‌دهد.", "پس هر فشاری بد نیست."),
+        remember = listOf("جسم و روان اثر متقابل.", "سلامت پیوستار است.", "شوخ‌طبعی مقابلهٔ سازگارانه است."),
+        mistake = "شوخ‌طبعی را روش ناسازگارانه نگیر؛ سازگارانه است.",
+        diagramTitle = "مقابله با فشار روانی",
+        diagram = listOf(SimpleBox("سازگارانه", "مثل شوخ‌طبعی"), SimpleBox("ناسازگارانه", "آسیب‌زا"), SimpleBox("فشار مثبت", "انگیزه‌بخش")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("سلامت چه نوع چیزی است؟", "", "پیوستار", listOf()), SimpleRecall("شوخ‌طبعی؟", "", "سازگارانه", listOf()), SimpleRecall("رابطهٔ جسم و روان؟", "", "متقابل", listOf()))
     )
 }
