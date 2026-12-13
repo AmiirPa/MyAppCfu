@@ -34,6 +34,12 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
+import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.QuestionAnswer
+import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material.icons.outlined.SwipeVertical
+import androidx.compose.material.icons.outlined.ImportContacts
+import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -78,7 +84,13 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
     VERTICAL("اسکرول عمودی", "همان حالت همیشگی: هر بخش با پیمایش بالا و پایین"),
     SWIPE("کارت‌های کشویی", "ورق زدن افقی کارت‌ها؛ کارت بعدی از سمت چپ می‌آید"),
     PAGED("صفحه‌به‌صفحه", "یک بخش در هر صفحه با دکمه‌های بزرگ قبلی و بعدی"),
-    COMPACT("فهرست جمع‌وجور", "فهرست عنوان‌ها؛ با لمس، هر بار یک بخش باز می‌شود");
+    COMPACT("فهرست جمع‌وجور", "فهرست عنوان‌ها؛ با لمس، هر بار یک بخش باز می‌شود"),
+    // ── سبک‌های افزوده (۱۴۰۵/۰۹/۲۳)؛ چهار سبک بالا دست‌نخورده ──
+    FOCUS("تمرکز", "هر بار یک جمله یا تکهٔ کوتاه با حروف درشت؛ با لمس یا «بعدی» تکهٔ بعد"),
+    QA("پرسش و پاسخ", "عنوان هر گام مثل یک پرسش؛ توضیح تا لمس نکنی پنهان است"),
+    KEYPOINTS("فقط نکته‌ها", "فقط «خیلی ساده»، نکته‌های حفظ و جمع‌بندی؛ متن کامل هر گام با یک لمس"),
+    VPAGER("کشویی عمودی", "هر بخش یک صفحهٔ کامل؛ برای بخش بعدی به بالا بکش"),
+    BOOK("دو ستونه / کتابی", "روی صفحهٔ پهن (تبلت): دو بخش کنار هم مثل کتاب؛ روی گوشی همان عمودی");
 
     val icon: ImageVector
         get() = when (this) {
@@ -86,7 +98,23 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
             SWIPE -> Icons.Outlined.ViewCarousel
             PAGED -> Icons.Outlined.AutoStories
             COMPACT -> Icons.Outlined.UnfoldMore
+            FOCUS -> Icons.Outlined.CenterFocusStrong
+            QA -> Icons.Outlined.QuestionAnswer
+            KEYPOINTS -> Icons.Outlined.TipsAndUpdates
+            VPAGER -> Icons.Outlined.SwipeVertical
+            BOOK -> Icons.Outlined.ImportContacts
         }
+
+    /**
+     * فلش‌کارت و آزمون کوتاه فقط چهار سبک اول را دارند؛ سبک‌های تازه به نزدیک‌ترینشان نگاشته می‌شوند
+     * (تمرکز و پرسش‌وپاسخ ← یکی‌یکی، کشویی عمودی ← کشویی، نکته‌ها و کتابی ← عمودی).
+     */
+    fun forCards(): ReadingStyle = when (this) {
+        FOCUS, QA -> PAGED
+        VPAGER -> SWIPE
+        KEYPOINTS, BOOK -> VERTICAL
+        else -> this
+    }
 }
 
 object ReadingStyleState {
@@ -419,6 +447,41 @@ fun SyncedSwipePager(
         state = pagerState,
         modifier = modifier.testTag("reading_swipe_pager"),
         contentPadding = PaddingValues(horizontal = 0.dp),
+        pageSpacing = 12.dp,
+        key = key
+    ) { p -> Box(Modifier.fillMaxSize()) { page(p) } }
+}
+
+/**
+ * «کشویی عمودی»: هر بخش یک صفحهٔ کامل؛ کشیدن به بالا = بخش بعدی. همگام با [index]؛
+ * جابه‌جایی با دکمه/کلید: یک حرکت کوتاه یک‌باره؛ با «کاهش حرکت» بی‌حرکت.
+ */
+@Composable
+fun SyncedVerticalPager(
+    count: Int,
+    index: Int,
+    onIndexChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    key: ((Int) -> Any)? = null,
+    page: @Composable (Int) -> Unit
+) {
+    val reduceMotion = com.example.ui.calm.art.reduceMotion()
+    val pagerState: PagerState = rememberPagerState(initialPage = index.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+    val onChange by rememberUpdatedState(onIndexChange)
+    val currentIndex by rememberUpdatedState(index)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { p -> if (p != currentIndex) onChange(p) }
+    }
+    LaunchedEffect(index, count) {
+        val target = index.coerceIn(0, (count - 1).coerceAtLeast(0))
+        if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) {
+            if (reduceMotion) pagerState.scrollToPage(target)
+            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(260))
+        }
+    }
+    VerticalPager(
+        state = pagerState,
+        modifier = modifier.testTag("reading_vertical_pager"),
         pageSpacing = 12.dp,
         key = key
     ) { p -> Box(Modifier.fillMaxSize()) { page(p) } }
