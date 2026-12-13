@@ -98,4 +98,44 @@ class SimpleLayerShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun arabic_reader_light_411() = reader("simple_arabic_reader_light_411", "arabic0-00-paye-07-mazi")
+
+    // یک تصویر برای هر درس از کتاب درسی هر موضوع (لایهٔ «خیلی ساده»، ۴۱۱dp روشن).
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_math_book_card_light_411() = card("simple_book_math_book_card_light_411", "math1-f1-d1-moadele-masael-tosifi")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_arabic_book_card_light_411() = card("simple_book_arabic_book_card_light_411", "ar1406-01-word-types-sigha")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_logic_card_light_411() = card("simple_book_logic_card_light_411", "logic10-01-manatigh-meaning")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_philosophy_card_light_411() = card("simple_book_philosophy_card_light_411", "phil1-01-ashnayi-ba-falsafeh")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_sociology_card_light_411() = card("simple_book_sociology_card_light_411", "soc1-01")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_economics_card_light_411() = card("simple_book_economics_card_light_411", "eco-new-01-kasbokar-karafarini")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_history_card_light_411() = card("simple_book_history_card_light_411", "hist3-12")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_fonoon_card_light_411() = card("simple_book_fonoon_card_light_411", "fon2-03-tashbih-anvae")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_english_card_light_411() = card("simple_book_english_card_light_411", "en11-02-healthy-lifestyle")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_farsi_card_light_411() = card("simple_book_farsi_card_light_411", "far1-01-cheshmeh")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_dini_card_light_411() = card("simple_book_dini_card_light_411", "dini1-01")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_geography_card_light_411() = card("simple_book_geography_card_light_411", "geo3-04")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun book_psychology_card_light_411() = card("simple_book_psychology_card_light_411", "psych11-book-04")
 }
