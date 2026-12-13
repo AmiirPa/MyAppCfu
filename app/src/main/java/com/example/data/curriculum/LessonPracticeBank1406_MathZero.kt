@@ -961,7 +961,7 @@ internal object LessonPracticeBank1406MathZero {
             number = 8,
             sourceTag = "ریاضی و آمار ۱ · پایه از صفر مطلق ۱۲ صفحهٔ مختصات، مجموعه و بازه",
             question = "نامعادلهٔ x ≥ ۳ به صورت بازه کدام است؟",
-            options = listOf("(۳ ، +∞)", "[۳ ، +∞]", "(−∞ ، ۳]", "[۳ ، +∞)"),
+            options = listOf("(۳ ، +∞)", "[۳ ، +∞]", "[۰ ، ۳)", "[۳ ، +∞)"),
             correctIndex = 3,
             explanation = "خود ۳ هست، پس کروشه. کنار ∞ همیشه پرانتز می‌آید."
         )
