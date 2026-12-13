@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import com.example.ui.components.MathDisplay
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -455,12 +456,12 @@ fun LessonMathVisual(kind: MathKind) {
             FigText("۳ از سمت چپ به راست رفت و علامتش عوض شد (+ ← −).", style = MaterialTheme.typography.bodySmall, color = acc)
             return@Column
         }
-        Canvas(Modifier.fillMaxWidth().height(190.dp)) {
-            val t = p.value
+        Canvas(Modifier.fillMaxWidth().height(if (kind == MathKind.NUMBER_LINE) 120.dp else 190.dp)) {
+            val t = if (kind == MathKind.NUMBER_LINE) 1f else p.value
             val w = size.width; val h = size.height
             val label = baseStyle.copy(fontSize = 14.sp, color = ink, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr)
             fun txt(s: String, x: Float, y: Float, col: Color = ink) {
-                drawText(tm, s, Offset(x, y), label.copy(color = col))
+                drawText(tm, MathDisplay.forDisplay(s), Offset(x, y), label.copy(color = col))
             }
             when (kind) {
                 MathKind.AREA -> {
@@ -499,17 +500,45 @@ fun LessonMathVisual(kind: MathKind) {
                     txt("x", w - 16f, cy - 20f); txt("y", cx + 6f, h - 22f)
                 }
                 MathKind.NUMBER_LINE -> {
-                    val y = h * 0.5f; val unit = w / 12f
-                    drawLine(ink, Offset(unit * 0.5f, y), Offset(w - unit * 0.5f, y), 4f)
-                    for (k in -5..5) {
-                        val x = w / 2f + k * unit
-                        drawLine(ink, Offset(x, y - 10f), Offset(x, y + 10f), 3f)
-                        txt(k.toString(), x - 8f, y + 14f, if (k < 0) Color(0xFFB3261E) else ink)
+                    // محور اعداد مثل کتاب: چپ به راست، منفی‌ها (قرمز) سمت چپ، فلش سمت راست؛ ایستا (بی حرکت)
+                    val margin = 16.dp.toPx()
+                    val axisY = h - 40.dp.toPx() // جای برچسب‌های زیر محور
+                    val unit = (w - 2 * margin) / 11f
+                    val x0 = w / 2f
+                    fun xOf(v: Int) = x0 + v * unit
+                    // محور + فلش در هر دو سر (عددها ادامه دارند)
+                    drawLine(ink, Offset(margin * 0.5f, axisY), Offset(w - margin * 0.5f, axisY), 2.dp.toPx())
+                    fun arrowHead(tip: Offset, dir: Float, col: Color, len: Float) {
+                        val p = Path().apply {
+                            moveTo(tip.x, tip.y)
+                            lineTo(tip.x - dir * len, tip.y - len * 0.55f)
+                            lineTo(tip.x - dir * len, tip.y + len * 0.55f)
+                            close()
+                        }
+                        drawPath(p, col)
                     }
-                    val start = w / 2f - 2 * unit
-                    drawLine(acc, Offset(start, y - 26f), Offset(start + (w - unit - start) * t, y - 26f), 7f)
-                    drawCircle(acc, 9f, Offset(start, y - 26f), style = Stroke(4f))
-                    txt("x > −2", start + 10f, y - 60f, acc)
+                    arrowHead(Offset(w - margin * 0.2f, axisY), 1f, ink, 9.dp.toPx())
+                    arrowHead(Offset(margin * 0.2f, axisY), -1f, ink, 9.dp.toPx())
+                    val tickStyle = label.copy(fontSize = 15.sp)
+                    for (k in -5..5) {
+                        val x = xOf(k)
+                        drawLine(ink, Offset(x, axisY - 6.dp.toPx()), Offset(x, axisY + 6.dp.toPx()), 1.5.dp.toPx())
+                        val t = MathDisplay.forDisplay(k.toString())
+                        val lay = tm.measure(t, tickStyle.copy(color = if (k < 0) Color(0xFFB3261E) else ink))
+                        drawText(lay, topLeft = Offset(x - lay.size.width / 2f, axisY + 9.dp.toPx()))
+                    }
+                    // نیم‌خط x > −2 بالاتر از محور، دایرهٔ توخالی در −2 و فلش در +5
+                    val rayY = axisY - 22.dp.toPx()
+                    val start = xOf(-2)
+                    val end = xOf(5) + unit * 0.45f
+                    val r = 6.dp.toPx()
+                    drawLine(acc, Offset(start, axisY - 6.dp.toPx()), Offset(start, rayY), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                    drawLine(acc, Offset(start + r, rayY), Offset(end - 8.dp.toPx(), rayY), 4.dp.toPx())
+                    arrowHead(Offset(end, rayY), 1f, acc, 12.dp.toPx())
+                    drawCircle(acc, r, Offset(start, rayY), style = Stroke(2.dp.toPx()))
+                    val lab = tm.measure(MathDisplay.forDisplay("x > -2"), label.copy(fontSize = 18.sp, color = acc))
+                    val mid = (start + end) / 2f
+                    drawText(lab, topLeft = Offset(mid - lab.size.width / 2f, rayY - 12.dp.toPx() - lab.size.height))
                 }
                 MathKind.FRACTION -> {
                     val r = minOf(w * 0.18f, h * 0.38f); val center = Offset(w * 0.27f, h * 0.45f)

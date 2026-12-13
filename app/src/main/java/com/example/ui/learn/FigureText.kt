@@ -71,7 +71,10 @@ internal fun AnnotatedString.Builder.colorRange(text: String, start: Int, end: I
 internal fun rememberFigureText(text: String, arabic: Boolean = false): AnnotatedString {
     val spec = currentArabicFont()
     val fig = LocalFigureFontFamily.current
-    return remember(text, spec, fig, arabic) { figureAnnotated(text, spec, fig, arabic) }
+    return remember(text, spec, fig, arabic) {
+        // ریاضی داخل متن (رقم فارسی، «−»، جزیرهٔ چپ‌به‌راست)؛ متن عربی دست نمی‌خورد
+        figureAnnotated(if (arabic) text else com.example.ui.components.MathDisplay.forDisplay(text), spec, fig, arabic)
+    }
 }
 
 @Composable
