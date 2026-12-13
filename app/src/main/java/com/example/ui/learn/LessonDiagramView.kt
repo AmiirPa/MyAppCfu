@@ -179,6 +179,7 @@ private fun DiagramBlockView(b: DBlock, onRecallMiss: () -> Unit = {}) {
         is DConcept -> ConceptView(b)
         is DMath -> LessonMathVisual(b.kind)
         is DNote -> FigText(b.text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        is DBoxes -> SimpleBoxesView(b)
     }
 }
 

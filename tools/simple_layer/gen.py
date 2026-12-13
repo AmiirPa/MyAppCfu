@@ -1,0 +1,129 @@
+"""Generate SimpleLayerData1406_*.kt from tools/simple_layer/<group>.py.
+
+Usage: python3 gen.py <dump lessons.jsonl>
+Each group module defines LESSONS = [dict(id=..., intro=[...], ideas=[(stepN|0, text, example)], worked=(title,[lines]),
+remember=[...], mistake=str, diagram=(title, [(label,text)], flow:bool), recall=[(q, stem, answer, [options])], chk=[(expr, expected)])].
+"""
+import importlib, json, os, re, sys, unicodedata
+from fractions import Fraction as F
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '../../app/src/main/java/com/example/data/curriculum')
+GROUPS = {'math': 'Math', 'arabic': 'Arabic', 'farsi': 'Farsi', 'english': 'English', 'social': 'Social', 'dini': 'Dini', 'farhangian': 'Farhangian'}
+
+def is_emoji(ch):
+    o = ord(ch)
+    return (0x1F000 <= o <= 0x1FAFF) or (0x2600 <= o <= 0x27BF) or o in (0xFE0F, 0x200D) or (0x2B00 <= o <= 0x2BFF)
+
+def esc(s):
+    return s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n')
+
+def q(s): return '"' + esc(s) + '"'
+
+FA = str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789')
+
+NUM = r'-?\d+(?:\.\d+)?'
+EXPR = NUM + r'(?:\s*[+\-×÷]\s*' + NUM + r')*'
+CHAIN = re.compile(r'(?<![\d./²³⁰-⁹)(\]^،a-zA-Z])' + EXPR + r'(?:\s*=\s*' + EXPR + r')+(?![\d/²³⁰-⁹(a-zA-Z])')
+
+def ev(e):
+    toks = re.findall(r'-?\d+(?:\.\d+)?|[+\-×÷]', e.replace(' ', ''))
+    # fix: a leading '-' merged into the number by regex is fine; binary minus split properly
+    out = []
+    for t in toks:
+        if out and re.fullmatch(r'-\d+(?:\.\d+)?', t) and re.fullmatch(r'-?\d+(?:\.\d+)?', str(out[-1])):
+            out += ['-', t[1:]]
+        else:
+            out.append(t)
+    py = ''.join(f'F("{t}")' if re.fullmatch(r'-?\d+(?:\.\d+)?', t) else {'×': '*', '÷': '/'}.get(t, t) for t in out)
+    return eval(py, {'F': F})
+
+def arith_lint(text, where, errs):
+    """Check «a op b … = c = …» chains written with Persian digits (all sides must be equal)."""
+    t = text.translate(FA).replace('−', '-').replace('٫', '.')
+    for m in CHAIN.finditer(t):
+        parts = m.group(0).split('=')
+        if not any(re.search(r'[+\-×÷]', p.strip()[1:]) for p in parts): continue
+        try:
+            vals = [ev(p) for p in parts]
+        except ZeroDivisionError:
+            continue
+        if len(set(vals)) != 1: errs.append(f'{where}: arithmetic «{m.group(0)}» -> {vals}')
+
+def main(dump):
+    L = {}
+    for line in open(dump):
+        x = json.loads(line); L[x['id']] = x
+    errs = []; counts = {}
+    for g, kt in GROUPS.items():
+        path = os.path.join(HERE, g + '_layer.py')
+        if not os.path.exists(path):
+            lessons = []
+        else:
+            sys.path.insert(0, HERE)
+            lessons = importlib.import_module(g + '_layer').LESSONS
+        seen = set(); funcs = []; ids = []
+        for k, d in enumerate(lessons):
+            i = d['id']
+            if i in seen: errs.append(f'dup {i}')
+            seen.add(i)
+            if i not in L: errs.append(f'unknown lesson {i}'); continue
+            les = L[i]
+            if 'پایه از صفر' not in les['title']: errs.append(f'{i}: not a «پایه از صفر» lesson')
+            nmap = {s['n']: idx for idx, s in enumerate(les['steps'])}
+            ideas = []
+            for (n, text, ex) in d['ideas']:
+                if n and n not in nmap: errs.append(f'{i}: step {n} not in lesson')
+                ideas.append((nmap.get(n, -1) if n else -1, text, ex))
+            wt, wl = d['worked']
+            dt, boxes, flow = d['diagram']
+            rec = d['recall']
+            if not (2 <= len(d['remember']) <= 4): errs.append(f'{i}: remember count {len(d["remember"])}')
+            if len(rec) < 3: errs.append(f'{i}: recall < 3')
+            if not (3 <= len(boxes) <= 6): errs.append(f'{i}: diagram boxes {len(boxes)}')
+            for (qq, stem, ans, opts) in rec:
+                if opts and ans not in opts: errs.append(f'{i}: recall answer not in options: {qq}')
+                if opts and len(ans) > 7: errs.append(f'{i}: option answer too long for answer box: {ans}')
+                if len(stem) > 22: errs.append(f'{i}: recall stem too long: {stem}')
+                if opts and any(len(o) > 18 for o in opts): errs.append(f'{i}: option too long {opts}')
+            alltext = d['intro'] + [t for _, t, e in d['ideas']] + [e for _, t, e in d['ideas']] + [wt] + wl + d['remember'] + [d['mistake'], dt] + [a for b in boxes for a in b] + [a for r in rec for a in r[:3]] + [o for r in rec for o in r[3]]
+            for t in alltext:
+                if any(is_emoji(c) for c in t): errs.append(f'{i}: emoji in {t[:30]}')
+            for t in d['intro'] + d['remember'] + [x for _, a, b in d['ideas'] for x in (a, b)] + wl + [r[0] for r in rec] + [r[2] for r in rec]:
+                if not t.strip(): errs.append(f'{i}: empty text')
+            if g == 'math':
+                for t in alltext: arith_lint(t, i, errs)
+            for (expr, exp) in d.get('chk', []):
+                v = eval(expr, {'F': F})
+                exp = eval(exp, {'F': F}) if isinstance(exp, str) else exp
+                if F(v) != F(exp): errs.append(f'{i}: chk {expr} = {v} != {exp}')
+            fn = f'l{k}'
+            ids.append(i)
+            body = ['SimpleLessonLayer(', f'        lessonId = {q(i)},',
+                    '        intro = listOf(' + ', '.join(q(s) for s in d['intro']) + '),',
+                    '        ideas = listOf(' + ', '.join(f'SimpleIdea({q(t)}, {q(e)}, {n})' for n, t, e in ideas) + '),',
+                    f'        workedTitle = {q(wt)},',
+                    '        worked = listOf(' + ', '.join(q(s) for s in wl) + '),',
+                    '        remember = listOf(' + ', '.join(q(s) for s in d['remember']) + '),',
+                    f'        mistake = {q(d["mistake"])},',
+                    f'        diagramTitle = {q(dt)},',
+                    '        diagram = listOf(' + ', '.join(f'SimpleBox({q(a)}, {q(b)})' for a, b in boxes) + '),',
+                    f'        diagramFlow = {"true" if flow else "false"},',
+                    '        recall = listOf(' + ', '.join(f'SimpleRecall({q(a)}, {q(b)}, {q(c)}, listOf(' + ', '.join(q(o) for o in opts) + '))' for a, b, c, opts in rec) + ')',
+                    '    )']
+            funcs.append(f'    private fun {fn}() = ' + '\n'.join(body))
+        counts[g] = len(ids)
+        kt_src = ['package com.example.data.curriculum', '',
+                  f'// تولیدشده از tools/simple_layer/{g}.py با gen.py — دستی ویرایش نکن.',
+                  f'object SimpleLayerData1406_{kt} {{',
+                  '    val ids: List<String> = listOf(' + ', '.join(q(i) for i in ids) + ')', '',
+                  '    fun get(id: String): SimpleLessonLayer? = when (id) {']
+        kt_src += [f'        {q(i)} -> l{k}()' for k, i in enumerate(ids)]
+        kt_src += ['        else -> null', '    }', ''] + funcs + ['}', '']
+        open(os.path.join(OUT, f'SimpleLayerData1406_{kt}.kt'), 'w').write('\n'.join(kt_src))
+    for e in errs: print('ERROR', e)
+    print('counts', counts, 'total', sum(counts.values()))
+    return 1 if errs else 0
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1]))

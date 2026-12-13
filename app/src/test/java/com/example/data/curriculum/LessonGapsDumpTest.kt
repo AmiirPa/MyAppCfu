@@ -74,6 +74,17 @@ class LessonGapsDumpTest {
         File(dir, "bookindex.tsv").bufferedWriter().use { w ->
             BookIndex1406.slots.forEach { (id, s) -> w.write("$id\t${s.folderNum}\t${s.lesson}\t${s.sub}\t${s.folderTitle}\t${s.title ?: ""}\n") }
         }
+        // لایهٔ افزودهٔ «خیلی ساده» (جدا از متن درس؛ برای ممیزی)
+        File(dir, "simple-layer.jsonl").bufferedWriter().use { w ->
+            SimpleLayer1406.allIds.forEach { id ->
+                val s = SimpleLayer1406.forLesson(id) ?: return@forEach
+                w.write("{\"id\":${q(id)},\"intro\":${arr(s.intro)},\"ideas\":[")
+                w.write(s.ideas.joinToString(",") { "{\"step\":${it.stepIndex},\"t\":${q(it.text)},\"e\":${q(it.example)}}" })
+                w.write("],\"workedTitle\":${q(s.workedTitle)},\"worked\":${arr(s.worked)},\"remember\":${arr(s.remember)},\"mistake\":${q(s.mistake)},")
+                w.write("\"diagramTitle\":${q(s.diagramTitle)},\"diagram\":${s.diagram.joinToString(",", "[", "]") { "[${q(it.label)},${q(it.text)}]" }},")
+                w.write("\"recall\":${s.recall.joinToString(",", "[", "]") { "[${q(it.question)},${q(it.stem)},${q(it.answer)},${arr(it.options)}]" }}}\n")
+            }
+        }
         println("LESSON_GAPS_DUMP: ${lessons.size} lessons -> ${dir.absolutePath}")
     }
 }
