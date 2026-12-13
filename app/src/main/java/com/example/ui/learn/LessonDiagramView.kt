@@ -603,7 +603,7 @@ private fun RecallView(b: DRecall, onMiss: () -> Unit) {
                     if (card.options.isNotEmpty() || card.gender >= 0) {
                         Spacer(Modifier.width(8.dp))
                         Box(
-                            Modifier.size(width = 64.dp, height = 52.dp).clip(RoundedCornerShape(Radius.s)).border(2.dp, genderColor, RoundedCornerShape(Radius.s)),
+                            Modifier.widthIn(min = 64.dp, max = 200.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(Radius.s)).border(2.dp, genderColor, RoundedCornerShape(Radius.s)).padding(horizontal = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             FigText(if (revealed) card.answer else "؟", arabic = card.gender >= 0, style = MaterialTheme.typography.headlineSmall, color = genderColor)

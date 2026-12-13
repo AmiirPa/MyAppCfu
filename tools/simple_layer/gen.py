@@ -40,7 +40,7 @@ def ev(e):
 
 def arith_lint(text, where, errs):
     """Check «a op b … = c = …» chains written with Persian digits (all sides must be equal)."""
-    t = text.translate(FA).replace('−', '-').replace('٫', '.')
+    t = text.translate(FA).replace('−', '-').replace('٫', '.').replace('٬', '')
     for m in CHAIN.finditer(t):
         parts = m.group(0).split('=')
         if not any(re.search(r'[+\-×÷]', p.strip()[1:]) for p in parts): continue
@@ -83,7 +83,7 @@ def main(dump):
             if not (3 <= len(boxes) <= 6): errs.append(f'{i}: diagram boxes {len(boxes)}')
             for (qq, stem, ans, opts) in rec:
                 if opts and ans not in opts: errs.append(f'{i}: recall answer not in options: {qq}')
-                if opts and len(ans) > 7: errs.append(f'{i}: option answer too long for answer box: {ans}')
+                if opts and len(ans) > 12: errs.append(f'{i}: option answer too long for answer box: {ans}')
                 if len(stem) > 22: errs.append(f'{i}: recall stem too long: {stem}')
                 if opts and any(len(o) > 18 for o in opts): errs.append(f'{i}: option too long {opts}')
             alltext = d['intro'] + [t for _, t, e in d['ideas']] + [e for _, t, e in d['ideas']] + [wt] + wl + d['remember'] + [d['mistake'], dt] + [a for b in boxes for a in b] + [a for r in rec for a in r[:3]] + [o for r in rec for o in r[3]]
@@ -91,8 +91,7 @@ def main(dump):
                 if any(is_emoji(c) for c in t): errs.append(f'{i}: emoji in {t[:30]}')
             for t in d['intro'] + d['remember'] + [x for _, a, b in d['ideas'] for x in (a, b)] + wl + [r[0] for r in rec] + [r[2] for r in rec]:
                 if not t.strip(): errs.append(f'{i}: empty text')
-            if g == 'math':
-                for t in alltext: arith_lint(t, i, errs)
+            for t in alltext: arith_lint(t, i, errs)
             for (expr, exp) in d.get('chk', []):
                 v = eval(expr, {'F': F})
                 exp = eval(exp, {'F': F}) if isinstance(exp, str) else exp
