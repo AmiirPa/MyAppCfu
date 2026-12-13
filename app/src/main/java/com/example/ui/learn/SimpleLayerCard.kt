@@ -107,7 +107,14 @@ private fun SimpleLayerBody(layer: SimpleLessonLayer) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FigText("یادت باشه", style = headBig, color = c.onTertiaryContainer)
-                layer.remember.forEach { FigText("• $it", style = bodyBig, color = c.onTertiaryContainer) }
+                layer.remember.forEach {
+                    // نقطهٔ فهرست جدا از متن: سطری که فقط فرمول است (مثل «x = …») کل متنش جزیرهٔ LTR می‌شود و نقطه نباید داخلش برود
+                    Row(verticalAlignment = Alignment.Top) {
+                        FigText("•", style = bodyBig, color = c.onTertiaryContainer)
+                        Spacer(Modifier.width(6.dp))
+                        FigText(it, style = bodyBig, color = c.onTertiaryContainer, modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
         if (layer.mistake.isNotBlank()) {
