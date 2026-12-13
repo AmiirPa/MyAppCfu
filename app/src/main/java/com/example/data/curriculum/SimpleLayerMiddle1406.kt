@@ -15,11 +15,13 @@ object SimpleLayerMiddle1406 {
         SimpleLayerData1406_MidPayam::get,
         SimpleLayerData1406_MidQuran::get,
         SimpleLayerData1406_MidScience::get,
-        SimpleLayerData1406_MidTafakkor::get
+        SimpleLayerData1406_MidTafakkor::get,
+        SimpleLayerData1406_MidNegaresh::get
     )
 
     val ids: List<String> get() =
         SimpleLayerData1406_MidMath.ids + SimpleLayerData1406_MidArabic.ids + SimpleLayerData1406_MidFarsi.ids +
             SimpleLayerData1406_MidEnglish.ids + SimpleLayerData1406_MidSocial.ids + SimpleLayerData1406_MidPayam.ids +
-            SimpleLayerData1406_MidQuran.ids + SimpleLayerData1406_MidScience.ids + SimpleLayerData1406_MidTafakkor.ids
+            SimpleLayerData1406_MidQuran.ids + SimpleLayerData1406_MidScience.ids +
+            SimpleLayerData1406_MidTafakkor.ids + SimpleLayerData1406_MidNegaresh.ids
 }
