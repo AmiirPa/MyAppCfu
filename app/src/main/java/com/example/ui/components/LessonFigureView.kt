@@ -741,8 +741,11 @@ private fun DrawScope.paint(path: Path, inh: Inherited, ctx: RenderCtx, node: Mi
 
 private fun DrawScope.drawSvgText(n: MiniSvg.Node, inh: Inherited, ctx: RenderCtx) {
     // «ـَتْ» → «ـتْ»: حرکتِ روی «ـ» تنها (حرکت حرف پیشینی که دیده نمی‌شود) فقط در نمایش برداشته می‌شود
-    val text = SvgMotion.cleanTatweelMarks(n.text)
-    if (text.isBlank()) return
+    val raw = SvgMotion.cleanTatweelMarks(n.text)
+    if (raw.isBlank()) return
+    // ریاضی: رقم فارسی، «−» سمت چپ رقم و جزیرهٔ چپ‌به‌راست (فقط نمایش؛ MathDisplay)
+    val pureMath = MathDisplay.isPureMath(raw)
+    val text = MathDisplay.forDisplay(raw)
     val color = parseColor(if (inh.fill == "none") "ink" else inh.fill, ctx) ?: return
     val x = animatedValue(n, "x", n.num("x"), ctx.clk)
     val y = animatedValue(n, "y", n.num("y"), ctx.clk)
@@ -753,7 +756,8 @@ private fun DrawScope.drawSvgText(n: MiniSvg.Node, inh: Inherited, ctx: RenderCt
         fontSize = fontSizeSp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         fontFamily = ctx.fontFamily,
-        textAlign = TextAlign.Start
+        textAlign = TextAlign.Start,
+        textDirection = if (pureMath) androidx.compose.ui.text.style.TextDirection.Ltr else androidx.compose.ui.text.style.TextDirection.Content
     )
     // حرف و حرکتش با یک قلم (با فونت گوشی: قلم نسخ اندروید برای کلمه‌های حرکت‌دار)
     val layout = ctx.measurer.measure(com.example.ui.calm.reading.SystemArabicFont.shapeMarkedWords(text, ctx.fontFamily), style)

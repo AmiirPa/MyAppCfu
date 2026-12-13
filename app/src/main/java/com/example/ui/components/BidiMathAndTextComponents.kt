@@ -1290,7 +1290,9 @@ object BidiFormatter {
         }
 
         val hasLatinVariables = base.any { it in 'a'..'z' || it in 'A'..'Z' }
-        val digitNormalized = if (hasLatinVariables || !persianDigitsMode) {
+        // ۱۴۰۵/۰۹/۲۳ (کاربر): فرمول ریاضی با متغیر لاتین تک‌حرفی مثل کتاب با رقم فارسی (x > −۲)؛ انگلیسی همان رقم لاتین
+        val englishText = hasLatinVariables && !MathDisplay.latinIsMathOnly(base)
+        val digitNormalized = if (englishText || !persianDigitsMode) {
             toEnglishDigits(base)
         } else {
             toPersianDigits(base)
