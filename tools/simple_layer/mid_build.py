@@ -82,6 +82,8 @@ class Ctx:
     def ok(self, s):
         if not s: return ''
         if re.search(r'ترکی(?![\u0600-\u06FF\u200c])', s): return ''
+        # همهٔ موضوع‌ها: متن عربی آیه حمل نمی‌شود؛ جمله‌ای که هم حرکه‌دار است و هم از آیه/سوره/قرآن حرف می‌زند کنار می‌رود
+        if HAR.search(s) and re.search(r'آیه|سوره|قرآن|﴿|﴾', s): return ''
         if self.subj in NO_VERSE:
             s = re.sub(r'آیه(ٔ)?\s*«[^»]*[\u064B-\u0652\u0670][^»]*»', 'آیه', s)
             if HAR.search(s): return ''
