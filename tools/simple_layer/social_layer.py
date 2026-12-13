@@ -287,3 +287,5 @@ from histbook_layer import LESSONS as _HIST
 LESSONS = LESSONS + _HIST
 from geobook_layer import LESSONS as _GEO
 LESSONS = LESSONS + _GEO
+from psychbook_layer import LESSONS as _PSY
+LESSONS = LESSONS + _PSY
