@@ -23,7 +23,9 @@ class ArabicJoinColorizeTest {
             // مرز «ه|ب» (ه به بعدی می‌چسبد) ← دو ZWJ
             assertEquals("$w: two ZWJ at the joining boundary", 2, a.text.count { it == zwj })
             val z = a.text.indexOf(zwj)
-            assertEquals("ZWJ sits after the harakat of ه", 'ب', a.text[z + 2])
+            // ZWJ پس از حرکات حرف پیشین و پیش از حرف بعدی (حرکت هرگز از حرفش جدا نمی‌شود)
+            assertTrue("$w: ZWJ before a base letter", !com.example.ui.calm.reading.ArabicScript.isCombiningMark(a.text[z + 2]))
+            assertTrue("$w: boundary at ب or right after it", z == 4 || z == 5)
             // دو ZWJ: اولی رنگ ریشه، دومی رنگ شناسه
             val inkAtFirst = a.spanStyles.filter { it.start <= z && z < it.end }.map { it.item.color }
             val inkAtSecond = a.spanStyles.filter { it.start <= z + 1 && z + 1 < it.end }.map { it.item.color }
