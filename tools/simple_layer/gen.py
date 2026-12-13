@@ -13,7 +13,7 @@ GROUPS = {'math': 'Math', 'arabic': 'Arabic', 'farsi': 'Farsi', 'english': 'Engl
 # پایهٔ هفتم تا نهم (متوسطهٔ اول؛ درس‌های «کتابخانهٔ اختیاری»): هر موضوع یک فایل mid_<subject>_layer.py
 MID_GROUPS = {'mid_math': 'MidMath', 'mid_arabic': 'MidArabic', 'mid_farsi': 'MidFarsi', 'mid_english': 'MidEnglish',
               'mid_social': 'MidSocial', 'mid_payam': 'MidPayam', 'mid_quran': 'MidQuran', 'mid_science': 'MidScience',
-              'mid_tafakkor': 'MidTafakkor', 'mid_negaresh': 'MidNegaresh'}
+              'mid_tafakkor': 'MidTafakkor', 'mid_negaresh': 'MidNegaresh', 'mid_karfan': 'MidKarfan'}
 GROUPS.update(MID_GROUPS)
 
 def is_emoji(ch):
