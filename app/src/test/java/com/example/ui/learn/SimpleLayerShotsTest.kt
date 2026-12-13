@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.ui.KonkoorUiState
@@ -44,11 +47,16 @@ class SimpleLayerShotsTest {
 
     private fun lesson(id: String) = FlashcardAndQuizBank.getEnrichedLesson(FlashcardAndQuizBank.allLessons.first { it.id == id })
 
-    private fun shoot(name: String, readyTag: String, content: @Composable () -> Unit) {
+    private fun shoot(name: String, readyTag: String, expandTag: String? = null, content: @Composable () -> Unit) {
         rule.setContent {
             MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize()) { content() } } } }
         }
         rule.waitUntil(60_000) { rule.onAllNodesWithTag(readyTag).fetchSemanticsNodes().isNotEmpty() }
+        if (expandTag != null) {
+            rule.onAllNodesWithTag(expandTag).fetchSemanticsNodes().firstOrNull()?.let {
+                rule.onNodeWithTag(expandTag).performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 40f)) }
+            }
+        }
         rule.mainClock.advanceTimeBy(1500)
         rule.waitForIdle()
         val bmp = rule.runOnUiThread {
@@ -71,7 +79,7 @@ class SimpleLayerShotsTest {
     private fun card(name: String, id: String) {
         org.junit.Assume.assumeTrue(com.example.data.curriculum.SimpleLayer1406.forLesson(id) != null)
         val l = lesson(id)
-        shoot(name, "simple_layer_card") {
+        shoot(name, "simple_layer_card", expandTag = "lesson_diagram_card") {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 SimpleLayerCard(l)
                 LessonDiagramCard(l)
@@ -82,10 +90,10 @@ class SimpleLayerShotsTest {
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun math_reader_light_411() = reader("simple_math_reader_light_411", "math1-r1-adad-kasr-darsad")
 
-    @Test @Config(qualifiers = "w411dp-h2200dp-xhdpi")
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun math_card_light_411() = card("simple_math_card_light_411", "math1-r1-adad-kasr-darsad")
 
-    @Test @Config(qualifiers = "w411dp-h2200dp-xhdpi")
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun arabic_card_light_411() = card("simple_arabic_card_light_411", "arabic0-00-paye-07-mazi")
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")

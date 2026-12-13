@@ -155,3 +155,6 @@ dict(id='math1-z12-mokhtasat-majmooe',
  recall=[("در (۴ ، −۱)، y چند است؟", "(۴ ، −۱)", "−۱", ["۴", "−۱", "۱", "۳"]), ("اشتراک {۱، ۲} و {۲، ۳}؟", "", "{۲}", []), ("کروشه در بازه یعنی چه؟", "[ ]", "شامل", ["شامل", "بدون"])],
  chk=[]),
 ]
+
+from mathbook_layer import LESSONS as _BOOK
+LESSONS = LESSONS + _BOOK
