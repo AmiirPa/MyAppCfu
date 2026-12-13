@@ -1226,6 +1226,8 @@ private fun IntroSection(
         }
     )
     Spacer(Modifier.height(12.dp))
+    // «خیلی ساده» (افزوده، فقط درس‌های «پایه از صفر»): بالای درس؛ متن کامل درس زیرش دست‌نخورده.
+    com.example.ui.learn.SimpleLayerCard(lesson)
     // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
     CollapsiblePartCard(
         part = LessonPart.NOTE,
@@ -1377,6 +1379,8 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
     val controller = LocalAppThemeController.current
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
+    // «خیلی ساده» همین گام (افزوده؛ متن گام زیرش دست‌نخورده)
+    com.example.ui.learn.SimpleStepNote(lesson, s.index)
     // توضیح خودمانی همیشه پیداست؛ «آموزش کامل خط‌به‌خط» در کارت تاشو
     val (mainText, detailText) = remember(s.step.simpleExplanation) { splitDetailedPart(s.step.simpleExplanation) }
     ReadingText(mainText, accent, cardBullets = true)
