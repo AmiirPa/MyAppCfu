@@ -1644,7 +1644,8 @@ fun OptionCard(
     val formatted = remember(text, arabicFont) {
         com.example.ui.calm.reading.arabicStyled(runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text), arabicFont)
     }
-    val isLtrOption = remember(text) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(text) }
+    // گزینهٔ فقط‌عددی (۵، ۱۱) راست‌به‌چپ؛ همهٔ گزینه‌ها (حتی انگلیسی/فرمول) راست‌چین تا زیر هم یک‌خط باشند
+    val isLtrOption = remember(text) { com.example.ui.components.MathDisplay.isLtrParagraph(text) }
     Surface(
         onClick = onClick,
         enabled = state == OptionState.IDLE,
@@ -1712,7 +1713,7 @@ fun OptionCard(
                 style = MaterialTheme.typography.bodyLarge.copy(
                     textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
                 ),
-                textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right,
+                textAlign = TextAlign.Right,
                 color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
             )
         }
