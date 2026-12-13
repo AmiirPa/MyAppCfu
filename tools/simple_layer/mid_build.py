@@ -196,6 +196,8 @@ def build_lesson(x, ctx):
         lines = []
         for ln in e['s'].split('\n'):
             c = ctx.ok(short(ln, 220))
+            c = re.sub(r'^[۰-۹0-9]+\s*[.)\-]\s*', '', c)  # کارت خودش «قدم n» می‌زند؛ شمارهٔ متن درس تکرار نشود
+            if len(c) < 8: c = ''
             if c: lines.append(c)
             if len(lines) >= 5: break
         fa = ctx.ok(final_answer(e['t']))
