@@ -244,3 +244,5 @@ L('far0-23', ["«قالب» یعنی شکل قرار گرفتن قافیه‌ه�
 ]
 from fonoonbook_layer import LESSONS as _FON
 LESSONS = LESSONS + _FON
+from farsibook_layer import LESSONS as _FAB
+LESSONS = LESSONS + _FAB
