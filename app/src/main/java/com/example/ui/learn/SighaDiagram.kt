@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ui.calm.QuietBox
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.reading.ArabicFontSpec
+import com.example.ui.calm.reading.ArabicScript
 import com.example.ui.calm.reading.currentArabicFont
 
 /** یک صیغه (همان داده‌های جدول ۱۴ صیغه؛ هیچ متنی تغییر نکرده). */
@@ -210,14 +211,61 @@ private fun SighaChip(label: String, selected: Boolean, onClick: () -> Unit) {
  */
 internal fun colorize(word: String, stem: String, ending: Color, ink: Color, spec: ArabicFontSpec): AnnotatedString {
     if (word.isBlank() || word == "—") return AnnotatedString(word.ifBlank { "—" })
-    val base = figureAnnotated(word, spec, null, arabic = true)
     val i = word.indexOf(stem)
+    if (i < 0) {
+        val base = figureAnnotated(word, spec, null, arabic = true)
+        return buildAnnotatedString { append(base); addStyle(SpanStyle(color = ink), 0, word.length) }
+    }
+    // مرزهای رنگ (پس از حرکات حرف)؛ متن ذخیره‌شده دست نمی‌خورد، فقط در نمایش در هر مرزی که دو حرف به هم می‌چسبند
+    // یک «اتصال‌دهندهٔ بی‌پهنا» (U+200D) دو طرف مرز گذاشته می‌شود تا حتی اگر گوشی متن را سر مرز رنگ تکه کند،
+    // حرف پیش از مرز شکل وسط/اول و حرف پس از مرز شکل وسط/آخر خودش را نگه دارد (کلمه بریده دیده نشود).
+    val (s1, _) = ArabicScript.expandOverMarks(word, i, i)
+    val (s2, _) = ArabicScript.expandOverMarks(word, i + stem.length, i + stem.length)
+    val cuts = listOf(s1, s2).filter { it in 1 until word.length }.distinct().sorted()
+    val sb = StringBuilder(word.length + 4)
+    val map = IntArray(word.length + 1)
+    for (idx in 0..word.length) {
+        if (idx in cuts && ArabicJoin.joinsAcross(word, idx)) {
+            sb.append(ArabicJoin.ZWJ) // سمت پیشین مرز
+            map[idx] = sb.length
+            sb.append(ArabicJoin.ZWJ) // سمت پسین مرز
+        } else map[idx] = sb.length
+        if (idx < word.length) sb.append(word[idx])
+    }
+    val shown = sb.toString()
+    val base = figureAnnotated(shown, spec, null, arabic = true)
     return buildAnnotatedString {
         append(base)
-        addStyle(SpanStyle(color = ink), 0, word.length)
-        if (i >= 0) {
-            colorRange(word, 0, i, ending)
-            colorRange(word, i + stem.length, word.length, ending)
-        }
+        addStyle(SpanStyle(color = ink), 0, shown.length)
+        if (s1 > 0) addStyle(SpanStyle(color = ending), 0, map[s1])
+        if (s2 < word.length) addStyle(SpanStyle(color = ending), map[s2], shown.length)
+    }
+}
+
+/** پیوستگی حروف عربی سر مرز رنگ (فقط برای نمایش). */
+internal object ArabicJoin {
+    const val ZWJ = '\u200D'
+    /** حروفی که به حرف بعدی نمی‌چسبند (فقط از راست وصل می‌شوند یا اصلاً وصل نمی‌شوند). */
+    private const val NO_FORWARD = "اأإآٱءدذرزژوؤۀة"
+
+    private fun baseBefore(w: String, idx: Int): Char? {
+        var j = idx - 1
+        while (j >= 0 && ArabicScript.isCombiningMark(w[j])) j--
+        return if (j >= 0) w[j] else null
+    }
+
+    private fun baseAt(w: String, idx: Int): Char? {
+        var j = idx
+        while (j < w.length && ArabicScript.isCombiningMark(w[j])) j++
+        return if (j < w.length) w[j] else null
+    }
+
+    /** آیا حرف پیش از [idx] و حرف از [idx] به بعد در خط عربی به هم می‌چسبند؟ */
+    fun joinsAcross(w: String, idx: Int): Boolean {
+        val a = baseBefore(w, idx) ?: return false
+        val b = baseAt(w, idx) ?: return false
+        if (!ArabicScript.isArabicScriptLetter(a) || !ArabicScript.isArabicScriptLetter(b)) return false
+        if (a in NO_FORWARD || b == 'ء') return false
+        return true
     }
 }
