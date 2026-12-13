@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 // تولیدشده از tools/simple_layer/social.py با gen.py — دستی ویرایش نکن.
 object SimpleLayerData1406_Social {
-    val ids: List<String> = listOf("logic-z01-vazheh-mana-mafhoom", "logic-z02-tarif-chist", "logic-z03-jomleh-gozareh", "logic-z04-dalil-estedlal", "logic-z05-vazhehaye-falsafe", "psych-z01-vazhehaye-paye", "econ-z01-pool-bazar-sood", "soc0-01", "soc0-02", "soc0-03", "soc0-04", "soc0-05", "hist0-01", "hist0-02", "hist0-03", "hist0-04", "hist0-05", "geo0-01", "geo0-02", "geo0-03", "geo0-04", "geo0-05", "logic10-01-manatigh-meaning", "logic10-02-lafz-delalat", "logic10-03-mafhoom-mesdagh", "logic10-04-tarif", "logic10-05-estedlal-esteghrayi", "logic10-06-ghaziyeh-hamli", "logic10-07-taghabol-aks", "logic10-08-ghiyas-eghterani", "logic10-09-ghiyas-estesnayi", "logic10-10-sanjeshgari", "phil1-01-ashnayi-ba-falsafeh", "phil1-02-rishe-va-shakheha", "phil1-03-falsafe-va-zendegi", "phil1-04-aghaz-tarikhi", "phil1-05-zendegi-bar-asas-andishe", "phil1-06-emkan-shenakht", "phil1-07-abzar-shenakht", "phil1-08-tarikhche-marefat", "phil1-09-chisti-ensan-1", "phil1-10-chisti-ensan-2", "phil1-11-ensan-mowjud-akhlaqgara", "phil2-01-hasti-va-chisti", "phil2-02-jahan-momkenat", "phil2-03-jahan-elli-malooli", "phil2-04-kodam-tasvir", "phil2-05-khoda-dar-falsafe-1", "phil2-06-khoda-dar-falsafe-2", "phil2-07-aghl-1", "phil2-08-aghl-2", "phil2-09-aghaz-falsafeh", "phil2-10-dowreh-miyani", "phil2-11-dowran-motakhkher", "phil2-12-hekmat-moaser", "soc1-01", "soc1-02", "soc1-03", "soc1-04", "soc1-05", "soc1-06", "soc1-07", "soc1-08", "soc1-09", "soc1-10", "soc1-11", "soc1-12", "soc1-13", "soc1-14", "soc1-15", "soc1-16", "soc2-01", "soc2-02", "soc2-03", "soc2-04", "soc2-05", "soc2-06", "soc2-07", "soc2-08", "soc2-09", "soc2-10", "soc2-11", "soc2-12", "soc2-13", "soc2-14", "soc2-15", "soc3-01", "soc3-02", "soc3-03", "soc3-04", "soc3-05", "soc3-06", "soc3-07", "soc3-08", "soc3-09", "soc3-10", "eco-new-01-kasbokar-karafarini", "eco-new-02-entekhab-noe-kasbokar", "eco-new-03-osul-entekhab-dorost", "eco-new-04-marz-emkanat-tolid", "eco-new-05-bazar", "eco-new-06-naghsh-dolat", "eco-new-07-tejarat-beynolmelal", "eco-new-08-rokud-bikari-faqr", "eco-new-09-tavarom", "eco-new-10-moqavemsazi", "eco-new-11-roshd-pishraft", "eco-new-12-budjebandi", "eco-new-13-tasmimgiri-makharej", "eco-new-14-pasandaz-sarmayegozari", "hist1-01", "hist1-02", "hist1-03", "hist1-04", "hist1-05", "hist1-06", "hist1-07", "hist1-08", "hist1-09", "hist1-10", "hist1-11", "hist1-12", "hist1-13", "hist1-14", "hist1-15", "hist1-16", "hist2-01", "hist2-02", "hist2-03", "hist2-04", "hist2-05", "hist2-06", "hist2-07", "hist2-08", "hist2-09", "hist2-10", "hist2-11", "hist2-12", "hist2-13", "hist2-14", "hist2-15", "hist2-16", "hist3-01", "hist3-02", "hist3-03", "hist3-04", "hist3-05", "hist3-06", "hist3-07", "hist3-08", "hist3-09", "hist3-10", "hist3-11", "hist3-12")
+    val ids: List<String> = listOf("logic-z01-vazheh-mana-mafhoom", "logic-z02-tarif-chist", "logic-z03-jomleh-gozareh", "logic-z04-dalil-estedlal", "logic-z05-vazhehaye-falsafe", "psych-z01-vazhehaye-paye", "econ-z01-pool-bazar-sood", "soc0-01", "soc0-02", "soc0-03", "soc0-04", "soc0-05", "hist0-01", "hist0-02", "hist0-03", "hist0-04", "hist0-05", "geo0-01", "geo0-02", "geo0-03", "geo0-04", "geo0-05", "logic10-01-manatigh-meaning", "logic10-02-lafz-delalat", "logic10-03-mafhoom-mesdagh", "logic10-04-tarif", "logic10-05-estedlal-esteghrayi", "logic10-06-ghaziyeh-hamli", "logic10-07-taghabol-aks", "logic10-08-ghiyas-eghterani", "logic10-09-ghiyas-estesnayi", "logic10-10-sanjeshgari", "phil1-01-ashnayi-ba-falsafeh", "phil1-02-rishe-va-shakheha", "phil1-03-falsafe-va-zendegi", "phil1-04-aghaz-tarikhi", "phil1-05-zendegi-bar-asas-andishe", "phil1-06-emkan-shenakht", "phil1-07-abzar-shenakht", "phil1-08-tarikhche-marefat", "phil1-09-chisti-ensan-1", "phil1-10-chisti-ensan-2", "phil1-11-ensan-mowjud-akhlaqgara", "phil2-01-hasti-va-chisti", "phil2-02-jahan-momkenat", "phil2-03-jahan-elli-malooli", "phil2-04-kodam-tasvir", "phil2-05-khoda-dar-falsafe-1", "phil2-06-khoda-dar-falsafe-2", "phil2-07-aghl-1", "phil2-08-aghl-2", "phil2-09-aghaz-falsafeh", "phil2-10-dowreh-miyani", "phil2-11-dowran-motakhkher", "phil2-12-hekmat-moaser", "soc1-01", "soc1-02", "soc1-03", "soc1-04", "soc1-05", "soc1-06", "soc1-07", "soc1-08", "soc1-09", "soc1-10", "soc1-11", "soc1-12", "soc1-13", "soc1-14", "soc1-15", "soc1-16", "soc2-01", "soc2-02", "soc2-03", "soc2-04", "soc2-05", "soc2-06", "soc2-07", "soc2-08", "soc2-09", "soc2-10", "soc2-11", "soc2-12", "soc2-13", "soc2-14", "soc2-15", "soc3-01", "soc3-02", "soc3-03", "soc3-04", "soc3-05", "soc3-06", "soc3-07", "soc3-08", "soc3-09", "soc3-10", "eco-new-01-kasbokar-karafarini", "eco-new-02-entekhab-noe-kasbokar", "eco-new-03-osul-entekhab-dorost", "eco-new-04-marz-emkanat-tolid", "eco-new-05-bazar", "eco-new-06-naghsh-dolat", "eco-new-07-tejarat-beynolmelal", "eco-new-08-rokud-bikari-faqr", "eco-new-09-tavarom", "eco-new-10-moqavemsazi", "eco-new-11-roshd-pishraft", "eco-new-12-budjebandi", "eco-new-13-tasmimgiri-makharej", "eco-new-14-pasandaz-sarmayegozari", "hist1-01", "hist1-02", "hist1-03", "hist1-04", "hist1-05", "hist1-06", "hist1-07", "hist1-08", "hist1-09", "hist1-10", "hist1-11", "hist1-12", "hist1-13", "hist1-14", "hist1-15", "hist1-16", "hist2-01", "hist2-02", "hist2-03", "hist2-04", "hist2-05", "hist2-06", "hist2-07", "hist2-08", "hist2-09", "hist2-10", "hist2-11", "hist2-12", "hist2-13", "hist2-14", "hist2-15", "hist2-16", "hist3-01", "hist3-02", "hist3-03", "hist3-04", "hist3-05", "hist3-06", "hist3-07", "hist3-08", "hist3-09", "hist3-10", "hist3-11", "hist3-12", "geo1-01-joghrafia-elmi-baraye-zendegi-behtar", "geo1-02-ravesh-motalee-va-pazhuhesh", "geo1-03-mogheiyat-joghrafiayi-iran", "geo1-04-nahamvarihaye-iran", "geo1-05-ab-va-havaye-iran", "geo1-06-manabe-ab-iran", "geo1-07-vizhegihaye-jamiyat-iran", "geo1-08-taqsimat-keshvari-iran", "geo1-09-sokonatgahhaye-iran", "geo1-10-tavanhaye-eqtesadi-iran", "geo2-01-mana-va-mafhum-nahiye", "geo2-02-ensan-va-nahiye", "geo2-03-navahi-ab-va-havayi", "geo2-04-nahamvariha-va-ashkal-zamin", "geo2-05-navahi-zisti", "geo2-06-navahi-farhangi", "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati", "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani", "geo2-09-mana-va-mafhum-nahiye-siyasi", "geo2-10-keshvar-yek-nahiye-siyasi", "geo2-11-geopolitik", "geo2-case2-islamic-world", "geo3-01", "geo3-02", "geo3-03", "geo3-04", "geo3-05", "geo3-06")
 
     fun get(id: String): SimpleLessonLayer? = when (id) {
         "logic-z01-vazheh-mana-mafhoom" -> l0()
@@ -159,6 +159,34 @@ object SimpleLayerData1406_Social {
         "hist3-10" -> l151()
         "hist3-11" -> l152()
         "hist3-12" -> l153()
+        "geo1-01-joghrafia-elmi-baraye-zendegi-behtar" -> l154()
+        "geo1-02-ravesh-motalee-va-pazhuhesh" -> l155()
+        "geo1-03-mogheiyat-joghrafiayi-iran" -> l156()
+        "geo1-04-nahamvarihaye-iran" -> l157()
+        "geo1-05-ab-va-havaye-iran" -> l158()
+        "geo1-06-manabe-ab-iran" -> l159()
+        "geo1-07-vizhegihaye-jamiyat-iran" -> l160()
+        "geo1-08-taqsimat-keshvari-iran" -> l161()
+        "geo1-09-sokonatgahhaye-iran" -> l162()
+        "geo1-10-tavanhaye-eqtesadi-iran" -> l163()
+        "geo2-01-mana-va-mafhum-nahiye" -> l164()
+        "geo2-02-ensan-va-nahiye" -> l165()
+        "geo2-03-navahi-ab-va-havayi" -> l166()
+        "geo2-04-nahamvariha-va-ashkal-zamin" -> l167()
+        "geo2-05-navahi-zisti" -> l168()
+        "geo2-06-navahi-farhangi" -> l169()
+        "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati" -> l170()
+        "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani" -> l171()
+        "geo2-09-mana-va-mafhum-nahiye-siyasi" -> l172()
+        "geo2-10-keshvar-yek-nahiye-siyasi" -> l173()
+        "geo2-11-geopolitik" -> l174()
+        "geo2-case2-islamic-world" -> l175()
+        "geo3-01" -> l176()
+        "geo3-02" -> l177()
+        "geo3-03" -> l178()
+        "geo3-04" -> l179()
+        "geo3-05" -> l180()
+        "geo3-06" -> l181()
         else -> null
     }
 
@@ -2163,5 +2191,369 @@ object SimpleLayerData1406_Social {
         diagram = listOf(SimpleBox("آغاز", "۳۱ شهریور ۱۳۵۹"), SimpleBox("آزادی خرمشهر", "۳ خرداد ۱۳۶۱"), SimpleBox("پذیرش ۵۹۸", "تیر ۱۳۶۷"), SimpleBox("آتش‌بس", "۲۹ مرداد ۱۳۶۷")),
         diagramFlow = true,
         recall = listOf(SimpleRecall("آغاز جنگ؟", "", "۳۱ شهریور ۱۳۵۹", listOf()), SimpleRecall("آزادی خرمشهر؟", "", "۳ خرداد ۱۳۶۱", listOf()), SimpleRecall("فرماندهٔ ستاد جنگ‌های نامنظم؟", "", "چمران", listOf()))
+    )
+    private fun l154() = SimpleLessonLayer(
+        lessonId = "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
+        intro = listOf("«جغرافیا» از نگاه اراتوستن یعنی علم مطالعهٔ زمین به‌عنوان جای زندگی انسان.", "امروز جغرافیا ویژگی‌های طبیعی و انسانی یک جا و رابطه‌شان را می‌شناسد تا زندگی بهتر شود.", "سه مفهوم اساسی: مکان، پدیده، رابطهٔ انسان و محیط."),
+        ideas = listOf(SimpleIdea("«محیط جغرافیایی» یعنی محیط طبیعی و انسانی که روی هم اثر می‌گذارند.", "کشاورز رود را برای آبیاری به کار می‌گیرد و رود هم جای روستا را تعیین می‌کند.", -1), SimpleIdea("«دید ترکیبی» یعنی همهٔ ویژگی‌های یک پدیده را با هم در یک مکان ببینیم.", "برای شناختن یک روستا، آب‌وهوا، مردم و کارشان را با هم می‌بینیم.", -1), SimpleIdea("رابطهٔ جغرافیا با علم‌های دیگر دوسویه است.", "جغرافیا از زمین‌شناسی کمک می‌گیرد و به آن هم کمک می‌دهد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: دید ترکیبی",
+        worked = listOf("یک شهر کنار دریا را در نظر بگیر.", "آب‌وهوایش را ببین.", "شغل مردم و راه‌هایش را ببین.", "همه را با هم ببین: این دید ترکیبی است."),
+        remember = listOf("جغرافیا: شناخت طبیعت و انسان و روابطشان.", "مفاهیم اساسی: مکان، پدیده، رابطهٔ انسان و محیط.", "رابطه با علوم دیگر: دوسویه."),
+        mistake = "رابطهٔ جغرافیا با علوم دیگر را یک‌طرفه نگیر؛ دوسویه است.",
+        diagramTitle = "سه مفهوم اساسی",
+        diagram = listOf(SimpleBox("مکان", "کجا"), SimpleBox("پدیده", "چه چیز"), SimpleBox("رابطهٔ انسان و محیط", "اثر دوطرفه")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("تعریف قدیمی جغرافیا از کیست؟", "", "اراتوستن", listOf()), SimpleRecall("دیدن همه‌جانبهٔ پدیده؟", "", "دید ترکیبی", listOf()), SimpleRecall("رابطه با علوم دیگر؟", "", "دوسویه", listOf()))
+    )
+    private fun l155() = SimpleLessonLayer(
+        lessonId = "geo1-02-ravesh-motalee-va-pazhuhesh",
+        intro = listOf("این درس روش پژوهش در جغرافیا را یاد می‌دهد.", "جغرافیدان شش سؤال می‌پرسد: کجا، چه چیز، چرا، چه موقع، چه کسانی، چطور.", "«کجا» با رکن اصلی جغرافیا، یعنی مکان، کار دارد."),
+        ideas = listOf(SimpleIdea("پنج مرحلهٔ پژوهش: طرح سؤال، فرضیه، جمع‌آوری اطلاعات، پردازش، نتیجه‌گیری و پیشنهاد.", "مثل کارآگاهی که اول می‌پرسد، بعد حدس می‌زند، بعد مدرک جمع می‌کند.", -1), SimpleIdea("«فرضیه» یعنی پاسخ پیشنهادی و حدس اندیشمندانه.", "«شاید کم‌آبی علت مهاجرت باشد».", -1), SimpleIdea("دو روش جمع‌آوری: کتابخانه‌ای و میدانی (رفتن به محل).", "کتابخانه‌ای یعنی از کتاب و آمار؛ میدانی یعنی دیدن و پرسیدن در خود محل.", -1)),
+        workedTitle = "مثال گام‌به‌گام: پژوهش دربارهٔ کم‌آبی روستا",
+        worked = listOf("سؤال: چرا آب روستا کم شده؟", "فرضیه: شاید چاه‌های زیاد.", "جمع‌آوری: رفتن به روستا و پرسیدن.", "پردازش و نتیجه‌گیری و پیشنهاد."),
+        remember = listOf("شش سؤال: کجا، چه، چرا، کی، چه کسانی، چطور.", "پنج مرحلهٔ پژوهش.", "فرضیه = حدس اندیشمندانه."),
+        mistake = "مسئله را جملهٔ خبری ننویس؛ بهتر است به شکل سؤال باشد.",
+        diagramTitle = "پنج مرحلهٔ پژوهش",
+        diagram = listOf(SimpleBox("طرح سؤال", "۱"), SimpleBox("فرضیه", "۲"), SimpleBox("جمع‌آوری", "۳"), SimpleBox("پردازش", "۴"), SimpleBox("نتیجه‌گیری", "۵")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("رکن اساسی جغرافیا؟", "", "مکان", listOf()), SimpleRecall("حدس اندیشمندانه؟", "", "فرضیه", listOf()), SimpleRecall("دو روش جمع‌آوری؟", "", "کتابخانه‌ای و میدانی", listOf()))
+    )
+    private fun l156() = SimpleLessonLayer(
+        lessonId = "geo1-03-mogheiyat-joghrafiayi-iran",
+        intro = listOf("«موقعیت» یعنی جای یک کشور روی زمین.", "موقعیت ریاضی: جای دقیق با طول و عرض جغرافیایی.", "موقعیت نسبی: جای کشور نسبت به کشورها و پدیده‌های اطراف."),
+        ideas = listOf(SimpleIdea("ایران حدود ۸۷۵۵ کیلومتر مرز و ۱۵ همسایه دارد.", "مرز یعنی خطی که کشور را از همسایه جدا می‌کند.", -1), SimpleIdea("بیشترین مرز با عراق و کمترین مرز با ارمنستان است.", "برخی همسایه‌ها از راه دریا همسایه‌اند.", -1), SimpleIdea("«کنار خلیج فارس» موقعیت نسبی است؛ «۲۵ تا ۴۰ درجه» موقعیت ریاضی.", "آدرس خانه با پلاک دقیق (ریاضی) یا «کنار نانوایی» (نسبی).", -1)),
+        workedTitle = "مثال گام‌به‌گام: ریاضی یا نسبی؟",
+        worked = listOf("«ایران کنار خلیج فارس است».", "جای ایران را نسبت به یک پدیده گفته.", "عدد طول و عرض نگفته.", "پس موقعیت نسبی است."),
+        remember = listOf("موقعیت ریاضی: طول و عرض.", "موقعیت نسبی: نسبت به اطراف.", "۸۷۵۵ کیلومتر مرز، ۱۵ همسایه."),
+        mistake = "موقعیت ریاضی و نسبی را جابه‌جا نکن.",
+        diagramTitle = "دو نوع موقعیت",
+        diagram = listOf(SimpleBox("ریاضی", "طول و عرض"), SimpleBox("نسبی", "نسبت به اطراف"), SimpleBox("نمونهٔ نسبی", "کنار خلیج فارس")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("چند همسایه؟", "", "۱۵", listOf()), SimpleRecall("بیشترین مرز با؟", "", "عراق", listOf()), SimpleRecall("کمترین مرز با؟", "", "ارمنستان", listOf()))
+    )
+    private fun l157() = SimpleLessonLayer(
+        lessonId = "geo1-04-nahamvarihaye-iran",
+        intro = listOf("«ناهمواری» یعنی بلندی و پستی زمین: کوه، دشت، جلگه.", "ناهمواری‌های ایران در دوره‌های اول تا سوم زمین‌شناسی پدید آمدند و شکل نهایی‌شان در کواترنر بود.", "زاگرس از برخورد صفحهٔ عربستان و اوراسیا پدید آمد."),
+        ideas = listOf(SimpleIdea("«دشت» زمین هموار در میان کوه‌هاست؛ «جلگه» زمین هموار میان کوه و دریا یا دریاچه.", "جلگهٔ کنار دریای خزر.", -1), SimpleIdea("جهت کوه‌ها: البرز غربی‌ـشرقی، زاگرس شمال‌غربی‌ـجنوب‌شرقی، تالش شمالی‌ـجنوبی.", "جهت کوه روی بارش و آب‌وهوا اثر دارد.", -1), SimpleIdea("گنبد نمکی از عوامل درونی و سبک‌تر بودن نمک پدید می‌آید.", "نمک سبک‌تر است و مثل حباب بالا می‌آید.", -1)),
+        workedTitle = "مثال گام‌به‌گام: دشت یا جلگه؟",
+        worked = listOf("یک زمین هموار داریم.", "اگر دورش کوه است: دشت.", "اگر میان کوه و دریاست: جلگه.", "کنار دریای خزر: جلگه."),
+        remember = listOf("زاگرس: برخورد عربستان و اوراسیا.", "دشت میان کوه؛ جلگه میان کوه و دریا.", "البرز غربی‌ـشرقی؛ تالش شمالی‌ـجنوبی."),
+        mistake = "جهت تالش و البرز را جابه‌جا نکن: تالش شمالی‌ـجنوبی، البرز غربی‌ـشرقی.",
+        diagramTitle = "جهت کوه‌ها",
+        diagram = listOf(SimpleBox("البرز", "غربی‌ـشرقی"), SimpleBox("زاگرس", "شمال‌غربی‌ـجنوب‌شرقی"), SimpleBox("تالش", "شمالی‌ـجنوبی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("پیدایش زاگرس؟", "", "برخورد عربستان و اوراسیا", listOf()), SimpleRecall("هموار میان کوه و دریا؟", "", "جلگه", listOf()), SimpleRecall("جهت تالش؟", "", "شمالی‌ـجنوبی", listOf()))
+    )
+    private fun l158() = SimpleLessonLayer(
+        lessonId = "geo1-05-ab-va-havaye-iran",
+        intro = listOf("آب‌وهوای ایران گوناگون است.", "سه عامل تنوع: موقعیت جغرافیایی، ارتفاع و جهت کوه‌ها، توده‌های هوا.", "«تودهٔ هوا» یعنی حجم بزرگی از هوا با دما و رطوبت یکسان."),
+        ideas = listOf(SimpleIdea("هر ۱۰۰۰ متر بالا رفتن، دما حدود ۶ درجه کم می‌شود.", "برای همین قلهٔ کوه سردتر است.", -1), SimpleIdea("دامنه‌های شمالی البرز و غربی زاگرس پربارش‌ترند.", "رطوبت به کوه می‌خورد و می‌بارد.", -1), SimpleIdea("چهار نوع آب‌وهوا: گرم و خشک، کوهستانی، گرم و شرجی، معتدل خزری.", "دریای خزر آب‌وهوای معتدل و مرطوب به شمال می‌دهد.", -1), SimpleIdea("علل بیابان‌ها: پرفشار جنب حاره‌ای، جهت البرز و زاگرس، دوری از رطوبت.", "هوای پرفشار جلوی بارش را می‌گیرد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: دمای قله",
+        worked = listOf("پای کوه ۲۰ درجه است.", "قله ۲۰۰۰ متر بالاتر است.", "هر ۱۰۰۰ متر حدود ۶ درجه کم: ۲ × ۶ = ۱۲.", "۲۰ − ۱۲ = ۸ درجه، تقریباً."),
+        remember = listOf("هر ۱۰۰۰ متر ≈ ۶ درجه کاهش.", "چهار آب‌وهوا: گرم و خشک، کوهستانی، شرجی، خزری.", "سه عامل: موقعیت، ارتفاع، توده‌ها."),
+        mistake = "تودهٔ موسمی را همیشگی نگیر؛ در دورهٔ گرم و فقط برخی سال‌ها می‌آید.",
+        diagramTitle = "چهار نوع آب‌وهوا",
+        diagram = listOf(SimpleBox("گرم و خشک", "۱"), SimpleBox("کوهستانی", "۲"), SimpleBox("گرم و شرجی", "۳"), SimpleBox("معتدل خزری", "۴")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("کاهش دما در هر ۱۰۰۰ متر؟", "", "حدود ۶ درجه", listOf()), SimpleRecall("دامنهٔ پربارش البرز؟", "", "شمالی", listOf()), SimpleRecall("دامنهٔ پربارش زاگرس؟", "", "غربی", listOf()))
+    )
+    private fun l159() = SimpleLessonLayer(
+        lessonId = "geo1-06-manabe-ab-iran",
+        intro = listOf("این درس منابع آب ایران را می‌گوید.", "حدود ۹۲ درصد آب ایران در کشاورزی مصرف می‌شود.", "«قنات» ابداع نیاکان ما برای رسیدن همیشگی به آب زیرزمینی است."),
+        ideas = listOf(SimpleIdea("«حوضهٔ آبریز» جایی است که آب رودهایش به یک جا می‌ریزد. حوضهٔ خارجی به دریا، حوضهٔ داخلی به دریاچه‌های داخلی.", "مثل سینی که آبش به یک گوشه می‌رود.", -1), SimpleIdea("چابهار تنها بندر اقیانوسی، دریای عمان تنها دریای آزاد، کارون تنها رود قابل کشتیرانی، قشم بزرگ‌ترین جزیرهٔ خلیج فارس.", "این «تنها»ها را دقیق حفظ کن.", -1), SimpleIdea("سطح دریای خزر حدود ۲۸ متر پایین‌تر از آب‌های آزاد است.", "یعنی خزر در گودی قرار دارد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: کارون",
+        worked = listOf("رودهای ایران بیشتر کم‌آب‌اند.", "کتاب می‌گوید فقط کارون کشتیرانی دارد.", "پس کارون تنها رود قابل کشتیرانی است.", "این را با یک «تنها»ی دیگر قاطی نکن."),
+        remember = listOf("کشاورزی حدود ۹۲٪ مصرف آب.", "تنها بندر اقیانوسی: چابهار؛ تنها دریای آزاد: عمان.", "خزر حدود ۲۸ متر پایین‌تر از آب‌های آزاد."),
+        mistake = "سطح خزر را بالاتر از آب‌های آزاد نگیر؛ حدود ۲۸ متر پایین‌تر است.",
+        diagramTitle = "«تنها»ها",
+        diagram = listOf(SimpleBox("بندر اقیانوسی", "چابهار"), SimpleBox("دریای آزاد", "عمان"), SimpleBox("رود کشتیرانی", "کارون"), SimpleBox("بزرگ‌ترین جزیره", "قشم")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("سهم کشاورزی از آب؟", "", "حدود ۹۲٪", listOf()), SimpleRecall("تنها بندر اقیانوسی؟", "", "چابهار", listOf()), SimpleRecall("ابداع نیاکان برای آب؟", "", "قنات", listOf()))
+    )
+    private fun l160() = SimpleLessonLayer(
+        lessonId = "geo1-07-vizhegihaye-jamiyat-iran",
+        intro = listOf("این درس جمعیت ایران را می‌گوید.", "جمعیت ایران در ۱۳۹۵: ۷۹٬۹۲۶٬۲۷۰ نفر.", "«رشد طبیعی» یعنی تفاوت تولدها و مرگ‌ها، بدون مهاجرت."),
+        ideas = listOf(SimpleIdea("رشد طبیعی = (موالید − مرگ‌ومیر) ÷ کل جمعیت × ۱۰۰. رشد مطلق = رشد طبیعی به‌اضافه یا منهای مهاجرت.", "تولد و مرگ در رشد طبیعی؛ مهاجرت در رشد مطلق.", -1), SimpleIdea("«هرم سنی» نشان می‌دهد چند نفر در هر سن هستند؛ برای برنامه‌ریزی شغل، سالمندان و امنیت به کار می‌رود.", "اگر جوان‌ها زیاد باشند، شغل بیشتری لازم است.", -1), SimpleIdea("مهم‌ترین مهاجرت دهه‌های اخیر ایران: از روستا به شهر.", "بسیاری برای کار و خدمات به شهر آمدند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: رشد طبیعی",
+        worked = listOf("در شهری ۱۰۰۰ نفری، ۳۰ تولد و ۱۰ مرگ داریم.", "۳۰ − ۱۰ = ۲۰.", "۲۰ ÷ ۱۰۰۰ × ۱۰۰ = ۲.", "رشد طبیعی ۲ درصد است."),
+        remember = listOf("جمعیت ۱۳۹۵: ۷۹٬۹۲۶٬۲۷۰.", "رشد طبیعی بی‌مهاجرت؛ رشد مطلق با مهاجرت.", "مهاجرت اصلی: روستا به شهر."),
+        mistake = "مهاجرت را در رشد طبیعی حساب نکن؛ فقط در رشد مطلق.",
+        diagramTitle = "دو نوع رشد",
+        diagram = listOf(SimpleBox("رشد طبیعی", "تولد منهای مرگ"), SimpleBox("رشد مطلق", "با مهاجرت"), SimpleBox("هرم سنی", "برای برنامه‌ریزی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("جمعیت ۱۳۹۵؟", "", "۷۹٬۹۲۶٬۲۷۰", listOf()), SimpleRecall("مهاجرت در کدام رشد؟", "", "رشد مطلق", listOf()), SimpleRecall("مهاجرت اصلی؟", "", "روستا به شهر", listOf()))
+    )
+    private fun l161() = SimpleLessonLayer(
+        lessonId = "geo1-08-taqsimat-keshvari-iran",
+        intro = listOf("«تقسیمات کشوری» یعنی تقسیم کشور به بخش‌های کوچک‌تر برای اداره.", "در دورهٔ داریوش ۳۰ شهربی بود.", "امروز: استان، شهرستان، بخش، دهستان، شهر، روستا."),
+        ideas = listOf(SimpleIdea("هر واحد مسئول دارد: استان (استاندار)، شهرستان (فرماندار)، بخش (بخشدار)، شهر (شهردار)، روستا (دهیار).", "دهیار مسئول ادارهٔ روستاست.", -1), SimpleIdea("پایان ۱۴۰۰: ۳۱ استان، ۴۶۹ شهرستان، ۱۱۵۷ بخش، ۲۷۱۹ دهستان، ۱۴۲۵ شهر.", "این عددها مال پایان سال ۱۴۰۰ است.", -1), SimpleIdea("کوچک‌ترین واحد «دهستان» است، ولی «واحد مبدأ» روستاست.", "دهستان از چند روستا ساخته می‌شود.", -1)),
+        workedTitle = "مثال گام‌به‌گام: از بزرگ به کوچک",
+        worked = listOf("استان.", "شهرستان.", "بخش.", "دهستان."),
+        remember = listOf("۳۱ استان (پایان ۱۴۰۰).", "استاندار، فرماندار، بخشدار، دهیار.", "کوچک‌ترین واحد: دهستان؛ واحد مبدأ: روستا."),
+        mistake = "کوچک‌ترین واحد را روستا نگیر؛ دهستان است. روستا واحد مبدأ است.",
+        diagramTitle = "از بزرگ به کوچک",
+        diagram = listOf(SimpleBox("استان", "استاندار"), SimpleBox("شهرستان", "فرماندار"), SimpleBox("بخش", "بخشدار"), SimpleBox("دهستان", "کوچک‌ترین")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("تعداد استان‌ها؟", "", "۳۱", listOf()), SimpleRecall("مسئول شهرستان؟", "", "فرماندار", listOf()), SimpleRecall("واحد مبدأ؟", "", "روستا", listOf()))
+    )
+    private fun l162() = SimpleLessonLayer(
+        lessonId = "geo1-09-sokonatgahhaye-iran",
+        intro = listOf("«سکونتگاه» یعنی جایی که مردم در آن خانه دارند و زندگی می‌کنند.", "مهم‌ترین عامل شکل‌گیری سکونتگاه، آب است.", "سه نوع: عشایری (قدیمی‌ترین)، روستایی، شهری."),
+        ideas = listOf(SimpleIdea("روستاها پراکنده یا متمرکزند.", "در پراکنده خانه‌ها دور از هم‌اند؛ در متمرکز کنار هم.", -1), SimpleIdea("شکل شهرها: شعاعی (همدان)، شطرنجی (سلماس)، خطی (بوشهر).", "شطرنجی یعنی خیابان‌ها مثل خانه‌های شطرنج.", -1), SimpleIdea("کلان‌شهر یعنی شهر بیش از یک میلیون نفر. بیشتر سکونتگاه‌ها چندنقشی‌اند.", "یک شهر می‌تواند هم تجاری باشد هم صنعتی.", -1)),
+        workedTitle = "مثال گام‌به‌گام: قدیمی‌ترین سکونتگاه",
+        worked = listOf("سه نوع: عشایری، روستایی، شهری.", "کتاب قدیمی‌ترین را عشایری می‌داند.", "روستا نخستین سکونتگاه دائمی است.", "پس قدیمی‌ترین: عشایری."),
+        remember = listOf("عامل اصلی: آب.", "قدیمی‌ترین: عشایری.", "شعاعی همدان، شطرنجی سلماس، خطی بوشهر."),
+        mistake = "قدیمی‌ترین سکونتگاه را روستا نگیر؛ عشایری است.",
+        diagramTitle = "شکل شهرها",
+        diagram = listOf(SimpleBox("شعاعی", "همدان"), SimpleBox("شطرنجی", "سلماس"), SimpleBox("خطی", "بوشهر")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("مهم‌ترین عامل سکونتگاه؟", "", "آب", listOf()), SimpleRecall("شهر شطرنجی؟", "", "سلماس", listOf()), SimpleRecall("کلان‌شهر بیش از؟", "", "یک میلیون نفر", listOf()))
+    )
+    private fun l163() = SimpleLessonLayer(
+        lessonId = "geo1-10-tavanhaye-eqtesadi-iran",
+        intro = listOf("اقتصاد سه بخش دارد: کشاورزی، صنعت، خدمات.", "این سه بخش به هم وابسته‌اند.", "ایران بیش از ۷۰ نوع مادهٔ معدنی دارد."),
+        ideas = listOf(SimpleIdea("صنایع دو نوع‌اند: دستی و ماشینی. پتروشیمی پس از نفت و گاز بزرگ‌ترین بخش صنعتی است.", "فرش دستباف صنعت دستی است.", -1), SimpleIdea("پیشنهاد کتاب: محور توسعه از زراعت به باغداری برود، با آبیاری نوین.", "باغ آب کمتری هدر می‌دهد.", -1), SimpleIdea("وابستگی سه بخش: کشاورز گندم می‌کارد، کارخانه آرد می‌سازد، فروشگاه نان می‌فروشد.", "اگر کشاورزی نباشد، کارخانهٔ آرد هم بیکار می‌ماند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: سه بخش در یک زنجیره",
+        worked = listOf("گندم: کشاورزی.", "آرد: صنعت.", "فروش نان: خدمات.", "بخش‌ها به هم وابسته‌اند."),
+        remember = listOf("سه بخش: کشاورزی، صنعت، خدمات.", "پتروشیمی: بزرگ‌ترین پس از نفت و گاز.", "پیشنهاد: از زراعت به باغداری."),
+        mistake = "جهت پیشنهاد را برعکس نکن: از زراعت به باغداری، نه برعکس.",
+        diagramTitle = "سه بخش اقتصاد",
+        diagram = listOf(SimpleBox("کشاورزی", "تولید محصول"), SimpleBox("صنعت", "ساختن"), SimpleBox("خدمات", "فروش و حمل")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("سه بخش اقتصاد؟", "", "کشاورزی، صنعت، خدمات", listOf()), SimpleRecall("بزرگ‌ترین صنعت پس از نفت و گاز؟", "", "پتروشیمی", listOf()), SimpleRecall("پیشنهاد کتاب؟", "", "زراعت به باغداری", listOf()))
+    )
+    private fun l164() = SimpleLessonLayer(
+        lessonId = "geo2-01-mana-va-mafhum-nahiye",
+        intro = listOf("«ناحیه» یعنی بخشی از زمین که ویژگی‌های همگون و خاص دارد و با اطرافش فرق دارد.", "«ناحیه» و «منطقه» هم‌معنا هستند (Region).", "ویژگی اصلی ناحیه: یکپارچگی و همگونی نسبی."),
+        ideas = listOf(SimpleIdea("معیارهای طبیعی ناحیه‌بندی: ناهمواری، آب‌وهوا، پوشش گیاهی، خاک.", "ناحیهٔ کوهستانی، ناحیهٔ جنگلی.", -1), SimpleIdea("معیارهای انسانی: جمعیت، قومیت، دین، زبان، فرهنگ، فعالیت اقتصادی.", "ناحیهٔ کشاورزی، ناحیهٔ فارسی‌زبان.", -1), SimpleIdea("روش‌های جدید: نقشه‌کشی نو، عکس هوایی، GIS و به‌ویژه روش‌های ریاضی و آماری.", "رایانه داده‌ها را دسته‌بندی می‌کند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: آیا این‌جا یک ناحیه است؟",
+        worked = listOf("چند روستا آب‌وهوای یکسان دارند.", "همه برنج می‌کارند.", "با اطراف فرق دارند.", "پس یک ناحیه‌اند."),
+        remember = listOf("ناحیه = بخش همگون و متفاوت با اطراف.", "ناحیه و منطقه هم‌معنا.", "معیارهای طبیعی و انسانی."),
+        mistake = "ناحیه و منطقه را دو مفهوم جدا نگیر؛ کتاب آن‌ها را هم‌معنا می‌داند.",
+        diagramTitle = "معیارهای ناحیه‌بندی",
+        diagram = listOf(SimpleBox("طبیعی", "ناهمواری، آب‌وهوا"), SimpleBox("انسانی", "زبان، دین، اقتصاد"), SimpleBox("روش جدید", "GIS، آمار")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("ویژگی اصلی ناحیه؟", "", "همگونی", listOf()), SimpleRecall("ناحیه و منطقه؟", "", "هم‌معنا", listOf()), SimpleRecall("یک معیار طبیعی؟", "", "خاک", listOf()))
+    )
+    private fun l165() = SimpleLessonLayer(
+        lessonId = "geo2-02-ensan-va-nahiye",
+        intro = listOf("این درس رابطهٔ انسان و ناحیه را می‌گوید.", "انسان نواحی را پدید می‌آورد و نواحی هم کار انسان را شکل می‌دهند.", "«کانون» ناحیه جایی است که بیشترین همگونی را دارد."),
+        ideas = listOf(SimpleIdea("از کانون به سمت مرز، همگونی کم‌کم کم می‌شود.", "مثل رنگی که از وسط پررنگ است و به لبه‌ها کم‌رنگ می‌شود.", -1), SimpleIdea("«ساوان» ناحیهٔ انتقالی میان جنگل بارانی و صحراست.", "ناحیهٔ انتقالی یعنی میان دو ناحیه.", -1), SimpleIdea("تعیین مرز دقیق نواحی دشوار است؛ نواحی انسانی دشوارتر از طبیعی. مرز سیاسی معمولاً با مرز طبیعی و انسانی یکی نیست.", "مرزها تغییرپذیرند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: کانون و مرز",
+        worked = listOf("در کانون همه‌چیز همگون است.", "کمی دورتر، همگونی کمتر.", "در مرز، به ناحیهٔ کناری نزدیک می‌شود.", "برای همین مرز دقیق سخت است."),
+        remember = listOf("انسان و ناحیه اثر دوطرفه دارند.", "کانون: بیشترین همگونی.", "ساوان: میان جنگل بارانی و صحرا."),
+        mistake = "مرز سیاسی را منطبق بر مرز طبیعی و انسانی نگیر؛ معمولاً نیست.",
+        diagramTitle = "از کانون تا مرز",
+        diagram = listOf(SimpleBox("کانون", "بیشترین همگونی"), SimpleBox("میانه", "همگونی کمتر"), SimpleBox("مرز", "ناحیهٔ انتقالی")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("بیشترین همگونی؟", "", "کانون", listOf()), SimpleRecall("ساوان میان چه؟", "", "جنگل بارانی و صحرا", listOf()), SimpleRecall("مرز کدام دشوارتر؟", "", "انسانی", listOf()))
+    )
+    private fun l166() = SimpleLessonLayer(
+        lessonId = "geo2-03-navahi-ab-va-havayi",
+        intro = listOf("«هوا» یعنی وضع گذرای جو (امروز)؛ «آب‌وهوا» یعنی وضع نسبتاً طولانی، معمولاً ۳۰ سال یا بیشتر.", "بیشترین تغییرات آب‌وهوایی در لایهٔ پایین جو، «وردسپهر»، رخ می‌دهد.", "عامل اصلی آب‌وهوا تابش خورشید است."),
+        ideas = listOf(SimpleIdea("هوای گرم کم‌فشار است (سیکلون: ابری و بارانی)؛ هوای سرد پرفشار (آنتی‌سیکلون: صاف و خشک). باد از پرفشار به کم‌فشار می‌رود.", "مثل هوای بادکنک که به جای کم‌فشار بیرون می‌زند.", -1), SimpleIdea("بارش = رطوبت + صعود هوا. سه نوع: همرفتی، جبهه‌ای، کوهستانی.", "هوای مرطوب که به کوه می‌خورد بالا می‌رود و می‌بارد.", -1), SimpleIdea("طبقه‌بندی کوپن: پنج گروه A، B، C، D، E بر پایهٔ بارش، دما و پوشش گیاهی.", "کوپن آب‌وهوای جهان را پنج دسته کرده.", -1), SimpleIdea("بیابان یعنی بارش کمتر از ۵۰ میلی‌متر و تبخیر زیاد. کویر با بیابان فرق دارد.", "کویر و بیابان را یکی نگیر.", -1)),
+        workedTitle = "مثال گام‌به‌گام: هوا یا آب‌وهوا؟",
+        worked = listOf("«امروز ابری است».", "فقط دربارهٔ امروز است: هوا.", "«این شهر زمستان‌های سرد دارد».", "دربارهٔ سال‌های طولانی است: آب‌وهوا."),
+        remember = listOf("آب‌وهوا: معمولاً ۳۰ سال یا بیشتر.", "باد از پرفشار به کم‌فشار.", "بارش = رطوبت + صعود."),
+        mistake = "کویر را با بیابان یکی نگیر.",
+        diagramTitle = "دو مرکز فشار",
+        diagram = listOf(SimpleBox("کم‌فشار (سیکلون)", "گرم، ابری، بارانی"), SimpleBox("پرفشار (آنتی‌سیکلون)", "سرد، صاف، خشک"), SimpleBox("باد", "از پرفشار به کم‌فشار")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("آب‌وهوا معمولاً چند سال؟", "", "۳۰ سال", listOf()), SimpleRecall("جهت باد؟", "", "پرفشار به کم‌فشار", listOf()), SimpleRecall("بیابان: بارش کمتر از؟", "", "۵۰ میلی‌متر", listOf()))
+    )
+    private fun l167() = SimpleLessonLayer(
+        lessonId = "geo2-04-nahamvariha-va-ashkal-zamin",
+        intro = listOf("چهار ناهمواری اصلی: فلات، کوه، تپه، دشت.", "دشت بیش از یک‌سوم سطح زمین است و کانون سکونت انسان.", "شکل زمین با عوامل درونی و بیرونی ساخته می‌شود."),
+        ideas = listOf(SimpleIdea("عوامل درونی: حرکت ورقه‌ها (چین، گسل، آتشفشان). عوامل بیرونی: هوازدگی و فرسایش.", "فرسایش سه کار دارد: کندن، بردن، رسوب‌گذاری.", -1), SimpleIdea("در کوهستان: درهٔ V با آب، درهٔ U با یخچال، کارست با حل شدن آهک (مثل غار علی‌صدر و کتله‌خور).", "آب آهک را مثل قند در چای حل می‌کند.", -1), SimpleIdea("در بیابان: تلماسه‌ها (نبکا، سیف، برخان). در ساحل: ستون، غار، طاق؛ و مرجان، باتلاق، زبانهٔ ماسه‌ای.", "تلماسه یعنی تپهٔ شنی که باد ساخته.", -1)),
+        workedTitle = "مثال گام‌به‌گام: درهٔ V یا U؟",
+        worked = listOf("درهٔ V تیز و باریک است.", "آن را آب رود کنده.", "درهٔ U پهن و گرد است.", "آن را یخچال کنده."),
+        remember = listOf("چهار ناهمواری: فلات، کوه، تپه، دشت.", "درهٔ V: آب؛ درهٔ U: یخچال.", "کارست: انحلال آهک (علی‌صدر)."),
+        mistake = "درهٔ V و U را جابه‌جا نکن.",
+        diagramTitle = "سازندگان شکل زمین",
+        diagram = listOf(SimpleBox("درونی", "چین، گسل، آتشفشان"), SimpleBox("هوازدگی", "خرد شدن سنگ"), SimpleBox("فرسایش", "کندن، بردن، رسوب")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("درهٔ U کار چیست؟", "", "یخچال", listOf()), SimpleRecall("غار علی‌صدر؟", "", "کارست", listOf()), SimpleRecall("کانون سکونت انسان؟", "", "دشت", listOf()))
+    )
+    private fun l168() = SimpleLessonLayer(
+        lessonId = "geo2-05-navahi-zisti",
+        intro = listOf("«بوم‌سازگان» یعنی موجودات زنده و محیطشان با هم.", "بوم‌سازگان دو بخش دارد: زنده و غیرزنده. گیاهان تنها تولیدکنندگان‌اند.", "«زیست‌بوم» یعنی چند بوم‌سازگان با گیاه و جانور مشابه در ناحیه‌ای وسیع."),
+        ideas = listOf(SimpleIdea("عوامل زیست‌بوم: موقعیت، آب‌وهوا، ناهمواری و ارتفاع، خاک.", "جنگل شمال به‌خاطر باران زیاد است.", -1), SimpleIdea("با بالا رفتن ارتفاع: گونه‌ها، قد گیاه، انبوهی و فصل رویش کمتر می‌شود. دامنهٔ پرشیب خاک نازک‌تری دارد.", "بالای کوه گیاهان کوتاه‌ترند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: بزرگ‌تر کدام است؟",
+        worked = listOf("بوم‌سازگان: یک برکه با موجوداتش.", "زیست‌بوم: چند بوم‌سازگان مشابه در ناحیه‌ای وسیع.", "پس زیست‌بوم بزرگ‌تر است.", "نه برعکس."),
+        remember = listOf("بوم‌سازگان: زنده + غیرزنده.", "گیاهان تنها تولیدکنندگان.", "زیست‌بوم بزرگ‌تر از بوم‌سازگان."),
+        mistake = "زیست‌بوم را کوچک‌تر از بوم‌سازگان نگیر.",
+        diagramTitle = "از کوچک به بزرگ",
+        diagram = listOf(SimpleBox("بوم‌سازگان", "زنده + محیط"), SimpleBox("زیست‌بوم", "چند بوم‌سازگان"), SimpleBox("عوامل", "آب‌وهوا، خاک، ارتفاع")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("تنها تولیدکنندگان؟", "", "گیاهان", listOf()), SimpleRecall("کدام بزرگ‌تر است؟", "", "زیست‌بوم", listOf()), SimpleRecall("با ارتفاع، قد گیاه؟", "", "کمتر", listOf()))
+    )
+    private fun l169() = SimpleLessonLayer(
+        lessonId = "geo2-06-navahi-farhangi",
+        intro = listOf("«ناحیهٔ فرهنگی» جایی است که یک فرهنگ ویژه (زبان، دین، هنر، سبک زندگی) در آن غالب است.", "زبان و دین مهم‌ترین نشانه‌های فرهنگ‌اند.", "دین چشم‌انداز فرهنگی می‌سازد؛ مثل مسجد و کلیسا."),
+        ideas = listOf(SimpleIdea("ادیان یکتاپرست: اسلام، مسیحیت، یهود، زرتشت. ادیان دیگر: هندوئیسم، بودائیسم، آنیمیسم.", "دین سازندهٔ چشم‌انداز فرهنگی است.", -1), SimpleIdea("پخش فرهنگی با تماس مستقیم یا بدون آن؛ امروز بیشتر بدون تماس و از راه رسانه‌ها.", "یاد گرفتن یک مد از تلویزیون.", -1), SimpleIdea("یکسان‌سازی فرهنگی تهدیدی برای هویت ملی و بومی است.", "وقتی همه شبیه هم شوند، فرهنگ بومی کم‌رنگ می‌شود.", -1)),
+        workedTitle = "مثال گام‌به‌گام: بزرگ‌ترین خانوادهٔ زبانی",
+        worked = listOf("خانوادهٔ زبانی یعنی زبان‌های خویشاوند.", "کتاب بزرگ‌ترین را هندواروپایی می‌داند.", "چینی‌ـتبتی از نظر سخنگو دوم است.", "پس بزرگ‌ترین: هندواروپایی."),
+        remember = listOf("زبان و دین: مهم‌ترین شاخص‌ها.", "پخش فرهنگی امروز بیشتر با رسانه.", "بزرگ‌ترین خانوادهٔ زبانی: هندواروپایی."),
+        mistake = "بزرگ‌ترین خانوادهٔ زبانی را چینی‌ـتبتی نگیر؛ هندواروپایی است.",
+        diagramTitle = "ادیان",
+        diagram = listOf(SimpleBox("یکتاپرست", "اسلام، مسیحیت، یهود، زرتشت"), SimpleBox("غیر یکتاپرست", "هندوئیسم، بودائیسم"), SimpleBox("اثر دین", "چشم‌انداز فرهنگی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("دو شاخص مهم فرهنگ؟", "", "زبان و دین", listOf()), SimpleRecall("بزرگ‌ترین خانوادهٔ زبانی؟", "", "هندواروپایی", listOf()), SimpleRecall("پخش امروز بیشتر با چه؟", "", "رسانه‌ها", listOf()))
+    )
+    private fun l170() = SimpleLessonLayer(
+        lessonId = "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
+        intro = listOf("«اقتصاد» یعنی تولید، توزیع، مبادله و مصرف.", "چهار نوع فعالیت: اول (استخراج)، دوم (صنعت)، سوم (خدمات)، چهارم (اطلاعات و پژوهش، از دههٔ ۱۹۸۰).", "کشاورزی دو نوع است: معیشتی و تجاری."),
+        ideas = listOf(SimpleIdea("کشاورزی معیشتی برای مصرف خانواده است و سود کمی دارد؛ کشاورزی تجاری برای بازار و صادرات است و فناوری و سرمایهٔ زیاد دارد.", "باغچهٔ خانه در برابر مزرعهٔ صادراتی.", -1), SimpleIdea("«پلانتیشن» کشت یک محصول در مناطق استوایی برای صادرات است؛ مالکانش شرکت‌های چندملیتی‌اند و خطر فرسایش خاک دارد.", "تک‌محصولی یعنی فقط یک محصول.", -1), SimpleIdea("علت اصلی گرسنگی در جهان فقر است. انقلاب سبز در دههٔ ۱۹۷۰ بود.", "فقیر حتی وقتی غذا هست، توان خریدش را ندارد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: کدام فعالیت؟",
+        worked = listOf("معدنچی سنگ آهن درمی‌آورد: اول.", "کارخانه از آن فولاد می‌سازد: دوم.", "راننده آن را جابه‌جا می‌کند: سوم.", "پژوهشگر روش تازه پیدا می‌کند: چهارم."),
+        remember = listOf("چهار نوع فعالیت اقتصادی.", "معیشتی در برابر تجاری.", "علت اصلی گرسنگی: فقر."),
+        mistake = "علت اصلی گرسنگی را کمبود غذا نگیر؛ کتاب می‌گوید فقر است.",
+        diagramTitle = "چهار نوع فعالیت",
+        diagram = listOf(SimpleBox("اول", "استخراج"), SimpleBox("دوم", "صنعت"), SimpleBox("سوم", "خدمات"), SimpleBox("چهارم", "اطلاعات و پژوهش")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("فعالیت نوع دوم؟", "", "صنعت", listOf()), SimpleRecall("علت اصلی گرسنگی؟", "", "فقر", listOf()), SimpleRecall("انقلاب سبز؟", "", "دههٔ ۱۹۷۰", listOf()))
+    )
+    private fun l171() = SimpleLessonLayer(
+        lessonId = "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani",
+        intro = listOf("این درس دربارهٔ تجارت و اقتصاد جهانی است.", "دو گروه کشور: صادرکنندهٔ مواد خام و انرژی (آسیب‌پذیر) و صادرکنندهٔ کالای صنعتی پیشرفته.", "اوپک در ۱۹۶۰ در وین با دوازده عضو تشکیل شد."),
+        ideas = listOf(SimpleIdea("پس از جنگ جهانی دوم، کشورهای قدرتمند سرمایه و کارخانهٔ مونتاژ صادر کردند. شرکت چندملیتی دنبال منابع، کارگر ارزان و قوانین سست است.", "کارخانهٔ مونتاژ قطعه‌ها را فقط سرهم می‌کند.", -1), SimpleIdea("شاخص توسعهٔ انسانی: درآمد و رفاه، امید به زندگی، سواد و آموزش.", "این سه، سطح توسعهٔ یک کشور را نشان می‌دهند.", -1), SimpleIdea("حدود ۹۰ درصد تجارت جهانی دریایی است. «کسری تجاری» یعنی واردات بیشتر از صادرات.", "ابزار حفاظت از تجارت: تعرفه، محدودیت واردات، منطقهٔ آزاد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: چرا صادرکنندهٔ مواد خام آسیب‌پذیر است؟",
+        worked = listOf("کشوری فقط نفت خام می‌فروشد.", "اگر قیمت نفت بیفتد، درآمدش می‌افتد.", "کالای صنعتی ارزش افزودهٔ بیشتری دارد.", "پس فروشندهٔ مواد خام آسیب‌پذیرتر است."),
+        remember = listOf("اوپک: ۱۹۶۰، وین، دوازده عضو.", "شاخص توسعهٔ انسانی: درآمد، امید به زندگی، سواد.", "حدود ۹۰٪ تجارت جهانی دریایی."),
+        mistake = "کسری تجاری را صادرات بیشتر نگیر؛ یعنی موازنهٔ منفی.",
+        diagramTitle = "سه گروه کشور",
+        diagram = listOf(SimpleBox("مرکز", "آمریکای شمالی، اروپای غربی، ژاپن"), SimpleBox("نیمه‌پیرامون", "چین، کرهٔ جنوبی"), SimpleBox("پیرامون", "افغانستان، بنگلادش")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("اوپک کجا؟", "", "وین", listOf()), SimpleRecall("سهم تجارت دریایی؟", "", "حدود ۹۰٪", listOf()), SimpleRecall("کسری تجاری؟", "", "موازنهٔ منفی", listOf()))
+    )
+    private fun l172() = SimpleLessonLayer(
+        lessonId = "geo2-09-mana-va-mafhum-nahiye-siyasi",
+        intro = listOf("«ناحیهٔ سیاسی» سه رکن دارد: قلمرو و فضا، سازهٔ انسانی (مردم)، نظام مدیریت.", "«کانون» محل تمرکز قدرت است و «مرز» حد اعمال ارادهٔ سیاسی.", "«جغرافیای سیاسی» یعنی اثر متقابل جغرافیا و سیاست."),
+        ideas = listOf(SimpleIdea("چهار نوع ناحیهٔ سیاسی: فروملی، ملی، فراملی (مثل اتحادیهٔ اروپا با ۲۷ کشور)، ویژه (خودمختار و منطقهٔ آزاد).", "استان ناحیهٔ فروملی است.", -1), SimpleIdea("ابن خلدون نخستین نظریهٔ مدون کشور و دولت را داد؛ راتزل در ۱۸۹۷ از «فضای حیاتی» گفت.", "تورگو و کانت هم در تاریخ این دانش نام برده شده‌اند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: نوع ناحیهٔ سیاسی",
+        worked = listOf("اتحادیهٔ اروپا چند کشور را با هم دارد.", "از یک کشور بزرگ‌تر است.", "پس فراملی است.", "استان کوچک‌تر از کشور است: فروملی."),
+        remember = listOf("سه رکن: قلمرو، مردم، مدیریت.", "چهار نوع: فروملی، ملی، فراملی، ویژه.", "ابن خلدون: نخستین نظریهٔ مدون کشور."),
+        mistake = "اتحادیهٔ اروپا را ناحیهٔ ملی نگیر؛ فراملی است.",
+        diagramTitle = "چهار نوع ناحیهٔ سیاسی",
+        diagram = listOf(SimpleBox("فروملی", "مثل استان"), SimpleBox("ملی", "کشور"), SimpleBox("فراملی", "اتحادیهٔ اروپا"), SimpleBox("ویژه", "منطقهٔ آزاد")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("حد اعمال ارادهٔ سیاسی؟", "", "مرز", listOf()), SimpleRecall("فضای حیاتی از کیست؟", "", "راتزل", listOf()), SimpleRecall("اعضای اتحادیهٔ اروپا؟", "", "۲۷ کشور", listOf()))
+    )
+    private fun l173() = SimpleLessonLayer(
+        lessonId = "geo2-10-keshvar-yek-nahiye-siyasi",
+        intro = listOf("«کشور» یک ناحیهٔ سیاسی است.", "ارکان کشور: سرزمین، جمعیت (ملت)، نظام سیاسی و حاکمیت.", "۱۹۳ کشور عضو سازمان ملل‌اند."),
+        ideas = listOf(SimpleIdea("مرز طبیعی: خط‌الرأس کوه، وسط رود (منصّف و تالوگ)، و در دریا ۱۲ مایل دریای سرزمینی.", "خط‌الرأس یعنی بلندترین خط کوه.", -1), SimpleIdea("مرز مصنوعی: مثل مدار ۴۹ میان کانادا و آمریکا، و مرز ایران و افغانستان.", "خطی که روی نقشه کشیده‌اند.", -1), SimpleIdea("حکومت‌ها: تک‌ساخت (فرانسه)، فدرال (دو سطح)، ناحیه‌ای و ترکیبی (عراق، انگلستان).", "فدرال یعنی حکومت در دو سطح مرکزی و ایالتی.", -1)),
+        workedTitle = "مثال گام‌به‌گام: طبیعی یا مصنوعی؟",
+        worked = listOf("مرز کانادا و آمریکا روی مدار ۴۹ است.", "مدار خطی فرضی روی نقشه است.", "کوه یا رود نیست.", "پس مرز مصنوعی است."),
+        remember = listOf("ارکان: سرزمین، ملت، حکومت و حاکمیت.", "دریای سرزمینی: ۱۲ مایل.", "مدار ۴۹: مرز مصنوعی."),
+        mistake = "مرز ایران و افغانستان را طبیعی نگیر؛ کتاب آن را نمونهٔ مرز مصنوعی آورده.",
+        diagramTitle = "انواع مرز",
+        diagram = listOf(SimpleBox("کوه", "خط‌الرأس"), SimpleBox("رود", "منصّف، تالوگ"), SimpleBox("دریا", "۱۲ مایل"), SimpleBox("مصنوعی", "مدار ۴۹")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("اعضای سازمان ملل؟", "", "۱۹۳", listOf()), SimpleRecall("دریای سرزمینی؟", "", "۱۲ مایل", listOf()), SimpleRecall("فرانسه چه حکومتی؟", "", "تک‌ساخت", listOf()))
+    )
+    private fun l174() = SimpleLessonLayer(
+        lessonId = "geo2-11-geopolitik",
+        intro = listOf("«ژئوپلیتیک» یعنی قدرت + جغرافیا + سیاست؛ جوهرش قدرت است.", "بازیگران سیاسی: حکومت‌ها، رهبران، احزاب، سازمان‌های بین‌المللی، شرکت‌های چندملیتی.", "از میان عوامل قدرت ملی، عامل جغرافیایی مهم‌ترین است."),
+        ideas = listOf(SimpleIdea("مکیندر (۱۹۰۴): هارتلند (شرق اروپا). ماهان: قدرت دریایی با شش شرط.", "هارتلند یعنی سرزمین قلب جهان.", -1), SimpleIdea("ایران بیش از ۲۰۰۰ کیلومتر مرز دریایی در جنوب دارد؛ دریای عمان تنها دریای آزاد است؛ بندرهای جاسک، چابهار، شهید رجایی.", "این‌ها در ژئوپلیتیک ایران مهم‌اند.", -1), SimpleIdea("پنج شکل کشور: جمع‌وجور (لهستان، بهترین)، طویل (نروژ، شیلی)، دنباله‌دار (تایلند)، چندتکه (اندونزی)، محاطی (لسوتو).", "محاطی یعنی کشوری که دورتادورش یک کشور دیگر است.", -1)),
+        workedTitle = "مثال گام‌به‌گام: بهترین شکل کشور",
+        worked = listOf("کشور جمع‌وجور فاصلهٔ کمی از مرکز تا مرزها دارد.", "اداره و دفاعش آسان‌تر است.", "کتاب آن را بهترین می‌داند.", "نمونه: لهستان."),
+        remember = listOf("ژئوپلیتیک = قدرت + جغرافیا + سیاست.", "مکیندر: هارتلند؛ ماهان: قدرت دریایی.", "شکل جمع‌وجور بهترین است."),
+        mistake = "هارتلند را با قدرت دریایی قاطی نکن: هارتلند از مکیندر، قدرت دریایی از ماهان.",
+        diagramTitle = "پنج شکل کشور",
+        diagram = listOf(SimpleBox("جمع‌وجور", "لهستان"), SimpleBox("طویل", "شیلی"), SimpleBox("دنباله‌دار", "تایلند"), SimpleBox("چندتکه", "اندونزی"), SimpleBox("محاطی", "لسوتو")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("جوهرهٔ ژئوپلیتیک؟", "", "قدرت", listOf()), SimpleRecall("نظریهٔ هارتلند؟", "", "مکیندر", listOf()), SimpleRecall("کشور چندتکه؟", "", "اندونزی", listOf()))
+    )
+    private fun l175() = SimpleLessonLayer(
+        lessonId = "geo2-case2-islamic-world",
+        intro = listOf("این «مطالعهٔ موردی» کتاب جغرافیا ۲ دربارهٔ ناحیهٔ فرهنگی جهان اسلام است.", "مسلمانان بیش از یک‌ونیم میلیارد نفرند.", "کانون اولیهٔ گسترش اسلام و بیشترین تمرکز مسلمانان: جنوب غربی آسیا."),
+        ideas = listOf(SimpleIdea("پس از جنوب غربی آسیا و آسیای میانه، آفریقا دومین مرکز مهم سرزمین‌های اسلامی است؛ اسلام تا مالزی و اندونزی رسیده.", "مالزی و اندونزی در جنوب شرقی آسیا هستند.", -1), SimpleIdea("دین اسلام اشتراک‌های فراوانی در آیین‌ها ساخته؛ مثل عید فطر.", "مسلمانان در کشورهای مختلف یک عید را جشن می‌گیرند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: چرا جهان اسلام یک ناحیهٔ فرهنگی است؟",
+        worked = listOf("دین یکی از دو شاخص مهم فرهنگ است.", "مسلمانان در جاهای مختلف آیین‌های مشترک دارند.", "این همگونی فرهنگی می‌سازد.", "پس جهان اسلام یک ناحیهٔ فرهنگی است."),
+        remember = listOf("بیش از یک‌ونیم میلیارد مسلمان.", "کانون: جنوب غربی آسیا.", "دومین مرکز: آفریقا."),
+        mistake = "کانون اولیهٔ اسلام را آفریقا نگیر؛ جنوب غربی آسیاست.",
+        diagramTitle = "گسترهٔ جهان اسلام",
+        diagram = listOf(SimpleBox("کانون", "جنوب غربی آسیا"), SimpleBox("دومین مرکز", "آفریقا"), SimpleBox("دورترین", "مالزی و اندونزی")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("تعداد مسلمانان؟", "", "بیش از یک‌ونیم میلیارد", listOf()), SimpleRecall("کانون اولیه؟", "", "جنوب غربی آسیا", listOf()), SimpleRecall("دومین مرکز؟", "", "آفریقا", listOf()))
+    )
+    private fun l176() = SimpleLessonLayer(
+        lessonId = "geo3-01",
+        intro = listOf("این درس دربارهٔ شهرها و روستاهاست.", "«مقر» یعنی جای دقیق و هستهٔ اولیهٔ یک سکونتگاه؛ «موقعیت» یعنی جایگاهش در ناحیه.", "مهم‌ترین ملاک شهر یا روستا بودن: فعالیت اقتصادی؛ رایج‌ترین ملاک: جمعیت."),
+        ideas = listOf(SimpleIdea("«حوزهٔ نفوذ» با دو چیز سنجیده می‌شود: آستانهٔ جمعیتی (کمترین جمعیت لازم) و دامنهٔ نفوذ (بیشترین مسافت).", "نانوایی برای ماندن حداقل چند مشتری لازم دارد.", -1), SimpleIdea("شهرنشینی جهان: ۳۰٪ در ۱۹۵۰، ۵۷٪ در ۲۰۲۳، حدود ۶۶٪ در ۲۰۵۰.", "یعنی هر سال سهم شهرنشینان بیشتر می‌شود.", -1), SimpleIdea("کلان‌شهر ایران بیش از یک میلیون نفر؛ «مگالاپلیس» زنجیره‌ای از مادرشهرهاست. شهرنشینی ایران تا ۱۳۳۵ کند و پس از آن سریع شد.", "نفت و اصلاحات ارضی ۱۳۴۱ شهرنشینی ایران را تند کردند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: مقر یا موقعیت؟",
+        worked = listOf("«شهر روی تپه‌ای کنار رود ساخته شد»: جای دقیق.", "این مقر است.", "«شهر میان دو استان مهم است»: جایگاه در ناحیه.", "این موقعیت است."),
+        remember = listOf("مقر: محلی؛ موقعیت: گسترده.", "ملاک مهم: فعالیت اقتصادی؛ رایج: جمعیت.", "شهرنشینی جهان ۵۷٪ در ۲۰۲۳."),
+        mistake = "مهم‌ترین ملاک و رایج‌ترین ملاک را جابه‌جا نکن.",
+        diagramTitle = "شهرنشینی جهان",
+        diagram = listOf(SimpleBox("۱۹۵۰", "۳۰٪"), SimpleBox("۲۰۲۳", "۵۷٪"), SimpleBox("۲۰۵۰", "حدود ۶۶٪")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("مهم‌ترین ملاک شهر؟", "", "فعالیت اقتصادی", listOf()), SimpleRecall("شهرنشینی ۲۰۲۳؟", "", "۵۷٪", listOf()), SimpleRecall("کمترین جمعیت لازم؟", "", "آستانهٔ جمعیتی", listOf()))
+    )
+    private fun l177() = SimpleLessonLayer(
+        lessonId = "geo3-02",
+        intro = listOf("این درس مدیریت شهر و روستا را می‌گوید.", "«شهر پایدار» نیاز امروز را عادلانه برآورد، منافع نسل آینده را حفظ کند و کمترین اثر را بر محیط زیست بگذارد.", "«سرانه» = مساحت یک کاربری ÷ جمعیت."),
+        ideas = listOf(SimpleIdea("هفت مسئلهٔ شهر: خدمات، مسکن، اشتغال، امنیت، محیط زیست، زیباسازی، هوشمندسازی.", "شهر هوشمند با فناوری کارها را آسان می‌کند.", -1), SimpleIdea("فقر روستایی = فقر اقتصادی + فقر دسترسی به خدمات. طرح هادی روستایی را بنیاد مسکن اجرا می‌کند.", "جهاد سازندگی و بنیاد مسکن در ۱۳۵۸ پدید آمدند.", -1), SimpleIdea("«آمایش سرزمین» یعنی پخش متعادل جمعیت، کار و امکانات در کشور. GIS سه بخش دارد: ورودی، پردازش، خروجی.", "GIS نقشه‌ها را لایه‌لایه روی هم می‌گذارد.", -1)),
+        workedTitle = "مثال گام‌به‌گام: سرانهٔ فضای سبز",
+        worked = listOf("فضای سبز شهر: ۲۰۰۰۰۰ متر مربع.", "جمعیت: ۵۰۰۰۰ نفر.", "۲۰۰۰۰۰ ÷ ۵۰۰۰۰ = ۴.", "سرانه: ۴ متر مربع برای هر نفر."),
+        remember = listOf("سرانه = مساحت ÷ جمعیت.", "شهر پایدار: امروز، نسل آینده، محیط زیست.", "GIS: ورودی، پردازش، خروجی."),
+        mistake = "سرانه را جمعیت ÷ مساحت نگیر؛ مساحت ÷ جمعیت است.",
+        diagramTitle = "بخش‌های GIS",
+        diagram = listOf(SimpleBox("ورودی", "گرفتن داده"), SimpleBox("پردازش", "لایه‌ها و هم‌پوشانی"), SimpleBox("خروجی", "نقشه و نتیجه")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("فرمول سرانه؟", "", "مساحت ÷ جمعیت", listOf()), SimpleRecall("طرح هادی با کدام نهاد؟", "", "بنیاد مسکن", listOf()), SimpleRecall("پخش متعادل امکانات؟", "", "آمایش سرزمین", listOf()))
+    )
+    private fun l178() = SimpleLessonLayer(
+        lessonId = "geo3-03",
+        intro = listOf("«حمل‌ونقل» یعنی جابه‌جایی مسافر، بار و اطلاعات.", "جغرافیای حمل‌ونقل شاخه‌ای از جغرافیای اقتصادی است.", "پنج شیوه داریم: جاده‌ای، ریلی، آبی، هوایی، لوله‌ای."),
+        ideas = listOf(SimpleIdea("جاده‌ای برای فاصله‌های کمتر از ۴۰۰ کیلومتر مناسب است.", "سفر کوتاه بین دو شهر نزدیک.", -1), SimpleIdea("ریلی سوختش یک‌هفتم جاده است؛ آبی ۹۰٪ تجارت جهانی را جابه‌جا می‌کند؛ هوایی سریع‌ترین است.", "قطار با سوخت کمتر بار بیشتری می‌برد.", -1), SimpleIdea("لوله فقط بار می‌برد؛ چهار شیوهٔ دیگر هم مسافر هم بار.", "نفت و گاز با لوله.", -1)),
+        workedTitle = "مثال گام‌به‌گام: بهترین شیوه برای نفت",
+        worked = listOf("نفت مایع است و حجمش زیاد.", "مسافر نیست؛ فقط بار است.", "لوله فقط بار می‌برد و پیوسته کار می‌کند.", "پس لوله‌ای مناسب است."),
+        remember = listOf("پنج شیوه؛ لوله فقط بار.", "جاده‌ای زیر ۴۰۰ کیلومتر.", "آبی: ۹۰٪ تجارت جهانی؛ هوایی سریع‌ترین."),
+        mistake = "لوله‌ای را مسافربر نگیر؛ فقط بار می‌برد.",
+        diagramTitle = "پنج شیوه",
+        diagram = listOf(SimpleBox("جاده‌ای", "زیر ۴۰۰ کیلومتر"), SimpleBox("ریلی", "سوخت کمتر"), SimpleBox("آبی", "۹۰٪ تجارت"), SimpleBox("هوایی", "سریع‌ترین"), SimpleBox("لوله‌ای", "فقط بار")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("سریع‌ترین شیوه؟", "", "هوایی", listOf()), SimpleRecall("فقط بار؟", "", "لوله‌ای", listOf()), SimpleRecall("سهم آبی از تجارت جهانی؟", "", "۹۰٪", listOf()))
+    )
+    private fun l179() = SimpleLessonLayer(
+        lessonId = "geo3-04",
+        intro = listOf("«مدیریت حمل‌ونقل» یعنی بهینه کردن سامانه‌های حمل‌ونقل؛ هدف: حمل‌ونقل پایدار.", "هشت عامل در انتخاب شیوه: دسترسی، محموله، سرعت، هزینه، تقاضا، طبیعت، محیط زیست، ایمنی.", "«شبکه» یعنی گره‌ها و مسیرها."),
+        ideas = listOf(SimpleIdea("شاخص انحراف = (مسیر قابل احداث ÷ مسیر مستقیم) × ۱۰۰. حالت مطلوب ۱۰۰ است.", "یعنی هرچه راه به خط مستقیم نزدیک‌تر، بهتر.", -1), SimpleIdea("حمل‌ونقل چندوجهی هزینه را کم می‌کند؛ مهم‌ترین راهکار شهری حمل‌ونقل عمومی است.", "اتوبوس و مترو به‌جای خودروی شخصی.", -1), SimpleIdea("هر ۱۵ درجه طول جغرافیایی یک ساعت اختلاف؛ هر درجه ۴ دقیقه. ساعت ایران +۳:۳۰ است.", "وقتی ظهر تهران است، در جاهای غربی‌تر هنوز ظهر نشده.", -1)),
+        workedTitle = "مثال گام‌به‌گام: شاخص انحراف",
+        worked = listOf("مسیر مستقیم ۱۰۰ کیلومتر.", "جادهٔ ساخته‌شدنی ۱۲۰ کیلومتر.", "۱۲۰ ÷ ۱۰۰ × ۱۰۰ = ۱۲۰.", "شاخص ۱۲۰؛ از ۱۰۰ دورتر، پس انحراف دارد."),
+        remember = listOf("شاخص انحراف؛ مطلوب ۱۰۰.", "۱۵ درجه = ۱ ساعت؛ ۱ درجه = ۴ دقیقه.", "GPS دست‌کم ۲۴ ماهواره."),
+        mistake = "شاخص انحراف کمتر از ۱۰۰ نمی‌شود؛ مطلوب همان ۱۰۰ است.",
+        diagramTitle = "اختلاف ساعت",
+        diagram = listOf(SimpleBox("۱۵ درجه", "۱ ساعت"), SimpleBox("۱ درجه", "۴ دقیقه"), SimpleBox("ایران", "+۳:۳۰")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("شاخص انحراف مطلوب؟", "", "۱۰۰", listOf()), SimpleRecall("هر درجه چند دقیقه؟", "", "۴", listOf()), SimpleRecall("مهم‌ترین راهکار شهری؟", "", "حمل‌ونقل عمومی", listOf()))
+    )
+    private fun l180() = SimpleLessonLayer(
+        lessonId = "geo3-05",
+        intro = listOf("«مخاطرهٔ طبیعی» یعنی رویداد طبیعی‌ای که به انسان آسیب می‌زند.", "دو گروه: درون‌زمینی (زلزله، آتشفشان) و برون‌زمینی (سیل، طوفان).", "انسان مخاطره را «ایجاد» نمی‌کند، ولی می‌تواند خسارتش را کم یا زیاد کند."),
+        ideas = listOf(SimpleIdea("زلزله یعنی آزاد شدن انرژی در گسل. ورقه‌های همگرا پرخسارت‌ترند.", "گسل یعنی شکستگی در زمین.", -1), SimpleIdea("مرکالی شدت (میزان تخریب) را می‌سنجد و ریشتر بزرگی (انرژی) را.", "ریشتر: زور زلزله؛ مرکالی: خرابی‌اش.", -1), SimpleIdea("سیل یعنی آب بیشتر از میانگین؛ حوضهٔ گرد و پرشیب سیل‌خیزتر است. خشک‌سالی آب‌وهوایی یعنی بارش کمتر از میانگین ۳۰ ساله.", "حوضهٔ گرد آب را زودتر به یک جا جمع می‌کند.", -1)),
+        workedTitle = "مثال گام‌به‌گام: ریشتر یا مرکالی؟",
+        worked = listOf("می‌خواهیم انرژی زلزله را بگوییم.", "انرژی یعنی بزرگی.", "بزرگی با ریشتر سنجیده می‌شود.", "میزان خرابی با مرکالی."),
+        remember = listOf("درون‌زمینی و برون‌زمینی.", "مرکالی = شدت؛ ریشتر = بزرگی.", "زمین‌لغزش مهم‌ترین حرکت دامنه‌ای."),
+        mistake = "مرکالی و ریشتر را جابه‌جا نکن.",
+        diagramTitle = "دو گروه مخاطره",
+        diagram = listOf(SimpleBox("درون‌زمینی", "زلزله، آتشفشان"), SimpleBox("برون‌زمینی", "سیل، طوفان"), SimpleBox("نقش انسان", "کم یا زیاد کردن خسارت")),
+        diagramFlow = false,
+        recall = listOf(SimpleRecall("سنجش انرژی زلزله؟", "", "ریشتر", listOf()), SimpleRecall("سنجش خرابی؟", "", "مرکالی", listOf()), SimpleRecall("کدام ورقه پرخسارت‌تر؟", "", "همگرا", listOf()))
+    )
+    private fun l181() = SimpleLessonLayer(
+        lessonId = "geo3-06",
+        intro = listOf("این درس مدیریت مخاطرات طبیعی را می‌گوید.", "مدیریت در سه زمان است: پیش، حین و پس از وقوع.", "سازمان مدیریت بحران وابسته به وزارت کشور است."),
+        ideas = listOf(SimpleIdea("زلزله پیش‌بینی‌پذیر نیست؛ ولی نشانه‌هایی دارد: توقف لرزش‌های کوچک، تغییر آب زیرزمینی، تغییر شکستگی‌ها.", "برای همین آمادگی پیش از زلزله مهم است.", -1), SimpleIdea("برای سیل روش‌های سازه‌ای (مثل سد) و غیرسازه‌ای (مثل حریم) هست. حریم سیل‌گیر با دورهٔ بازگشت صدساله تعیین می‌شود.", "ساختن خانه در بستر رود خطرناک است.", -1), SimpleIdea("ایران حدود ۲۲۴ تا ۲۷۵ میلی‌متر بارش دارد و حدود ۹۰٪ کشاورزی‌اش نیازمند آبیاری است.", "پس مدیریت آب در ایران بسیار مهم است.", -1)),
+        workedTitle = "مثال گام‌به‌گام: سه زمان مدیریت",
+        worked = listOf("پیش از وقوع: آموزش و آمادگی.", "حین وقوع: نجات.", "پس از وقوع: بازسازی.", "این سه با هم مدیریت مخاطره است."),
+        remember = listOf("سه زمان: پیش، حین، پس.", "مدیریت بحران: وزارت کشور.", "زلزله پیش‌بینی‌پذیر نیست."),
+        mistake = "سازمان مدیریت بحران را وابسته به وزارت نیرو یا دفاع نگیر؛ وابسته به وزارت کشور است.",
+        diagramTitle = "مدیریت مخاطره",
+        diagram = listOf(SimpleBox("پیش از وقوع", "آمادگی"), SimpleBox("حین وقوع", "نجات"), SimpleBox("پس از وقوع", "بازسازی")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("مدیریت بحران وابسته به؟", "", "وزارت کشور", listOf()), SimpleRecall("حریم سیل‌گیر؟", "", "دورهٔ بازگشت صدساله", listOf()), SimpleRecall("زلزله پیش‌بینی‌پذیر است؟", "", "نه", listOf()))
     )
 }

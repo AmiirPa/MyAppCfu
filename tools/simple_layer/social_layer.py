@@ -285,3 +285,5 @@ from ecobook_layer import LESSONS as _ECO
 LESSONS = LESSONS + _ECO
 from histbook_layer import LESSONS as _HIST
 LESSONS = LESSONS + _HIST
+from geobook_layer import LESSONS as _GEO
+LESSONS = LESSONS + _GEO
