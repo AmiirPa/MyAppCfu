@@ -54,7 +54,7 @@ def main(dump):
     L = {}
     for line in open(dump):
         x = json.loads(line); L[x['id']] = x
-    errs = []; counts = {}
+    errs = []; counts = {}; global BOOKC; BOOKC = {}
     for g, kt in GROUPS.items():
         path = os.path.join(HERE, g + '_layer.py')
         if not os.path.exists(path):
@@ -69,7 +69,8 @@ def main(dump):
             seen.add(i)
             if i not in L: errs.append(f'unknown lesson {i}'); continue
             les = L[i]
-            if 'پایه از صفر' not in les['title']: errs.append(f'{i}: not a «پایه از صفر» lesson')
+            if 'پایه از صفر' not in les['title'] and not d.get('book'): errs.append(f'{i}: not a «پایه از صفر» lesson')
+            if d.get('book') and les['grade'] not in ('G10', 'G11', 'G12'): errs.append(f'{i}: book lesson outside grades 10-12')
             nmap = {s['n']: idx for idx, s in enumerate(les['steps'])}
             ideas = []
             for (n, text, ex) in d['ideas']:
@@ -96,6 +97,7 @@ def main(dump):
                 v = eval(expr, {'F': F})
                 exp = eval(exp, {'F': F}) if isinstance(exp, str) else exp
                 if F(v) != F(exp): errs.append(f'{i}: chk {expr} = {v} != {exp}')
+            if d.get('book'): BOOKC[les['subject']] = BOOKC.get(les['subject'], 0) + 1
             fn = f'l{k}'
             ids.append(i)
             body = ['SimpleLessonLayer(', f'        lessonId = {q(i)},',
@@ -122,6 +124,7 @@ def main(dump):
         open(os.path.join(OUT, f'SimpleLayerData1406_{kt}.kt'), 'w').write('\n'.join(kt_src))
     for e in errs: print('ERROR', e)
     print('counts', counts, 'total', sum(counts.values()))
+    print('book lessons', BOOKC)
     return 1 if errs else 0
 
 if __name__ == '__main__':
