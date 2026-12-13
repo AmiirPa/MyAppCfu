@@ -283,3 +283,5 @@ from socbook_layer import LESSONS as _SOC
 LESSONS = LESSONS + _SOC
 from ecobook_layer import LESSONS as _ECO
 LESSONS = LESSONS + _ECO
+from histbook_layer import LESSONS as _HIST
+LESSONS = LESSONS + _HIST
