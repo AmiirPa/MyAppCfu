@@ -101,3 +101,5 @@ dict(id='en1406-00-paye-09-basic-vocab',
  diagram=("دسته‌های واژگان", [("عدد", "one، two، three"), ("خانواده", "father، mother"), ("روز", "Saturday، Sunday"), ("فعل", "go، come، eat")], False),
  recall=[("mother یعنی؟", "mother", "مادر", ["مادر", "پدر", "خواهر"]), ("Friday یعنی؟", "Friday", "جمعه", ["شنبه", "جمعه", "یکشنبه"]), ("three یعنی؟", "three", "سه", ["دو", "سه", "ده"])]),
 ]
+from englishbook_layer import LESSONS as _ENB
+LESSONS = LESSONS + _ENB
