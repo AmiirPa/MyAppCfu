@@ -96,6 +96,7 @@ class LessonOpenSweepTest {
                 rule.waitForIdle()
             } catch (t: Throwable) {
                 runningA.set(false)
+                Log.e("LessonSweep", "FAIL lesson #$i $id", t)
                 throw AssertionError("lesson #$i $id failed while opening: $t", t)
             }
             val ms = SystemClock.uptimeMillis() - t0
@@ -155,6 +156,7 @@ class LessonOpenSweepTest {
                             rule.waitForIdle(); expanded++
                         }
                     } catch (t: Throwable) {
+                        Log.e("LessonSweep", "FAIL lesson $id style=$style keypad=$keypad", t)
                         throw AssertionError("lesson $id (style=$style keypad=$keypad) failed: $t", t)
                     }
                     opened++
