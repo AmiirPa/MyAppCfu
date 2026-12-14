@@ -306,8 +306,8 @@ fun GenderPictogram(count: Int, gender: Int, modifier: Modifier = Modifier, unit
         contentDescription = when (gender) { 0 -> "${n.fa()} مرد"; 1 -> "${n.fa()} زن"; else -> "زن یا مرد" }
     }) {
         val u = unit.toPx()
-        // هر آدمک ۸۸٪ جای خودش را می‌گیرد تا آدمک‌های کنار هم به هم نچسبند
-        val w = u * 0.88f
+        // جعبهٔ هر آدمک همان جای قبلی (u × ۱٫۵u)؛ خود آدمک ۵۸٪ پهنای جعبه است، پس کنار هم فاصله دارند
+        val w = u
         val h = w * PersonFigures.BOX_H / PersonFigures.BOX_W
         figures.forEachIndexed { i, g ->
             val left = i * u + (u - w) / 2f + 2.dp.toPx()
