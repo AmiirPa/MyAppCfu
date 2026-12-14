@@ -91,7 +91,8 @@ object SimpleGlossary1406 {
         // ترتیب: کلمه‌های موضوعی به ترتیب اولین جای آمدنشان در کارت، بعد کلمه‌هایی که از «یعنی چه؟» آمده‌اند، بعد کلمه‌های عمومی
         val shown = norm(shownText)
         val all = dicts.flatMap { d -> byName.getValue(d)().map { d to it } }.filter { it.second.term in found }.distinctBy { it.second.term }
-        fun pos(t: SimpleTerm) = pattern(t).find(shown)?.range?.first ?: Int.MAX_VALUE
+        val posCache = HashMap<String, Int>()
+        fun pos(t: SimpleTerm) = posCache.getOrPut(t.term) { pattern(t).find(shown)?.range?.first ?: Int.MAX_VALUE }
         val ordered = all.sortedWith(compareBy<Pair<String, SimpleTerm>>(
             { if (it.first in SimpleGlossaryIndex1406.always) 2 else if (pos(it.second) == Int.MAX_VALUE) 1 else 0 },
             { pos(it.second) }
@@ -105,6 +106,9 @@ object SimpleGlossary1406 {
         if (lesson.grade.number in 7..9) lesson.subjectId else lesson.normalizedSubjectId()
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, List<SimpleGlossaryEntry>>()
+
+    /** همان نتیجهٔ [forLesson] اگر قبلاً ساخته شده (بی‌محاسبه؛ برای نشان دادن فوری بار دوم). */
+    fun cachedForLesson(lessonId: String): List<SimpleGlossaryEntry>? = cache[lessonId]
 
     /** کلمه‌های تازهٔ کارت «خیلی ساده» این درس (خالی اگر لایه ندارد). */
     fun forLesson(lesson: ZeroLesson): List<SimpleGlossaryEntry> = cache.getOrPut(lesson.id) {
