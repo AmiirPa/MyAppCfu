@@ -679,7 +679,7 @@ private fun InteractiveZoomPanTreeExplorer(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = activeTree.rootColor,
-                        shadowElevation = 4.dp
+                        shadowElevation = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else 4.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
