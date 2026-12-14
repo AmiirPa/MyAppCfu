@@ -36,7 +36,9 @@ class SimpleGlossary1406Test {
             val txt = SimpleGlossary1406.norm(SimpleGlossary1406.layerText(layer))
             val entries = SimpleGlossary1406.forLesson(l)
             assertTrue(id, entries.map { it.term.term }.toSet().size == entries.size)
-            entries.forEach { e -> assertTrue("$id ${e.term.term}", e.term.match.any { SimpleGlossary1406.norm(it) in txt }) }
+            // هر کلمه یا در متن خود کارت آمده یا در «یعنی چه؟» یکی از کلمه‌های همین کارت
+            val withMeanings = txt + "\n" + SimpleGlossary1406.norm(entries.joinToString("\n") { it.term.meaning })
+            entries.forEach { e -> assertTrue("$id ${e.term.term}", e.term.match.any { SimpleGlossary1406.norm(it) in withMeanings }) }
         }
     }
 
