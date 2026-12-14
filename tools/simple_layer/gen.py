@@ -18,6 +18,10 @@ GROUPS.update(MID_GROUPS)
 # پایهٔ ۱۰ تا ۱۲، صفحه‌های تکمیلی (غیر کتاب درسی) ۱۳ درس کنکور: supp_<نوع>_layer.py ساخته‌شده با supp_build.py
 SUPP_GROUPS = {'supp_method': 'SuppMethod', 'supp_workshop': 'SuppWorkshop', 'supp_extra': 'SuppExtra'}
 GROUPS.update(SUPP_GROUPS)
+# همان صفحه‌ها، لایهٔ نوشته‌شده (written=True) برای صفحه‌هایی که متن خودشان کارت را پر نمی‌کرد: suppw_<نوع>_layer.py از suppw_build.py.
+# کف‌ها و بقیهٔ بررسی‌ها (ریاضی، اعراب، ایموجی) همان است؛ فقط بررسیِ «برش از متن درس» به‌جای supp_verify با suppw_verify انجام می‌شود.
+SUPPW_GROUPS = {'suppw_method': 'SuppWMethod', 'suppw_workshop': 'SuppWWorkshop', 'suppw_extra': 'SuppWExtra'}
+GROUPS.update(SUPPW_GROUPS)
 
 def is_emoji(ch):
     o = ord(ch)
@@ -89,7 +93,8 @@ def main(dump, mid_dump=None):
             if d.get('mid'):
                 if not les.get('mid') or les['grade'] not in ('G7', 'G8', 'G9'): errs.append(f'{i}: mid lesson outside grades 7-9')
             elif 'پایه از صفر' not in les['title'] and not d.get('book') and not d.get('supp'): errs.append(f'{i}: not a «پایه از صفر» lesson')
-            if d.get('supp') and (g not in SUPP_GROUPS or les['grade'] not in ('G10', 'G11', 'G12')): errs.append(f'{i}: supp lesson outside grades 10-12')
+            if d.get('supp') and (g not in SUPP_GROUPS and g not in SUPPW_GROUPS or les['grade'] not in ('G10', 'G11', 'G12')): errs.append(f'{i}: supp lesson outside grades 10-12')
+            if (g in SUPPW_GROUPS) != bool(d.get('written')): errs.append(f'{i}: written flag must be set exactly in the suppw groups')
             if d.get('book') and les['grade'] not in ('G10', 'G11', 'G12'): errs.append(f'{i}: book lesson outside grades 10-12')
             nmap = {s['n']: idx for idx, s in enumerate(les['steps'])}
             ideas = []
@@ -121,7 +126,9 @@ def main(dump, mid_dump=None):
                 exp = eval(exp, {'F': F}) if isinstance(exp, str) else exp
                 if F(v) != F(exp): errs.append(f'{i}: chk {expr} = {v} != {exp}')
             if d.get('mid'): BOOKC['mid:' + g] = BOOKC.get('mid:' + g, 0) + 1
-            if d.get('supp'): BOOKC['supp:' + g] = BOOKC.get('supp:' + g, 0) + 1
+            if d.get('supp'):
+                bk = ('suppw:' if d.get('written') else 'supp:') + g
+                BOOKC[bk] = BOOKC.get(bk, 0) + 1
             if d.get('book'): BOOKC[les['subject']] = BOOKC.get(les['subject'], 0) + 1
             fn = f'l{k}'
             ids.append(i)
