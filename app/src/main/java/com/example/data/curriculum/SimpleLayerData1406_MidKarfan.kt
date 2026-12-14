@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 // تولیدشده از tools/simple_layer/mid_karfan.py با gen.py — دستی ویرایش نکن.
 object SimpleLayerData1406_MidKarfan {
-    val ids: List<String> = listOf("mid7-karfan-01-noavari-fanavari", "mid7-karfan-02-karbord-fanavari-ettelaat", "mid7-karfan-03-jostoju-jamavari", "mid7-karfan-04-mostanadsazi", "mid7-karfan-05-eshterakgozari-ettelaat", "mid7-karfan-06-barnamenevisi", "mid7-karfan-07-kasb-kar", "mid7-karfan-08-naghshekeshi", "mid7-karfan-09-kar-ba-choob", "mid7-karfan-10-parvaresh-giyahan", "mid7-karfan-11-pooshak", "mid7-karfan-12-khorak", "mid7-practice-21-karfan06-programming", "mid8-karfan-01-shahrvand-1", "mid8-karfan-02-shahrvand-2", "mid8-karfan-03-python-2", "mid8-karfan-04-electronic", "mid8-karfan-05-metal", "mid8-karfan-06-handicraft", "mid8-karfan-07-animals", "mid8-karfan-08-admin-finance", "mid8-karfan-09-architecture", "mid8-practice-21-karfan-01-02", "mid9-karfan-01-algoritm", "mid9-karfan-02-tarsim-rayaneh", "mid9-karfan-03-sazokar-harekati", "mid9-karfan-04-python-3", "mid9-karfan-05-hedayat-tahsili", "mid9-karfan-06-bargh", "mid9-karfan-07-tasisat", "mid9-karfan-08-omran", "mid9-karfan-09-khodro", "mid9-karfan-10-koodak", "mid9-karfan-11-mes", "mid9-practice-24-karfan-01-algoritm", "mid9-practice-25-karfan-04-python-3")
+    val ids: List<String> = listOf("mid7-karfan-01-noavari-fanavari", "mid7-karfan-02-karbord-fanavari-ettelaat", "mid7-karfan-03-jostoju-jamavari", "mid7-karfan-04-mostanadsazi", "mid7-karfan-05-eshterakgozari-ettelaat", "mid7-karfan-06-barnamenevisi", "mid7-karfan-07-kasb-kar", "mid7-karfan-08-naghshekeshi", "mid7-karfan-09-kar-ba-choob", "mid7-karfan-10-parvaresh-giyahan", "mid7-karfan-11-pooshak", "mid7-karfan-12-khorak", "mid7-practice-21-karfan06-programming", "mid8-karfan-01-shahrvand-1", "mid8-karfan-02-shahrvand-2", "mid8-karfan-03-python-2", "mid8-karfan-04-electronic", "mid8-karfan-05-metal", "mid8-karfan-06-handicraft", "mid8-karfan-07-animals", "mid8-karfan-08-admin-finance", "mid8-karfan-09-architecture", "mid8-practice-21-karfan-01-02", "mid9-karfan-01-algoritm", "mid9-karfan-02-tarsim-rayaneh", "mid9-karfan-03-sazokar-harekati", "mid9-karfan-04-python-3", "mid9-karfan-05-hedayat-tahsili", "mid9-karfan-06-bargh", "mid9-karfan-07-tasisat", "mid9-karfan-08-omran", "mid9-karfan-09-khodro", "mid9-karfan-10-koodak", "mid9-karfan-11-mes", "mid9-practice-24-karfan-01-algoritm", "mid9-practice-25-karfan-04-python-3", "mid7-practice-25-honar-karfan-amali", "mid8-practice-25-honar-karfan-amali")
 
     fun get(id: String): SimpleLessonLayer? = when (id) {
         "mid7-karfan-01-noavari-fanavari" -> l0()
@@ -41,6 +41,8 @@ object SimpleLayerData1406_MidKarfan {
         "mid9-karfan-11-mes" -> l33()
         "mid9-practice-24-karfan-01-algoritm" -> l34()
         "mid9-practice-25-karfan-04-python-3" -> l35()
+        "mid7-practice-25-honar-karfan-amali" -> l36()
+        "mid8-practice-25-honar-karfan-amali" -> l37()
         else -> null
     }
 
@@ -511,5 +513,31 @@ object SimpleLayerData1406_MidKarfan {
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "پایتون یعنی چی؟"), SimpleBox("گام ۲ — شرط", "اگر این‌طور شد، آن کار را بکن"), SimpleBox("گام ۳ — حلقه و تابع", "کار تکراری را یک‌بار بنویس"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + جمع‌بندی")),
         diagramFlow = true,
         recall = listOf(SimpleRecall("در پایتون، «اگر» را با چه کلمه‌ای می‌نویسیم؟", "", "if (اگر)", listOf()), SimpleRecall("برنامه‌ای بنویس که اگر نمره بیشتر از ۱۰ بود، «قبول شدی» چاپ کند و اگر نبود، «قبول نشدی» چاپ کند.", "", "با if و else؛ اگر بیشتر از ۱۰ بود، قبول شدی؛ در غیر این صورت، قبول نشدی", listOf()), SimpleRecall("حلقه برای عددهای ۱ تا ۵ چه کار می‌کند؟", "", "عددهای ۱ تا ۵ را چاپ می‌کند", listOf()), SimpleRecall("«پایتون» یعنی چه؟", "", "یک زبان برنامه‌نویسی ساده", listOf()))
+    )
+    private fun l36() = SimpleLessonLayer(
+        lessonId = "mid7-practice-25-honar-karfan-amali",
+        intro = listOf("الگوریتم و فلوچارت، کار ایمن با ابزار کارگاه، طراحی پایه، چرخهٔ رنگ و عکاسی کادربندی در پایه هفتم", "قواعد ایمنی کارگاه چوب و برق: پیش از کار، دستکش و عینک ایمنی بپوش، از ابزار سالم استفاده کن، در پودمان برق هرگز با دست خیس به مدار دست نزن و هنگام قطع کار ابزار را در جای مشخص بچین."),
+        ideas = listOf(SimpleIdea("تمرین الگوریتم: برای هر کار روزمره (مثل محاسبهٔ مساحت مستطیل) مراحل را به ترتیب دقیق بنویس", "۱) شروع، ۲) دریافت طول و عرض، ۳) ضرب طول در عرض، ۴) نمایش مساحت، ۵) پایان.", 0), SimpleIdea("تمرین رنگ‌شناسی: سه رنگ اصلی (زرد، قرمز، آبی) را بشناس و با ترکیب دوتایی آن‌ها سه رنگ فرعی (نارنجی، سبز، بنفش) را روی مقوا بساز.", "آبی + زرد = سبز.", 1)),
+        workedTitle = "مثال گام‌به‌گام: کدام ویژگی برای یک «الگوریتم» صحیح ضروری است؟",
+        worked = listOf("الگوریتم مجموعه‌ای متناهی، دقیق و مرحله‌به‌مرحله از دستورهاست که برای حل مسئله به پایان مشخص می‌رسد.", "جواب: دقیق، مرحله‌به‌مرحله و دارای پایان مشخص بودن"),
+        remember = listOf("رنگ‌های اصلی = زرد، قرمز، آبی | رنگ‌های فرعی = نارنجی، سبز، بنفش", "الگوریتم استاندارد: شروع ← دریافت ورودی ← انجام محاسبه/عملیات ← نمایش خروجی ← پایان"),
+        mistake = "رنگ‌های سفید و سیاه در چرخهٔ رنگ جزو «رنگ‌های خنثی» هستند، نه رنگ‌های اصلی!",
+        diagramTitle = "گام‌های این درس",
+        diagram = listOf(SimpleBox("گام ۱", "الگوریتم، فلوچارت و ایمنی کارگاه"), SimpleBox("گام ۲ — فعالیت عملی فرهنگ و هنر هفتم", "چرخهٔ رنگ، طراحی خطی و کادربندی"), SimpleBox("گام ۳", "چک‌لیست تحویل پودمان و نمونهٔ کار عملی برای نمره ۲۰")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("کدام ویژگی برای یک «الگوریتم» صحیح ضروری است؟", "", "دقیق، مرحله‌به‌مرحله و دارای پایان مشخص بودن", listOf()), SimpleRecall("«قانون یک‌سوم» یعنی چه؟", "", "قرار دادن سوژه روی تقاطع خطوط شبکهٔ ۳×۳", listOf()), SimpleRecall("از ترکیب رنگ‌های اصلی «آبی» و «زرد» چه رنگ فرعی به دست می‌آید و از ترکیب «قرمز» و «آبی» کدام رنگ؟", "", "آبی + زرد = سبز؛ قرمز + آبی = بنفش", listOf()))
+    )
+    private fun l37() = SimpleLessonLayer(
+        lessonId = "mid8-practice-25-honar-karfan-amali",
+        intro = listOf("کارگاه ایمنی سایبری و طراحی سند اداری، طرح کسب‌وکار کوچک، چاپ دستی و خوشنویسی نستعلیق هشتم", "تمرین امنیت دیجیتال: یک رمز عبور قوی بساز (حداقل ۸ کاراکتر شامل حروف بزرگ، کوچک، عدد و نشانه) و هرگز رمز یا اطلاعات شخصی را در سایت‌های نامعتبر وارد نکن.", "تمرین بوم کسب‌وکار کوچک مدرسه: محصول یا خدمتت چیست؟"),
+        ideas = listOf(SimpleIdea("اگر دانش‌آموزی برای ساخت ۱۰ دفترچهٔ دست‌ساز ۱۵۰ هزار تومان هزینه کند و هر دفترچه را ۲۵ هزار تومان بفروشد، سود خالص او چقدر است؟", "کل درآمد = ۱۰ × ۲۵٬۰۰۰ = ۲۵۰٬۰۰۰ تومان | سود خالص = ۲۵۰٬۰۰۰ − ۱۵۰٬۰۰۰ = ۱۰۰٬۰۰۰ تومان.", -1)),
+        workedTitle = "مثال گام‌به‌گام: در چاپ دستی با مهر، اگر بخواهیم کلمهٔ «ایران» روی کاغذ درست و خوانا چاپ شود، روی سطح مهر باید چگونه کنده شود؟",
+        worked = listOf("هنگام برگرداندن مهر روی کاغذ، تصویر قرینه می‌شود؛ بنابراین متن روی مهر باید به‌صورت آینه‌ای حکاکی شود.", "جواب: به‌صورت آینه‌ای (وارونهٔ افقی)"),
+        remember = listOf("سود کسب‌وکار = کل درآمد فروش − کل هزینه‌های تولید", "اصول چاپ دستی: طرح روی مهر باید برعکس (آینه‌ای) حکاکی شود تا در چاپ راست بیفتد"),
+        mistake = "فروش کل (۲۵۰ هزار تومان) درآمد است، نه سود! برای سود همیشه باید هزینه‌ها را کم کنی.",
+        diagramTitle = "گام‌های این درس",
+        diagram = listOf(SimpleBox("گام ۱", "ایمنی سایبری و طرح کسب‌وکار"), SimpleBox("گام ۲ — کارگاه عملی فرهنگ و هنر هشتم", "چاپ دستی و اصول خوشنویسی"), SimpleBox("گام ۳", "تمرین نقد کوتاه یک اثر هنری (۳ گام استاندارد)")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("در چاپ دستی با مهر، اگر بخواهیم کلمهٔ «ایران» روی کاغذ درست و خوانا چاپ شود، روی سطح مهر باید چگونه کنده شود؟", "", "به‌صورت آینه‌ای (وارونهٔ افقی)", listOf()), SimpleRecall("اگر دانش‌آموزی برای ساخت ۱۰ دفترچهٔ دست‌ساز ۱۵۰ هزار تومان هزینه کند و هر دفترچه را ۲۵ هزار تومان بفروشد، سود خالص او چقدر است؟", "", "سود خالص = ۲۵۰٬۰۰۰ − ۱۵۰٬۰۰۰ = ۱۰۰٬۰۰۰ تومان", listOf()), SimpleRecall("«رمز عبور قوی» یعنی چه؟", "", "حداقل ۸ کاراکتر شامل حروف بزرگ، کوچک، عدد و نشانه", listOf()))
     )
 }
