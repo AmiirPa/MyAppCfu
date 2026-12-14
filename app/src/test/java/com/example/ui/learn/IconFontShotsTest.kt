@@ -68,15 +68,14 @@ class IconFontShotsTest {
     @Test @Config(qualifiers = "w320dp-h4200dp-xhdpi")
     fun mozare_cards_light_320() = shoot("iconfont_mozare_cards_light_320") { Box(Modifier.padding(8.dp)) { LessonFigureCard(mozare) } }
 
-    @Test @Config(qualifiers = "w411dp-h900dp-xxhdpi")
+    @Test @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun pictograms_all_sizes() = shoot("iconfont_pictograms_xxhdpi") {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (u in listOf(12, 14, 22, 26, 34)) {
                 Text("unit ${u}dp", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (g in 0..1) for (n in 1..3) GenderPictogram(n, g, unit = u.dp)
-                    GenderPictogram(1, 2, unit = u.dp)
-                    GenderPictogram(2, 2, unit = u.dp)
+                for (g in 0..2) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (g < 2) for (n in 1..3) GenderPictogram(n, g, unit = u.dp)
+                    else { GenderPictogram(1, 2, unit = u.dp); GenderPictogram(2, 2, unit = u.dp) }
                 }
             }
         }
