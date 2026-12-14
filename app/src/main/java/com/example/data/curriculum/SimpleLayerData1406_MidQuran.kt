@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 // تولیدشده از tools/simple_layer/mid_quran.py با gen.py — دستی ویرایش نکن.
 object SimpleLayerData1406_MidQuran {
-    val ids: List<String> = listOf("mid7-quran-01-tajvid-vaqf", "mid7-quran-02-horoof-moqattaeh", "mid7-quran-03-laam-tarif", "mid7-quran-04-silent-letters", "mid7-quran-05-hamzah-vasl", "mid7-quran-06-mad-basics", "mid7-quran-07-eshba-ha", "mid7-quran-08-vaqf-rules", "mid7-quran-09-tashdid-connection", "mid7-quran-10-alef-maqsooreh", "mid7-quran-11-vaqf-signs", "mid7-quran-12-jam-bandi", "mid7-practice-24-quran7-full", "mid8-quran-01-qalqalah-mad", "mid8-quran-02-makharej-halqi", "mid8-quran-03-estela-tafkhim", "mid8-quran-04-ra-rules", "mid8-quran-05-qalqalah-deep", "mid8-quran-06-lam-jalaleh", "mid8-quran-07-similar-makharej", "mid8-quran-08-mad-mottasel-monfasel", "mid8-quran-09-mad-arez-lazem", "mid8-quran-10-noon-qotni", "mid8-quran-11-anam-araf", "mid8-quran-12-jam-bandi", "mid8-practice-24-quran8-full", "mid8-practice-27-quran-amali", "mid9-quran-01-noon-saken-rules", "mid9-quran-02-ezhar-halqi", "mid9-quran-03-edgham-yarmaloon", "mid9-quran-04-eqlab", "mid9-quran-05-ekhfa-haqiqi", "mid9-quran-06-meem-saken", "mid9-quran-07-edgham-types", "mid9-quran-08-yusuf-ibrahim", "mid9-quran-09-isra-kahf", "mid9-quran-10-lahn-jali-khafi", "mid9-quran-12-jam-bandi", "mid9-practice-31-quran9-full", "mid9-practice-32-quran-amali")
+    val ids: List<String> = listOf("mid7-quran-01-tajvid-vaqf", "mid7-quran-02-horoof-moqattaeh", "mid7-quran-03-laam-tarif", "mid7-quran-04-silent-letters", "mid7-quran-05-hamzah-vasl", "mid7-quran-06-mad-basics", "mid7-quran-07-eshba-ha", "mid7-quran-08-vaqf-rules", "mid7-quran-09-tashdid-connection", "mid7-quran-10-alef-maqsooreh", "mid7-quran-11-vaqf-signs", "mid7-quran-12-jam-bandi", "mid7-practice-24-quran7-full", "mid8-quran-01-qalqalah-mad", "mid8-quran-02-makharej-halqi", "mid8-quran-03-estela-tafkhim", "mid8-quran-04-ra-rules", "mid8-quran-05-qalqalah-deep", "mid8-quran-06-lam-jalaleh", "mid8-quran-07-similar-makharej", "mid8-quran-08-mad-mottasel-monfasel", "mid8-quran-09-mad-arez-lazem", "mid8-quran-10-noon-qotni", "mid8-quran-11-anam-araf", "mid8-quran-12-jam-bandi", "mid8-practice-24-quran8-full", "mid8-practice-27-quran-amali", "mid9-quran-01-noon-saken-rules", "mid9-quran-02-ezhar-halqi", "mid9-quran-03-edgham-yarmaloon", "mid9-quran-04-eqlab", "mid9-quran-05-ekhfa-haqiqi", "mid9-quran-06-meem-saken", "mid9-quran-07-edgham-types", "mid9-quran-08-yusuf-ibrahim", "mid9-quran-09-isra-kahf", "mid9-quran-10-lahn-jali-khafi", "mid9-quran-11-maryam-taha", "mid9-quran-12-jam-bandi", "mid9-practice-31-quran9-full", "mid9-practice-32-quran-amali")
 
     fun get(id: String): SimpleLessonLayer? = when (id) {
         "mid7-quran-01-tajvid-vaqf" -> l0()
@@ -42,9 +42,10 @@ object SimpleLayerData1406_MidQuran {
         "mid9-quran-08-yusuf-ibrahim" -> l34()
         "mid9-quran-09-isra-kahf" -> l35()
         "mid9-quran-10-lahn-jali-khafi" -> l36()
-        "mid9-quran-12-jam-bandi" -> l37()
-        "mid9-practice-31-quran9-full" -> l38()
-        "mid9-practice-32-quran-amali" -> l39()
+        "mid9-quran-11-maryam-taha" -> l37()
+        "mid9-quran-12-jam-bandi" -> l38()
+        "mid9-practice-31-quran9-full" -> l39()
+        "mid9-practice-32-quran-amali" -> l40()
         else -> null
     }
 
@@ -530,6 +531,19 @@ object SimpleLayerData1406_MidQuran {
         recall = listOf(SimpleRecall("تفاوت لحن جلی و لحن خفی در قرائت قرآن چیست؟", "", "لحن جلی خطای آشکار در حروف و حرکات است (تغییر معنا)؛ لحن خفی خطای ظریف در قواعد زیبایی تجوید مانند غنّه و مدّ است.", listOf()), SimpleRecall("اگر قاری «قَلْب» را «کَلْب» بخواند چه نوع لحنی است؟ اگر غنّهٔ «إِنَّ» را کم بگیرد چه؟", "", "تبدیل ق به ک ← لحن جلی (تغییر حرف و معنا)؛ کم گرفتن غنّه ← لحن خفی.", listOf()), SimpleRecall("رعایت نکردن «غنّه» در ادغام یا اخفاء جزو کدام نوع خطا محسوب می‌شود؟", "", "لحن خفی", listOf()), SimpleRecall("«لحن جلی (خطای آشکار)» یعنی چه؟", "", "تغییر در حروف، حرکات یا سکون‌ها که گاهی معنا را عوض می‌کند", listOf()), SimpleRecall("«لحن خفی (خطای پنهان)» یعنی چه؟", "", "رعایت نکردن ظرافت‌های تجویدی مثل غنّه، اخفاء، مدّ فرعی یا تفخیم/ترقیقِ راء که معنا را خراب نمی‌کند ولی زیبایی قرائت را می‌کاهد", listOf()))
     )
     private fun l37() = SimpleLessonLayer(
+        lessonId = "mid9-quran-11-maryam-taha",
+        intro = listOf("این آیات هم از نظر معنایی و هم از نظر تجویدی (ادغام، همزهٔ وصل، استعلا) بسیار مهم‌اند."),
+        ideas = listOf(),
+        workedTitle = "",
+        worked = listOf(),
+        remember = listOf("پروردگارا سینه‌ام را گشاده کن (ظرفیت و آرامش بده) و کارم را برایم آسان گردان.", "۱) «قْ» ← قلقلهٔ صغری؛ ۲) «ةً + م» ← ادغام با غنّه؛ ۳) «نْ + ل» ← ادغام بدون غنّه."),
+        mistake = "اگر فقط تعریف را حفظ کنی و هنگام روخوانی با انگشت روی حرکتِ حرفِ بعدی مکث نکنی، در تشخیص حکم دچار تردید می‌شوی. همیشه قبل از خواندن هر عبارت قرآنی، به حرف قبل و بعدِ محل قاعده نگاه کن.",
+        diagramTitle = "گام‌های این درس",
+        diagram = listOf(SimpleBox("گام ۱", "آموزش مفهومی و خودمانی قاعدهٔ درس 11"), SimpleBox("گام ۲", "پیاده‌سازی عملی روی آیات کتاب و رفع دام امتحانی"), SimpleBox("گام ۳", "جمع‌بندی شب امتحان و سنجش تسلط نمره ۲۰")),
+        diagramFlow = true,
+        recall = listOf()
+    )
+    private fun l38() = SimpleLessonLayer(
         lessonId = "mid9-quran-12-jam-bandi",
         intro = listOf("مرور کامل تمام احکام نون ساکن، میم ساکن، ادغام‌ها و لحن برای نمره ۲۰ امتحانی", "نون ساکن و تنوین: اظهار (۶ حرف حلقی) | ادغام با غنّه (یَنمو) | ادغام بی‌غنّه (ل، ر) | اقلاب (ب) | اخفاء (۱۵ حرف دیگر).", "میم ساکن: اخفاء شفوی (ب) | ادغام متماثلین (م) | اظهار شفوی (۲۶ حرف دیگر)."),
         ideas = listOf(),
@@ -542,7 +556,7 @@ object SimpleLayerData1406_MidQuran {
         diagramFlow = true,
         recall = listOf(SimpleRecall("جدول ۴گانهٔ احکام نون ساکن و تنوین چیست؟", "", "اظهار حلقی (ء ه ع ح غ خ) | ادغام (یرملون: ینمو با غنّه، ل ر بی‌غنّه) | اقلاب (ب) | اخفاء (۱۵ حرف باقی‌مانده).", listOf()))
     )
-    private fun l38() = SimpleLessonLayer(
+    private fun l39() = SimpleLessonLayer(
         lessonId = "mid9-practice-31-quran9-full",
         intro = listOf("حل کامل تمرین‌های قواعد تجوید (تفخیم راء و لام الله، ادغام، اقلاب و اخفا) و ترجمه درس ۱ تا ۱۲ قرآن نهم", "تفخیم = تلفظ درشت و پرحجم؛ ترقیق = تلفظ نازک و ظریف.", "حرف «راء» نیز با فتحه یا ضمه تفخیم و با کسره ترقیق می‌شود."),
         ideas = listOf(),
@@ -555,7 +569,7 @@ object SimpleLayerData1406_MidQuran {
         diagramFlow = true,
         recall = listOf(SimpleRecall("«اقلاب» یعنی چه؟", "", "تبدیل نون به میم با غنه", listOf()))
     )
-    private fun l39() = SimpleLessonLayer(
+    private fun l40() = SimpleLessonLayer(
         lessonId = "mid9-practice-32-quran-amali",
         intro = listOf("کارگاه تشخیص چهار حکم نون ساکن (اظهار، ادغام، اقلاب، اخفا)، سه حکم میم ساکن و تفاوت لحن جلی و خفی"),
         ideas = listOf(),

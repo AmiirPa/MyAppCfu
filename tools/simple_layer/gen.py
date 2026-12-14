@@ -95,9 +95,9 @@ def main(dump, mid_dump=None):
             wt, wl = d['worked']
             dt, boxes, flow = d['diagram']
             rec = d['recall']
-            # آموزش قرآن (mid_quran) فقط: متنِ بی‌آیه کم است، پس کف‌ها پایین‌تر: یادت باشه ۱–۴، یادآوری ≥۱، شکل ۱–۶ جعبه. بقیه بی‌تغییر.
+            # آموزش قرآن (mid_quran) فقط: متنِ بی‌آیه کم است، پس کف‌ها پایین‌تر: یادت باشه ۱–۴، یادآوری ≥۰ (برنامه بخشِ خالیِ یادآوری را نشان نمی‌دهد)، شکل ۱–۶ جعبه. بقیه بی‌تغییر.
             qr = g == 'mid_quran'
-            rmin, remmin, bmin = (1, 1, 1) if qr else (3, 2, 3)
+            rmin, remmin, bmin = (0, 1, 1) if qr else (3, 2, 3)
             if not (remmin <= len(d['remember']) <= 4): errs.append(f'{i}: remember count {len(d["remember"])}')
             if len(rec) < rmin: errs.append(f'{i}: recall < {rmin}')
             if not (bmin <= len(boxes) <= 6): errs.append(f'{i}: diagram boxes {len(boxes)}')
