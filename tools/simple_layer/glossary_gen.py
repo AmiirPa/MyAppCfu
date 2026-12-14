@@ -29,18 +29,21 @@ SUBJECT_DICTS = {
     'geography': ['geography'], 'psychology': ['psychology'], 'social_studies': ['history', 'geography', 'sociology', 'economics'],
     'science': ['science'], 'tafakkor': ['tafakkor'], 'karfan': ['karfan'], 'honar': ['honar'], 'defa': ['defa'],
     'farhangian': ['psychology', 'sociology'],
+    # صفحه‌های تکمیلی پایهٔ ۱۰–۱۲ (sl-supp)
+    'social_identity': ['sociology', 'history'], 'media_environment': ['sociology', 'science'], 'general_humanities': ['psychology', 'science'],
+    'study_methods': [],
 }
 # اگر شناسهٔ درس این تکه را داشت، این فرهنگ‌ها هم (قرآنِ درس دینی یا تمرین ترکیبی)
 ID_DICTS = [('quran', ['quran']), ('arabic', ['arabic']), ('english', ['english']), ('math', ['math']), ('farsi', ['farsi']),
             ('science', ['science']), ('honar', ['honar']), ('karfan', ['karfan']), ('tafakkor', ['tafakkor']), ('payam', ['dini'])]
 ALWAYS = ['general']
-SUFFIX = '(?:\\s?(?:ها|های|ی|ای|ات))?'
-LET = 'A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF'
+SUFFIX = '(?:[\\s\u200c]?(?:ها|های|ی|ای|ات))?'
+LET = 'A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF\u200c'  # نیم‌فاصله هم جزو کلمه است: «جمع‌بندی» ≠ «جمع»
 HAR = re.compile('[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
 
 
 def norm(s):
-    s = s.replace('ي', 'ی').replace('ك', 'ک').replace('ى', 'ی').replace('ۀ', 'ه').replace('\u200c', ' ').replace('\u200f', '').replace('\u200e', '')
+    s = s.replace('ي', 'ی').replace('ك', 'ک').replace('ى', 'ی').replace('ۀ', 'ه').replace('\u200f', '').replace('\u200e', '')
     return HAR.sub('', s).lower()
 
 
