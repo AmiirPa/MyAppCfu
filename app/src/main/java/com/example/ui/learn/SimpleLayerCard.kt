@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,8 +53,13 @@ fun SimpleLayerCard(lesson: ZeroLesson, modifier: Modifier = Modifier) {
             horizontalPadding = 0.dp,
             modifier = Modifier.testTag("simple_layer_card")
         ) {
-            // «کلمه‌های تازه» (افزوده) پیش از مقدمه؛ متن خود لایه دست نمی‌خورد
-            val glossary = remember(lesson.id) { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }
+            // «کلمه‌های تازه» (افزوده) پیش از مقدمه؛ متن خود لایه دست نمی‌خورد.
+            // جست‌وجوی کلمه‌ها (چند صد الگو) روی رشتهٔ پس‌زمینه انجام می‌شود تا باز شدن درس هرگز منتظر آن نماند.
+            val glossary by androidx.compose.runtime.produceState(initialValue = emptyList<com.example.data.curriculum.SimpleGlossaryEntry>(), lesson.id) {
+                value = runCatching {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }
+                }.getOrDefault(emptyList())
+            }
             ProvideFigureFont {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SimpleGlossarySection(glossary)
