@@ -165,4 +165,7 @@ class SimpleLayerShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun mid_honar_card_light_411() = card("simple_mid_honar_card_light_411", "mid7-honar-21-hajm-feshari")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_quran_card_light_411() = card("simple_mid_quran_card_light_411", "mid9-quran-01-noon-saken-rules")
 }
