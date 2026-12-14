@@ -218,7 +218,6 @@ fun SighaPictureView(data: SighaPictureData) {
 
 @Composable
 private fun SighaPicCell(p: SighaPic, data: SighaPictureData, modifier: Modifier) {
-    val spec = currentArabicFont()
     val (bg, line) = when (p.gender) { 0 -> ManBlueBg to ManBlue; 1 -> WomanPinkBg to WomanPink; else -> NeutralBg to Color(0xFF6B5B3E) }
     val who = when (p.gender) { 0 -> "مرد"; 1 -> "زن"; else -> "زن یا مرد" }
     val howMany = when {
@@ -227,7 +226,8 @@ private fun SighaPicCell(p: SighaPic, data: SighaPictureData, modifier: Modifier
         p.count == 2 -> "۲ نفر"
         else -> "۳ نفر یا بیشتر"
     }
-    val verb = remember(p.verb, data.stem, spec) { colorize(p.verb, data.stem, EndingColor, CellInk, spec) }
+    val verbText = p.verb.ifBlank { "—" }
+    val verbRanges = remember(verbText, data.stem) { sighaColorRanges(verbText, data.stem) }
     Column(
         modifier
             .clip(RoundedCornerShape(Radius.m))
@@ -242,7 +242,8 @@ private fun SighaPicCell(p: SighaPic, data: SighaPictureData, modifier: Modifier
         GenderPictogram(p.count, p.gender, unit = 26.dp)
         Text("$who، $howMany", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = line, textAlign = TextAlign.Center)
         FigText(p.pronoun, arabic = true, style = TextStyle(fontSize = 22.sp, lineHeight = 36.sp), color = CellSoftInk, textAlign = TextAlign.Center)
-        FigText(verb, style = TextStyle(fontSize = 28.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        // کل فعل یک‌جا شکل می‌گیرد؛ پیشوند/شناسه فقط با برش رنگ نارنجی می‌شود (پیوستگی و حرکات دست نمی‌خورد)
+        SplitColorArabicWord(verbText, verbRanges, CellInk, EndingColor, TextStyle(fontSize = 28.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
         if (p.meaning.isNotBlank()) {
             FigText(p.meaning, style = TextStyle(fontSize = 16.sp, lineHeight = 24.sp), color = CellInk, textAlign = TextAlign.Center)
         }
