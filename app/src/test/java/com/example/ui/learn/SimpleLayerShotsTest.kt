@@ -179,11 +179,13 @@ class SimpleLayerShotsTest {
     // «کلمه‌های تازه» به‌تنهایی (همهٔ کلمه‌ها در یک تصویر بلند) — درس مریم و طه
     private fun glossary(name: String, id: String) {
         val l = lesson(id)
-        val entries = com.example.data.curriculum.SimpleGlossary1406.forLesson(l)
+        // فقط کلمه‌هایی که کاربر پرسیده بود (همزهٔ وصل، وصل، استعلا، غنه، ادغام)، همه باز، تا در یک تصویر دیده شوند
+        val want = setOf("همزه وصل", "وصل", "استعلا", "غنه", "ادغام")
+        val entries = com.example.data.curriculum.SimpleGlossary1406.forLesson(l).filter { it.term.term in want }
         org.junit.Assume.assumeTrue(entries.isNotEmpty())
         shoot(name, "simple_glossary") {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                com.example.ui.calm.reading.ProvideFigureFont { SimpleGlossarySection(entries) }
+                com.example.ui.calm.reading.ProvideFigureFont { SimpleGlossarySection(entries, initiallyAll = true) }
             }
         }
     }

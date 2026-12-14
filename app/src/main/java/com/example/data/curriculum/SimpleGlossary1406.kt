@@ -62,20 +62,37 @@ object SimpleGlossary1406 {
         l.workedExamples.map { it.question + "\n" + it.stepByStepSolution + "\n" + it.commonTrapAlert } +
         listOf(l.miniCheck.question, l.miniCheck.explanation) + l.miniCheck.options).joinToString("\n")
 
-    /** کلمه‌های تازهٔ یک متن (هر لایه‌ای، حتی لایه‌ای که بعداً اضافه شود). */
+    /**
+     * کلمه‌های تازهٔ یک متن (هر لایه‌ای، حتی لایه‌ای که بعداً اضافه شود).
+     * کلمهٔ موضوعی‌ای که در «یعنی چه؟» یک کلمهٔ پیداشده آمده هم اضافه می‌شود (مثلاً «نون ساکن» در معنی «ادغام»)،
+     * تا معنی هیچ کلمه‌ای با کلمهٔ ناآشنای دیگری نماند (فقط از فرهنگ اصلی موضوع؛ بقیه فقط از متن خود کارت).
+     */
     fun find(subject: String, lessonId: String, shownText: String, ownText: String = shownText): List<SimpleGlossaryEntry> {
-        val txt = norm(shownText)
         val own = nfd(shownText + "\n" + ownText)
+        val byName = SimpleGlossaryIndex1406.dicts.toMap()
+        val dicts = dictsFor(subject, lessonId)
+        val main = SimpleGlossaryIndex1406.subjectDicts[subject]?.firstOrNull() // فقط فرهنگ اصلی موضوع در دورهای بعدی
+        val found = LinkedHashSet<String>()
+        var text = norm(shownText)
+        var round = 0
+        while (round < 4) {
+            val added = ArrayList<SimpleTerm>()
+            for (d in dicts) {
+                if (round > 0 && d != main) continue
+                for (t in byName.getValue(d)()) {
+                    if (t.term in found) continue
+                    if (pattern(t).containsMatchIn(text)) { found += t.term; added += t }
+                }
+            }
+            if (added.isEmpty()) break
+            text = norm(added.joinToString("\n") { it.meaning })
+            round++
+        }
         val names = HashSet<String>()
         val out = ArrayList<SimpleGlossaryEntry>()
-        val byName = SimpleGlossaryIndex1406.dicts.toMap()
-        for (d in dictsFor(subject, lessonId)) {
-            for (t in byName.getValue(d)()) {
-                if (t.term in names) continue
-                if (pattern(t).containsMatchIn(txt)) {
-                    names += t.term
-                    out += SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first())
-                }
+        for (d in dicts) for (t in byName.getValue(d)()) {
+            if (t.term in found && names.add(t.term)) {
+                out += SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first())
             }
         }
         return out

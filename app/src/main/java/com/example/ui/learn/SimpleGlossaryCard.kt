@@ -56,9 +56,11 @@ internal val SimpleCardLabelGuide: List<Pair<String, String>> = listOf(
 )
 
 @Composable
-internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>) {
+internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>, initiallyAll: Boolean = false) {
     if (entries.isEmpty()) return
     val c = MaterialTheme.colorScheme
+    // کارت‌های پرکلمه: اول ۶ کلمه، بقیه با یک لمس (بی‌انیمیشن) تا متن درس زیر صدها سطر گم نشود
+    var showAll by rememberSaveable(entries.size) { mutableStateOf(initiallyAll || entries.size <= FIRST_TERMS + 2) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
             .border(2.dp, c.primary.copy(alpha = 0.6f), RoundedCornerShape(Radius.m)).padding(12.dp).testTag("simple_glossary"),
@@ -66,7 +68,13 @@ internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>) {
     ) {
         FigText("کلمه‌های تازه", style = gHead.copy(fontWeight = FontWeight.Bold), color = c.primary)
         FigText("این کارت از ${entries.size.fa()} کلمهٔ زیر استفاده می‌کند. اول معنی‌شان را بخوان.", style = gBody, color = c.onSurfaceVariant)
-        entries.forEach { GlossaryEntryView(it) }
+        (if (showAll) entries else entries.take(FIRST_TERMS)).forEach { GlossaryEntryView(it) }
+        if (entries.size > FIRST_TERMS + 2) {
+            ToggleRow(
+                if (showAll) "کلمه‌ها را کمتر نشان بده" else "همهٔ ${entries.size.fa()} کلمه را نشان بده (${(entries.size - FIRST_TERMS).fa()} کلمهٔ دیگر)",
+                open = showAll, tag = "simple_glossary_more"
+            ) { showAll = !showAll }
+        }
         LabelGuide()
     }
 }
@@ -112,20 +120,27 @@ private fun LabeledLine(label: String, text: String) {
     }
 }
 
+private const val FIRST_TERMS = 6
+
 @Composable
-private fun LabelGuide() {
+private fun ToggleRow(text: String, open: Boolean, tag: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    var open by rememberSaveable { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.s)).background(c.tertiaryContainer)
-            .clickable { open = !open }.padding(horizontal = 10.dp).testTag("simple_glossary_guide"),
+            .clickable(onClick = onClick).padding(horizontal = 10.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FigText("معنی عنوان‌های این کارت", style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onTertiaryContainer, modifier = Modifier.weight(1f))
+        FigText(text, style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onTertiaryContainer, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(6.dp))
         Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (open) "بستن" else "باز کردن",
             tint = c.onTertiaryContainer, modifier = Modifier.size(28.dp))
     }
+}
+
+@Composable
+private fun LabelGuide() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    ToggleRow("معنی عنوان‌های این کارت", open = open, tag = "simple_glossary_guide") { open = !open }
     if (open) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SimpleCardLabelGuide.forEach { (k, v) -> LabeledLine(k, v) }
