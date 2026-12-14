@@ -1,0 +1,67 @@
+name: Lesson sweep (emulator)
+
+# Opens every lesson on an emulator and fails on any crash. Runs on crashfix branches and on demand.
+on:
+  push:
+    branches: [ "crashfix/**" ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag whose APK to sweep (empty = build this commit)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tag: "v58.3-b647", api: 27, arch: x86, ram: "2048M" }
+          - { tag: "v58.3-b647", api: 34, arch: x86_64, ram: "3072M" }
+          - { tag: "v58.3-b633", api: 27, arch: x86, ram: "2048M" }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p apk
+          gh release download "${{ matrix.tag }}" -R "${{ github.repository }}" -p '*.apk' -D apk
+          ls -l apk
+          cp apk/*.apk app.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Sweep every lesson
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAX_CRASHES: "8"
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: google_apis
+          ram-size: ${{ matrix.ram }}
+          heap-size: 256M
+          cores: 2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: true
+          script: bash .github/scripts/lesson-sweep.sh app.apk .github/scripts/lesson-ids.txt out-${{ matrix.tag }}-${{ matrix.api }} 1.2
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ matrix.tag }}-api${{ matrix.api }}
+          path: out-*/
+          retention-days: 14
