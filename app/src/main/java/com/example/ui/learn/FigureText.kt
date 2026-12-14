@@ -6,6 +6,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.drawText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -116,4 +124,87 @@ internal fun FigText(
         maxLines = maxLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis
     )
+}
+
+/**
+ * بازه‌های رنگیِ یک صیغه (پیشوند و شناسه) در خودِ متن ذخیره‌شده: هر چه پیش از ریشه و هر چه پس از ریشه.
+ * حرکتِ آخرین حرف ریشه همراه همان حرف می‌ماند (مرز همیشه پس از حرکات حرف پیشین است)، پس حرف ریشه
+ * در همهٔ ۱۴ صیغه یک رنگ است و فقط حروف شناسه/پیشوند رنگی می‌شوند.
+ */
+internal fun sighaColorRanges(word: String, stem: String): List<IntRange> {
+    if (word.isBlank() || stem.isBlank()) return emptyList()
+    val i = word.indexOf(stem)
+    if (i < 0) return emptyList()
+    // پیشوند: تا اولین حرف ریشه (حرکات پیشوند جزو پیشوند)
+    var s1 = i
+    while (s1 in 1 until word.length && ArabicScript.isCombiningMark(word[s1])) s1++
+    // پایان ریشه: بعد از حرکات آخرین حرف ریشه
+    var s2 = i + stem.length
+    while (s2 < word.length && ArabicScript.isCombiningMark(word[s2])) s2++
+    val out = ArrayList<IntRange>(2)
+    if (s1 > 0) out += 0 until s1
+    if (s2 < word.length) out += s2 until word.length
+    return out
+}
+
+/**
+ * کلمهٔ عربی با بخش‌های رنگی، بدون شکستن پیوستگی حروف:
+ * کل کلمه فقط یک بار و یک‌جا شکل می‌گیرد (یک متن، یک قلم، بی ZWJ و بی مرز سبک داخل کلمه)، بعد همان چیدمان
+ * یک بار به رنگ [ink] بیرون از بازه‌های [colored] و یک بار به رنگ [accent] فقط داخل آن بازه‌ها کشیده می‌شود
+ * (برش عمودی سر مرز حرف‌ها). پس حرف‌ها همان شکل وسط/آخرشان را دارند و حرکات روی حرف خودشان می‌مانند.
+ */
+@Composable
+internal fun SplitColorArabicWord(
+    word: String,
+    colored: List<IntRange>,
+    ink: Color,
+    accent: Color,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE
+) {
+    val text = rememberFigureText(word, arabic = true)
+    var layout by remember(text) { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    Text(
+        text,
+        modifier = modifier.drawWithContent {
+            val l = layout
+            if (l == null || colored.isEmpty() || l.layoutInput.text.text != word) { drawContent(); return@drawWithContent }
+            val clip = colorClipPath(l, colored, size.height)
+            clipPath(clip, ClipOp.Difference) { this@drawWithContent.drawContent() }
+            clipPath(clip) { drawText(l, color = accent) }
+        },
+        style = style,
+        color = ink,
+        textAlign = textAlign,
+        maxLines = maxLines,
+        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+        onTextLayout = { layout = it }
+    )
+}
+
+/** مستطیل‌های عمودی هر بازه، سطر به سطر؛ از بالای سطر تا پایینش (سطر اول از بالای کادر، سطر آخر تا پایین کادر تا حرکات بریده نشوند). */
+internal fun colorClipPath(l: androidx.compose.ui.text.TextLayoutResult, ranges: List<IntRange>, height: Float): Path {
+    val p = Path()
+    val n = l.layoutInput.text.length
+    for (r in ranges) {
+        val start = r.first.coerceIn(0, n)
+        val end = (r.last + 1).coerceIn(start, n)
+        if (start >= end) continue
+        val lines = HashMap<Int, FloatArray>()
+        for (k in start until end) {
+            val b = l.getBoundingBox(k)
+            if (b.width <= 0f) continue
+            val line = l.getLineForOffset(k)
+            val acc = lines.getOrPut(line) { floatArrayOf(Float.MAX_VALUE, -Float.MAX_VALUE) }
+            acc[0] = minOf(acc[0], b.left); acc[1] = maxOf(acc[1], b.right)
+        }
+        for ((line, x) in lines) {
+            val top = if (line == 0) 0f else l.getLineTop(line)
+            val bottom = if (line == l.lineCount - 1) height else l.getLineBottom(line)
+            p.addRect(Rect(x[0], top, x[1], bottom))
+        }
+    }
+    return p
 }
