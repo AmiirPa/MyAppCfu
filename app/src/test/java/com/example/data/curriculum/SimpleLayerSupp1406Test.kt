@@ -21,5 +21,16 @@ class SimpleLayerSupp1406Test {
     @Test
     fun methodLayersAreStudyMethodPages() {
         SimpleLayerData1406_SuppMethod.ids.forEach { assertTrue(it, it.startsWith("site-sub")) }
+        SimpleLayerData1406_SuppWMethod.ids.forEach { assertTrue(it, it.startsWith("site-sub")) }
+    }
+
+    /** لایهٔ نوشته‌شده (written) گروه جدای خودش را دارد و هیچ درسی هم برش‌خورده و هم نوشته‌شده نیست. */
+    @Test
+    fun writtenLayersAreSeparateFromCutLayers() {
+        val written = SimpleLayerSupp1406.writtenIds
+        val cut = SimpleLayerData1406_SuppMethod.ids + SimpleLayerData1406_SuppWorkshop.ids + SimpleLayerData1406_SuppExtra.ids
+        assertTrue(written.size == written.toSet().size)
+        written.forEach { assertTrue("$it is both written and cut", it !in cut) }
+        written.forEach { assertNotNull(it, SimpleLayer1406.forLesson(it)) }
     }
 }

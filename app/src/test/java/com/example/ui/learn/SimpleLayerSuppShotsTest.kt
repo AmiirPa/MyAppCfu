@@ -86,4 +86,14 @@ class SimpleLayerSuppShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun supp_extra_card_light_411() = card("simple_supp_extra_card_light_411", "soc-gap-soc1-11-cultural-transformation-chain")
+
+    // لایهٔ نوشته‌شده (written): یک صفحه از هر نوع
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun suppw_method_card_light_411() = card("simple_suppw_method_card_light_411", "site-sub-05")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun suppw_workshop_card_light_411() = card("simple_suppw_workshop_card_light_411", "arooz-quick-05")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun suppw_extra_card_light_411() = card("simple_suppw_extra_card_light_411", "soc_master_10_11_12_full_encyclopedia")
 }
