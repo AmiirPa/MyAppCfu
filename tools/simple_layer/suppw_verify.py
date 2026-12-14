@@ -19,6 +19,7 @@ import gen as G
 
 KINDS = ('suppw_method', 'suppw_workshop', 'suppw_extra')
 HAR = re.compile('[\u064B-\u0652\u0670]')
+WORDRE = r'[\u0621-\u064A\u0671-\u06D3\u200c]{3,}'  # letters only (no digits or ، ؛ ؟)
 STOP = set('این آن که را با از به در برای است هست یعنی یک هر چه چرا کدام چطور می‌شود نمی‌شود است. و یا اما ولی هم تا بعد اول دوم سوم'.split())
 
 
@@ -58,7 +59,7 @@ def main(dump, mods):
                 bad += 1; print('OUT OF SCOPE', i, S.kind_of(x))
             raw = json.dumps(x, ensure_ascii=False)
             src_n = nums(raw); src_flat = flat(raw); src_N = N(raw)
-            src_words = set(re.findall(r'[\u0600-\u06FF\u200c]{3,}', HAR.sub('', N(raw))))
+            src_words = set(re.findall(WORDRE, HAR.sub('', N(raw))))
             dini = x['subject'] in S.NO_VERSE
             for t in V.texts(d):
                 if any(M.is_emoji(c) for c in t): bad += 1; print('EMOJI', i, t[:40])
@@ -76,7 +77,7 @@ def main(dump, mods):
                 errs = []; G.arith_lint(t, i, errs)
                 for e in errs: bad += 1; print('ARITH', e)
             for r in d['recall']:
-                ws = [w for w in re.findall(r'[\u0600-\u06FF\u200c]{3,}', HAR.sub('', N(r[2]))) if w not in STOP]
+                ws = [w for w in re.findall(WORDRE, HAR.sub('', N(r[2]))) if w not in STOP]
                 hit = [w for w in ws if w in src_words]
                 if ws and not hit: bad += 1; print('RECALL ANSWER NOT FROM PAGE', i, r[2][:60])
                 elif ws and len(hit) / len(ws) < 0.5: low.append((i, r[2][:60]))
