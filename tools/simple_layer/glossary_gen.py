@@ -138,8 +138,8 @@ def main(les_path, mid_path, layer_path, report=None):
             ex = ', '.join(f'SimpleTermExample({q(w)}, {q(n)})' for w, n in t['ex'])
             body.append(f'        SimpleTerm({q(t["t"])}, listOf({", ".join(q(a) for a in t["alts"])}), {q(t["m"])}, {q(t["w"])}, listOf({ex}), {q(t.get("c", ""))})')
         src = ['package com.example.data.curriculum', '', f'// تولیدشده از tools/simple_layer/glossary/{d}.py با glossary_gen.py — دستی ویرایش نکن.',
-               f'object SimpleGlossaryData1406_{kt} {{', '    val terms: List<SimpleTerm> by lazy { terms() }', '',
-               '    private fun terms(): List<SimpleTerm> = listOf(', ',\n'.join(body), '    )', '}', '']
+               f'object SimpleGlossaryData1406_{kt} {{', '    val terms: List<SimpleTerm> by lazy { build() }', '',
+               '    private fun build(): List<SimpleTerm> = listOf(', ',\n'.join(body), '    )', '}', '']
         open(os.path.join(OUT, f'SimpleGlossaryData1406_{kt}.kt'), 'w').write('\n'.join(src))
     idx = ['package com.example.data.curriculum', '', '// تولیدشده با tools/simple_layer/glossary_gen.py — دستی ویرایش نکن.', 'object SimpleGlossaryIndex1406 {',
            '    /** فرهنگ‌ها به ترتیب نمایش. */',
