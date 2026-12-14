@@ -18,7 +18,11 @@ Source format (one block per lesson, blank lines ignored):
   GT: diagram title     [GF: 0 for a non-flow diagram]
   G: box label || box text           (3–6)
   Q: recall question || answer       (≥3, answerable from the page)
-Usage: python3 suppw_build.py [kind ...]
+Source rule (user, 2026-12-14 19:23, «چک کن با کتاب، از خودت هیچ چیزی رو ننویس»): every clause must come from one
+sentence of the page's own app text (suppw_sourcemap.check). Unsourced lines are dropped here, never shipped; a page that
+then cannot fill the card (intro, one idea, 2 «یادت باشه», 3 diagram boxes, 3 recall cards) gets no layer and is listed in
+suppw_src/skipped.tsv. The full line -> source sentence map is written to suppw_src/sourcemap_<kind>.tsv.
+Usage: python3 suppw_build.py <lessons.jsonl> [kind ...]
 """
 import os, pprint, sys
 
@@ -56,15 +60,27 @@ def parse(path):
     return out
 
 
-def main(kinds):
+def main(dump, kinds):
+    import json
+    import suppw_sourcemap as SM
+    L = {json.loads(l)['id']: json.loads(l) for l in open(dump)}
+    skipped = []
     for k in kinds:
         src = os.path.join(HERE, 'suppw_src', k + '.txt')
-        lessons = parse(src) if os.path.exists(src) else []
+        lessons = []; rows = ['lesson\tpart\tlayer clause\tscore\tstatus\tsource sentence (page text in the app)']
+        for d in (parse(src) if os.path.exists(src) else []):
+            e, why, r = SM.sourced_layer(d, L[d['id']])
+            rows += ['\t'.join(c.replace('\t', ' ').replace('\n', ' ') for c in row) for row in r]
+            if e is None: skipped.append(f'{k}\t{d["id"]}\t' + '; '.join(why)); continue
+            lessons.append(e)
+        open(os.path.join(HERE, 'suppw_src', f'sourcemap_{k}.tsv'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
         with open(os.path.join(HERE, k + '_layer.py'), 'w', encoding='utf-8') as f:
             f.write(f'# لایهٔ «خیلی ساده»ِ نوشته‌شده (written) برای صفحه‌های تکمیلی پایهٔ ۱۰ تا ۱۲ — {k}. تولیدشده از suppw_src/{k}.txt با suppw_build.py؛ دستی ویرایش نکن.\n')
             f.write('LESSONS = ' + pprint.pformat(lessons, width=160, sort_dicts=False) + '\n')
         print(k, len(lessons))
+    open(os.path.join(HERE, 'suppw_src', 'skipped.tsv'), 'w', encoding='utf-8').write('kind\tlesson\treason\n' + '\n'.join(skipped) + '\n')
+    print('skipped', len(skipped))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or KINDS)
+    main(sys.argv[1], sys.argv[2:] or KINDS)
