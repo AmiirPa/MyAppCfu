@@ -169,13 +169,14 @@ def main(les_path, mid_path, layer_path, report=None):
                     if p.search(text): fnd.append(t['t']); added.append(t)
             if not added: break
             text = norm('\n'.join(t['m'] for t in added))
-        found = []; names = set()
+        allt = []; names = set()
         for d in ds:
             for t, p in pats[d]:
-                if t['t'] in fnd and t['t'] not in names:
-                    names.add(t['t'])
-                    ex = next((w for w, _ in t['ex'] if N(w) in own), t['ex'][0][0])
-                    found.append((t['t'], ex))
+                if t['t'] in fnd and t['t'] not in names: names.add(t['t']); allt.append((d, t, p))
+        def pos(p):
+            m = p.search(txt); return m.start() if m else 10 ** 9
+        allt.sort(key=lambda x: (2 if x[0] in ALWAYS else (1 if pos(x[2]) == 10 ** 9 else 0), pos(x[2])))  # stable، مثل sortedWith در Kotlin
+        found = [(t['t'], next((w for w, _ in t['ex'] if N(w) in own), t['ex'][0][0])) for d, t, p in allt]
         out[s['id']] = found
         per[subj] += 1; has[subj] += bool(found)
         rows.append((s['id'], subj, len(found), '، '.join(a for a, _ in found)))
