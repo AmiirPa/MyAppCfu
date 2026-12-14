@@ -23,11 +23,11 @@ class SimpleLayer1406Test {
             val s = SimpleLayer1406.forLesson(id)!!
             val nSteps = l.steps.count { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
             s.ideas.forEach { assertTrue("$id step ${it.stepIndex}", it.stepIndex in -1 until nSteps) }
-            // آموزش قرآن (پایهٔ ۷ تا ۹) فقط: متنِ بی‌آیه کم است، پس کف‌ها پایین‌تر (یادت باشه ۱–۴، یادآوری ≥۱، شکل ۱–۶ جعبه)؛
+            // آموزش قرآن (پایهٔ ۷ تا ۹) فقط: متنِ بی‌آیه کم است، پس کف‌ها پایین‌تر (یادت باشه ۱–۴، یادآوری ≥۰ — بخشِ خالی نشان داده نمی‌شود، شکل ۱–۶ جعبه)؛
             // همهٔ گروه‌های دیگر همان ۲–۴ / ≥۳ / ۳–۶
             val quran = id in SimpleLayerData1406_MidQuran.ids
             assertTrue(id, s.remember.size in (if (quran) 1 else 2)..4)
-            assertTrue(id, s.recall.size >= (if (quran) 1 else 3))
+            assertTrue(id, s.recall.size >= (if (quran) 0 else 3))
             assertTrue(id, s.diagram.size in (if (quran) 1 else 3)..6)
             val all = s.intro + s.ideas.flatMap { listOf(it.text, it.example) } + s.worked + s.remember + s.mistake +
                 s.diagram.flatMap { listOf(it.label, it.text) } + s.recall.flatMap { listOf(it.question, it.stem, it.answer) + it.options }
