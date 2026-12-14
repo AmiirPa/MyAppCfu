@@ -133,7 +133,7 @@ def pieces(t, maxlen=200):
             if len(parts) > 1 and k > 0 and len(part) < 30: continue  # تکهٔ کوتاهِ فهرست بی‌سرآغاز معنا ندارد
             sens.append(part)
     for sen in sens:
-        sen = re.sub(r'^[۰-۹0-9]+\s*[.)]\s*', '', sen)
+        if not re.search(r'\s[۰-۹0-9]+\)\s', sen): sen = re.sub(r'^[۰-۹0-9]+\s*[.)]\s*', '', sen)  # فهرستِ «۱) ۲)» شمارهٔ اولش را نگه می‌دارد (مثل Q.ok)
         if len(sen) <= maxlen: out.append(sen); continue
         c = M.short(sen, maxlen, 20)
         if c: out.append(c)
@@ -359,10 +359,10 @@ def build(x):
 def valid(d):
     p = []
     if not d['intro']: p.append('intro')
-    # قرآن فقط: کف‌های پایین‌تر (یادت باشه ≥۱، شکل ۱ تا ۶ جعبه، یادآوری ≥۱)؛ بقیهٔ گروه‌ها همان ۲–۴ / ۳–۶ / ≥۳
+    # قرآن فقط: کف‌های پایین‌تر (یادت باشه ≥۱، شکل ۱ تا ۶ جعبه، یادآوری ≥۰)؛ بقیهٔ گروه‌ها همان ۲–۴ / ۳–۶ / ≥۳
     if not (1 <= len(d['remember']) <= 4): p.append('remember')
     if not (1 <= len(d['diagram'][1]) <= 6): p.append('diagram')
-    if len(d['recall']) < 1: p.append('recall')  # قرآن: پرسش‌وپاسخِ بی‌متن آیه کم است؛ کف ۱ (بقیهٔ گروه‌ها ۳)
+    # قرآن: یادآوری ≥۰ (درسی که همهٔ پرسش‌هایش متن آیه دارند بی‌کارت یادآوری می‌ماند؛ برنامه بخشِ خالی را نشان نمی‌دهد). بقیهٔ گروه‌ها ≥۳
     # ایده و مثال گام‌به‌گام اختیاری‌اند: کارت بدون آن‌ها هم مقدمه + یادت باشه + اشتباه رایج دارد
     return p
 
