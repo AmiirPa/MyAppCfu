@@ -8,21 +8,28 @@ package com.example.data.curriculum
  * glossary_gen.py)، پس برای هر لایهٔ تازه‌ای هم بدون دادهٔ اضافه کار می‌کند.
  */
 
-/** یک مثال: یک واژه (عیناً از درس‌های برنامه) و توضیح کوتاه. */
+/** یک مثال: یک واژه و جملهٔ مثال، هر دو عیناً از متن درس‌های برنامه. */
 data class SimpleTermExample(val word: String, val note: String)
 
-/** یک کلمهٔ تازه: [meaning] یعنی چه، [why] کجا می‌بینی و چرا مهم است، [confuse] با چه چیزی قاطی نشود (اختیاری). */
+/**
+ * یک کلمهٔ تازه. قاعدهٔ کاربر: «چک کن با کتاب، از خودت هیچ چیزی رو ننویس» — پس همهٔ متن‌ها از متن خود درس‌ها آمده‌اند:
+ * [meaning] («یعنی چه؟») جمله یا تکه‌ای عینی از درس [sourceId]، [why] («کجا به کارش می‌بری؟») نام همان درس،
+ * [examples] جملهٔ مثالِ عینی درس (ممکن است خالی باشد)، [confuse] جملهٔ عینی درس دربارهٔ اشتباه گرفتن (اختیاری)،
+ * [source] نام درس/کتابِ منبع برای نمایش. کلمه‌ای که منبع درسی نداشت اصلاً در این فهرست نیست.
+ */
 data class SimpleTerm(
     val term: String,
     val match: List<String>,
     val meaning: String,
     val why: String,
     val examples: List<SimpleTermExample>,
-    val confuse: String = ""
+    val confuse: String = "",
+    val source: String = "",
+    val sourceId: String = ""
 )
 
-/** کلمهٔ پیداشده برای یک کارت، با مثالی که اگر شد از همان درس است. */
-data class SimpleGlossaryEntry(val term: SimpleTerm, val example: SimpleTermExample)
+/** کلمهٔ پیداشده برای یک کارت، با مثالی که اگر شد از همان درس است (اگر درس مثالی نداشت، null). */
+data class SimpleGlossaryEntry(val term: SimpleTerm, val example: SimpleTermExample?)
 
 object SimpleGlossary1406 {
     private const val LET = "A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF\u200c" // نیم‌فاصله جزو کلمه: «جمع‌بندی» ≠ «جمع»
@@ -97,7 +104,7 @@ object SimpleGlossary1406 {
             { if (it.first in SimpleGlossaryIndex1406.always) 2 else if (pos(it.second) == Int.MAX_VALUE) 1 else 0 },
             { pos(it.second) }
         ))
-        val out = ordered.map { (_, t) -> SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first()) }
+        val out = ordered.map { (_, t) -> SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.firstOrNull()) }
         return out
     }
 

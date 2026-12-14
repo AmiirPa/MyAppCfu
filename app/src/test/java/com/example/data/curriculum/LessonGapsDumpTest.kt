@@ -92,7 +92,7 @@ class LessonGapsDumpTest {
                 val raw = byId[id] ?: com.example.data.catalog.OptionalLibrary1406.byId[id] ?: return@forEach
                 val l = runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
                 val g = SimpleGlossary1406.forLesson(l)
-                w.write("{\"id\":${q(id)},\"subject\":${q(SimpleGlossary1406.subjectOf(l))},\"terms\":${g.joinToString(",", "[", "]") { "[${q(it.term.term)},${q(it.example.word)}]" }}}\n")
+                w.write("{\"id\":${q(id)},\"subject\":${q(SimpleGlossary1406.subjectOf(l))},\"terms\":${g.joinToString(",", "[", "]") { "[${q(it.term.term)},${q(it.example?.word ?: "")}]" }}}\n")
             }
         }
         println("LESSON_GAPS_DUMP: ${lessons.size} lessons -> ${dir.absolutePath}")
