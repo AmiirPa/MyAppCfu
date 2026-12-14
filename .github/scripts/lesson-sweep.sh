@@ -8,7 +8,7 @@ PKG=com.aistudio.konkoorensani.fhkzqp
 ACT=$PKG/com.example.MainActivity
 EXTRA=com.example.planner.OPEN_LESSON
 mkdir -p "$OUT"
-A() { timeout 60 adb "$@"; }
+A() { timeout 60 adb "$@" < /dev/null; }
 A shell settings put global hide_error_dialogs 1 || true
 A shell settings put system screen_off_timeout 1800000 || true
 A shell svc power stayon true || true
@@ -21,8 +21,11 @@ A logcat -c || true
 ( adb logcat -v threadtime > "$OUT/logcat.txt" 2>&1 & echo $! > /tmp/lc.pid )
 
 launch() {
-  A shell am start -W -n "$ACT" > /dev/null 2>&1
+  A shell am start -W -n "$ACT" > /dev/null 2>&1 < /dev/null
   sleep 6
+  # first launch: «از کجا شروع کنیم؟» stays until a choice is made (same path as capture-screens.sh)
+  timeout 120 python3 .github/scripts/tap.py "از صفر شروع می‌کنم" --contains < /dev/null; sleep 2
+  timeout 120 python3 .github/scripts/tap.py "بعداً" < /dev/null; sleep 2
 }
 launch
 A shell screencap -p /sdcard/s.png && A pull /sdcard/s.png "$OUT/00-start.png" > /dev/null 2>&1
@@ -30,7 +33,8 @@ PID=$(A shell pidof $PKG | tr -d '\r')
 echo "start pid=$PID"
 n=0; crashes=0; slow=0
 : > "$OUT/results.tsv"
-while read -r id; do
+exec 3< "$IDS"
+while read -r id <&3; do
   [ -z "$id" ] && continue
   n=$((n+1))
   t0=$(date +%s%N)
@@ -50,8 +54,8 @@ while read -r id; do
   else
     echo -e "$n\t$id\tok\t$ms" >> "$OUT/results.tsv"
   fi
-  case $n in 1|2|3|50|400|900) A shell screencap -p /sdcard/s.png && A pull /sdcard/s.png "$OUT/lesson-$n.png" > /dev/null 2>&1;; esac
-done < "$IDS"
+  case $n in 1|2|3|50|400|900|1500) A shell screencap -p /sdcard/s.png && A pull /sdcard/s.png "$OUT/lesson-$n.png" > /dev/null 2>&1;; esac
+done
 sleep 3
 kill "$(cat /tmp/lc.pid)" 2>/dev/null
 grep -n -A40 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/fatal.txt" || true
