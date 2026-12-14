@@ -78,7 +78,6 @@ internal val ManBlue = Color(0xFF2B6CB0)
 internal val ManBlueBg = Color(0xFFEAF2FB)
 internal val WomanPink = Color(0xFFC2456A)
 internal val WomanPinkBg = Color(0xFFFCEDF1)
-private val WomanFace = Color(0xFFFCE3D4)
 
 internal fun Int.fa(): String = toString().map { if (it in '0'..'9') '۰' + (it - '0') else it }.joinToString("")
 
@@ -298,7 +297,7 @@ private fun EquationView(b: DEquation) {
     }
 }
 
-/** آدمک‌های جنسیت‌دار: مرد آبی با بدن گرد؛ زن صورتی با روسری و دامن؛ «زن یا مرد» = هر دو کنار هم. */
+/** آدمک‌های جنسیت‌دار (برداری، PersonFigures): مرد آبی با موی کوتاه و پیراهن و شلوار؛ زن صورتی با روسری دور صورت و مانتوی بلند؛ «زن یا مرد» = هر دو کنار هم. */
 @Composable
 fun GenderPictogram(count: Int, gender: Int, modifier: Modifier = Modifier, unit: Dp = 22.dp) {
     val n = count.coerceIn(1, 3)
@@ -307,25 +306,15 @@ fun GenderPictogram(count: Int, gender: Int, modifier: Modifier = Modifier, unit
         contentDescription = when (gender) { 0 -> "${n.fa()} مرد"; 1 -> "${n.fa()} زن"; else -> "زن یا مرد" }
     }) {
         val u = unit.toPx()
-        figures.forEachIndexed { i, g -> if (g == 0) drawMan(Offset(i * u + u / 2f + 2f, 0f), u) else drawWoman(Offset(i * u + u / 2f + 2f, 0f), u) }
+        // هر آدمک ۸۸٪ جای خودش را می‌گیرد تا آدمک‌های کنار هم به هم نچسبند
+        val w = u * 0.88f
+        val h = w * PersonFigures.BOX_H / PersonFigures.BOX_W
+        figures.forEachIndexed { i, g ->
+            val left = i * u + (u - w) / 2f + 2.dp.toPx()
+            val top = (size.height - h) / 2f
+            with(PersonFigures) { drawFigure(if (g == 0) PersonFigures.man else PersonFigures.woman, left, top, w) }
+        }
     }
-}
-
-private fun DrawScope.drawMan(top: Offset, u: Float) {
-    drawCircle(ManBlue, u * 0.22f, Offset(top.x, top.y + u * 0.26f))
-    drawRoundRect(ManBlue, Offset(top.x - u * 0.30f, top.y + u * 0.55f), Size(u * 0.60f, u * 0.88f), CornerRadius(u * 0.22f, u * 0.22f))
-}
-
-private fun DrawScope.drawWoman(top: Offset, u: Float) {
-    // دامن/چادر: ذوزنقه
-    val dress = Path().apply {
-        moveTo(top.x - u * 0.16f, top.y + u * 0.50f); lineTo(top.x + u * 0.16f, top.y + u * 0.50f)
-        lineTo(top.x + u * 0.42f, top.y + u * 1.43f); lineTo(top.x - u * 0.42f, top.y + u * 1.43f); close()
-    }
-    drawPath(dress, WomanPink)
-    // روسری: دایرهٔ صورتی با صورت روشن
-    drawCircle(WomanPink, u * 0.27f, Offset(top.x, top.y + u * 0.30f))
-    drawOval(WomanFace, Offset(top.x - u * 0.12f, top.y + u * 0.18f), Size(u * 0.24f, u * 0.28f))
 }
 
 @Composable
