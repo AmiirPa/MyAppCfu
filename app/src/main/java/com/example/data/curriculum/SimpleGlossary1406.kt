@@ -88,13 +88,15 @@ object SimpleGlossary1406 {
             text = norm(added.joinToString("\n") { it.meaning })
             round++
         }
-        val names = HashSet<String>()
-        val out = ArrayList<SimpleGlossaryEntry>()
-        for (d in dicts) for (t in byName.getValue(d)()) {
-            if (t.term in found && names.add(t.term)) {
-                out += SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first())
-            }
-        }
+        // ترتیب: کلمه‌های موضوعی به ترتیب اولین جای آمدنشان در کارت، بعد کلمه‌هایی که از «یعنی چه؟» آمده‌اند، بعد کلمه‌های عمومی
+        val shown = norm(shownText)
+        val all = dicts.flatMap { d -> byName.getValue(d)().map { d to it } }.filter { it.second.term in found }.distinctBy { it.second.term }
+        fun pos(t: SimpleTerm) = pattern(t).find(shown)?.range?.first ?: Int.MAX_VALUE
+        val ordered = all.sortedWith(compareBy<Pair<String, SimpleTerm>>(
+            { if (it.first in SimpleGlossaryIndex1406.always) 2 else if (pos(it.second) == Int.MAX_VALUE) 1 else 0 },
+            { pos(it.second) }
+        ))
+        val out = ordered.map { (_, t) -> SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first()) }
         return out
     }
 

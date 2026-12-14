@@ -59,7 +59,7 @@ internal val SimpleCardLabelGuide: List<Pair<String, String>> = listOf(
 internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>, initiallyAll: Boolean = false) {
     if (entries.isEmpty()) return
     val c = MaterialTheme.colorScheme
-    // کارت‌های پرکلمه: اول ۶ کلمه، بقیه با یک لمس (بی‌انیمیشن) تا متن درس زیر صدها سطر گم نشود
+    // کارت‌های پرکلمه: اول ۸ کلمه، بقیه با یک لمس (بی‌انیمیشن) تا متن درس زیر صدها سطر گم نشود
     var showAll by rememberSaveable(entries.size) { mutableStateOf(initiallyAll || entries.size <= FIRST_TERMS + 2) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
@@ -120,7 +120,7 @@ private fun LabeledLine(label: String, text: String) {
     }
 }
 
-private const val FIRST_TERMS = 6
+private const val FIRST_TERMS = 8
 
 @Composable
 private fun ToggleRow(text: String, open: Boolean, tag: String, onClick: () -> Unit) {
