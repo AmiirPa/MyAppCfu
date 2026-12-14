@@ -85,5 +85,5 @@ class SimpleLayerSuppShotsTest {
     fun supp_workshop_card_light_411() = card("simple_supp_workshop_card_light_411", "fon-practice-03-fon1-f3")
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
-    fun supp_extra_card_light_411() = card("simple_supp_extra_card_light_411", "soc_master_10_11_12_full_encyclopedia")
+    fun supp_extra_card_light_411() = card("simple_supp_extra_card_light_411", "soc-gap-soc1-11-cultural-transformation-chain")
 }
