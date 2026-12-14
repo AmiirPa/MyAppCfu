@@ -157,11 +157,21 @@ def main(les_path, mid_path, layer_path, report=None):
     for s in S:
         x = L.get(s['id']); subj = x['subject'] if x else '?'
         txt = norm(layer_text(s)); own = N(layer_text(s) + '\n' + (lesson_text(x) if x else ''))
+        ds = dicts_for(subj, s['id']); fnd = []; text = txt
+        main = (SUBJECT_DICTS.get(subj) or [None])[0]
+        for rnd in range(4):  # همان SimpleGlossary1406.find: کلمهٔ موضوعیِ داخل «یعنی چه؟» کلمه‌های پیداشده هم
+            added = []
+            for d in ds:
+                if rnd > 0 and d != main: continue
+                for t, p in pats[d]:
+                    if t['t'] in fnd: continue
+                    if p.search(text): fnd.append(t['t']); added.append(t)
+            if not added: break
+            text = norm('\n'.join(t['m'] for t in added))
         found = []; names = set()
-        for d in dicts_for(subj, s['id']):
+        for d in ds:
             for t, p in pats[d]:
-                if t['t'] in names: continue
-                if p.search(txt):
+                if t['t'] in fnd and t['t'] not in names:
                     names.add(t['t'])
                     ex = next((w for w, _ in t['ex'] if N(w) in own), t['ex'][0][0])
                     found.append((t['t'], ex))
