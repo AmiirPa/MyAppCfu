@@ -16,6 +16,22 @@ A shell input keyevent KEYCODE_WAKEUP || true
 A shell wm dismiss-keyguard || true
 A install -r -g "$APK" || A install -r "$APK" || { echo "install failed"; exit 2; }
 A shell getprop ro.build.version.sdk > "$OUT/sdk.txt"
+# optional: small Hanofer-like screen (240x320, 120 dpi ≈ 320dp wide)
+if [ "${SMALL:-0}" = 1 ]; then A shell wm size 240x320; A shell wm density 120; fi
+# optional: preset «سبک خواندن» and «حالت هانوفر» (root on google_apis images; release APK is not debuggable)
+if [ -n "${STYLE:-}" ]; then
+  timeout 60 adb root; sleep 4; timeout 60 adb wait-for-device
+  A shell am start -W -n "$ACT" > /dev/null 2>&1; sleep 6; A shell am force-stop $PKG; sleep 1
+  uid=$(A shell stat -c %u /data/data/$PKG | tr -d '\r')
+  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"reading_style\">%s</string>\n</map>\n" "$STYLE" > /tmp/rs.xml
+  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"keypad_mode\">%s</string>\n    <boolean name=\"keypad_offered\" value=\"true\" />\n</map>\n" "${KEYPAD:-AUTO}" > /tmp/kp.xml
+  A shell mkdir -p /data/data/$PKG/shared_prefs
+  A push /tmp/rs.xml /data/data/$PKG/shared_prefs/reading_style_prefs_v1.xml
+  A push /tmp/kp.xml /data/data/$PKG/shared_prefs/keypad_mode_prefs_v1.xml
+  A shell chown $uid:$uid /data/data/$PKG/shared_prefs/reading_style_prefs_v1.xml /data/data/$PKG/shared_prefs/keypad_mode_prefs_v1.xml
+  A shell chmod 660 /data/data/$PKG/shared_prefs/reading_style_prefs_v1.xml /data/data/$PKG/shared_prefs/keypad_mode_prefs_v1.xml
+  A shell cat /data/data/$PKG/shared_prefs/reading_style_prefs_v1.xml > "$OUT/prefs.txt"
+fi
 A shell cat /proc/meminfo | head -3 > "$OUT/meminfo.txt"
 A logcat -c || true
 ( adb logcat -v threadtime > "$OUT/logcat.txt" 2>&1 & echo $! > /tmp/lc.pid )
@@ -53,6 +69,17 @@ while read -r id <&3; do
     [ "$crashes" -ge "${MAX_CRASHES:-12}" ] && { echo "too many crashes, stopping"; break; }
   else
     echo -e "$n\t$id\tok\t$ms" >> "$OUT/results.tsv"
+    # optional: background (saves instance state) + process death + restore, every KILL_EVERY lessons
+    if [ "${KILL_EVERY:-0}" -gt 0 ] && [ $((n % KILL_EVERY)) = 0 ]; then
+      A shell input keyevent KEYCODE_HOME; sleep 2
+      now=$(A shell pidof $PKG | tr -d '\r')
+      if [ "$now" != "$PID" ]; then crashes=$((crashes+1)); echo -e "$n\t$id\tCRASH-ON-SAVE\t0" | tee -a "$OUT/results.tsv"; fi
+      A shell am kill $PKG; sleep 1
+      A shell am start -n "$ACT" > /dev/null 2>&1; sleep 5
+      PID=$(A shell pidof $PKG | tr -d '\r')
+      if [ -z "$PID" ]; then crashes=$((crashes+1)); echo -e "$n\t$id\tCRASH-ON-RESTORE\t0" | tee -a "$OUT/results.tsv"; launch; PID=$(A shell pidof $PKG | tr -d '\r'); fi
+      A shell screencap -p /sdcard/s.png && A pull /sdcard/s.png "$OUT/restore-$n.png" > /dev/null 2>&1
+    fi
   fi
   case $n in 1|2|3|50|400|900|1500) A shell screencap -p /sdcard/s.png && A pull /sdcard/s.png "$OUT/lesson-$n.png" > /dev/null 2>&1;; esac
 done
