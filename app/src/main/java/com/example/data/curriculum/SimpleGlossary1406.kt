@@ -25,13 +25,13 @@ data class SimpleTerm(
 data class SimpleGlossaryEntry(val term: SimpleTerm, val example: SimpleTermExample)
 
 object SimpleGlossary1406 {
-    private const val LET = "A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF"
-    private const val SUFFIX = "(?:\\s?(?:ها|های|ی|ای|ات))?"
+    private const val LET = "A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF\u200c" // نیم‌فاصله جزو کلمه: «جمع‌بندی» ≠ «جمع»
+    private const val SUFFIX = "(?:[\\s\u200c]?(?:ها|های|ی|ای|ات))?"
     private val har = Regex("[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
 
     /** همان norm() در glossary_gen.py. */
     fun norm(s: String): String = har.replace(
-        s.replace('ي', 'ی').replace('ك', 'ک').replace('ى', 'ی').replace('ۀ', 'ه').replace('\u200c', ' ')
+        s.replace('ي', 'ی').replace('ك', 'ک').replace('ى', 'ی').replace('ۀ', 'ه')
             .replace("\u200f", "").replace("\u200e", ""), ""
     ).lowercase()
 
