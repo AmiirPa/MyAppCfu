@@ -13,7 +13,9 @@ import java.io.File
  * از قلم جایگزین دیگری می‌گیرد)؛ آن‌وقت حرکات جدا از حرف کشیده می‌شوند و پیوستگی حروف می‌شکند
  * («کَتَبَ» مثل «کـتـبَ»). حروف و حرکاتِ یک کلمه باید با یک قلم شکل بگیرند؛ قلم نسخ خود اندروید
  * هر دو را دارد و جای حرکات را درست می‌گذارد. شهرزاد پیش‌فرض نمی‌شود.
- * اگر فایل قلم سیستم پیدا یا خوانده نشد، همان FontFamily.Default می‌ماند.
+ * نسخهٔ ۵۸٫۳ (بعد از b644): خواندن فایل از /system/fonts کنار گذاشته شد. روی بعضی گوشی‌ها آن فایل نیست یا سازنده
+ * قلم دیگری جایش گذاشته، و برنامه بی‌صدا به FontFamily.Default (قلم رابط گوشی) برمی‌گشت؛ یعنی همان مشکل بالا.
+ * حالا همان طرح Noto Naskh Arabic اندروید از داخل خود برنامه می‌آید (معمولی + پررنگ واقعی)، روی همهٔ گوشی‌ها یکسان.
  */
 object SystemArabicFont {
 
@@ -26,10 +28,17 @@ object SystemArabicFont {
 
     private const val FONTS_DIR = "/system/fonts"
 
-    /** قلم نسخ سیستم، یا FontFamily.Default اگر در دسترس نبود. */
-    val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) { load() ?: FontFamily.Default }
+    /** قلم نسخ اندروید (Noto Naskh Arabic) از داخل برنامه، با پررنگ واقعی (نه پررنگِ ساختگی). */
+    val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        FontFamily(
+            androidx.compose.ui.text.font.Font(com.example.R.font.droid_naskh, androidx.compose.ui.text.font.FontWeight.Normal),
+            androidx.compose.ui.text.font.Font(com.example.R.font.noto_naskh_arabic_bold, androidx.compose.ui.text.font.FontWeight.Bold)
+        )
+    }
 
-    private fun load(): FontFamily? = runCatching {
+    /** فایل قلم نسخ خود گوشی (دیگر برای نمایش استفاده نمی‌شود؛ فقط برای سازگاری نگه داشته شده). */
+    @Suppress("unused")
+    internal fun loadFromSystem(): FontFamily? = runCatching {
         val file = REGULAR_CANDIDATES.asSequence()
             .map { File(FONTS_DIR, it) }
             .firstOrNull { it.isFile && it.canRead() && it.length() > 0 }
