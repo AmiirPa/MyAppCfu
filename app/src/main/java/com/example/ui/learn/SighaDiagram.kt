@@ -124,9 +124,13 @@ fun SighaDiagramGrid(
                         .semantics { if (cell != null) contentDescription = "${cell.roomName}: $w" },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        colorize(w, stem, ending, when (gender) { 0 -> ManBlue; 1 -> WomanPink; else -> c.onSurface }, arabicSpec),
-                        style = MaterialTheme.typography.titleLarge,
+                    val shownWord = w.ifBlank { "—" }
+                    SplitColorArabicWord(
+                        shownWord,
+                        remember(shownWord, stem) { sighaColorRanges(shownWord, stem) },
+                        when (gender) { 0 -> ManBlue; 1 -> WomanPink; else -> c.onSurface },
+                        ending,
+                        MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                         maxLines = 1
                     )

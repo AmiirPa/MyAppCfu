@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.draw.clip
@@ -220,28 +221,52 @@ fun ReadingStyleQuickSwitch(modifier: Modifier = Modifier) {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("reading_style_switch")) {
             Icon(current.icon, contentDescription = "سبک خواندن: ${current.label}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        // برگهٔ پایین با پس‌زمینهٔ تیره‌شده (نه منوی شناور): متن درس پشت فهرست دیده نمی‌شود و کنارش بیرون نمی‌زند
+        if (open) ReadingStyleSheet(current = current, onPick = { ReadingStyleState.update(ctx, it); open = false }, onDismiss = { open = false })
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ReadingStyleSheet(current: ReadingStyle, onPick: (ReadingStyle) -> Unit, onDismiss: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = c.surfaceContainerLow,
+        scrimColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f),
+        modifier = Modifier.testTag("reading_style_sheet")
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp)) {
             Text(
                 "سبک خواندن",
-                style = MaterialTheme.typography.titleSmall.atLeast14(),
+                style = MaterialTheme.typography.titleMedium.atLeast14(),
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                color = c.onSurface,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             ReadingStyle.entries.forEach { s ->
                 val selected = s == current
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            s.label,
-                            style = MaterialTheme.typography.bodyLarge.atLeast14(),
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    },
-                    leadingIcon = { Icon(s.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
-                    onClick = { ReadingStyleState.update(ctx, s); open = false },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("reading_style_menu_${s.name.lowercase()}")
-                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.RadioButton) { onPick(s) }
+                        .background(if (selected) c.primary.copy(alpha = 0.10f) else androidx.compose.ui.graphics.Color.Transparent)
+                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                        .testTag("reading_style_menu_${s.name.lowercase()}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(s.icon, null, tint = if (selected) c.primary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        s.label,
+                        style = MaterialTheme.typography.bodyLarge.atLeast14(),
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selected) c.primary else c.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selected) Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = "انتخاب‌شده", tint = c.primary, modifier = Modifier.size(22.dp))
+                }
             }
         }
     }
