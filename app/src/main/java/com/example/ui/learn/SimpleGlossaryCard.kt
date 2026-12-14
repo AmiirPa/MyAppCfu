@@ -110,7 +110,7 @@ private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
             }
         }
         // منبع: همهٔ متن‌های بالا عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)
-        if (t.source.isNotBlank()) {
+        if (t.source.isNotBlank() && !t.why.contains(t.source)) {
             FigText("منبع: ${t.source}", style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
                 color = c.onSurfaceVariant, modifier = Modifier.testTag("simple_glossary_source"))
         }
