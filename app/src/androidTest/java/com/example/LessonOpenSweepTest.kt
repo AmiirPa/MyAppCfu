@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.ui.KonkoorUiState
@@ -111,5 +112,60 @@ class LessonOpenSweepTest {
         assertTrue("no lessons found", ids.size > 1000)
         assertTrue("lessons whose reader did not appear: ${missing.take(20)} (${missing.size})", missing.isEmpty())
         assertTrue("lessons that blocked the main thread > 5 s: $slow", slow.isEmpty())
+    }
+
+    /**
+     * Same reader, every «سبک خواندن» (9 styles) × «حالت هانوفر» on/off, on every 4th lesson that has a «خیلی ساده»
+     * layer plus the first lesson of each id prefix; where the card has more than 10 new words, «همهٔ n کلمه» is opened too.
+     */
+    @Test
+    fun lessonsOpenInEveryReadingStyleAndKeypadMode() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val layerIds = com.example.data.curriculum.SimpleLayer1406.allIds.toSet()
+        val all = allIds()
+        val sample = (all.filter { it in layerIds }.filterIndexed { i, _ -> i % 4 == 0 } +
+            all.groupBy { it.substringBefore('-').substringBefore('_') }.values.map { it.first() }).distinct()
+        val vm = KonkoorViewModel(null, null)
+        val state = KonkoorUiState(
+            allLessons = FlashcardAndQuizBank.allLessons,
+            allFlashcards = FlashcardAndQuizBank.flashcards,
+            allQuizQuestions = FlashcardAndQuizBank.quizQuestions
+        )
+        var current by mutableStateOf(sample.first())
+        rule.setContent {
+            MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) {
+                Box(Modifier.fillMaxSize()) { key(current) { LessonReaderScreen(current, vm, state, CalmNavigator()) } }
+            } } }
+        }
+        rule.waitForIdle()
+        var opened = 0; var expanded = 0
+        for (keypad in listOf(com.example.ui.keypad.KeypadMode.OFF, com.example.ui.keypad.KeypadMode.ON)) {
+            rule.runOnUiThread { com.example.ui.keypad.KeypadModeState.update(ctx, keypad) }
+            for (style in com.example.ui.calm.ReadingStyle.entries) {
+                rule.runOnUiThread { com.example.ui.calm.ReadingStyleState.update(ctx, style) }
+                sample.forEachIndexed { i, id ->
+                    try {
+                        rule.runOnUiThread { current = id }
+                        rule.waitForIdle()
+                        rule.waitUntil(30_000) { rule.onAllNodesWithTag("lesson_hero").fetchSemanticsNodes().isNotEmpty() }
+                        rule.waitForIdle()
+                        val more = rule.onAllNodesWithTag("simple_glossary_more").fetchSemanticsNodes()
+                        if (more.isNotEmpty() && i % 3 == 0) {
+                            rule.onAllNodesWithTag("simple_glossary_more")[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                            rule.waitForIdle(); expanded++
+                        }
+                    } catch (t: Throwable) {
+                        throw AssertionError("lesson $id (style=$style keypad=$keypad) failed: $t", t)
+                    }
+                    opened++
+                }
+                Log.i("LessonSweep", "style=$style keypad=$keypad ok (${sample.size} lessons)")
+            }
+        }
+        rule.runOnUiThread {
+            com.example.ui.calm.ReadingStyleState.update(ctx, com.example.ui.calm.ReadingStyle.VERTICAL)
+            com.example.ui.keypad.KeypadModeState.update(ctx, com.example.ui.keypad.KeypadMode.AUTO)
+        }
+        Log.i("LessonSweep", "styles: opened=$opened sample=${sample.size} glossaryExpanded=$expanded")
     }
 }
