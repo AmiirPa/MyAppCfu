@@ -59,7 +59,11 @@ jobs:
         run: |
           chmod +x gradlew
           for i in 1 2 3; do ./gradlew help --no-daemon -q && break; sleep 20; done
-          ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m"
+          # androidTest classpath resolution sometimes fails on a Maven blip (error_prone_annotations, runs 49333022111/49338915079): retry
+          for i in 1 2 3; do
+            ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m" && break
+            [ $i = 3 ] && exit 1; echo "build attempt $i failed, retrying in 30s"; sleep 30
+          done
           ./gradlew --stop || true
           ls -l app/build/outputs/apk/debug app/build/outputs/apk/androidTest/debug
       - name: Enable KVM
