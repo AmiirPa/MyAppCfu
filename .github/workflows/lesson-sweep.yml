@@ -3,7 +3,7 @@ name: Lesson sweep (emulator)
 # Opens every lesson on an emulator and fails on any crash. Runs on crashfix branches and on demand.
 on:
   push:
-    branches: [ "crashfix/**" ]
+    branches: [ "crashfix/sweep" ]
   workflow_dispatch:
     inputs:
       release_tag:
