@@ -207,12 +207,12 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
             families.getOrPut(choice) {
                 when (choice) {
                     ArabicFontChoice.AMIRI -> FontFamily(Font(R.font.amiri, FontWeight.Normal), Font(R.font.amiri_bold, FontWeight.Bold))
-                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.droid_naskh, FontWeight.Normal))
+                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.droid_naskh, FontWeight.Normal), Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold))
                     ArabicFontChoice.LATEEF -> FontFamily(Font(R.font.lateef, FontWeight.Normal))
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
-                    // قلم نسخ خود اندروید (نه شهرزاد)؛ اگر پیدا نشد FontFamily.Default
+                    // قلم نسخ اندروید (Noto Naskh، از داخل برنامه؛ نه شهرزاد)
                     ArabicFontChoice.SYSTEM, ArabicFontChoice.FOLLOW_APP -> SystemArabicFont.family
                     else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
                 }
