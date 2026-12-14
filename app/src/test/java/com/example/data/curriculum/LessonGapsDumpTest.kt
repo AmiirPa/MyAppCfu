@@ -85,6 +85,16 @@ class LessonGapsDumpTest {
                 w.write("\"recall\":${s.recall.joinToString(",", "[", "]") { "[${q(it.question)},${q(it.stem)},${q(it.answer)},${arr(it.options)}]" }}}\n")
             }
         }
+        // «کلمه‌های تازه» هر کارت (افزوده؛ برای ممیزی و مقایسه با glossary_gen.py)
+        File(dir, "simple-glossary.jsonl").bufferedWriter().use { w ->
+            val byId = lessons.associateBy { it.id }
+            SimpleLayer1406.allIds.forEach { id ->
+                val raw = byId[id] ?: com.example.data.catalog.OptionalLibrary1406.byId[id] ?: return@forEach
+                val l = runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
+                val g = SimpleGlossary1406.forLesson(l)
+                w.write("{\"id\":${q(id)},\"subject\":${q(SimpleGlossary1406.subjectOf(l))},\"terms\":${g.joinToString(",", "[", "]") { "[${q(it.term.term)},${q(it.example.word)}]" }}}\n")
+            }
+        }
         println("LESSON_GAPS_DUMP: ${lessons.size} lessons -> ${dir.absolutePath}")
     }
 }
