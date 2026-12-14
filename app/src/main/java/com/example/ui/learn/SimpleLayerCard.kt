@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +54,21 @@ fun SimpleLayerCard(lesson: ZeroLesson, modifier: Modifier = Modifier) {
             modifier = Modifier.testTag("simple_layer_card")
         ) {
             // «کلمه‌های تازه» (افزوده) پیش از مقدمه؛ متن خود لایه دست نمی‌خورد
-            val glossary = remember(lesson.id) { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }
+            // crash-fix: matching hundreds of glossary words against the card ran on the UI thread while the lesson opened
+            // (ANR / "crash" on slow phones). It now runs on Dispatchers.Default; the section appears when ready, and a
+            // failure there can never take the lesson down (the layer itself still shows).
+            val glossary by androidx.compose.runtime.produceState(
+                com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) ?: emptyList(), lesson.id
+            ) {
+                if (com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) != null) return@produceState
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    runCatching { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }.getOrElse { e ->
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        android.util.Log.w("SimpleGlossary", "glossary for ${lesson.id} failed", e)
+                        emptyList()
+                    }
+                }
+            }
             ProvideFigureFont {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SimpleGlossarySection(glossary)
