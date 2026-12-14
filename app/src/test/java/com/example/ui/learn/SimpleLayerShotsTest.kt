@@ -168,4 +168,11 @@ class SimpleLayerShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun mid_quran_card_light_411() = card("simple_mid_quran_card_light_411", "mid9-quran-01-noon-saken-rules")
+
+    // درس قرآن بی‌کارتِ یادآوری (همهٔ پرسش‌هایش متن آیه دارند) و یکی از ۵ درس تمرین ترکیبی
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_quran_maryam_taha_card_light_411() = card("simple_mid_quran_maryam_taha_card_light_411", "mid9-quran-11-maryam-taha")
+
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun mid_practice_card_light_411() = card("simple_mid_practice_card_light_411", "mid9-practice-33-honar-karfan-amali")
 }
