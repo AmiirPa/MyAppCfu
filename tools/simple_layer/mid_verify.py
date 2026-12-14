@@ -5,11 +5,13 @@ Checks:
   1. extractive: each text (frame words removed) is a substring of the lesson's own cleaned text
      (for payam/quran the «آیه «…»» → «آیه» substitution is applied to the source as well);
   2. arithmetic written in words or symbols with Persian digits («۳ ضرب در ۱۲۰۰ می‌شود ۳۶۰۰», «۵ + ۳ = ۸»);
-  3. no harakat at all in payam/quran layers (verses are named only); no emoji.
+  3. no harakat at all in payam layers (verses are named only); quran layers pass mid_quran_build.quran_ok
+     (only single quoted example words found verbatim in the lesson, never a verse or a two-word Arabic phrase); no emoji.
 """
 import importlib, json, re, sys
 from fractions import Fraction as F
 import mid_build as M
+import mid_quran_build as QB  # آموزش قرآن: متن مبدأ و نگهبان آیه از سازندهٔ همان گروه
 
 FA = str.maketrans('۰۱۲۳۴۵۶۷۸۹٫', '0123456789.')
 NUM = r'(-?[0-9]+(?:\.[0-9]+)?)'
@@ -66,11 +68,14 @@ def main(dump, mods):
         lessons = importlib.import_module(mod + '_layer').LESSONS
         for d in lessons:
             x = L[d['id']]; subj = x['subject']
-            src = src_text(x, subj)
+            src = QB.src_text(x) if subj == 'quran' else src_text(x, subj)
             for t in texts(d):
                 if any(M.is_emoji(c) for c in t): bad += 1; print('EMOJI', d['id'], t[:40])
                 core = strip_frame(t)
-                if subj in M.NO_VERSE and M.HAR.search(t): bad += 1; print('HARAKAT', d['id'], t[:60])
+                if subj == 'quran':
+                    # قرآن: فقط واژهٔ تکِ مثالیِ داخل «…» که عیناً در درس هست؛ هیچ عبارت دوواژه‌ای، هیچ آیه، هیچ حروف مقطعه
+                    if core and not QB.quran_ok(core, src): bad += 1; print('VERSE', d['id'], t[:60])  # پس از برداشتن واژه‌های قاب («جواب: »)
+                elif subj in M.NO_VERSE and M.HAR.search(t): bad += 1; print('HARAKAT', d['id'], t[:60])
                 # clauses may be joined from one sentence; check each ;-piece
                 for piece in re.split(r'؛\s*', core):
                     piece = piece.strip().rstrip('.').strip()
