@@ -25,10 +25,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        style: [VERTICAL, SWIPE, PAGED, COMPACT, FOCUS, QA, KEYPOINTS, VPAGER, BOOK]
         include:
-          - { tag: "v58.3-b647", api: 27, arch: x86, ram: "2048M" }
-          - { tag: "v58.3-b647", api: 34, arch: x86_64, ram: "3072M" }
-          - { tag: "v58.3-b633", api: 27, arch: x86, ram: "2048M" }
+          - { tag: "v58.3-b647", api: 26, arch: x86, ram: "1536M", keypad: "ON", small: "1" }
     steps:
       - uses: actions/checkout@v5
       - name: Download release APK
@@ -48,6 +47,10 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           MAX_CRASHES: "8"
+          STYLE: ${{ matrix.style }}
+          KEYPAD: ${{ matrix.keypad }}
+          SMALL: ${{ matrix.small }}
+          KILL_EVERY: "20"
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
@@ -57,11 +60,11 @@ jobs:
           cores: 2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
-          script: bash .github/scripts/lesson-sweep.sh app.apk .github/scripts/lesson-ids.txt out-${{ matrix.tag }}-${{ matrix.api }} 1.2
+          script: bash .github/scripts/lesson-sweep.sh app.apk .github/scripts/lesson-ids-sample.txt out-${{ matrix.style }} 1.5
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sweep-${{ matrix.tag }}-api${{ matrix.api }}
+          name: sweep-${{ matrix.style }}
           path: out-*/
           retention-days: 14
