@@ -67,7 +67,7 @@ internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>, initially
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         FigText("کلمه‌های تازه", style = gHead.copy(fontWeight = FontWeight.Bold), color = c.primary)
-        FigText("این کارت از ${entries.size.fa()} کلمهٔ زیر استفاده می‌کند. اول معنی‌شان را بخوان.", style = gBody, color = c.onSurfaceVariant)
+        FigText("این کارت از ${entries.size.fa()} کلمهٔ زیر استفاده می‌کند. اول معنی‌شان را بخوان. معنی‌ها عیناً از متن درس‌ها آمده‌اند.", style = gBody, color = c.onSurfaceVariant)
         (if (showAll) entries else entries.take(FIRST_TERMS)).forEach { GlossaryEntryView(it) }
         if (entries.size > FIRST_TERMS + 2) {
             ToggleRow(
@@ -92,13 +92,14 @@ private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
             modifier = Modifier.clip(RoundedCornerShape(Radius.s)).background(c.primary).padding(horizontal = 10.dp, vertical = 2.dp))
         LabeledLine("یعنی چه؟", t.meaning)
         LabeledLine("کجا به کارش می‌بری؟", t.why)
-        Column(
+        val ex = e.example
+        if (ex != null) Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.s)).background(c.secondaryContainer).padding(horizontal = 10.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             FigText("مثال از درس:", style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onSecondaryContainer)
-            FigText(e.example.word, style = gHead, color = c.onSecondaryContainer, arabic = true)
-            if (e.example.note.isNotBlank()) FigText(e.example.note, style = gBody, color = c.onSecondaryContainer)
+            FigText(ex.word, style = gHead, color = c.onSecondaryContainer, arabic = true)
+            if (ex.note.isNotBlank()) FigText(ex.note, style = gBody, color = c.onSecondaryContainer)
         }
         if (t.confuse.isNotBlank()) {
             Column(
@@ -107,6 +108,11 @@ private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
                 FigText("با این قاطی نکن:", style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onErrorContainer)
                 FigText(t.confuse, style = gBody, color = c.onErrorContainer)
             }
+        }
+        // منبع: همهٔ متن‌های بالا عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)
+        if (t.source.isNotBlank()) {
+            FigText("منبع: ${t.source}", style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
+                color = c.onSurfaceVariant, modifier = Modifier.testTag("simple_glossary_source"))
         }
     }
 }
