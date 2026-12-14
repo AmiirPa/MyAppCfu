@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 // تولیدشده از tools/simple_layer/mid_negaresh.py با gen.py — دستی ویرایش نکن.
 object SimpleLayerData1406_MidNegaresh {
-    val ids: List<String> = listOf("mid7-negaresh-01-naghshe-neveshtan", "mid7-negaresh-04-narrow-topic", "mid7-negaresh-02-bakhsh-haye-neveshte", "mid7-negaresh-05-body-paragraphs", "mid7-negaresh-03-tabaghebandi-mozoo", "mid7-negaresh-06-topic-sentence", "mid7-negaresh-07-organize-mind", "mid7-negaresh-08-mental-topics", "mid7-practice-04-negaresh03-tabaghebandi", "mid7-practice-05-negaresh05-body-paragraphs", "mid8-negaresh-01-naghshe-zehni", "mid8-negaresh-02-afkar-ghoftar", "mid8-negaresh-03-bebinim-benevisim", "mid8-negaresh-04-listen-write", "mid8-negaresh-05-senses-write", "mid8-negaresh-06-compare-write", "mid8-negaresh-07-substitute-write", "mid8-negaresh-08-different-write", "mid8-practice-04-negaresh-01-03", "mid9-negaresh-01-zehn-nezammand", "mid9-negaresh-02-vazheha", "mid9-negaresh-03-noe-zaban", "mid9-negaresh-04-space-color", "mid9-negaresh-05-beginning-ending-title", "mid9-negaresh-06-choose-template", "mid9-negaresh-07-expand-depth", "mid9-negaresh-08-editing", "mid9-practice-04-negaresh-02-vazheha", "mid9-practice-05-negaresh-08-editing")
+    val ids: List<String> = listOf("mid7-negaresh-01-naghshe-neveshtan", "mid7-negaresh-04-narrow-topic", "mid7-negaresh-02-bakhsh-haye-neveshte", "mid7-negaresh-05-body-paragraphs", "mid7-negaresh-03-tabaghebandi-mozoo", "mid7-negaresh-06-topic-sentence", "mid7-negaresh-07-organize-mind", "mid7-negaresh-08-mental-topics", "mid7-practice-04-negaresh03-tabaghebandi", "mid7-practice-05-negaresh05-body-paragraphs", "mid8-negaresh-01-naghshe-zehni", "mid8-negaresh-02-afkar-ghoftar", "mid8-negaresh-03-bebinim-benevisim", "mid8-negaresh-04-listen-write", "mid8-negaresh-05-senses-write", "mid8-negaresh-06-compare-write", "mid8-negaresh-07-substitute-write", "mid8-negaresh-08-different-write", "mid8-practice-04-negaresh-01-03", "mid9-negaresh-01-zehn-nezammand", "mid9-negaresh-02-vazheha", "mid9-negaresh-03-noe-zaban", "mid9-negaresh-04-space-color", "mid9-negaresh-05-beginning-ending-title", "mid9-negaresh-06-choose-template", "mid9-negaresh-07-expand-depth", "mid9-negaresh-08-editing", "mid9-practice-04-negaresh-02-vazheha", "mid9-practice-05-negaresh-08-editing", "mid8-practice-26-tafakkor-negaresh-amali")
 
     fun get(id: String): SimpleLessonLayer? = when (id) {
         "mid7-negaresh-01-naghshe-neveshtan" -> l0()
@@ -34,6 +34,7 @@ object SimpleLayerData1406_MidNegaresh {
         "mid9-negaresh-08-editing" -> l26()
         "mid9-practice-04-negaresh-02-vazheha" -> l27()
         "mid9-practice-05-negaresh-08-editing" -> l28()
+        "mid8-practice-26-tafakkor-negaresh-amali" -> l29()
         else -> null
     }
 
@@ -413,5 +414,18 @@ object SimpleLayerData1406_MidNegaresh {
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "ویرایش یعنی چی؟"), SimpleBox("گام ۲ — ویرایش محتوایی", "معنا را چک کن"), SimpleBox("گام ۳ — ویرایش زبانی و نگارشی", "جمله و املا را چک کن"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + تمرین ویرایش")),
         diagramFlow = true,
         recall = listOf(SimpleRecall("ویرایش محتوایی یعنی چه؟", "", "چک کردن معنا: چیزی کم یا اضافی نیست؟", listOf()), SimpleRecall("جمله «مدرسه ما خوب است و مدرسه ما بزرگ است و مدرسه ما قشنگ است» را ویرایش کن.", "", "مدرسه ما بزرگ و قشنگ است", listOf()), SimpleRecall("در جمله «من میروم مدرسه» چه اشتباه نگارشی هست؟", "", "می‌روم درست است، نه میروم", listOf()))
+    )
+    private fun l29() = SimpleLessonLayer(
+        lessonId = "mid8-practice-26-tafakkor-negaresh-amali",
+        intro = listOf("تمرین نوشته‌های ادبی، گزارش‌نویسی، نامه‌نگاری و ویرایش هشتم + کارگاه تصمیم‌گیری و حل تعارض تفکر هشتم", "تمرین نامه و گزارش: در گزارش یک اردوی علمی، حتماً تاریخ، مکان، هدف اردو و دو دستاورد مهم آن را در سه بند منظم بنویس."),
+        ideas = listOf(SimpleIdea("چگونه جملهٔ پرخاشگرانهٔ «تو هیچ‌وقت به حرف من گوش نمی‌دهی!» را به یک پیام محترمانه و مؤثر («پیام من») تبدیل کنیم؟", "«وقتی وسط حرفم صحبت می‌کنی، احساس می‌کنم نظرم شنیده نمی‌شود؛ خوشحال می‌شوم صبر کنی حرفم تمام شود.»", -1)),
+        workedTitle = "مثال گام‌به‌گام: کدام روش برای حل اختلاف میان دو همکلاسی، سازنده‌ترین نتیجه (برد-برد) را دارد؟",
+        worked = listOf("گوش دادن فعال و جست‌وجوی راه‌حل مشترک باعث حفظ دوستی و رضایت هر دو طرف (برد-برد) می‌شود.", "جواب: گوش دادن فعال به هر دو طرف و یافتن راه‌حل مشترک"),
+        remember = listOf("تبدیل نثر ساده به ادبی = بهره‌گیری بجا از تشبیه، تشخیص، صفت‌های دقیق و موسیقی کلام", "الگوی حل تعارض برد-برد: حفظ آرامش + پیام «من» + گوش دادن فعال + توافق دوطرفه"),
+        mistake = "کلمات مطلق مثل «هیچ‌وقت» و «همیشه» در گفت‌وگو حالت تدافعی ایجاد می‌کنند و باید حذف شوند.",
+        diagramTitle = "گام‌های این درس",
+        diagram = listOf(SimpleBox("گام ۱", "کارگاه عملی نگارش هشتم (تبدیل نثر ساده به ادبی + گزارش و نامه)"), SimpleBox("گام ۲", "کارگاه عملی حل تعارض در تفکر و سبک زندگی هشتم"), SimpleBox("گام ۳", "تمرین عملی مصرف هوشمندانهٔ رسانه و فضای مجازی")),
+        diagramFlow = true,
+        recall = listOf(SimpleRecall("کدام روش برای حل اختلاف میان دو همکلاسی، سازنده‌ترین نتیجه (برد-برد) را دارد؟", "", "گوش دادن فعال به هر دو طرف و یافتن راه‌حل مشترک", listOf()), SimpleRecall("چگونه جملهٔ پرخاشگرانهٔ «تو هیچ‌وقت به حرف من گوش نمی‌دهی!» را به یک پیام محترمانه و مؤثر («پیام من») تبدیل کنیم؟", "", "«وقتی وسط حرفم صحبت می‌کنی، احساس می‌کنم نظرم شنیده نمی‌شود؛ خوشحال می‌شوم صبر کنی حرفم تمام شود.»", listOf()), SimpleRecall("«آزمون ۳ ثانیه‌ای» یعنی چه؟", "", "۱) آیا منبع خبر معتبر است؟ ۲) آیا این پیام به کسی آسیب می‌زند یا شایعه است؟ ۳) آیا انتشارش فایده دارد؟", listOf()))
     )
 }
