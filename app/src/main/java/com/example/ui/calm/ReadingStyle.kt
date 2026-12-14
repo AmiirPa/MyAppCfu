@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.ViewAgenda
@@ -265,7 +266,7 @@ private fun ReadingStyleSheet(current: ReadingStyle, onPick: (ReadingStyle) -> U
                         color = if (selected) c.primary else c.onSurface,
                         modifier = Modifier.weight(1f)
                     )
-                    if (selected) Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = "انتخاب‌شده", tint = c.primary, modifier = Modifier.size(22.dp))
+                    if (selected) Icon(Icons.Filled.Check, contentDescription = "انتخاب‌شده", tint = c.primary, modifier = Modifier.size(22.dp))
                 }
             }
         }
