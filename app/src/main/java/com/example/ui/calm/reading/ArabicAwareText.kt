@@ -92,6 +92,9 @@ text = styled, modifier = modifier, color = color, fontSize = fontSize, fontStyl
     )
 }
 
+/** حافظهٔ کم (onTrimMemory). */
+internal fun trimArabicStyledCache() = ArabicStyledCache.clear()
+
 /** کش «متن ← متن با فونت عربی (یا بدون تکهٔ عربی)» برای [ArabicAwareText]؛ قواعد تشخیص همان ArabicScript است. */
 private object ArabicStyledCache {
     private const val MAX_ENTRIES = 4096
@@ -102,6 +105,8 @@ private object ArabicStyledCache {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, ArabicFontSpec>, AnnotatedString>?): Boolean =
             size > MAX_ENTRIES
     }
+
+    fun clear() { synchronized(map) { map.clear() } }
 
     fun styledOrNull(text: String, spec: ArabicFontSpec): AnnotatedString? {
         if (text.length > MAX_TEXT_LENGTH) return compute(text, spec)

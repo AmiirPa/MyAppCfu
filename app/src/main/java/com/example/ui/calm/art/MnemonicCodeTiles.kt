@@ -207,7 +207,8 @@ fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier
         modifier
             .heightIn(min = size)
             .widthIn(min = size)
-            .shadow(if (small) 3.dp else 7.dp, shape, ambientColor = color, spotColor = color)
+            // «حالت هانوفر»: سایهٔ رنگی (RenderNode elevation) روی Mali-T720 گران است؛ به‌جایش هیچ — گرادیان و برق همان می‌ماند
+            .then(if (com.example.ui.calm.ds.CompactUi.on) Modifier else Modifier.shadow(if (small) 3.dp else 7.dp, shape, ambientColor = color, spotColor = color))
             .clip(shape)
             .background(Brush.linearGradient(listOf(top, bottom)))
             .drawBehind {

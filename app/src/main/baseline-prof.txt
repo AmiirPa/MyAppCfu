@@ -72,3 +72,9 @@ HSPLcom/example/data/figures/LessonFigureRegistry;->**(**)**
 HSPLcom/example/data/curriculum/KonkoorQuestionLessonMap1406;->**(**)**
 HSPLcom/example/data/curriculum/MnemonicPurge1406;->**(**)**
 HSPLcom/example/data/curriculum/LessonPrerequisites;->**(**)**
+# حالت گوشی دکمه‌ای (هانوفر): کلیدها، فوکوس و فاصله‌های جمع‌وجور در اولین قاب
+HSPLcom/example/ui/keypad/**;->**(**)**
+Lcom/example/ui/keypad/**;
+HSPLcom/example/ui/calm/ds/**;->**(**)**
+HSPLcom/example/util/MemoryTrim;->**(**)**
+HSPLcom/example/util/GmsAvailability;->**(**)**

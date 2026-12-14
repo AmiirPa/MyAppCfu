@@ -23,7 +23,8 @@
 -keep class androidx.credentials.** { *; }
 -dontwarn androidx.credentials.**
 
--keep class kotlinx.coroutines.** { *; }
+# hanofer-mode (APK/dex size for 2 GB phones): kotlinx-coroutines ships its own consumer R8 rules (MainDispatcherFactory /
+# ServiceLoader); the blanket keep only stopped R8 from removing unused coroutine code.
 -dontwarn kotlinx.coroutines.**
 
 -keep class kotlinx.serialization.** { *; }

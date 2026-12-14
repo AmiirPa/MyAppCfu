@@ -80,6 +80,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     ) {
         item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
 
+        // «حالت گوشی دکمه‌ای (هانوفر)» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با دو سه فشار کلید پیدا می‌شود
+        item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
+
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
@@ -161,7 +164,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         item(key = "reading_style") { ReadingStyleSettingsCard() }
         item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
         item(key = "figure_font") { com.example.ui.calm.reading.FigureFontSettingsCard() }
-        item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
 
         // ───────── درس و مطالعه ─────────
         item(key = "study") {
@@ -329,7 +331,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perOption = maxWidth / options.size.coerceAtLeast(1)
-        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
+        val twoRows = (options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)) || (options.size == 3 && perOption < 60.dp)
         val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
         Column(
             Modifier
