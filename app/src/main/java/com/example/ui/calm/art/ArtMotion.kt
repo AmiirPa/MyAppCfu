@@ -33,10 +33,16 @@ fun systemAnimationsOff(): Boolean {
     }
 }
 
+/** فقط خواست کاربر/سیستم برای «کاهش حرکت» (نه حالت هانوفر): برای حرکت‌های کوتاه و ارزان (محو شدن، فشار، گذار گام). */
 @Composable
-fun reduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff() ||
-    // «حالت هانوفر / گوشی دکمه‌ای»: حرکت کمتر (فقط وقتی روشن است)
-    com.example.ui.keypad.keypadModeActive()
+fun reduceMotionUser(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff()
+
+/**
+ * حرکت‌های سنگین (هنر متحرک، نمودار و نقشهٔ ذهنی متحرک، بنرها): خاموش وقتی کاربر/سیستم خواسته یا
+ * «حالت گوشی دکمه‌ای (هانوفر)» روشن است (۲ گیگ رم / Mali-T720). حرکت‌های سبک با [reduceMotionUser] می‌مانند.
+ */
+@Composable
+fun reduceMotion(): Boolean = reduceMotionUser() || com.example.ui.keypad.keypadModeActive()
 
 @Composable
 fun rememberLoop(

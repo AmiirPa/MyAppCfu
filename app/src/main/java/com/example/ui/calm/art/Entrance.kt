@@ -43,20 +43,21 @@ private object EntranceRegistry {
 }
 
 fun Modifier.staggeredEntrance(index: Int, key: Any? = null, distance: Dp = 10.dp): Modifier = composed {
-    val reduce = reduceMotion()
+    // سبک و کوتاه: در «حالت هانوفر» هم می‌ماند (فقط alpha؛ بدون جابه‌جایی)، با زمان کوتاه‌تر
+    val reduce = reduceMotionUser()
     val play = remember(key) { !reduce && (key == null || EntranceRegistry.firstTime(key)) }
     val p = remember(key) { Animatable(if (play) 0.85f else 1f) }
     LaunchedEffect(key, play) {
         if (play) {
-            delay(18L * index.coerceIn(0, 4))
-            p.animateTo(1f, tween(160, easing = FastOutSlowInEasing))
+            delay(com.example.ui.calm.ds.CompactUi.ms(18).toLong() * index.coerceIn(0, 4))
+            p.animateTo(1f, tween(com.example.ui.calm.ds.CompactUi.ms(160), easing = FastOutSlowInEasing))
         }
     }
     this.graphicsLayer { alpha = p.value }
 }
 
 fun Modifier.pressBounce(interaction: MutableInteractionSource, amount: Float = 0.97f): Modifier = composed {
-    if (reduceMotion()) return@composed this
+    if (reduceMotionUser()) return@composed this
     val pressed by interaction.collectIsPressedAsState()
     val s by animateFloatAsState(
         targetValue = if (pressed) amount else 1f,

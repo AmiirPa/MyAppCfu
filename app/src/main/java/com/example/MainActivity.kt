@@ -246,8 +246,15 @@ class MainActivity : ComponentActivity() {
      * (فقط وقتی حالت روشن است و کاربر در حال تایپ نیست؛ وگرنه رفتار همیشگی).
      */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (runCatching { com.example.ui.keypad.KeypadKeys.dispatch(event) }.getOrDefault(false)) return true
-        return super.dispatchKeyEvent(event)
+        val keys = com.example.ui.keypad.KeypadKeys
+        if (runCatching { keys.dispatch(event) }.getOrDefault(false)) return true
+        // کلید نرم راست گوشی دکمه‌ای = بازگشت (بعضی گوشی‌ها آن را خودشان BACK نمی‌فرستند)
+        if (keys.enabled && event.keyCode == android.view.KeyEvent.KEYCODE_SOFT_RIGHT) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) onBackPressedDispatcher.onBackPressed()
+            return true
+        }
+        if (super.dispatchKeyEvent(event)) return true
+        return runCatching { keys.dispatchFallback(event) }.getOrDefault(false)
     }
 
     /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
@@ -265,6 +272,15 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerLaunch.takeLessonId(intent)?.let { vm.openLesson(it); return }
         // CalmAppRoot opens the planner screen when a route is pending
         com.example.planner.bridge.PlannerLaunch.takePlannerRoute(applicationContext, intent)
+    }
+
+    /** «حالت گوشی دکمه‌ای (هانوفر)» / گوشی ۲ گیگ: کش‌های قابل‌بازسازی را به وقت نیاز اندروید خالی کن. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        val lowRam = com.example.ui.calm.ds.CompactUi.on || runCatching {
+            (getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true
+        }.getOrDefault(false)
+        if (com.example.util.MemoryTrim.shouldTrim(level, lowRam)) com.example.util.MemoryTrim.trimAll()
     }
 
     override fun onStop() {

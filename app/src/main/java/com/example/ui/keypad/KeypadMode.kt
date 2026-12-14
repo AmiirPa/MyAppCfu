@@ -5,9 +5,9 @@ import android.content.res.Configuration
 import android.view.KeyEvent
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.FocusInteraction
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +21,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.drawWithContent
+import com.example.ui.calm.ds.CompactUi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +54,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -72,14 +78,15 @@ import com.example.ui.calm.ds.Space
 import kotlinx.coroutines.launch
 
 /*
- * «حالت هانوفر / گوشی دکمه‌ای»
+ * «حالت گوشی دکمه‌ای (هانوفر)» — برای هانوفر ۵۳۰۰ و گوشی‌های دکمه‌ای / صفحهٔ کوچک (۲۴۰×۳۲۰)
  * ----------------------------
- * خودکار: روشن وقتی عرض صفحه < ۳۶۰dp است یا گوشی صفحه‌کلید ۱۲ کلیدی / D-pad دارد.
- * وقتی روشن است (فقط ظاهر و کلیدها؛ هیچ منطق، عدد یا دادهٔ برنامه عوض نمی‌شود):
- *  • میان‌برهای کلیدی به همان مقصدهای فعلی برنامه (تب‌های پایین، بخش‌های درس)، نه وقتی در حال تایپ است؛
- *  • حلقهٔ فوکوس فقط در حالت ورودی کلیدی؛ هدف‌های لمسی دست‌کم ۴۸dp؛ حروف کمی درشت‌تر؛ حرکت کمتر؛
- *  • رنگ پرکنتراست (بدون جوهر کم‌رنگ و خط‌های خیلی روشن) فقط تا وقتی حالت روشن است.
- * پوستهٔ تازه‌ای اضافه نشده؛ همه‌چیز با تم فعلی برنامه.
+ * خودکار: روشن وقتی کوچک‌ترین عرض صفحه < ۳۶۰dp است یا گوشی صفحه‌کلید ۱۲ کلیدی / D-pad دارد.
+ * وقتی روشن است (فقط اندازه‌ها، حرکت و کلیدها؛ هیچ منطق، عدد یا دادهٔ برنامه عوض نمی‌شود):
+ *  • همان رنگ‌ها، قلم‌ها، آیکون‌ها، تصویرها و متن‌های گرم برنامه — بی‌هیچ پالت تازه؛
+ *  • فاصله‌ها و حاشیه‌های جمع‌وجور ([CompactUi])، تیترهای بزرگ کمی کوچک‌تر، متن بدنه همان اندازهٔ خوانا؛
+ *  • حلقه و زمینهٔ فوکوس رنگی به رنگ اصلی (accent) برنامه، نه خاکستری؛ میان‌برهای کلیدی ۰ تا ۹، * و #؛
+ *  • حرکت‌های کوتاه و سبک می‌مانند؛ حرکت‌های سنگین (هنر متحرک، سایه، نمودار متحرک) خاموش‌اند؛
+ *  • بدون سایهٔ elevation گران؛ کش‌های متن و هنر با درخواست حافظهٔ اندروید خالی می‌شوند (۲ گیگ / Mali-T720).
  */
 enum class KeypadMode(val label: String) { AUTO("خودکار"), ON("روشن"), OFF("خاموش") }
 
@@ -128,15 +135,34 @@ object KeypadModeState {
 }
 
 /** آیا سخت‌افزار گوشی صفحه‌کلید ۱۲ کلیدی یا D-pad دارد؟ */
-fun hasHardwareKeypad(config: Configuration): Boolean {
-    val keypad = config.keyboard == Configuration.KEYBOARD_12KEY
-    val dpad = (config.navigation == Configuration.NAVIGATION_DPAD || config.navigation == Configuration.NAVIGATION_TRACKBALL) &&
-        config.navigationHidden != Configuration.NAVIGATIONHIDDEN_YES
-    return keypad || dpad
+fun hasHardwareKeypad(config: Configuration): Boolean = hasHardwareKeypad(config.keyboard, config.navigation)
+
+/** نسخهٔ خالص (برای آزمون واحد): KEYBOARD_12KEY یا NAVIGATION_DPAD. */
+fun hasHardwareKeypad(keyboard: Int, navigation: Int): Boolean =
+    keyboard == Configuration.KEYBOARD_12KEY || navigation == Configuration.NAVIGATION_DPAD
+
+/** مرز «صفحهٔ کوچک» برای حالت خودکار (کوچک‌ترین عرض به dp). */
+const val KEYPAD_AUTO_MAX_WIDTH_DP = 360
+
+/**
+ * منطق خالص «خودکار» (بدون Android؛ آزمون واحد: KeypadAutoDetectTest):
+ * روشن وقتی کوچک‌ترین عرض صفحه < ۳۶۰dp یا صفحه‌کلید ۱۲ کلیدی / D-pad. اگر smallestWidthDp معلوم نیست (۰)، عرض فعلی.
+ */
+fun autoKeypadWanted(smallestWidthDp: Int, screenWidthDp: Int, keyboard: Int, navigation: Int): Boolean {
+    val w = if (smallestWidthDp > 0) smallestWidthDp else screenWidthDp
+    return w in 1 until KEYPAD_AUTO_MAX_WIDTH_DP || hasHardwareKeypad(keyboard, navigation)
 }
 
-/** «خودکار» روشن می‌شود؟ (صفحهٔ باریک‌تر از ۳۶۰dp یا کلید سخت‌افزاری) */
-fun autoKeypadWanted(config: Configuration): Boolean = config.screenWidthDp in 1 until 360 || hasHardwareKeypad(config)
+/** «خودکار» روشن می‌شود؟ (کوچک‌ترین عرض < ۳۶۰dp یا کلید سخت‌افزاری) */
+fun autoKeypadWanted(config: Configuration): Boolean =
+    autoKeypadWanted(config.smallestScreenWidthDp, config.screenWidthDp, config.keyboard, config.navigation)
+
+/** حالت انتخاب‌شده + پیکربندی ← روشن؟ (خالص، برای آزمون) */
+fun keypadActiveFor(mode: KeypadMode, smallestWidthDp: Int, screenWidthDp: Int, keyboard: Int, navigation: Int): Boolean = when (mode) {
+    KeypadMode.ON -> true
+    KeypadMode.OFF -> false
+    KeypadMode.AUTO -> autoKeypadWanted(smallestWidthDp, screenWidthDp, keyboard, navigation)
+}
 
 @Composable
 fun rememberKeypadMode(): KeypadMode {
@@ -149,11 +175,7 @@ fun rememberKeypadMode(): KeypadMode {
 fun keypadModeActive(): Boolean {
     val mode = rememberKeypadMode()
     val config = LocalConfiguration.current
-    return when (mode) {
-        KeypadMode.ON -> true
-        KeypadMode.OFF -> false
-        KeypadMode.AUTO -> autoKeypadWanted(config)
-    }
+    return keypadActiveFor(mode, config.smallestScreenWidthDp, config.screenWidthDp, config.keyboard, config.navigation)
 }
 
 /** داخل [KeypadModeScope]: آیا حالت روشن است؟ */
@@ -232,6 +254,25 @@ object KeypadKeys {
         }
     }
 
+    /** حالت روشن است؟ (ریشهٔ کلیدها ثبت شده) */
+    val enabled: Boolean get() = root != null
+
+    /**
+     * پس از اینکه فوکوس Compose کلید را مصرف نکرد (MainActivity): داخل درس ↑/↓ متن را پیمایش می‌کند
+     * (متن بلند درس چیزی برای فوکوس ندارد و بدون این، D-pad آنجا بی‌اثر بود).
+     */
+    fun dispatchFallback(e: KeyEvent): Boolean {
+        if (root == null || e.action != KeyEvent.ACTION_DOWN) return false
+        val rd = reader ?: return false
+        if (runCatching { typing() }.getOrDefault(false)) return false
+        val rk = when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> ReaderKey.SCROLL_UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> ReaderKey.SCROLL_DOWN
+            else -> return false
+        }
+        return runCatching { rd(rk) }.getOrDefault(false)
+    }
+
     private fun handle(k: KeypadKey, r: (KeypadKey) -> Boolean): Boolean {
         val rd = reader
         if (rd != null) {
@@ -279,6 +320,11 @@ val keypadShortcutHelp: List<Pair<String, String>> = listOf(
     "۳" to "دروس",
     "۴" to "ابزارها",
     "۵" to "من",
+    "۶" to "تمرین و آزمون",
+    "۷" to "حفظ‌کردنی‌ها",
+    "۸" to "تنظیمات",
+    "۹" to "نشان‌شده‌ها",
+    "← → ↑ ↓ و OK" to "حرکت بین دکمه‌ها و باز کردن (حلقهٔ رنگی نشان می‌دهد کجا هستی)",
     "۰ / منو / کلید نرم چپ" to "رفتن به نوار پایین (فوکوس روی تب فعلی)",
     "* / #" to "تب قبلی / بعدی",
     "داخل درس: ۴ / ۶ یا * / #" to "بخش قبلی / بعدی",
@@ -293,19 +339,25 @@ val keypadShortcutHelp: List<Pair<String, String>> = listOf(
 
 /* ───────────── ظاهر ───────────── */
 
-/** پالت پرکنتراست: جوهر کم‌رنگ = جوهر اصلی، خط‌ها پررنگ. سطح‌ها و رنگ اصلی همان تم. */
-fun ColorScheme.keypadHighContrast(): ColorScheme {
-    val dark = background.luminance() < 0.5f
-    val ink = if (dark) Color(0xFFF5F5F5) else Color(0xFF111111)
+/** تیترهای بزرگ کمی کوچک‌تر برای صفحهٔ ۲۴۰dp؛ متن بدنه و برچسب‌ها همان اندازهٔ خوانا. */
+internal fun Typography.compactForKeypad(): Typography {
+    fun TextStyle.k(f: Float): TextStyle = copy(
+        fontSize = if (fontSize.isSp) fontSize * f else fontSize,
+        lineHeight = if (lineHeight.isSp) lineHeight * f else lineHeight
+    )
     return copy(
-        onBackground = ink,
-        onSurface = ink,
-        onSurfaceVariant = ink,
-        outline = if (dark) Color(0xFFE0E0E0) else Color(0xFF2E2E2E),
-        outlineVariant = if (dark) Color(0xFFB0B0B0) else Color(0xFF5C5C5C)
+        displayLarge = displayLarge.k(0.7f),
+        displayMedium = displayMedium.k(0.72f),
+        displaySmall = displaySmall.k(0.76f),
+        headlineLarge = headlineLarge.k(0.8f),
+        headlineMedium = headlineMedium.k(0.84f),
+        headlineSmall = headlineSmall.k(0.88f),
+        titleLarge = titleLarge.k(0.92f),
+        titleMedium = titleMedium.k(0.96f)
     )
 }
 
+/** حلقهٔ فوکوس رنگی: زمینهٔ کم‌رنگ + خط دور به رنگ اصلی برنامه (نه خاکستری). */
 private class FocusRingIndication(private val color: Color, private val width: Dp, private val corner: Dp) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = FocusRingNode(interactionSource, color, width, corner)
     override fun equals(other: Any?): Boolean = other is FocusRingIndication && other.color == color && other.width == width && other.corner == corner
@@ -319,59 +371,87 @@ private class FocusRingNode(
     private val corner: Dp
 ) : Modifier.Node(), DrawModifierNode {
     private var focused = false
+    private var pressed = false
     override fun onAttach() {
         coroutineScope.launch {
             var count = 0
+            var presses = 0
             source.interactions.collect { i ->
                 when (i) {
                     is FocusInteraction.Focus -> count++
                     is FocusInteraction.Unfocus -> count = (count - 1).coerceAtLeast(0)
+                    is PressInteraction.Press -> presses++
+                    is PressInteraction.Release, is PressInteraction.Cancel -> presses = (presses - 1).coerceAtLeast(0)
                 }
                 val f = count > 0
-                if (f != focused) { focused = f; invalidateDraw() }
+                val p = presses > 0
+                if (f != focused || p != pressed) { focused = f; pressed = p; invalidateDraw() }
             }
         }
     }
 
     override fun ContentDrawScope.draw() {
         drawContent()
+        if (pressed) {
+            // بازخورد لمس/OK: یک لایهٔ تخت کم‌رنگ (ارزان‌تر از موج ripple روی Mali-T720)
+            drawRect(color = color.copy(alpha = 0.16f))
+        }
         if (focused) {
-            val w = width.toPx()
-            drawRoundRect(
-                color = color,
-                topLeft = androidx.compose.ui.geometry.Offset(w / 2f, w / 2f),
-                size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
-                cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
-                style = Stroke(w)
-            )
+            drawKeypadFocus(color, width.toPx(), corner.toPx())
         }
     }
 }
 
+/** رسم مشترک فوکوس: زمینهٔ رنگی ملایم + خط دور پررنگ. */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawKeypadFocus(color: Color, w: Float, r: Float) {
+    val cr = CornerRadius(r, r)
+    drawRoundRect(color = color.copy(alpha = 0.14f), cornerRadius = cr)
+    drawRoundRect(
+        color = color,
+        topLeft = androidx.compose.ui.geometry.Offset(w / 2f, w / 2f),
+        size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+        cornerRadius = cr,
+        style = Stroke(w)
+    )
+}
+
 /**
- * ظاهر «حالت هانوفر» روی کل برنامه: پالت پرکنتراست، حروف ۱۲٪ درشت‌تر، هدف لمسی ۴۸dp، حلقهٔ فوکوس
- * (فقط در حالت ورودی کلیدی). خاموش = بی‌هیچ تغییری.
+ * ظاهر «حالت گوشی دکمه‌ای (هانوفر)» روی کل برنامه: همان رنگ‌ها و قلم‌ها؛ فاصله‌های جمع‌وجور؛ تیترهای بزرگ کمی کوچک‌تر؛
+ * مقیاس قلم سیستم حداکثر ۱٫۱۵ (تا متن روی ۲۴۰dp بیرون نزند)؛ هدف لمسی ۴۴dp؛ فوکوس رنگی؛ لمس تخت (بدون موج).
+ * خاموش = بی‌هیچ تغییری.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KeypadModeScope(content: @Composable () -> Unit) {
     val active = keypadModeActive()
     val navFocus = remember { FocusRequester() }
+    // فاصله‌های [Space]/[Gap]/ScreenPadding پیش از ساخت فرزندان خوانده می‌شوند؛ دو شاخهٔ if زیر دو گروه جدای Compose‌اند،
+    // پس با عوض شدن حالت کل درخت دوباره ساخته می‌شود و همه فاصلهٔ تازه را می‌خوانند.
+    CompactUi.on = active
     if (!active) {
         CompositionLocalProvider(LocalKeypadActive provides false, LocalKeypadNavFocus provides navFocus, content = content)
         return
     }
     val scheme = MaterialTheme.colorScheme
-    val hc = remember(scheme) { scheme.keypadHighContrast() }
+    val typography = MaterialTheme.typography
+    val compactType = remember(typography) { typography.compactForKeypad() }
     val density = LocalDensity.current
-    val keyMode = LocalInputModeManager.current.inputMode == InputMode.Keyboard
-    val ring = remember(hc.primary) { FocusRingIndication(hc.primary, 3.dp, 12.dp) }
-    MaterialTheme(colorScheme = hc, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+    val ring = remember(scheme.primary) { FocusRingIndication(scheme.primary, 2.5.dp, 12.dp) }
+    val ripple = remember(scheme.primary) {
+        RippleConfiguration(
+            color = scheme.primary,
+            rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.24f, hoveredAlpha = 0.08f, pressedAlpha = 0.20f)
+        )
+    }
+    MaterialTheme(colorScheme = scheme, typography = compactType, shapes = MaterialTheme.shapes) {
         CompositionLocalProvider(
             LocalKeypadActive provides true,
             LocalKeypadNavFocus provides navFocus,
-            LocalDensity provides Density(density.density, density.fontScale * 1.12f),
-            LocalMinimumInteractiveComponentSize provides 48.dp,
-            LocalIndication provides (if (keyMode) ring else LocalIndication.current),
+            LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+            LocalMinimumInteractiveComponentSize provides 44.dp,
+            // فوکوس و فشار رنگ اصلی برنامه؛ اجزای Material (دکمه، کارت، سوییچ) هم state layer همان رنگ را می‌گیرند
+            LocalRippleConfiguration provides ripple,
+            LocalIndication provides ring,
             content = content
         )
     }
@@ -381,11 +461,13 @@ fun KeypadModeScope(content: @Composable () -> Unit) {
 fun Modifier.keypadFocusRing(shape: Shape = RoundedCornerShape(12.dp)): Modifier = composed {
     if (!LocalKeypadActive.current) return@composed Modifier
     var focused by remember { mutableStateOf(false) }
-    val keyMode = LocalInputModeManager.current.inputMode == InputMode.Keyboard
     val color = MaterialTheme.colorScheme.primary
     Modifier
         .onFocusChanged { focused = it.hasFocus }
-        .then(if (focused && keyMode) Modifier.border(3.dp, color, shape) else Modifier)
+        .drawWithContent {
+            drawContent()
+            if (focused) drawKeypadFocus(color, 2.5.dp.toPx(), 12.dp.toPx())
+        }
 }
 
 /** همان [keypadFocusRing] برای فراخوانی بدون import افزونه (دکمه‌های اصلی برنامه). */
@@ -407,9 +489,10 @@ fun KeypadSettingsCard(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s).testTag("settings_keypad_mode")
     ) {
         Column(Modifier.padding(Space.l)) {
-            Text("حالت هانوفر / گوشی دکمه‌ای", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
+            Text("حالت گوشی دکمه‌ای (هانوفر)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
             Text(
-                "برای صفحهٔ کوچک (مثل هانوفر ۵۳۰۰) و گوشی‌های دکمه‌ای: حروف درشت‌تر، رنگ پرکنتراست، حلقهٔ فوکوس، حرکت کمتر و میان‌برهای کلیدی. " +
+                "برای صفحهٔ کوچک (مثل هانوفر ۵۳۰۰) و گوشی‌های دکمه‌ای: همان رنگ‌ها و حال‌وهوای برنامه، با فاصله‌های جمع‌وجور، " +
+                    "حلقهٔ رنگی فوکوس برای کلیدهای جهت‌نما، میان‌برهای عددی و حرکت‌های سبک‌تر. " +
                     "«خودکار» یعنی وقتی صفحه باریک است یا گوشی کلید دارد. اکنون: " + (if (active) "روشن" else "خاموش"),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSurfaceVariant,
@@ -428,7 +511,7 @@ fun KeypadSettingsCard(modifier: Modifier = Modifier) {
             if (open) {
                 keypadShortcutHelp.forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                        Text(k, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary, modifier = Modifier.widthIn(min = 96.dp, max = 160.dp))
+                        Text(k, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary, modifier = Modifier.widthIn(min = 56.dp, max = 112.dp))
                         Spacer(Modifier.padding(start = Space.s))
                         Text(v, style = MaterialTheme.typography.bodySmall, color = c.onSurface, modifier = Modifier.weight(1f))
                     }
@@ -457,8 +540,8 @@ fun KeypadFirstLaunchOffer(ready: Boolean) {
         title = { Text("گوشی دکمه‌ای یا صفحهٔ کوچک؟") },
         text = {
             Text(
-                "«حالت هانوفر» برنامه را برای صفحهٔ کوچک و کلیدهای گوشی آماده می‌کند: حروف درشت‌تر، رنگ پرکنتراست، " +
-                    "حلقهٔ فوکوس و میان‌برها (۱ امروز، ۲ برنامه‌ی امروز، ۳ دروس، ۴ ابزارها، ۵ من، ۰ نوار پایین). " +
+                "«حالت گوشی دکمه‌ای (هانوفر)» برنامه را با همان رنگ‌ها برای صفحهٔ کوچک و کلیدهای گوشی آماده می‌کند: فاصله‌های جمع‌وجور، " +
+                    "حلقهٔ رنگی فوکوس و میان‌برها (۱ امروز، ۲ برنامه‌ی امروز، ۳ دروس، ۴ ابزارها، ۵ من، ۶ تمرین، ۷ حفظی‌ها، ۸ تنظیمات، ۹ نشان‌شده‌ها، ۰ نوار پایین). " +
                     "هر وقت خواستی در تنظیمات عوضش کن.",
                 style = MaterialTheme.typography.bodyMedium
             )

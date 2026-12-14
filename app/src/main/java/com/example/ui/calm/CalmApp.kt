@@ -400,6 +400,11 @@ private fun CalmAppRootBody(
             com.example.ui.keypad.KeypadKey.D3 -> go(2)
             com.example.ui.keypad.KeypadKey.D4 -> go(3)
             com.example.ui.keypad.KeypadKey.D5 -> go(4)
+            // ۶ تا ۹: بخش‌های اصلی زیر «ابزارها»/«من» (همان صفحه‌هایی که با لمس باز می‌شوند)
+            com.example.ui.keypad.KeypadKey.D6 -> { selectTab(CalmTab.TOOLS); nav.push(Route.Practice); true }
+            com.example.ui.keypad.KeypadKey.D7 -> { selectTab(CalmTab.TOOLS); nav.push(Route.Memorize(null)); true }
+            com.example.ui.keypad.KeypadKey.D8 -> { selectTab(CalmTab.ME); nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)); true }
+            com.example.ui.keypad.KeypadKey.D9 -> { selectTab(CalmTab.ME); nav.push(Route.Saved); true }
             com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> {
                 // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
                 if (nav.stack.lastOrNull().isImmersive()) selectTab(tab)

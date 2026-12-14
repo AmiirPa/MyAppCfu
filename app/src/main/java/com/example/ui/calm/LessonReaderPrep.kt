@@ -61,6 +61,12 @@ internal object LessonReaderPrepCache {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val glossaryJobs = ConcurrentHashMap<String, Deferred<Pair<Map<String, GlossaryEntry>, List<String>>?>>()
 
+    /** حافظهٔ کم (onTrimMemory): آماده‌سازی‌های کش‌شده دوباره ساخته می‌شوند. */
+    fun clear() {
+        synchronized(lru) { lru.clear() }
+        glossaryJobs.clear()
+    }
+
     /** آماده‌سازیِ کش‌شده برای همین درس و همین فهرست؛ هرگز چیزی نمی‌سازد (امن روی ترد UI). */
     fun ifReady(lessonId: String, all: List<ZeroLesson>): LessonReaderPrep? = synchronized(lru) {
         lru[lessonId]?.takeIf { it.source === all }

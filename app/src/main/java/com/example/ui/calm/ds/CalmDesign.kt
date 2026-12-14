@@ -25,18 +25,28 @@ import androidx.compose.ui.unit.dp
  *  • بدون گرافیک سنگین، شیدرها، هاله‌های نئونی یا انیمیشن‌های تزئینی مداوم.
  */
 
+/**
+ * «حالت گوشی دکمه‌ای (هانوفر)»: فاصله‌های جمع‌وجور برای صفحهٔ ۲۴۰dp. [KeypadModeScope] این پرچم را تنظیم می‌کند
+ * (و با key(...) کل درخت را دوباره می‌سازد تا همه فاصله‌های تازه را بخوانند). رنگ، قلم و شکل‌ها دست نمی‌خورند.
+ */
+object CompactUi {
+    @Volatile @JvmStatic var on: Boolean = false
+    fun pick(normal: Dp, compact: Dp): Dp = if (on) compact else normal
+    fun ms(normal: Int): Int = if (on) (normal * 0.6f).toInt().coerceIn(0, 160) else normal
+}
+
 object Space {
-    val xxs = 2.dp
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 20.dp
-    val xxl = 28.dp
-    val xxxl = 40.dp
-    val screen = 20.dp
-    val section = 24.dp
-    val stack = 10.dp
+    val xxs: Dp get() = 2.dp
+    val xs: Dp get() = CompactUi.pick(4.dp, 3.dp)
+    val s: Dp get() = CompactUi.pick(8.dp, 6.dp)
+    val m: Dp get() = CompactUi.pick(12.dp, 8.dp)
+    val l: Dp get() = CompactUi.pick(16.dp, 10.dp)
+    val xl: Dp get() = CompactUi.pick(20.dp, 12.dp)
+    val xxl: Dp get() = CompactUi.pick(28.dp, 16.dp)
+    val xxxl: Dp get() = CompactUi.pick(40.dp, 24.dp)
+    val screen: Dp get() = CompactUi.pick(20.dp, 10.dp)
+    val section: Dp get() = CompactUi.pick(24.dp, 14.dp)
+    val stack: Dp get() = CompactUi.pick(10.dp, 6.dp)
 }
 
 object Radius {
@@ -69,8 +79,8 @@ object Motion {
     val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val Exit = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
-    fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
-    fun <T> exit() = tween<T>(SHORT, easing = Exit)
+    fun <T> enter() = tween<T>(CompactUi.ms(MEDIUM), easing = Emphasized)
+    fun <T> exit() = tween<T>(CompactUi.ms(SHORT), easing = Exit)
     fun <T> gentleSpring() = spring<T>(dampingRatio = 0.92f, stiffness = Spring.StiffnessMedium)
     fun <T> snappySpring() = spring<T>(dampingRatio = 0.85f, stiffness = 500f)
 }
@@ -265,7 +275,7 @@ object Minimal {
     val hero = 20.dp
     val groupInner = 4.dp
     val groupGap = 2.dp
-    val buttonHeight = 50.dp
+    val buttonHeight: Dp get() = CompactUi.pick(50.dp, 44.dp)
     val pill = RoundedCornerShape(percent = 50)
 
     fun <T> pressSpring() = spring<T>(dampingRatio = 0.85f, stiffness = 700f)

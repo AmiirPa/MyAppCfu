@@ -112,10 +112,9 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
             }
         }
         item(key = "hub_featured") {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            // «حالت گوشی دکمه‌ای (هانوفر)»: در ۲۴۰dp دو کاشی کنار هم خیلی باریک می‌شوند؛ زیر هم (یک ستون)
+            val oneColumn = com.example.ui.keypad.LocalKeypadActive.current
+            val practice: @Composable (Modifier) -> Unit = { m ->
                 com.example.ui.calm.art.ArtTile(
                     title = "تمرین و آزمون",
                     subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
@@ -123,18 +122,37 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
                     badge = if (reviewQueue.isNotEmpty()) "${faDigits(reviewQueue.size)} مرور" else null,
                     onClick = { nav.push(Route.Practice) },
                     tag = "hub_practice_page",
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                     art = {}
                 )
+            }
+            val memorize: @Composable (Modifier) -> Unit = { m ->
                 com.example.ui.calm.art.ArtTile(
                     title = "حفظ‌کردنی‌ها",
                     subtitle = "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس",
                     accent = MaterialTheme.colorScheme.tertiary,
                     onClick = { nav.push(Route.Memorize(null)) },
                     tag = "hub_memorize",
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                     art = {}
                 )
+            }
+            if (oneColumn) {
+                androidx.compose.foundation.layout.Column(
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    practice(Modifier.fillMaxWidth())
+                    memorize(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    practice(Modifier.weight(1f))
+                    memorize(Modifier.weight(1f))
+                }
             }
         }
         hubSection("planning", "برنامه‌ریزی و مسیر", planning, nav)

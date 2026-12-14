@@ -29,6 +29,10 @@ android {
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // «حالت گوشی دکمه‌ای (هانوفر ۵۳۰۰)»: MT6737 اغلب با فضای کاربری ۳۲ بیتی (armeabi-v7a) اجرا می‌شود.
+        // APK همگانی می‌ماند (یک فایل برای همه) و armeabi-v7a حتماً در آن است؛ x86 (۳۲ بیتی، فقط شبیه‌ساز قدیمی) حذف می‌شود.
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64") }
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
