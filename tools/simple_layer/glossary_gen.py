@@ -106,6 +106,7 @@ def main(les_path, mid_path, layer_path, report=None):
             x = json.loads(line); L[x['id']] = x
     S = [json.loads(l) for l in open(layer_path)]
     app_all = N('\n'.join(lesson_text(x) for x in L.values()) + '\n' + '\n'.join(layer_text(s) for s in S))
+    TOK = set(re.findall('[\\w\u064B-\u065F\u0670\u200c\u0640٫/.]+', app_all)) | set(re.findall('[\\w\u064B-\u065F\u0670\u0640]+', app_all))  # مثال باید یک واژهٔ کامل در متن برنامه باشد
     D = load(); errs = []
     seen_terms = {}
     for d, terms in D.items():
@@ -119,7 +120,7 @@ def main(les_path, mid_path, layer_path, report=None):
             if not t['ex']: errs.append(f'{where}: no example')
             for w, note in t['ex']:
                 if ' ' in w.strip() or not w.strip(): errs.append(f'{where}: example not one word «{w}»')
-                if N(w) not in app_all: errs.append(f'{where}: example «{w}» not in app text')
+                if N(w) not in TOK: errs.append(f'{where}: example «{w}» not a whole word in app text')
             texts = [t['t'], t['m'], t['w'], t.get('c', '')] + [n for _, n in t['ex']]
             for x in texts:
                 if any(is_emoji(c) for c in x): errs.append(f'{where}: emoji')
