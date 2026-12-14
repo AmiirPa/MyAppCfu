@@ -187,7 +187,7 @@ def main(les_path, mid_path, layer_path, report=None):
             for w, note in t['ex']:
                 if ' ' in w.strip() or not w.strip(): errs.append(f'{where}: example not one word «{w}»')
                 if N(w) not in TOK: errs.append(f'{where}: example «{w}» not a whole word in app text')
-            texts = [t['t'], t['m'], t['w'], t.get('c', '')] + [n for _, n in t['ex']]
+            texts = [t['t'], t['m'], t['w'], t.get('c', ''), t.get('src_label', '')] + [n for _, n in t['ex']]
             for x in texts:
                 if any(is_emoji(c) for c in x): errs.append(f'{where}: emoji')
                 for aw in AR_WORD.findall(x):
