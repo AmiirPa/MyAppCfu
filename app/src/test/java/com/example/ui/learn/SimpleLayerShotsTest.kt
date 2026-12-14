@@ -175,4 +175,19 @@ class SimpleLayerShotsTest {
 
     @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     fun mid_practice_card_light_411() = card("simple_mid_practice_card_light_411", "mid9-practice-33-honar-karfan-amali")
+
+    // «کلمه‌های تازه» به‌تنهایی (همهٔ کلمه‌ها در یک تصویر بلند) — درس مریم و طه
+    private fun glossary(name: String, id: String) {
+        val l = lesson(id)
+        val entries = com.example.data.curriculum.SimpleGlossary1406.forLesson(l)
+        org.junit.Assume.assumeTrue(entries.isNotEmpty())
+        shoot(name, "simple_glossary") {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                com.example.ui.calm.reading.ProvideFigureFont { SimpleGlossarySection(entries) }
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w411dp-h9000dp-xhdpi")
+    fun mid_quran_maryam_taha_glossary_light_411() = glossary("simple_glossary_maryam_taha_light_411", "mid9-quran-11-maryam-taha")
 }

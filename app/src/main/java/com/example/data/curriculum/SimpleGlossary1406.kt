@@ -1,0 +1,95 @@
+package com.example.data.curriculum
+
+/*
+ * «کلمه‌های تازه»: واژه‌نامهٔ مبتدی بالای لایهٔ «خیلی ساده» (افزوده؛ هیچ متن درس یا لایه‌ای تغییر نمی‌کند).
+ * ------------------------------------------------------------------------------------------------
+ * هر موضوع یک فرهنگ دارد (SimpleGlossaryData1406_*.kt، تولیدشده از tools/simple_layer/glossary/*.py با glossary_gen.py).
+ * برای هر کارت، فقط کلمه‌هایی که خود متن همان کارت به کار برده پیدا می‌شوند (تطبیق در زمان اجرا، با همان قاعدهٔ
+ * glossary_gen.py)، پس برای هر لایهٔ تازه‌ای هم بدون دادهٔ اضافه کار می‌کند.
+ */
+
+/** یک مثال: یک واژه (عیناً از درس‌های برنامه) و توضیح کوتاه. */
+data class SimpleTermExample(val word: String, val note: String)
+
+/** یک کلمهٔ تازه: [meaning] یعنی چه، [why] کجا می‌بینی و چرا مهم است، [confuse] با چه چیزی قاطی نشود (اختیاری). */
+data class SimpleTerm(
+    val term: String,
+    val match: List<String>,
+    val meaning: String,
+    val why: String,
+    val examples: List<SimpleTermExample>,
+    val confuse: String = ""
+)
+
+/** کلمهٔ پیداشده برای یک کارت، با مثالی که اگر شد از همان درس است. */
+data class SimpleGlossaryEntry(val term: SimpleTerm, val example: SimpleTermExample)
+
+object SimpleGlossary1406 {
+    private const val LET = "A-Za-z\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF"
+    private const val SUFFIX = "(?:\\s?(?:ها|های|ی|ای|ات))?"
+    private val har = Regex("[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+
+    /** همان norm() در glossary_gen.py. */
+    fun norm(s: String): String = har.replace(
+        s.replace('ي', 'ی').replace('ك', 'ک').replace('ى', 'ی').replace('ۀ', 'ه').replace('\u200c', ' ')
+            .replace("\u200f", "").replace("\u200e", ""), ""
+    ).lowercase()
+
+    private fun nfd(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+        .replace('ي', 'ی').replace('ك', 'ک').replace("\u0640", "")
+
+    private val patterns = java.util.concurrent.ConcurrentHashMap<SimpleTerm, Regex>()
+    private fun pattern(t: SimpleTerm): Regex = patterns.getOrPut(t) {
+        val alts = t.match.map { norm(it) }.toSet().sortedByDescending { it.length }
+        Regex("(?<![$LET])(?:" + alts.joinToString("|") { Regex.escape(it) } + ")" + SUFFIX + "(?![$LET])")
+    }
+
+    /** فرهنگ‌های یک درس به ترتیب نمایش (موضوع + تکهٔ شناسه + عمومی). */
+    fun dictsFor(subject: String, lessonId: String): List<String> {
+        val want = SimpleGlossaryIndex1406.subjectDicts[subject].orEmpty() +
+            SimpleGlossaryIndex1406.idDicts.filter { lessonId.contains(it.first) }.flatMap { it.second } +
+            SimpleGlossaryIndex1406.always
+        return SimpleGlossaryIndex1406.dicts.map { it.first }.filter { it in want }
+    }
+
+    /** متن نمایشی کارت «خیلی ساده» (همان layer_text در glossary_gen.py). */
+    fun layerText(s: SimpleLessonLayer): String = (s.intro + s.ideas.map { it.text } + s.ideas.map { it.example } + s.workedTitle + s.worked +
+        s.remember + s.mistake + s.diagramTitle + s.diagram.flatMap { listOf(it.label, it.text) } +
+        s.recall.flatMap { listOf(it.question, it.stem, it.answer) } + s.recall.flatMap { it.options }).joinToString("\n")
+
+    fun lessonText(l: ZeroLesson): String = (listOf(l.title, l.subtitle, l.whyStudentsStruggle) +
+        l.steps.map { it.title + "\n" + it.simpleExplanation + "\n" + it.visualDiagramText + "\n" + it.memoryTrick } + l.goldenFormulas +
+        l.workedExamples.map { it.question + "\n" + it.stepByStepSolution + "\n" + it.commonTrapAlert } +
+        listOf(l.miniCheck.question, l.miniCheck.explanation) + l.miniCheck.options).joinToString("\n")
+
+    /** کلمه‌های تازهٔ یک متن (هر لایه‌ای، حتی لایه‌ای که بعداً اضافه شود). */
+    fun find(subject: String, lessonId: String, shownText: String, ownText: String = shownText): List<SimpleGlossaryEntry> {
+        val txt = norm(shownText)
+        val own = nfd(shownText + "\n" + ownText)
+        val names = HashSet<String>()
+        val out = ArrayList<SimpleGlossaryEntry>()
+        val byName = SimpleGlossaryIndex1406.dicts.toMap()
+        for (d in dictsFor(subject, lessonId)) {
+            for (t in byName.getValue(d)()) {
+                if (t.term in names) continue
+                if (pattern(t).containsMatchIn(txt)) {
+                    names += t.term
+                    out += SimpleGlossaryEntry(t, t.examples.firstOrNull { nfd(it.word) in own } ?: t.examples.first())
+                }
+            }
+        }
+        return out
+    }
+
+    /** پایهٔ ۷ تا ۹: subjectId خود درس؛ بقیه: normalizedSubjectId (همان «subject» در گزارش‌های lesson-gaps). */
+    fun subjectOf(lesson: ZeroLesson): String =
+        if (lesson.grade.number in 7..9) lesson.subjectId else lesson.normalizedSubjectId()
+
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, List<SimpleGlossaryEntry>>()
+
+    /** کلمه‌های تازهٔ کارت «خیلی ساده» این درس (خالی اگر لایه ندارد). */
+    fun forLesson(lesson: ZeroLesson): List<SimpleGlossaryEntry> = cache.getOrPut(lesson.id) {
+        val layer = SimpleLayer1406.forLesson(lesson.id) ?: return@getOrPut emptyList()
+        find(subjectOf(lesson), lesson.id, layerText(layer), lessonText(lesson))
+    }
+}
