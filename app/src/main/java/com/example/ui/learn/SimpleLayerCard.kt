@@ -52,7 +52,14 @@ fun SimpleLayerCard(lesson: ZeroLesson, modifier: Modifier = Modifier) {
             horizontalPadding = 0.dp,
             modifier = Modifier.testTag("simple_layer_card")
         ) {
-            ProvideFigureFont { SimpleLayerBody(layer) }
+            // «کلمه‌های تازه» (افزوده) پیش از مقدمه؛ متن خود لایه دست نمی‌خورد
+            val glossary = remember(lesson.id) { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }
+            ProvideFigureFont {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SimpleGlossarySection(glossary)
+                    SimpleLayerBody(layer)
+                }
+            }
         }
         Spacer(Modifier.padding(top = 10.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().testTag("simple_layer_full_text_label")) {
