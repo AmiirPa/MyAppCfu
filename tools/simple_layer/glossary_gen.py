@@ -5,6 +5,11 @@
 تطبیق در زمان اجرا (SimpleGlossary1406.kt) با همین قاعده‌ها انجام می‌شود، پس برای هر لایهٔ تازه (مثلاً شاخهٔ sl-supp) هم کار می‌کند.
 
 Usage: python3 glossary_gen.py <lessons.jsonl> <middle-lessons.jsonl> <simple-layer.jsonl> [report.tsv]
+  - قاعدهٔ کاربر (۱۴۰۵/۰۹/۲۳): «چک کن با کتاب، از خودت هیچ چیزی رو ننویس». فقط کلمه‌های sourced=True نمایش داده می‌شوند و
+    هر متن نمایشی‌شان باید عیناً در متن درسِ منبع پیدا شود (ردیابی‌پذیر):
+      «یعنی چه؟» ⊂ quote ⊂ متن درس src؛ «کجا به کارش می‌بری؟» = «در درس «عنوان درس src» آمده است.»؛
+      جملهٔ مثال ⊂ متن درس ex_src و واژهٔ مثال ⊂ جملهٔ مثال؛ «با این قاطی نکن» ⊂ متن درس c_src.
+    (مقایسه پس از حذف ایموجی/«**»/فاصله‌های اضافه و یکسان‌سازی ی/ک و حرکه‌ها.)
   - lint: هر مثال یک واژه است و عیناً در متن برنامه (درس یا لایه) هست؛ متن توضیح‌ها بی‌حرکه‌گذاری عربی (جز یک حرف/نشانه)؛ بی‌ایموجی
   - شبیه‌سازی همان تطبیق Kotlin روی همهٔ لایه‌ها و گزارش پوشش
 """
@@ -76,19 +81,78 @@ def lesson_text(x):
     return '\n'.join(p)
 
 
+def full_text(x):
+    """همهٔ متن نمایشی یک درس (همان بخش‌هایی که منبع «کلمه‌های تازه» از آن‌ها برداشته می‌شود)."""
+    p = [x['title'], x['subtitle'], x['why']] + [st[k] for st in x['steps'] for k in ('t', 'x', 'd', 'm') if st.get(k)] + x['formulas']
+    p += [e[k] for e in x['examples'] for k in ('q', 's', 't')] + [x['mini']['e']] + (x.get('keyPoints') or []) + (x.get('traps') or [])
+    p += [f'{a}: {b}' for a, b in (x.get('glossary') or [])]
+    return '\n'.join(p)
+
+
+def strip_emoji(s):
+    return re.sub(r'\s+', ' ', ''.join(c for c in s if not is_emoji(c))).strip()
+
+
+def canon(s):
+    return re.sub(r'\s+', ' ', norm(strip_emoji(s).replace('**', ''))).strip()
+
+
+def _hw(w):
+    w = w.replace('\u0654', '').rstrip('\u0650')
+    w = re.sub('\u064B$', '', w)
+    return bool(HAR.search(w)) and len(HAR.sub('', w).strip('،,.:()«»')) > 1
+
+
+def safe_title(x):
+    """عنوان درس برای «کجا به کارش می‌بری؟»؛ تکه‌ای از عنوان که دو واژهٔ حرکه‌دار (عبارت عربی/آیه) دارد کنار گذاشته می‌شود."""
+    t = strip_emoji(x['title'])
+    parts = []
+    for i, p in enumerate(re.split(r'\s+—\s+', t)):
+        if sum(_hw(w) for w in p.split()) < 2: parts.append(p.strip())
+        elif i == 0 and ':' in p and sum(_hw(w) for w in p.split(':')[0].split()) < 2: parts.append(p.split(':')[0].strip())
+    return ' — '.join(parts).strip(' «»') or strip_emoji(x.get('bookTitle') or '')
+
+
+def why_of(x):
+    return f'این کلمه در این درس آمده است: {safe_title(x)}'
+
+
 def esc(s): return s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n')
 def q(s): return '"' + esc(s) + '"'
 
 
 def is_emoji(ch):
     o = ord(ch)
-    return (0x1F000 <= o <= 0x1FAFF) or (0x2600 <= o <= 0x27BF) or o in (0xFE0F, 0x200D) or (0x2B00 <= o <= 0x2BFF)
+    return (0x1F000 <= o <= 0x1FAFF) or (0x2600 <= o <= 0x27BF) or o in (0xFE0F, 0x200D, 0x20E3) or (0x2B00 <= o <= 0x2BFF)
 
 
 def N(t): return unicodedata.normalize('NFD', t).replace('ي', 'ی').replace('ك', 'ک').replace('\u0640', '')
 
 
 AR_WORD = re.compile(r'[\u0621-\u063A\u0641-\u064A\u064B-\u0652\u0670\u06A9\u06CC\u0640]+')
+
+
+def trace(t, where, L, errs):
+    """ردیابی: هر متن نمایشی یک کلمهٔ sourced باید عیناً از متن درس منبع آمده باشد."""
+    x = L.get(t['src'])
+    if not t['src'] or x is None: errs.append(f'{where}: sourced but src lesson missing «{t["src"]}»'); return
+    if not t['quote'].strip() or not t['src_label'].strip(): errs.append(f'{where}: empty quote/src_label'); return
+    ft = canon(full_text(x))
+    if canon(t['quote']) not in ft: errs.append(f'{where}: quote not in lesson {t["src"]}')
+    if canon(t['m']) not in canon(t['quote']): errs.append(f'{where}: meaning not taken from quote')
+    if t['w'] != why_of(x): errs.append(f'{where}: why is not the source lesson line')
+    for w, note in t['ex']:
+        y = L.get(t['ex_src'])
+        if y is None or canon(note) not in canon(full_text(y)): errs.append(f'{where}: example sentence not in lesson {t["ex_src"]}')
+        if canon(w) not in canon(note): errs.append(f'{where}: example word not in its sentence')
+    if t['c']:
+        y = L.get(t['c_src'])
+        if y is None or canon(t['c']) not in canon(full_text(y)): errs.append(f'{where}: confuse line not in lesson {t["c_src"]}')
+
+
+def shown(terms):
+    """فقط کلمه‌هایی که منبع درسی دارند نمایش داده می‌شوند."""
+    return [t for t in terms if t['sourced']]
 
 
 def load():
@@ -105,7 +169,7 @@ def main(les_path, mid_path, layer_path, report=None):
         for line in open(f):
             x = json.loads(line); L[x['id']] = x
     S = [json.loads(l) for l in open(layer_path)]
-    app_all = N('\n'.join(lesson_text(x) for x in L.values()) + '\n' + '\n'.join(layer_text(s) for s in S))
+    app_all = N('\n'.join(lesson_text(x) + '\n' + full_text(x) for x in L.values()) + '\n' + '\n'.join(layer_text(s) for s in S))
     TOK = set(re.findall('[\\w\u064B-\u065F\u0670\u200c\u0640٫/.]+', app_all)) | set(re.findall('[\\w\u064B-\u065F\u0670\u0640]+', app_all))  # مثال باید یک واژهٔ کامل در متن برنامه باشد
     D = load(); errs = []
     seen_terms = {}
@@ -117,7 +181,9 @@ def main(les_path, mid_path, layer_path, report=None):
             names.add(t['t'])
             for k in ('m', 'w'):
                 if not t[k].strip(): errs.append(f'{where}: empty {k}')
-            if not t['ex']: errs.append(f'{where}: no example')
+            if t['sourced']:
+                trace(t, where, L, errs)
+            elif not t['ex']: errs.append(f'{where}: no example')
             for w, note in t['ex']:
                 if ' ' in w.strip() or not w.strip(): errs.append(f'{where}: example not one word «{w}»')
                 if N(w) not in TOK: errs.append(f'{where}: example «{w}» not a whole word in app text')
@@ -138,9 +204,9 @@ def main(les_path, mid_path, layer_path, report=None):
     # Kotlin
     for d, kt in DICTS.items():
         body = []
-        for t in D[d]:
+        for t in shown(D[d]):
             ex = ', '.join(f'SimpleTermExample({q(w)}, {q(n)})' for w, n in t['ex'])
-            body.append(f'        SimpleTerm({q(t["t"])}, listOf({", ".join(q(a) for a in t["alts"])}), {q(t["m"])}, {q(t["w"])}, listOf({ex}), {q(t.get("c", ""))})')
+            body.append(f'        SimpleTerm({q(t["t"])}, listOf({", ".join(q(a) for a in t["alts"])}), {q(t["m"])}, {q(t["w"])}, listOf({ex}), {q(t.get("c", ""))}, {q(t["src_label"])}, {q(t["src"])})')
         src = ['package com.example.data.curriculum', '', f'// تولیدشده از tools/simple_layer/glossary/{d}.py با glossary_gen.py — دستی ویرایش نکن.',
                f'object SimpleGlossaryData1406_{kt} {{', '    val terms: List<SimpleTerm> by lazy { build() }', '',
                '    private fun build(): List<SimpleTerm> = listOf(', ',\n'.join(body), '    )', '}', '']
@@ -153,7 +219,7 @@ def main(les_path, mid_path, layer_path, report=None):
            '    val always: List<String> = listOf(' + ', '.join(q(x) for x in ALWAYS) + ')', '}', '']
     open(os.path.join(OUT, 'SimpleGlossaryIndex1406.kt'), 'w').write('\n'.join(idx))
     # شبیه‌سازی تطبیق
-    pats = {d: [(t, re.compile(pattern(t['alts']))) for t in D[d]] for d in D}
+    pats = {d: [(t, re.compile(pattern(t['alts']))) for t in shown(D[d])] for d in D}
     rows = []; per = collections.Counter(); has = collections.Counter(); out = {}
     for s in S:
         x = L.get(s['id']); subj = x['subject'] if x else '?'
@@ -176,7 +242,7 @@ def main(les_path, mid_path, layer_path, report=None):
         def pos(p):
             m = p.search(txt); return m.start() if m else 10 ** 9
         allt.sort(key=lambda x: (2 if x[0] in ALWAYS else (1 if pos(x[2]) == 10 ** 9 else 0), pos(x[2])))  # stable، مثل sortedWith در Kotlin
-        found = [(t['t'], next((w for w, _ in t['ex'] if N(w) in own), t['ex'][0][0])) for d, t, p in allt]
+        found = [(t['t'], next((w for w, _ in t['ex'] if N(w) in own), t['ex'][0][0] if t['ex'] else '')) for d, t, p in allt]
         out[s['id']] = found
         per[subj] += 1; has[subj] += bool(found)
         rows.append((s['id'], subj, len(found), '، '.join(a for a, _ in found)))
@@ -186,6 +252,7 @@ def main(les_path, mid_path, layer_path, report=None):
         json.dump(out, open(report + '.json', 'w'), ensure_ascii=False)
     for e in errs: print('ERROR', e)
     print('terms', {d: len(v) for d, v in D.items()}, 'total', sum(len(v) for v in D.values()))
+    print('shown (sourced)', {d: len(shown(v)) for d, v in D.items()}, 'total', sum(len(shown(v)) for v in D.values()))
     print('lessons with section per subject:', {k: f'{has[k]}/{per[k]}' for k in sorted(per)})
     return 1 if errs else 0
 

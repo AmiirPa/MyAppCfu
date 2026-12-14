@@ -179,8 +179,9 @@ class SimpleLayerShotsTest {
     // «کلمه‌های تازه» به‌تنهایی (همهٔ کلمه‌ها در یک تصویر بلند) — درس مریم و طه
     private fun glossary(name: String, id: String) {
         val l = lesson(id)
-        // فقط کلمه‌هایی که کاربر پرسیده بود (همزهٔ وصل، وصل، استعلا، غنه، ادغام)، همه باز، تا در یک تصویر دیده شوند
-        val want = setOf("همزه وصل", "وصل", "استعلا", "غنه", "ادغام")
+        // کلمه‌های تجویدی‌ای که منبع درسی دارند (همزهٔ وصل، استعلا) و چند کلمهٔ دیگر کارت، همه باز، تا در یک تصویر دیده شوند.
+        // («وصل»، «غنه» و «ادغام» در متن درس‌ها جملهٔ تعریفی ندارند و طبق قاعدهٔ «از خودت ننویس» نمایش داده نمی‌شوند.)
+        val want = setOf("همزه وصل", "استعلا", "آیه", "حرکت", "حرف")
         val entries = com.example.data.curriculum.SimpleGlossary1406.forLesson(l).filter { it.term.term in want }
         org.junit.Assume.assumeTrue(entries.isNotEmpty())
         shoot(name, "simple_glossary") {
