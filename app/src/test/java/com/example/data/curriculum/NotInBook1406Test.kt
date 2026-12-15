@@ -82,6 +82,12 @@ class NotInBook1406Test {
                 hits.forEach { s -> assertTrue("$id shows «${t.take(40)}» without its tag", NotInBook1406.isTagged(id, s)) }
             }
         }
+        // حقه‌های حفظی که MnemonicPurge1406.display از پیش نشان نمی‌دهد (رفتار قبلی برنامه؛ متن در داده می‌ماند) فقط گزارش می‌شوند
+        val hiddenTricks = NotInBook1406.texts.entries.sumOf { (id, ts) ->
+            val l = byId[id] ?: raw[id] ?: return@sumOf 0
+            ts.count { t -> l.steps.any { it.memoryTrick == t } && MnemonicPurge1406.display(t).isEmpty() }
+        }
+        println("tagged memory tricks not displayed by MnemonicPurge1406 (pre-existing rule): $hiddenTricks")
         // متنی که غنی‌سازی (مثلاً MnemonicQuality1406 → legacyMemoryTrick) جای دیگری گذاشته فقط گزارش می‌شود
         println("not-in-book texts not found in the enriched lesson: ${notShown.size} ${notShown.take(10)}")
         for (id in NotInBook1406.lessonIds) assertNotNull("lesson-level tag on missing lesson $id", byId[id])
