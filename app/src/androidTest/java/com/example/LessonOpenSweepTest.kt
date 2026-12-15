@@ -213,6 +213,7 @@ class LessonOpenSweepTest {
         for (tab in listOf("همه", "پایه از صفر", "دبستان تا نهم", "پیش‌نیاز دهم")) {
             try {
                 Log.i("LessonSweep", "foundations tab=$tab")
+                d.scrollTo(0, 1) // the filter chips are list item 1; after walking a tab the list sits at its end
                 d.byText(tab).firstOrNull()?.let { d.click(it) } ?: throw AssertionError("tab $tab not found")
                 var count = 0
                 while (count < 400 && d.scrollTo(0, count)) count++
