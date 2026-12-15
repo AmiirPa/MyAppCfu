@@ -1,0 +1,135 @@
+kind	lesson	field	file	text
+lesson	econ-z02-darsad-sood-maliyat	*		
+lesson	econ-z03-nemoodar-budje-arze-taghaza	*		
+lesson	econ-z04-tavarom-dahak-tolid	*		
+lesson	phil-z01-chisti-falsafe-az-sefr	*		
+lesson	phil-z02-hasti-mahiyat-ellat-az-sefr	*		
+lesson	phil-z03-marefat-nafs-az-sefr	*		
+lesson	psych-z02-pazhuhesh-motaghayer	*		
+lesson	psych-z03-ehsas-edrak-hafezeh-tafakkor	*		
+text	econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	v7/Book1406Econ10.kt	لمس‌شدنی = کالا؛ کار = خدمت.
+text	econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	v7/Book1406Econ10.kt	فروش کل فقط درآمد است، هنوز هزینه کم نشده.
+text	econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	v7/Book1406Econ10.kt	کمیابی فقط پول نیست؛ زمان هم کمیاب است.
+text	logic-z01-vazheh-mana-mafhoom	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	مفهوم = نقشه در ذهن؛ مصداق = ساختمان واقعی.
+text	logic-z01-vazheh-mana-mafhoom	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	«یکی از …ها» می‌خورد = کلی؛ فقط یکی = جزئی.
+text	logic-z02-tarif-chist	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	مفهومِ مبهم ← تعریف ← مرزِ روشن با غیرخودی‌ها
+text	logic-z02-tarif-chist	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	تعریف خوب مثل حصار باغ است: خودی تو، غریبه بیرون.
+text	logic-z02-tarif-chist	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	ابتدا چتر مشترک (جنس)، بعد خط جداکننده (فصل).
+text	logic-z02-tarif-chist	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	جامع (همهٔ خودی‌ها) + مانع (بی‌غریبه) = تعریف درست
+text	logic-z02-tarif-chist	goldenFormulas[0]	v7/Book1406Logic10.kt	تعریف دقیق (حدّ تام) = خانواده (جنس قریب) + ویژگی جداکننده (فصل قریب)
+text	logic-z02-tarif-chist	goldenFormulas[2]	v7/Book1406Logic10.kt	پرهیز از دور و واژه‌های مبهم‌تر از مُعَرَّف
+text	logic-z03-jomleh-gozareh	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	هر جا بپرسی «راست یا دروغ؟» معنی داشت، گزاره است.
+text	logic-z03-jomleh-gozareh	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	گزاره ← یا صادق (با واقعیت جور) | یا کاذب (ناجور)
+text	logic-z03-jomleh-gozareh	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	موضوع = صاحبِ خبر؛ محمول = خودِ حکم.
+text	logic-z03-jomleh-gozareh	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	کلی: هر/هیچ | جزئی: بعضی — مثبت: است | منفی: نیست
+text	logic-z03-jomleh-gozareh	goldenFormulas[2]	v7/Book1406Logic10.kt	کمیت: کلی (هر/هیچ) یا جزئی (بعضی) | کیفیت: ایجابی (است) یا سلبی (نیست)
+text	logic-z04-dalil-estedlal	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	دلیلِ واقعی ≠ حمله به شخص یا فشارِ جمع
+text	logic-z04-dalil-estedlal	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	روی «خودِ دلیل» دست بگذار، نه روی گوینده یا تعداد طرفدارها.
+text	logic-z04-dalil-estedlal	goldenFormulas[0]	v7/Book1406Logic10.kt	نشانهٔ مقدمه: چون، زیرا | نشانهٔ نتیجه: پس، بنابراین
+text	logic-z05-vazhehaye-falsafe	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	علم: «اجزا و چگونگی؟» | فلسفه: «چرایی و هستیِ بنیادین؟»
+text	logic-z05-vazhehaye-falsafe	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	ذهن = درون اندیشه؛ عین = جهان بیرون.
+text	logic-z05-vazhehaye-falsafe	ZeroStep.visualDiagramText	v7/Book1406Logic10.kt	واجب (حتماً هست) | ممکن (تساویِ هست و نیست) | ممتنع (محال)
+text	logic-z05-vazhehaye-falsafe	ZeroStep.memoryTrick	v7/Book1406Logic10.kt	چهار ابزار معرفت: «حس، عقل، قلب، وحی».
+text	logic-z05-vazhehaye-falsafe	goldenFormulas[0]	v7/Book1406Logic10.kt	هستی (وجود) = بودن | چیستی (ماهیت) = پاسخِ «چیست؟»
+text	logic-z05-vazhehaye-falsafe	goldenFormulas[1]	v7/Book1406Logic10.kt	جهات سه‌گانه: واجب (ضروری)، ممکن (قابل بودن و نبودن)، ممتنع (محال)
+text	math1-z01-shomaresh-arzesh-makani	ZeroStep.memoryTrick	v7/Book1406Math1.kt	فقط ۱۰ رقم (۰ تا ۹) داریم، ولی بی‌نهایت عدد می‌سازیم.
+text	math1-z03-zarb-taghsim	ZeroStep.visualDiagramText	v7/Book1406Math1.kt	شمارنده‌های ۱۲ ≤ ۱۲ | مضرب‌های ۱۲ ≥ ۱۲
+text	math1-z05-tartib-amaliat	ZeroStep.memoryTrick	v7/Book1406Math1.kt	ضرب همیشه از جمع قوی‌تر است مگر پرانتز جلویش را بگیرد.
+text	math1-r1-adad-kasr-darsad	ZeroStep.memoryTrick	v7/Book1406Math1.kt	مخرج مثل نامِ واحد است؛ فقط با مخرج مساوی جمع کن.
+text	math1-z07-ashar	ZeroStep.memoryTrick	v7/Book1406Math1.kt	صفرِ سمت راستِ اعشار، فقط ظاهر را عوض می‌کند، نه ارزش را.
+text	math1-z07-ashar	ZeroStep.memoryTrick	v7/Book1406Math1.kt	چهار کسر طلایی کنکور: نیم (۰٫۵)، ربع (۰٫۲۵)، پنجم (۰٫۲)، هشتم (۰٫۱۲۵).
+text	math1-z07-ashar	ZeroStep.visualDiagramText	v7/Book1406Math1.kt	×۱۰ → ممیز به راست | ÷۱۰ → ممیز به چپ
+text	math1-z07-ashar	goldenFormulas[1]	v7/Book1406Math1.kt	ضرب در ۱۰ⁿ ← حرکت ممیز به راست به اندازهٔ n خانه
+text	math1-z07-ashar	goldenFormulas[2]	v7/Book1406Math1.kt	تقسیم بر ۱۰ⁿ ← حرکت ممیز به چپ به اندازهٔ n خانه
+text	math1-z08-darsad-nesbat	ZeroStep.memoryTrick	v7/Book1406Math1.kt	«جزء بر کل × ۱۰۰» فرمول طلایی هر درصدگیری است.
+text	math1-r2-alamat-tavan-radikal	ZeroStep.visualDiagramText	v7/Book1406Math1.kt	(−a)² = +a² | −a² = −(a²)
+text	math1-r3-jabr-ettehad-tajzie	ZeroStep.memoryTrick	v7/Book1406Math1.kt	موقع عددگذاری به جای متغیر منفی، حتماً دور عدد پرانتز بگذار.
+text	math1-r4-moadele1-mokhtasat-majmooe	ZeroStep.visualDiagramText	v7/Book1406Math1.kt	× ک.م.م مخرج‌ها ← حذف تمام کسرهای معادله
+text	math1-r4-moadele1-mokhtasat-majmooe	ZeroStep.memoryTrick	v7/Book1406Math1.kt	واژه‌های «است / می‌شود / برابر» یعنی علامت «=».
+text	math1-r4-moadele1-mokhtasat-majmooe	goldenFormulas[0]	v7/Book1406Math1.kt	معادلهٔ خطی استاندارد: ax + b = ۰ (a ≠ ۰) ⇒ x = −b/a
+text	math1-r4-moadele1-mokhtasat-majmooe	goldenFormulas[2]	v7/Book1406Math1.kt	در حل معادله: اول باز کردن پرانتز و رفع مخرج، بعد جداسازی مجهول و معلوم
+text	math1-z12-mokhtasat-majmooe	ZeroStep.memoryTrick	v7/Book1406Math1.kt	∪ شبیه کاسه است (همه را جمع می‌کند)؛ ∩ فقط مشترک‌ها را برمی‌دارد.
+text	math1-z12-mokhtasat-majmooe	ZeroStep.visualDiagramText	v7/Book1406Math1.kt	[ ] شاملِ سر و ته | ( ) بدون سر و ته
+text	math1-z12-mokhtasat-majmooe	goldenFormulas[0]	v7/Book1406Math1.kt	تساوی زوج مرتب: (a , b) = (c , d) ⇔ a = c و b = d
+text	psych-z01-vazhehaye-paye	ZeroStep.memoryTrick	v7/Book1406Psych11.kt	محرک مثل زنگ در است؛ پاسخ مثل باز کردن در.
+text	psych-z01-vazhehaye-paye	ZeroStep.memoryTrick	v7/Book1406Psych11.kt	فرضیه پاسخِ قابل‌امتحان است، نه هر حدس بی‌دلیل.
+text	psych-z01-vazhehaye-paye	goldenFormulas[1]	v7/Book1406Psych11.kt	زنجیرهٔ پایه: محرک ← گیرندهٔ حسی ← پردازش ذهن ← پاسخ
+text	psych-z01-vazhehaye-paye	goldenFormulas[2]	v7/Book1406Psych11.kt	فرضیه = پیش‌بینی قابل‌سنجش میان دو یا چند متغیر
+text	psych-z01-vazhehaye-paye	WorkedExample.commonTrapAlert	v7/Book1406Psych11.kt	محرک از محیط می‌آید، پاسخ کارِ فرد است.
+text	psych-z01-vazhehaye-paye	WorkedExample.commonTrapAlert	v7/Book1406Psych11.kt	هر عاملی که دست‌کم دو حالت یا مقدار دارد، متغیر است.
+text	dini1-00-paye-02-vazheha	ZeroStep.memoryTrick	Dini0Paye1406.kt	هر کلمه = یک تصویر ساده: وحی = پیام‌رسانی، حدیث = سخنِ معصوم.
+text	dini1-00-paye-03-osul-din	ZeroStep.visualDiagramText	Dini0Paye1406.kt	اصول دین (۵ باور اصلی با دلیل) ⟵ فروع دین (کارهای عملی روزانه)
+text	dini1-00-paye-04-ensan	ZeroStep.memoryTrick	Dini0Paye1406.kt	عقل راهنماست، اختیار فرمان، فطرت قطب‌نمای درونی.
+text	dini1-00-paye-05-raveshe-khandan	ZeroStep.memoryTrick	Dini0Paye1406.kt	ترجمه کلمه را می‌گوید؛ پیام هدفِ آیه را.
+text	en1406-00-paye-01-alphabet	ZeroStep.memoryTrick	English0Paye1406.kt	سه دقیقه پیش از خواب: ۵ صدادار + ۱۰ کلمه + قاعدهٔ c.
+text	en1406-00-paye-02-phonics	ZeroStep.visualDiagramText	English0Paye1406.kt	صداهای کوتاه + e ساکت ⟵ ترکیب‌ها (sh, ch, th) ⟵ خواندن روان
+text	en1406-00-paye-02-phonics	ZeroStep.memoryTrick	English0Paye1406.kt	در انگلیسی حرف‌ها را تکی نمی‌خوانیم؛ بخش‌بخش و با صدا به هم می‌چسبانیم.
+text	en1406-00-paye-03-grammar-terms	ZeroStep.memoryTrick	English0Paye1406.kt	اول نقش کلمه را بشناس، بعد سراغ زمان و گرامر برو.
+text	en1406-00-paye-04-pronouns-be	ZeroStep.memoryTrick	English0Paye1406.kt	همیشه اول بپرس فاعل کیست (تکی یا جمع؟)، بعد شکل درست to be را بگذار.
+text	en1406-00-paye-05-have-articles-plural	ZeroStep.memoryTrick	English0Paye1406.kt	به صدای اول کلمه گوش بده نه فقط املا: an برای صدای صدادار است.
+text	en1406-00-paye-06-simple-present	ZeroStep.memoryTrick	English0Paye1406.kt	s سوم شخص و کمکی does هیچ‌وقت در یک جمله با هم نمی‌نشینند.
+text	en1406-00-paye-06-simple-present	ZeroStep.memoryTrick	English0Paye1406.kt	قید تکرار مثل «چسب پیش از فعل» است، ولی بعد از am/is/are می‌آید.
+text	en1406-00-paye-07-simple-past	ZeroStep.memoryTrick	English0Paye1406.kt	هر وقت did وارد جمله شد، فعل دیگر ed یا شکل گذشته نمی‌گیرد.
+text	en1406-00-paye-08-questions	ZeroStep.memoryTrick	English0Paye1406.kt	در سؤال انگلیسی جای فاعل و فعل کمکی برعکس می‌شود.
+text	en1406-00-paye-08-questions	ZeroStep.memoryTrick	English0Paye1406.kt	who آدم، where جا، when زمان، why دلیل، what چیز.
+text	en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	عدد و رنگ ⟵ زمان و فصل ⟵ خانواده و خانه ⟵ ۳۰ فعل روزمره
+text	en1406-00-paye-09-basic-vocab	ZeroStep.memoryTrick	English0Paye1406.kt	کلمه را با مثال کوتاه یا تصویر ذهنی حفظ کن، نه فهرست خشک.
+text	en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	۱–۱۰ اصلی ⟸ first/second/third (ترتیبی) | رنگ‌های پایه
+text	en1406-00-paye-09-basic-vocab	ZeroStep.memoryTrick	English0Paye1406.kt	وسایل اطرافت را در خانه و کلاس با نام انگلیسی صدا بزن.
+text	en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	کارهای روزانه (go, read, write, study) + جمله‌های آمادهٔ کلاس
+text	geo0-01	ZeroStep.memoryTrick	GeographyZero1406.kt	هر جا پای «رابطهٔ انسان و محیط» در مکان معینی در میان است، جغرافیاست.
+text	geo0-02	ZeroStep.visualDiagramText	GeographyZero1406.kt	زمینِ سه‌بعدی ──(کوچک‌سازی با مقیاس ثابت)──▶ نقشه روی صفحه
+text	geo0-02	ZeroStep.memoryTrick	GeographyZero1406.kt	نقشه دید از بالا و کوچک‌شدهٔ دقیق زمین است.
+text	geo0-03	ZeroStep.visualDiagramText	GeographyZero1406.kt	استوا (۰°) ──(مدارهای موازی)──▶ قطب شمال (۹۰°N) و قطب جنوب (۹۰°S)
+text	geo0-03	ZeroStep.memoryTrick	GeographyZero1406.kt	مدارها افقی و موازی استوایند و از ۰ تا ۹۰ درجه بالا و پایین می‌روند.
+text	geo0-04	ZeroStep.visualDiagramText	GeographyZero1406.kt	هوا (لحظه‌ای و زودگذر) | آب‌وهوا (میانگین چندین‌ساله و درازمدت)
+text	geo0-04	ZeroStep.visualDiagramText	GeographyZero1406.kt	ستون (بارش ماهانه) + خط (روند دما) ← اقلیم‌نما
+text	geo0-04	ZeroStep.memoryTrick	GeographyZero1406.kt	پیش از خواندن ستون یا خط، همیشه واحدِ دو محور نمودار را چک کن.
+text	geo0-05	ZeroStep.visualDiagramText	GeographyZero1406.kt	مبدأ (جای ترک‌شده) ──(مهاجرت)──▶ مقصد (جای تازه)
+text	geo0-05	ZeroStep.memoryTrick	GeographyZero1406.kt	«مبدأ» آغاز سفر و «مقصد» پایانِ رسیدن است.
+text	geo0-05	ZeroStep.memoryTrick	GeographyZero1406.kt	اگر کالای فیزیکی تولید نمی‌کند و سرویس می‌دهد (معلم، بانک، حمل‌ونقل) = خدمات.
+text	hist0-01	ZeroStep.memoryTrick	HistoryZero1406.kt	در پرسش‌های علمی، «تاریخ» یا خودِ گذشته است یا علم تاریخ؛ تاریخ تقویمی فرق دارد.
+text	hist0-01	ZeroStep.visualDiagramText	HistoryZero1406.kt	آثار مادی در خاک ← باستان‌شناسی | خاطرهٔ شاهدان زنده ← تاریخ شفاهی
+text	hist0-01	ZeroStep.memoryTrick	HistoryZero1406.kt	نقد در تاریخ یعنی «اعتبارسنجی و راستی‌آزمایی»، نه فقط ایراد گرفتن.
+text	hist0-02	ZeroStep.visualDiagramText	HistoryZero1406.kt	… ← ۲ ق.م ← ۱ ق.م | ۱ م → ۲ م → … (بدون سال صفر)
+text	hist0-02	ZeroStep.memoryTrick	HistoryZero1406.kt	در خط زمان مورخان سال صفر نداریم؛ مستقیم از ۱ ق.م می‌پریم روی ۱ م.
+text	hist0-03	ZeroStep.visualDiagramText	HistoryZero1406.kt	هجرت (۶۲۲ م) | پایه: ماه (~۳۵۴ روز = ۱۱ روز کوتاه‌تر) ← چرخش ماه‌ها در فصل‌ها
+text	hist0-04	ZeroStep.visualDiagramText	HistoryZero1406.kt	پادشاه (فرمانروای ارثی) ← سلسله (خاندان شاهان) ← پایتخت (شهرِ مرکز حکومت)
+text	hist0-04	ZeroStep.visualDiagramText	HistoryZero1406.kt	فرمانروا ← وزیر (دستیار ارشد) ← دیوان‌ها (اداره‌ها) ← گردآوری مالیات
+text	hist0-04	ZeroStep.memoryTrick	HistoryZero1406.kt	عهدنامه بین دو کشور است؛ امتیاز حق بهره‌برداری ویژه به شرکت/بیگانه.
+text	hist0-05	ZeroStep.memoryTrick	HistoryZero1406.kt	«انقلاب» در انقلاب صنعتی یعنی دگرگونی سریع تولید، نه شورش خیابانی.
+text	hist0-05	ZeroStep.visualDiagramText	HistoryZero1406.kt	استبداد (شاهِ بی‌قانون) ◀─── نقطهٔ مقابل ───▶ مشروطه (شاهِ مشروط به قانون و مجلس)
+text	hist0-05	ZeroStep.memoryTrick	HistoryZero1406.kt	مشروطه یعنی قدرت شاه «شرط‌دار و محدود به قانون» شد.
+prereq	econ-z02-darsad-sood-maliyat	prerequisite->math1-z08-darsad-nesbat	v7/PhiloMathBookIndex1406.kt	درصد مالیات و سود با کسر از ۱۰۰ ساخته می‌شود.
+prereq	econ-z03-nemoodar-budje-arze-taghaza	prerequisite->econ-z02-darsad-sood-maliyat	v7/PhiloMathBookIndex1406.kt	سهم و محاسبهٔ مبالغ مالیاتی را از پایهٔ ۲ لازم داری.
+prereq	econ-z03-nemoodar-budje-arze-taghaza	prerequisite->math1-z12-mokhtasat-majmooe	v7/PhiloMathBookIndex1406.kt	خواندن دو محور جدول و نمودار از مختصات پایه می‌آید.
+prereq	econ-z04-tavarom-dahak-tolid	prerequisite->econ-z03-nemoodar-budje-arze-taghaza	v7/PhiloMathBookIndex1406.kt	موازنهٔ جدول عرضه و تقاضا پایهٔ فهم تورم است.
+prereq	eco-new-04-marz-emkanat-tolid	prerequisite->econ-z03-nemoodar-budje-arze-taghaza	v7/PhiloMathBookIndex1406.kt	«نمودار و خط تولید» را از صفر این‌جا ببین.
+prereq	eco-new-08-rokud-bikari-faqr	prerequisite->econ-z04-tavarom-dahak-tolid	v7/PhiloMathBookIndex1406.kt	«تولید، فقر و دهک‌ها» را از صفر این‌جا ببین.
+prereq	phil-z01-chisti-falsafe-az-sefr	prerequisite->logic-z05-vazhehaye-falsafe	v7/PhiloMathBookIndex1406.kt	واژه‌های پایهٔ ذهن، عین و حقیقت را اول ببین.
+prereq	phil-z02-hasti-mahiyat-ellat-az-sefr	prerequisite->phil-z01-chisti-falsafe-az-sefr	v7/PhiloMathBookIndex1406.kt	پرسش بنیادی فلسفه را از پایهٔ ۱ لازم داری.
+prereq	phil-z03-marefat-nafs-az-sefr	prerequisite->phil-z02-hasti-mahiyat-ellat-az-sefr	v7/PhiloMathBookIndex1406.kt	شناخت و علت‌جویی از پایهٔ ۲ ادامه پیدا می‌کند.
+prereq	phil1-02-rishe-va-shakheha	prerequisite->phil-z02-hasti-mahiyat-ellat-az-sefr	v7/PhiloMathBookIndex1406.kt	«هستی و شاخه‌ها» را از صفر این‌جا ببین.
+prereq	psych-z02-pazhuhesh-motaghayer	prerequisite->psych-z01-vazhehaye-paye	v7/PhiloMathBookIndex1406.kt	واژه‌های رفتار، شناخت و محرک را از پایهٔ ۱ لازم داری.
+prereq	psych-z03-ehsas-edrak-hafezeh-tafakkor	prerequisite->psych-z02-pazhuhesh-motaghayer	v7/PhiloMathBookIndex1406.kt	متغیر، فرضیه و روش پژوهش از پایهٔ ۲ پیش‌نیاز است.
+text	soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	جامعه‌شناسی = بررسیِ علمی زندگی جمعی انسان‌ها (نه حدس شخصی).
+text	soc0-01	ZeroStep.visualDiagramText	SociologyZero1406.kt	آگاهی + اراده ← کنش | حرکت بی‌اراده (ضربان قلب، پلک ناخودآگاه) ← کنش نیست
+text	soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	اگر اراده و آگاهی نباشد، حرکت صرفاً واکنش بدنی است، نه کنش.
+text	soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	انتخابِ کنش دست ماست، ولی همهٔ پیامدهایش نه.
+text	soc0-02	ZeroStep.memoryTrick	SociologyZero1406.kt	هر گاه «دیگران» (حاضر یا غایب) در تصمیم تو اثر گذاشتند، کنش اجتماعی است.
+text	soc0-02	ZeroStep.memoryTrick	SociologyZero1406.kt	کنش اجتماعی خشت اول است؛ نهادها و پدیده‌ها ساختمان‌اند.
+text	soc0-02	ZeroStep.visualDiagramText	SociologyZero1406.kt	گروه (ارتباط + حس «ما») ← جایگاه ← نقش (انتظارهای رفتاری)
+text	soc0-02	goldenFormulas[2]	SociologyZero1406.kt	نقش = رفتارهای مورد انتظار از فرد در یک جایگاه اجتماعی
+text	soc0-03	ZeroStep.memoryTrick	SociologyZero1406.kt	چتر بزرگ = فرهنگ عمومی؛ خانه‌های کوچک زیر چتر = خرده‌فرهنگ‌ها.
+text	soc0-03	ZeroStep.memoryTrick	SociologyZero1406.kt	نهاد = سازمانِ چهارلایهٔ فرهنگ برای پاسخ به یک نیاز ثابت جامعه.
+text	soc0-04	ZeroStep.memoryTrick	SociologyZero1406.kt	هویت = شناسنامهٔ واقعیِ رفتار و تعلقات ما در پاسخ به «من کیستم؟».
+text	soc0-04	ZeroStep.visualDiagramText	SociologyZero1406.kt	فردی (شخصی: صبور، باهوش) + اجتماعی (عضویت در جمع: ایرانی، دانش‌آموز)
+text	soc0-04	ZeroStep.memoryTrick	SociologyZero1406.kt	اگر از جمع و گروه می‌آید = اجتماعی؛ اگر درونی و شخصی است = فردی.
+text	soc0-05	ZeroStep.visualDiagramText	SociologyZero1406.kt	مشروعیت (بر پایهٔ معیار حق/قانون) + مقبولیت (پذیرش مردم) = استقرار پایدار قدرت
+text	soc0-05	ZeroStep.memoryTrick	SociologyZero1406.kt	تفاوت خنثی است؛ وقتی ثروت و قدرت و منزلت نامساوی شود، نابرابری و قشربندی می‌سازد.
+text	soc0-05	goldenFormulas[0]	SociologyZero1406.kt	سه رویکرد علم اجتماعی: تبیینی (علت و آمار) | تفسیری (معنا و فهم) | انتقادی (داوری و تغییر)
+text	soc0-05	goldenFormulas[1]	SociologyZero1406.kt	مقبولیت (پذیرش مردمی) ≠ مشروعیت (حقانیت بر پایهٔ معیار)
+text	econ-z02-darsad-sood-maliyat	WorkedExample.question	v7/Book1406Econ10.kt	حقوق ماهانهٔ کارمندی ۲۰ میلیون تومان است؛ تا ۱۲ میلیون معاف است و مازاد آن ۱۰٪ مالیات دارد. مالیات و دریافتی خالص؟
+text	econ-z02-darsad-sood-maliyat	WorkedExample.stepByStepSolution	v7/Book1406Econ10.kt	۱) بخش مشمول مالیات = ۲۰ − ۱۲ = ۸ میلیون.\n۲) مالیات = ۱۰٪ × ۸ = ۸۰۰ هزار تومان.\n۳) دریافتی خالص = ۲۰ − ۰٫۸ = ۱۹ میلیون و ۲۰۰ هزار تومان.
+text	econ-z02-darsad-sood-maliyat	MiniCheckQuestion.question	v7/Book1406Econ10.kt	«پایه — تألیفی» حقوق فردی ۱۵ میلیون تومان است؛ ۱۰ میلیون معاف و مازاد آن ۲۰٪ مالیات دارد. مالیات او چقدر است؟
+text	econ-z02-darsad-sood-maliyat	MiniCheckQuestion.explanation	v7/Book1406Econ10.kt	مازاد بر سقف معافیت برابر ۱۵ − ۱۰ = ۵ میلیون تومان است؛ ۲۰٪ از ۵ میلیون می‌شود ۱ میلیون تومان.

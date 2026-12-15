@@ -32,8 +32,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -111,14 +113,71 @@ private fun buildBaseGradeTracks(allLessons: List<ZeroLesson>): List<BaseGradeTr
     }
 }
 
+/** همهٔ اندازه‌های متن این صفحه دست‌کم ۱۴sp (کف خوانایی برنامه). */
+private fun Typography.atLeast14(): Typography = copy(
+    displayLarge = displayLarge.atLeast14(), displayMedium = displayMedium.atLeast14(), displaySmall = displaySmall.atLeast14(),
+    headlineLarge = headlineLarge.atLeast14(), headlineMedium = headlineMedium.atLeast14(), headlineSmall = headlineSmall.atLeast14(),
+    titleLarge = titleLarge.atLeast14(), titleMedium = titleMedium.atLeast14(), titleSmall = titleSmall.atLeast14(),
+    bodyLarge = bodyLarge.atLeast14(), bodyMedium = bodyMedium.atLeast14(), bodySmall = bodySmall.atLeast14(),
+    labelLarge = labelLarge.atLeast14(), labelMedium = labelMedium.atLeast14(), labelSmall = labelSmall.atLeast14()
+)
+
+/** داده‌های این صفحه فقط به فهرست درس‌ها (کاتالوگ) بسته‌اند، نه به پیشرفت؛ یک بار بیرون از ترد UI ساخته و برای همان فهرست نگه داشته می‌شوند. */
+private class FoundationsData(
+    val zeroTracks: List<ZeroTrackGroup>,
+    val baseTracks: List<BaseGradeTrackGroup>,
+    val tenthSubjects: List<com.example.data.curriculum.FoundationSubject>,
+    /** شناسهٔ همهٔ درس‌های این صفحه (برای شمارندهٔ کارت ورود). */
+    val allIds: Set<String>
+)
+
+private object FoundationsCache {
+    @Volatile private var key: List<ZeroLesson>? = null
+    @Volatile private var value: FoundationsData? = null
+
+    fun peek(all: List<ZeroLesson>): FoundationsData? = if (key === all) value else null
+
+    fun build(all: List<ZeroLesson>): FoundationsData {
+        peek(all)?.let { return it }
+        val zero = buildZeroTracks(all)
+        val base = buildBaseGradeTracks(all)
+        val tenth = LessonPrerequisites.build(all)
+        val ids = HashSet<String>(512)
+        for (l in all) if (l.isFromZeroFoundation() || l.grade.number in 1..9) ids += l.id
+        for (sub in tenth) for (item in sub.items) ids += item.lesson.id
+        val d = FoundationsData(zero, base, tenth, ids)
+        synchronized(this) { key = all; value = d }
+        return d
+    }
+}
+
+@Composable
+private fun rememberFoundationsData(all: List<ZeroLesson>): FoundationsData? {
+    val data by produceState(FoundationsCache.peek(all), all) {
+        if (value == null || FoundationsCache.peek(all) == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { FoundationsCache.build(all) }
+        }
+    }
+    return data
+}
+
 @Composable
 fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme, shapes = MaterialTheme.shapes, typography = MaterialTheme.typography.atLeast14()) {
+        FoundationsScreenContent(uiState, nav)
+    }
+}
+
+@Composable
+private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator) {
     val all = uiState.allLessons
     val progressMap = uiState.lessonProgressMap
 
-    val zeroTracks = remember(all) { buildZeroTracks(all) }
-    val baseTracks = remember(all) { buildBaseGradeTracks(all) }
-    val tenthSubjects = remember(all) { LessonPrerequisites.build(all) }
+    // perf: ساخت مسیرها و گراف پیش‌نیاز روی ترد پس‌زمینه و فقط با تغییر فهرست درس‌ها (نه با هر تغییر پیشرفت)
+    val data = rememberFoundationsData(all)
+    val zeroTracks = data?.zeroTracks.orEmpty()
+    val baseTracks = data?.baseTracks.orEmpty()
+    val tenthSubjects = data?.tenthSubjects.orEmpty()
 
     val zeroTotal = remember(zeroTracks) { zeroTracks.sumOf { it.lessons.size } }
     val zeroDone = remember(zeroTracks, progressMap) {
@@ -189,7 +248,7 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 SectionHeader("۱) مسیر پایه از صفر مطلق (${faDigits(zeroTotal)} گام)")
             }
             if (zeroTracks.isEmpty()) {
-                item(key = "sec_zero_empty") { QuietNote("درس «پایه از صفر» در حال آماده شدن است.") }
+                item(key = "sec_zero_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "درس «پایه از صفر» در حال آماده شدن است.") }
             } else {
                 zeroTracks.forEach { track ->
                     item(key = "zero_track_${track.subjectId}") {
@@ -204,7 +263,7 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 SectionHeader("۲) دروس پایه (دبستان تا نهم · ${faDigits(baseTotal)} درس)")
             }
             if (baseTracks.isEmpty()) {
-                item(key = "sec_base_empty") { QuietNote("هنوز درس دبستان تا نهم بارگذاری نشده است.") }
+                item(key = "sec_base_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "هنوز درس دبستان تا نهم بارگذاری نشده است.") }
             } else {
                 baseTracks.forEach { track ->
                     item(key = "base_track_${track.subjectId}") {
@@ -219,7 +278,7 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 SectionHeader("۳) پیش‌نیازهای دهم برای یازدهم و دوازدهم (${faDigits(tenthProgress.total)} درس)")
             }
             if (tenthSubjects.isEmpty()) {
-                item(key = "sec_tenth_empty") { QuietNote("هنوز درس پایهٔ دهمی در برنامه نیست.") }
+                item(key = "sec_tenth_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "هنوز درس پایهٔ دهمی در برنامه نیست.") }
             }
             tenthSubjects.forEach { s ->
                 val meta = SubjectCatalog.getSubjectById(s.subjectId)
@@ -332,7 +391,8 @@ private fun ZeroTrackCard(
                     val read = progressMap[lesson.id]?.isCompleted == true
                     FoundationRow(
                         title = "${faDigits(idx + 1)}. ${cleanLessonTitle(lesson.title)}",
-                        subtitle = "${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                        subtitle = "${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه" +
+                            if (com.example.data.curriculum.NotInBook1406.isLesson(lesson.id)) " · ${com.example.data.curriculum.NotInBook1406.LABEL}" else "",
                         read = read,
                         accent = accent,
                         onClick = { nav.openLesson(lesson.id) }
@@ -450,16 +510,11 @@ private fun FoundationRow(title: String, subtitle: String?, read: Boolean, accen
 fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
     val all = uiState.allLessons
     val progressMap = uiState.lessonProgressMap
-    val counts = remember(all, progressMap) {
-        val ids = HashSet<String>(512)
-        for (l in all) {
-            if (l.isFromZeroFoundation() || l.grade.number in 1..9) ids += l.id
-        }
-        for (sub in LessonPrerequisites.build(all)) {
-            for (item in sub.items) ids += item.lesson.id
-        }
-        val done = ids.count { progressMap[it]?.isCompleted == true }
-        done to ids.size
+    // perf: گراف پیش‌نیاز فقط با تغییر کاتالوگ و بیرون از ترد UI ساخته می‌شود؛ با تغییر پیشرفت فقط شمارش انجام می‌شود
+    val data = rememberFoundationsData(all)
+    val counts = remember(data, progressMap) {
+        val ids = data?.allIds.orEmpty()
+        ids.count { progressMap[it]?.isCompleted == true } to ids.size
     }
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
@@ -479,14 +534,16 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.atLeast14(),
                     color = c.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.width(8.dp))
-            StatusPill("${faDigits(counts.first)}/${faDigits(counts.second)}", color = c.tertiary)
+            MaterialTheme(colorScheme = c, shapes = MaterialTheme.shapes, typography = MaterialTheme.typography.atLeast14()) {
+                StatusPill("${faDigits(counts.first)}/${faDigits(counts.second)}", color = c.tertiary)
+            }
         }
     }
 }
