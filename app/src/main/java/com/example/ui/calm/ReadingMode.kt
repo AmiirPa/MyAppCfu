@@ -252,7 +252,7 @@ class FocusSection(val index: Int, private val owner: ReaderFocus) {
 val LocalFocusSection = staticCompositionLocalOf<FocusSection?> { null }
 
 /** کم‌رنگی تکه‌های غیرفعال. */
-const val FOCUS_DIM_ALPHA = 0.30f
+const val FOCUS_DIM_ALPHA = 0.38f
 
 /**
  * یک تکهٔ تمرکز. بیرون از خوانندهٔ درس یا با تمرکز خاموش هیچ اثری ندارد.
