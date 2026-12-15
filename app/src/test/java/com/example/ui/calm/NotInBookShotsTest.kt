@@ -6,12 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.ui.KonkoorUiState
@@ -35,7 +34,7 @@ import java.io.File
 class NotInBookShotsTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun shoot(name: String, lessonId: String, advance: Int, tag: String) {
         val vm = KonkoorViewModel(null, null)
@@ -64,7 +63,11 @@ class NotInBookShotsTest {
         }
         rule.waitUntil(30_000) { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        // مثل SimpleLayerShotsTest: captureToImage در Robolectric بی‌فریم می‌ماند؛ خود پنجره کشیده می‌شود
+        val bmp = rule.runOnUiThread {
+            val root = rule.activity.window.decorView
+            Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        }
         System.getProperty("user.dir")?.let { File(it, "build/math-shots") }?.let { dir ->
             dir.mkdirs()
             File(dir, "notinbook_$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
