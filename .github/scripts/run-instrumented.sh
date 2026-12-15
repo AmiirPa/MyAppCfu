@@ -18,13 +18,13 @@ if [ "${SMALL:-0}" = 1 ]; then adb shell wm size 240x320 < /dev/null; adb shell 
 adb logcat -c || true
 ( adb logcat -v threadtime > "$OUT/logcat.txt" 2>&1 & echo $! > /tmp/lc.pid )
 CLS=com.example.LessonOpenSweepTest
-if [ -n "${TEST:-}" ]; then CLS=$(echo "$TEST" | tr "," "\n" | sed "s/^/com.example.LessonOpenSweepTest#/" | paste -sd, -); fi
+if [ -n "${TEST:-}" ]; then CLS=$(echo "$TEST" | tr "," "\n" | sed "/\./!s/^/com.example.LessonOpenSweepTest#/" | paste -sd, -); fi
 # shellcheck disable=SC2086
 timeout 6000 adb shell am instrument -w -r ${INSTR_ARGS:-} -e class "$CLS" $PKG.test/androidx.test.runner.AndroidJUnitRunner < /dev/null | tee "$OUT/instrument.txt"
 sleep 3; kill "$(cat /tmp/lc.pid)" 2>/dev/null
-grep "LessonSweep" "$OUT/logcat.txt" > "$OUT/sweep-log.txt" || true
+grep -E "LessonSweep|ScreenSweep" "$OUT/logcat.txt" > "$OUT/sweep-log.txt" || true
 grep -n -A40 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/fatal.txt" || true
-grep -n -B2 -A60 "FAIL lesson" "$OUT/logcat.txt" > "$OUT/first-failure.txt" || true
+grep -n -B2 -A60 -E "(LessonSweep|ScreenSweep): FAIL" "$OUT/logcat.txt" > "$OUT/first-failure.txt" || true
 grep -c "GC freed" "$OUT/logcat.txt" > /dev/null || true
 tail -3 "$OUT/sweep-log.txt"
 grep -q "^OK (" "$OUT/instrument.txt"

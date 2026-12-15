@@ -648,7 +648,7 @@ private fun CalmAppRootBody(
 }
 
 @Composable
-private fun RouteContent(
+internal fun RouteContent(
     route: Route,
     viewModel: KonkoorViewModel,
     uiState: com.example.ui.KonkoorUiState,
