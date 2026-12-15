@@ -133,7 +133,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "دروس",
-                subtitle = "دهم تا دوازدهم انسانی · کنکور ۱۴۰۶ و نهایی"
+                subtitle = "دبستان تا دوازدهم و پایه از صفر · کنکور ۱۴۰۶ و نهایی"
             )
         }
 

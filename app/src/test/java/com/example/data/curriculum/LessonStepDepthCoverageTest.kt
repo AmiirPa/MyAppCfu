@@ -14,12 +14,12 @@ import java.io.File
  */
 class LessonStepDepthCoverageTest {
 
-    private val elemId = Regex("^(elem[1-6]|mid[7-9]|found1406-|gen-practice-0[45]$)")
-    private val zeroId = Regex("(^|[-_])(z\\d|zero|0[0-9]?-paye)|^far0-|^arozero|^geo0|^hist0|^ar0|^arabic0|^math1-[zr]\\d|^logic-z|^econ-z|^psych-z|^soc-z|^en1406-00|^dini0|^adab0")
+    private val elemId = Regex("^(elem[1-6]|mid[7-9]|found1406-|gen-practice-0[45])")
+    private val zeroId = Regex("(^|[-_])(z\\d|zero|0[0-9]?-paye)|^far0-|^arozero|^geo0|^hist0|^ar0|^arabic0|^math1-[zr]\\d|^logic-z|^econ-z|^psych-z|^phil-z|^soc-z|^en1406-00|^dini0|^adab0")
     private val zeroBadge = Regex("پایه از صفر|منفی صفر|زیر صفر|زیرِ صفر|سطح صفر|شروع از صفر")
 
     private fun owner(l: ZeroLesson): String = when {
-        elemId.containsMatchIn(l.id) -> "elem"
+        l.grade.number in 1..9 || elemId.containsMatchIn(l.id) -> "elem"
         zeroId.containsMatchIn(l.id) || zeroBadge.containsMatchIn(l.levelBadge) -> "zero"
         else -> "depth"
     }

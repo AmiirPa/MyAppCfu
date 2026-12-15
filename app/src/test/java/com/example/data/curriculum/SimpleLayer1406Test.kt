@@ -37,9 +37,10 @@ class SimpleLayer1406Test {
 
     @Test
     fun middleLayersOnlyOnGrade7to9OptionalLessons() {
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
         val opt = com.example.data.catalog.OptionalLibrary1406.byId
         for (id in SimpleLayerMiddle1406.ids) {
-            val l = opt[id]
+            val l = byId[id] ?: opt[id]
             assertNotNull("mid layer $id has no optional lesson", l)
             assertTrue("$id grade ${l!!.grade.number}", l.grade.number in 7..9)
         }
