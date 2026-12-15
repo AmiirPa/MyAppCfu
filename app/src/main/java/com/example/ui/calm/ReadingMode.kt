@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -436,7 +437,7 @@ fun ReadingRuler(modifier: Modifier, bandHeight: Dp, dark: Boolean, accent: Colo
             Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .width(44.dp)
+                .width(36.dp)
                 .pointerInput(hPx, band) {
                     detectTapGestures { p -> center = p.y.coerceIn(band / 2f, hPx - band / 2f) }
                 }
@@ -453,12 +454,12 @@ fun ReadingRuler(modifier: Modifier, bandHeight: Dp, dark: Boolean, accent: Colo
             Box(
                 Modifier
                     .offset { IntOffset(0, top.roundToInt()) }
-                    .width(44.dp)
+                    .width(22.dp)
                     .height(bandHeight)
                     .background(accent.copy(alpha = 0.85f), RoundedCornerShape(topEnd = 0.dp, bottomEnd = 0.dp, topStart = 10.dp, bottomStart = 10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Remove, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.DragIndicator, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
             }
         }
     }

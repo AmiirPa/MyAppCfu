@@ -91,97 +91,111 @@ fun ReadingStyleChooserSheet(
             modifier = Modifier.testTag("reading_style_sheet")
         ) {
             CompositionLocalProvider(LocalFocusSection provides null) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp)
-                        .padding(bottom = 20.dp)
-                ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "سبک خواندن",
-                            style = MaterialTheme.typography.titleLarge.atLeast14(),
-                            fontWeight = FontWeight.Bold,
-                            color = c.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(onClick = onDismiss, modifier = Modifier.testTag("reading_style_sheet_close")) {
-                            Icon(Icons.Outlined.Close, contentDescription = "بستن", tint = c.onSurfaceVariant)
-                        }
-                    }
-                    Text(
-                        "فقط شکل نمایش عوض می‌شود؛ متن درس همان است.",
-                        style = MaterialTheme.typography.bodyMedium.atLeast14(),
-                        color = c.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Text("سبک‌های تازه", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.Bold, color = c.primary)
-                    Spacer(Modifier.height(10.dp))
-                    NEW_PAGE_STYLES.chunked(3).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { s -> StyleTile(s, s == current, preview, Modifier.weight(1f)) { onPick(s) } }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("سبک‌های قبلی", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.Bold, color = c.primary, modifier = Modifier.weight(1f))
-                        Text("${faDigits(OLD_READING_STYLES.size)} سبک · بکش", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("reading_style_old_row"),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OLD_READING_STYLES.forEach { s ->
-                            val on = s == current
-                            Surface(
-                                onClick = { onPick(s) },
-                                shape = RoundedCornerShape(999.dp),
-                                color = if (on) c.primary.copy(alpha = 0.14f) else c.surfaceContainer,
-                                border = BorderStroke(if (on) 2.dp else 1.dp, if (on) c.primary else c.outlineVariant),
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("reading_style_menu_${s.name.lowercase()}")
-                            ) {
-                                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(s.icon, contentDescription = null, tint = if (on) c.primary else c.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        s.label + if (s == ReadingStyle.VERTICAL) " (پیش‌فرض)" else "",
-                                        style = MaterialTheme.typography.labelLarge.atLeast14(),
-                                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (on) c.primary else c.onSurface
-                                    )
-                                    if (on) {
-                                        Spacer(Modifier.width(6.dp))
-                                        Icon(Icons.Filled.Check, contentDescription = "انتخاب‌شده", tint = c.primary, modifier = Modifier.size(20.dp))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (forAllLessons != null) {
-                        Spacer(Modifier.height(10.dp))
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .clickable(role = Role.Switch) { onForAllLessons(!forAllLessons) }
-                                .testTag("reading_style_all_lessons"),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("برای همهٔ درس‌ها", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.SemiBold, color = c.onSurface, modifier = Modifier.weight(1f))
-                            Switch(checked = forAllLessons, onCheckedChange = onForAllLessons)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = c.outlineVariant)
-                    Spacer(Modifier.height(12.dp))
-                    ReadingModeControls()
-                }
+                ReadingStyleChooserContent(current, onPick, onDismiss, preview, forAllLessons, onForAllLessons)
             }
         }
     }
+}
+
+/** محتوای برگهٔ «سبک خواندن» (جدا تا در تست و جاهای دیگر هم کشیده شود). */
+@Composable
+fun ReadingStyleChooserContent(
+    current: ReadingStyle,
+    onPick: (ReadingStyle) -> Unit,
+    onDismiss: () -> Unit,
+    preview: StylePreviewSource?,
+    forAllLessons: Boolean?,
+    onForAllLessons: (Boolean) -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
+                .padding(bottom = 20.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "سبک خواندن",
+                    style = MaterialTheme.typography.titleLarge.atLeast14(),
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onDismiss, modifier = Modifier.testTag("reading_style_sheet_close")) {
+                    Icon(Icons.Outlined.Close, contentDescription = "بستن", tint = c.onSurfaceVariant)
+                }
+            }
+            Text(
+                "فقط شکل نمایش عوض می‌شود؛ متن درس همان است.",
+                style = MaterialTheme.typography.bodyMedium.atLeast14(),
+                color = c.onSurfaceVariant
+            )
+            Spacer(Modifier.height(14.dp))
+            Text("سبک‌های تازه", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.Bold, color = c.primary)
+            Spacer(Modifier.height(10.dp))
+            NEW_PAGE_STYLES.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { s -> StyleTile(s, s == current, preview, Modifier.weight(1f)) { onPick(s) } }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("سبک‌های قبلی", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.Bold, color = c.primary, modifier = Modifier.weight(1f))
+                Text("${faDigits(OLD_READING_STYLES.size)} سبک · بکش", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("reading_style_old_row"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OLD_READING_STYLES.forEach { s ->
+                    val on = s == current
+                    Surface(
+                        onClick = { onPick(s) },
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (on) c.primary.copy(alpha = 0.14f) else c.surfaceContainer,
+                        border = BorderStroke(if (on) 2.dp else 1.dp, if (on) c.primary else c.outlineVariant),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("reading_style_menu_${s.name.lowercase()}")
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(s.icon, contentDescription = null, tint = if (on) c.primary else c.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                s.label + if (s == ReadingStyle.VERTICAL) " (پیش‌فرض)" else "",
+                                style = MaterialTheme.typography.labelLarge.atLeast14(),
+                                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                                color = if (on) c.primary else c.onSurface
+                            )
+                            if (on) {
+                                Spacer(Modifier.width(6.dp))
+                                Icon(Icons.Filled.Check, contentDescription = "انتخاب‌شده", tint = c.primary, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            if (forAllLessons != null) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clickable(role = Role.Switch) { onForAllLessons(!forAllLessons) }
+                        .testTag("reading_style_all_lessons"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("برای همهٔ درس‌ها", style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.SemiBold, color = c.onSurface, modifier = Modifier.weight(1f))
+                    Switch(checked = forAllLessons, onCheckedChange = onForAllLessons)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = c.outlineVariant)
+            Spacer(Modifier.height(12.dp))
+            ReadingModeControls()
+        }
 }
 
 @Composable
