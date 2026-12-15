@@ -754,8 +754,8 @@ private fun RowIdeaCard(r: ConjRow, endings: List<String>, p: PagePalette, ty: P
         textAlign = TextAlign.Center
     )
     PText(r.meaning, style = ty.t(20f, FontWeight.Bold, 1.4f), color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.focusUnit())
-    val parts = fr?.parts
-    if (parts != null) {
+    if (fr != null) {
+        val parts = fr.parts
         Spacer(Modifier.height(14.dp))
         val f = r.form.trim()
         val preEnd = parts.prefix.length
