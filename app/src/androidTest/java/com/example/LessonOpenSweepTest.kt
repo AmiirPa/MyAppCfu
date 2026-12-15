@@ -116,16 +116,26 @@ class LessonOpenSweepTest {
     }
 
     /**
-     * Same reader, every «سبک خواندن» (9 styles) × «حالت هانوفر» on/off, on every 4th lesson that has a «خیلی ساده»
-     * layer plus the first lesson of each id prefix; where the card has more than 10 new words, «همهٔ n کلمه» is opened too.
+     * Same reader, every «سبک خواندن» (9 styles) × «حالت هانوفر» on/off. Instrumentation arguments (CI shards):
+     * `styles` = comma list of ReadingStyle names (default: all 9), `keypad` = comma list of OFF/ON (default both),
+     * `lessons` = `all` (every lesson) or `sample` (default: every 4th lesson with a «خیلی ساده» layer + first of each
+     * id prefix). Where the card has more new words than shown, «همهٔ n کلمه» is opened too on every 3rd lesson.
      */
     @Test
     fun lessonsOpenInEveryReadingStyleAndKeypadMode() {
         val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         val layerIds = com.example.data.curriculum.SimpleLayer1406.allIds.toSet()
         val all = allIds()
-        val sample = (all.filter { it in layerIds }.filterIndexed { i, _ -> i % 4 == 0 } +
-            all.groupBy { it.substringBefore('-').substringBefore('_') }.values.map { it.first() }).distinct()
+        val args = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+        val sample = if (args.getString("lessons") == "all") all else
+            (all.filter { it in layerIds }.filterIndexed { i, _ -> i % 4 == 0 } +
+                all.groupBy { it.substringBefore('-').substringBefore('_') }.values.map { it.first() }).distinct()
+        val styles = args.getString("styles")?.split(',')?.filter { it.isNotBlank() }
+            ?.map { com.example.ui.calm.ReadingStyle.valueOf(it.trim()) } ?: com.example.ui.calm.ReadingStyle.entries
+        val keypads = args.getString("keypad")?.split(',')?.filter { it.isNotBlank() }
+            ?.map { com.example.ui.keypad.KeypadMode.valueOf(it.trim()) }
+            ?: listOf(com.example.ui.keypad.KeypadMode.OFF, com.example.ui.keypad.KeypadMode.ON)
+        Log.i("LessonSweep", "styles test: lessons=${sample.size} styles=$styles keypad=$keypads")
         val vm = KonkoorViewModel(null, null)
         val state = KonkoorUiState(
             allLessons = FlashcardAndQuizBank.allLessons,
@@ -140,9 +150,9 @@ class LessonOpenSweepTest {
         }
         rule.waitForIdle()
         var opened = 0; var expanded = 0
-        for (keypad in listOf(com.example.ui.keypad.KeypadMode.OFF, com.example.ui.keypad.KeypadMode.ON)) {
+        for (keypad in keypads) {
             rule.runOnUiThread { com.example.ui.keypad.KeypadModeState.update(ctx, keypad) }
-            for (style in com.example.ui.calm.ReadingStyle.entries) {
+            for (style in styles) {
                 rule.runOnUiThread { com.example.ui.calm.ReadingStyleState.update(ctx, style) }
                 sample.forEachIndexed { i, id ->
                     try {
@@ -168,6 +178,7 @@ class LessonOpenSweepTest {
             com.example.ui.calm.ReadingStyleState.update(ctx, com.example.ui.calm.ReadingStyle.VERTICAL)
             com.example.ui.keypad.KeypadModeState.update(ctx, com.example.ui.keypad.KeypadMode.AUTO)
         }
-        Log.i("LessonSweep", "styles: opened=$opened sample=${sample.size} glossaryExpanded=$expanded")
+        Log.i("LessonSweep", "styles: opened=$opened lessons=${sample.size} styles=${styles.size} keypad=${keypads.size} glossaryExpanded=$expanded")
+        assertTrue("nothing opened", opened == sample.size * styles.size * keypads.size)
     }
 }
