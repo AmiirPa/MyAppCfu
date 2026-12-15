@@ -4,7 +4,6 @@ import com.example.data.curriculum.ArabicBookIndex1406
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.ZeroLesson
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -83,10 +82,8 @@ class SighaOverviewSourceTest {
     @Test
     fun attached_lessons_exist_and_source_lessons_are_the_live_ones() {
         val live = FlashcardAndQuizBank.allLessons.associateBy { it.id }
-        for (id in SighaOverview.lessonIds) {
-            val l = live[id] ?: com.example.data.catalog.OptionalLibrary1406.byId[id]
-            assertNotNull("lesson $id not found", l)
-        }
+        val missing = SighaOverview.lessonIds.filter { id -> live[id] == null && com.example.data.catalog.OptionalLibrary1406.byId[id] == null }
+        assertTrue("lessons not found: $missing", missing.isEmpty())
         // درس منبع همان درسی است که برنامه نشان می‌دهد (اولین شناسهٔ دیده‌شده برنده است: نمایهٔ v7 عربی)
         val srcIds = (SighaOverviewData.tables.flatMap { listOf(it.src, it.title.src, it.sense.src, it.key.src) } + SighaOverviewData.NAMES_SRC).toSet()
         for (id in srcIds) {
