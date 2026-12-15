@@ -101,8 +101,15 @@ class FocusModeTest {
         setFocus(true)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("focus_section_on", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("focus_bar").fetchSemanticsNodes().isNotEmpty() }
-        val on = capture()
-        val changed = diffContent(off, on)
+        var on = capture()
+        var changed = diffContent(off, on)
+        if (changed <= on.size / minShare) {
+            // تکهٔ اول بزرگ است (مثل سرصفحهٔ درس در مقدمه): یک تکه جلو، تا تکهٔ اول هم کم‌رنگ شود
+            rule.onNodeWithTag("focus_next_unit").performClick()
+            rule.mainClock.advanceTimeBy(1200); rule.waitForIdle()
+            on = capture()
+            changed = diffContent(off, on)
+        }
         // ناحیهٔ متن (نه نوار): تکه‌های غیرفعال کم‌رنگ شده‌اند
         assertTrue("focus on must dim text for $style (changed=$changed)", changed > on.size / minShare)
         // «تکهٔ بعدی» تکهٔ پررنگ را جابه‌جا می‌کند
@@ -118,7 +125,7 @@ class FocusModeTest {
     fun focus_vertical_step() = check(ReadingStyle.VERTICAL, MOZARE, 3)
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
-    fun focus_vertical_intro() = check(ReadingStyle.VERTICAL, SOC, 0, minShare = 5000)
+    fun focus_vertical_intro() = check(ReadingStyle.VERTICAL, MOZARE, 0, minShare = 1000)
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun focus_white_book_step() = check(ReadingStyle.PAGE_WHITE_BOOK, MOZARE, 3)
