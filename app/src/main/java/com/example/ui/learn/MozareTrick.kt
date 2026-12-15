@@ -642,7 +642,9 @@ internal enum class SceneMode { PLAIN, SELF, YOU, AWAY }
 internal fun PeopleScene(people: List<Int>, mode: SceneMode, modifier: Modifier = Modifier, height: Dp = 46.dp, desc: String) {
     val c = MaterialTheme.colorScheme
     val arrowColor = c.onSurface
-    val boxColor = c.onSurfaceVariant
+    // حالت تیره: آدمک آبی/صورتی روی زمینهٔ تیره کم‌کنتراست است؛ یک صفحهٔ روشن پشت آدمک‌ها (و کادر خط‌چین تیره روی آن)
+    val plate = if (c.background.luminance() < 0.5f) Color(0xFFE2E8F0) else null
+    val boxColor = if (plate != null) Color(0xFF475569) else c.onSurfaceVariant
     val figW = height / 1.5f
     val step = figW * 0.66f
     val figsW = step * (people.size - 1) + figW
@@ -662,6 +664,10 @@ internal fun PeopleScene(people: List<Int>, mode: SceneMode, modifier: Modifier 
                 val alpha = if (mode == SceneMode.AWAY) 0.5f else 1f
                 val inset = if (mode == SceneMode.AWAY) fw * 0.06f else 0f
                 val fwd = fw - inset * 2
+                if (plate != null) {
+                    drawRoundRect(plate, topLeft = Offset(0f, 0f), size = Size(p * 2 + figsW.toPx(), h),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx(), 6.dp.toPx()))
+                }
                 people.forEachIndexed { i, g ->
                     drawPerson(g == 0, p + i * st + inset, inset * 1.5f, fwd, alpha, self = mode == SceneMode.SELF)
                 }
