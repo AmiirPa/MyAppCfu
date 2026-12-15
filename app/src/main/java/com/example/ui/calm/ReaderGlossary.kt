@@ -302,6 +302,7 @@ fun prerequisitesFor(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrerequisiteBox(
+    ownerLessonId: String = "",
     items: List<PrereqItem>,
     progress: Map<String, CloudLessonProgress>,
     keyTerms: List<GlossaryEntry>,
@@ -343,6 +344,9 @@ fun PrerequisiteBox(
                     Column(Modifier.weight(1f)) {
                         Text(cleanLessonTitle(item.lesson.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(item.why, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // «در کتاب نیست»: یادداشت پیش‌نیاز افزودهٔ AI Studio یا درسِ مقصد تألیفی
+                        if (com.example.data.curriculum.NotInBook1406.isTaggedNote(ownerLessonId, item.why) ||
+                            com.example.data.curriculum.NotInBook1406.isLesson(item.lesson.id)) NotInBookTag()
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
                 }
