@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,20 +54,23 @@ fun SimpleLayerCard(lesson: ZeroLesson, modifier: Modifier = Modifier) {
         ) {
             // «کلمه‌های تازه» (افزوده) پیش از مقدمه؛ متن خود لایه دست نمی‌خورد
             // crash-fix: matching hundreds of glossary words against the card ran on the UI thread while the lesson opened
-            // (ANR / "crash" on slow phones). It now runs on Dispatchers.Default; the section appears when ready, and a
-            // failure there can never take the lesson down (the layer itself still shows).
-            val glossary by androidx.compose.runtime.produceState(
-                com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) ?: emptyList(), lesson.id
-            ) {
-                if (com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) != null) return@produceState
-                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    runCatching { com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson) }.getOrElse { e ->
-                        if (e is kotlinx.coroutines.CancellationException) throw e
-                        android.util.Log.w("SimpleGlossary", "glossary for ${lesson.id} failed", e)
-                        emptyList()
-                    }
-                }
+            // (ANR / "crash" on slow phones). It now runs on one background thread; the result is handed back on the main
+            // thread (Handler.post), so no coroutine of the composition is ever resumed on a worker thread. The section
+            // appears when ready (at once the second time, from the cache), and a failure there can never take the lesson
+            // down (the layer itself still shows).
+            val glossaryState = remember(lesson.id) {
+                androidx.compose.runtime.mutableStateOf(
+                    com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) ?: emptyList()
+                )
             }
+            androidx.compose.runtime.DisposableEffect(lesson.id) {
+                val alive = java.util.concurrent.atomic.AtomicBoolean(true)
+                if (com.example.data.curriculum.SimpleGlossary1406.cachedForLesson(lesson.id) == null) {
+                    GlossaryLoader.load(lesson) { result -> if (alive.get()) glossaryState.value = result }
+                }
+                onDispose { alive.set(false) }
+            }
+            val glossary = glossaryState.value
             ProvideFigureFont {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SimpleGlossarySection(glossary)
@@ -202,6 +204,32 @@ internal fun SimpleBoxesView(b: DBoxes) {
                 FigText(label, style = headBig, color = c.onPrimaryContainer)
                 if (text.isNotBlank()) FigText(text, style = bodyBig, color = c.onPrimaryContainer)
             }
+        }
+    }
+}
+
+/**
+ * Builds a lesson's «کلمه‌های تازه» off the UI thread (one low-priority worker) and delivers the result on the main
+ * thread. A failure gives an empty list (logged), never an exception in the lesson screen.
+ */
+internal object GlossaryLoader {
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread({
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            r.run()
+        }, "simple-glossary").apply { isDaemon = true }
+    }
+
+    fun load(lesson: ZeroLesson, onMain: (List<com.example.data.curriculum.SimpleGlossaryEntry>) -> Unit) {
+        worker.execute {
+            val result = try {
+                com.example.data.curriculum.SimpleGlossary1406.forLesson(lesson)
+            } catch (t: Throwable) {
+                android.util.Log.w("SimpleGlossary", "glossary for ${lesson.id} failed", t)
+                emptyList()
+            }
+            main.post { onMain(result) }
         }
     }
 }
