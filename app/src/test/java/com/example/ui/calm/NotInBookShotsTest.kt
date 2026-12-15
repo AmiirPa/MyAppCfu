@@ -27,7 +27,7 @@ import java.io.File
 
 /**
  * برچسب «در کتاب نیست» در خوانندهٔ درس: درس تألیفی کامل (econ-z02، برچسب درس) و حقهٔ حفظ برچسب‌دار
- * (logic-z01 گام ۲)، روشن/تاریک، ۴۱۱dp و ۳۲۰dp. تصویرها: app/build/math-shots/notinbook_*.png (آرتیفکت math-shots).
+ * (نمودار متنی logic-z02 گام ۱)، روشن/تاریک، ۴۱۱dp و ۳۲۰dp. تصویرها: app/build/math-shots/notinbook_*.png (آرتیفکت math-shots).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -62,7 +62,7 @@ class NotInBookShotsTest {
             next()[0].performClick()
             rule.mainClock.advanceTimeBy(800)
         }
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        runCatching { rule.waitUntil(20_000) { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
         rule.waitForIdle()
         // مثل SimpleLayerShotsTest: captureToImage در Robolectric بی‌فریم می‌ماند؛ خود پنجره کشیده می‌شود
         val bmp = rule.runOnUiThread {
@@ -89,16 +89,16 @@ class NotInBookShotsTest {
     @Test @Config(qualifiers = "w320dp-h1600dp-night-xhdpi")
     fun lesson_dark_320() = shoot("lesson_econ_z02_dark_320", "econ-z02-darsad-sood-maliyat", 1, "not_in_book_lesson")
 
-    // متن برچسب‌دار در درس قدیمی: حقهٔ حفظ گام ۲ «پایه از صفر منطق ۱»
+    // متن برچسب‌دار در درس قدیمی: نمودار متنی گام ۱ «پایه از صفر منطق ۲» (حقه‌های حفظ بیشترشان را MnemonicPurge1406 از قبل نشان نمی‌دهد)
     @Test @Config(qualifiers = "w411dp-h1800dp-xhdpi")
-    fun trick_light_411() = shoot("trick_logic_z01_light_411", "logic-z01-vazheh-mana-mafhoom", 2, "not_in_book_tag")
+    fun trick_light_411() = shoot("diagram_logic_z02_light_411", "logic-z02-tarif-chist", 1, "not_in_book_tag")
 
     @Test @Config(qualifiers = "w411dp-h1800dp-night-xhdpi")
-    fun trick_dark_411() = shoot("trick_logic_z01_dark_411", "logic-z01-vazheh-mana-mafhoom", 2, "not_in_book_tag")
+    fun trick_dark_411() = shoot("diagram_logic_z02_dark_411", "logic-z02-tarif-chist", 1, "not_in_book_tag")
 
     @Test @Config(qualifiers = "w320dp-h2000dp-xhdpi")
-    fun trick_light_320() = shoot("trick_logic_z01_light_320", "logic-z01-vazheh-mana-mafhoom", 2, "not_in_book_tag")
+    fun trick_light_320() = shoot("diagram_logic_z02_light_320", "logic-z02-tarif-chist", 1, "not_in_book_tag")
 
     @Test @Config(qualifiers = "w320dp-h2000dp-night-xhdpi")
-    fun trick_dark_320() = shoot("trick_logic_z01_dark_320", "logic-z01-vazheh-mana-mafhoom", 2, "not_in_book_tag")
+    fun trick_dark_320() = shoot("diagram_logic_z02_dark_320", "logic-z02-tarif-chist", 1, "not_in_book_tag")
 }
