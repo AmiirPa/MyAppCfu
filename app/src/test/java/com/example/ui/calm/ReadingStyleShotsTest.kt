@@ -129,9 +129,21 @@ class ReadingStyleShotsTest {
         ReadingStyleState.update(ctx, ReadingStyle.SWIPE)
         assertEquals("SWIPE", ctx.getSharedPreferences("reading_style_prefs_v1", 0).getString("reading_style", null))
         ReadingStyleState.update(ctx, ReadingStyle.VERTICAL)
-        // چهار سبک قبلی + پنج سبک افزوده (۱۴۰۵/۰۹/۲۳)؛ ترتیب و نام سبک‌های قبلی دست‌نخورده
-        assertTrue(ReadingStyle.entries.size == 9)
+        // چهار سبک قبلی + پنج سبک افزوده + پنج سبک صفحهٔ تازه؛ ترتیب و نام سبک‌های قبلی دست‌نخورده
+        assertEquals(14, ReadingStyle.entries.size)
         assertEquals(listOf("VERTICAL", "SWIPE", "PAGED", "COMPACT"), ReadingStyle.entries.take(4).map { it.name })
+        assertEquals(
+            listOf("VERTICAL", "SWIPE", "PAGED", "COMPACT", "FOCUS", "QA", "KEYPOINTS", "VPAGER", "BOOK"),
+            ReadingStyle.entries.take(9).map { it.name }
+        )
+        assertEquals(
+            listOf("PAGE_WHITE_BOOK", "PAGE_IDEA_CARD", "PAGE_CONJ_TABLE", "PAGE_DARK_FOCUS", "PAGE_NOTEBOOK"),
+            ReadingStyle.entries.drop(9).map { it.name }
+        )
+        assertTrue(ReadingStyle.entries.drop(9).all { it.isPageStyle })
+        assertTrue(ReadingStyle.entries.take(9).none { it.isPageStyle })
+        // پیش‌فرض بی‌تنظیم: عمودی
+        ctx.getSharedPreferences("reading_style_prefs_v1", 0).edit().clear().commit()
     }
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
