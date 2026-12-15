@@ -17,6 +17,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.test.core.app.ActivityScenario
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -199,5 +201,75 @@ class LessonOpenSweepTest {
         }
         Log.i("LessonSweep", "styles: opened=$opened lessons=${sample.size} styles=${styles.size} keypad=${keypads.size} glossaryExpanded=$expanded")
         assertTrue("nothing opened", opened == sample.size * styles.size * keypads.size)
+    }
+
+    /**
+     * b696 «پایه‌ها و شروع از صفر» screen: every filter tab, every «پایه از صفر» track expanded, and each track's
+     * lesson entry (tap → the real reader, then back), the way a user enters a lesson from there.
+     */
+    @Test
+    fun foundationsScreenTabsAndLessonEntries() {
+        val vm = KonkoorViewModel(null, null)
+        val state = KonkoorUiState(
+            allLessons = FlashcardAndQuizBank.allLessons,
+            allFlashcards = FlashcardAndQuizBank.flashcards,
+            allQuizQuestions = FlashcardAndQuizBank.quizQuestions
+        )
+        val nav = CalmNavigator()
+        setContent {
+            MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) {
+                Box(Modifier.fillMaxSize()) {
+                    when (val top = nav.stack.lastOrNull()) {
+                        is com.example.ui.calm.Route.Lesson -> key(top.lessonId) { LessonReaderScreen(top.lessonId, vm, state, nav) }
+                        else -> com.example.ui.calm.FoundationsScreen(state, nav)
+                    }
+                }
+            } } }
+        }
+        rule.waitForIdle()
+        var entered = 0; var expanded = 0
+        val zeroTrack = androidx.compose.ui.test.SemanticsMatcher("testTag starts with zero_track_") {
+            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("zero_track_") == true
+        }
+        for (tab in listOf("همه", "پایه از صفر", "دبستان تا نهم", "پیش‌نیاز دهم")) {
+            try {
+                rule.onAllNodesWithText(tab)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                rule.waitForIdle()
+                val list = rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction())[0]
+                // walk the list item by item until the index is past its end (LazyColumn refuses an out-of-range index)
+                var count = 0
+                while (count < 400 && runCatching { list.performScrollToIndex(count) }.isSuccess) { rule.waitForIdle(); count++ }
+                if (tab == "پایه از صفر") {
+                    val tracks = HashSet<String>()
+                    for (idx in 0 until count) {
+                        list.performScrollToIndex(idx); rule.waitForIdle()
+                        val tags = rule.onAllNodes(zeroTrack).fetchSemanticsNodes()
+                            .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] }.distinct()
+                            .filter { it !in tracks }
+                        for (t in tags) {
+                            tracks += t
+                            list.performScrollToIndex(idx); rule.waitForIdle()
+                            val more = rule.onAllNodesWithContentDescription("نمایش همهٔ درس‌های از صفر")
+                            if (more.fetchSemanticsNodes().isNotEmpty()) {
+                                more[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); rule.waitForIdle(); expanded++
+                            }
+                            rule.onAllNodesWithTag(t)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                            rule.waitForIdle()
+                            rule.waitUntil(30_000) { rule.onAllNodesWithTag("lesson_hero").fetchSemanticsNodes().isNotEmpty() }
+                            rule.waitForIdle(); entered++
+                            rule.runOnUiThread { nav.pop() }
+                            rule.waitForIdle()
+                        }
+                    }
+                    Log.i("LessonSweep", "foundations: zero tracks seen=${tracks.size}")
+                }
+                Log.i("LessonSweep", "foundations tab=$tab ok (items=$count)")
+            } catch (t: Throwable) {
+                Log.e("LessonSweep", "FAIL foundations tab=$tab entered=$entered", t)
+                throw AssertionError("foundations tab $tab failed: $t", t)
+            }
+        }
+        Log.i("LessonSweep", "foundations: entered=$entered expanded=$expanded")
+        assertTrue("no lesson entered from the zero tracks", entered > 0)
     }
 }

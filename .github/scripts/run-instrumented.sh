@@ -18,7 +18,7 @@ if [ "${SMALL:-0}" = 1 ]; then adb shell wm size 240x320 < /dev/null; adb shell 
 adb logcat -c || true
 ( adb logcat -v threadtime > "$OUT/logcat.txt" 2>&1 & echo $! > /tmp/lc.pid )
 CLS=com.example.LessonOpenSweepTest
-[ -n "${TEST:-}" ] && CLS="$CLS#$TEST"
+if [ -n "${TEST:-}" ]; then CLS=$(echo "$TEST" | tr "," "\n" | sed "s/^/com.example.LessonOpenSweepTest#/" | paste -sd, -); fi
 # shellcheck disable=SC2086
 timeout 6000 adb shell am instrument -w -r ${INSTR_ARGS:-} -e class "$CLS" $PKG.test/androidx.test.runner.AndroidJUnitRunner < /dev/null | tee "$OUT/instrument.txt"
 sleep 3; kill "$(cat /tmp/lc.pid)" 2>/dev/null
