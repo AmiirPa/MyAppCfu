@@ -1,5 +1,6 @@
 package com.example.ui.learn
 
+import com.example.ui.calm.focusUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,8 @@ private val headBig @Composable get() = MaterialTheme.typography.titleMedium
 fun SimpleLayerCard(lesson: ZeroLesson, modifier: Modifier = Modifier) {
     val layer = remember(lesson.id) { SimpleLayer1406.forLesson(lesson.id) } ?: return
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth()) {
+    // «تمرکز»: کارت «خیلی ساده» یک تکه (بیرون از خوانندهٔ درس بی‌اثر)
+    Column(modifier.fillMaxWidth().focusUnit()) {
         ExpandableSection(
             title = "خیلی ساده",
             subtitle = "اول این را بخوان: جمله‌های کوتاه با مثال زندگی",
@@ -175,7 +177,7 @@ fun SimpleStepNote(lesson: ZeroLesson, stepIndex: Int, modifier: Modifier = Modi
     val c = MaterialTheme.colorScheme
     ProvideFigureFont {
         Column(
-            modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
+            modifier.fillMaxWidth().focusUnit().padding(bottom = 14.dp).clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
                 .border(2.dp, c.primary.copy(alpha = 0.55f), RoundedCornerShape(Radius.m)).padding(12.dp).testTag("simple_step_note"),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
