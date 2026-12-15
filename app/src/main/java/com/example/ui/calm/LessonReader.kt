@@ -1400,6 +1400,9 @@ private fun IntroSection(
     )
     Spacer(Modifier.height(12.dp))
     // «خیلی ساده» (افزوده، فقط درس‌های «پایه از صفر»): بالای درس؛ متن کامل درس زیرش دست‌نخورده.
+    // «شگرد حفظ فعل مضارع» و «همهٔ صیغه‌ها» (افزوده، تاشو، فقط درس‌های صیغه؛ برای بقیه هیچ)
+    com.example.ui.learn.MozareTrickCard(lesson.id)
+    com.example.ui.learn.SighaOverviewCard(lesson.id)
     com.example.ui.learn.SimpleLayerCard(lesson)
     // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
     CollapsiblePartCard(
