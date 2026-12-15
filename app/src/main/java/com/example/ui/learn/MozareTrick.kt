@@ -283,9 +283,9 @@ private fun SectionPrefixes() {
             PeopleScene(listOf(0, 0, 1), SceneMode.AWAY, desc = "غائب‌ها: اینجا نیستند")
         },
         PrefixTile("ت", null, "ت = تو و شما (همهٔ مخاطب‌ها) + زن غائب (هِیَ، هُما مؤنث)") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // دو صحنه زیر هم تا در کاشی باریک (۳۲۰dp) هیچ‌کدام کوچک نشود
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PeopleScene(listOf(0, 1), SceneMode.YOU, desc = "تو و شما: روبرو")
-                Spacer(Modifier.width(6.dp))
                 PeopleScene(listOf(1), SceneMode.AWAY, desc = "زن غائب: اینجا نیست")
             }
         }
