@@ -618,8 +618,6 @@ object FlashcardAndQuizBank {
         if (onlySubject != null && normSubjectId != onlySubject) return null
         val folder = lesson.subcategoryFolder()
         val grade = lesson.hierarchyGrade(normSubjectId, folder)
-        // v7: پایه‌های ۱ تا ۹ (مثلاً Prospect 3 نهم) فقط در «کتابخانهٔ اختیاری» — نه مسیر کتاب ۱۰ تا ۱۲.
-        if (grade.number in 1..9) return null
         val prereqOrder = lesson.prerequisiteStepOrder()
         val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
             lesson = lesson,
