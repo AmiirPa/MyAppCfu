@@ -69,7 +69,7 @@ class MozareDrillLogicTest {
 
     @Test
     fun encode_decode_roundtrip_and_garbage() {
-        var s = DrillSession.start(items.indices.reversed())
+        var s = DrillSession.start(items.indices.reversed().toList())
         s = s.answer("أ", "ـُ").first
         val back = DrillSession.decode(s.encode())
         assertNotNull(back)
