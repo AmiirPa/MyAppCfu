@@ -90,13 +90,14 @@ internal data class SighaTable(
 internal data class SighaName(val slot: SighaSlot, val persian: String, val book: String)
 
 internal object SighaOverview {
-    /** درس‌هایی که جدول صیغه را درس می‌دهند (ماضی، مضارع، امر و نهی، درس ۱ عربی دهم، و جدول ۱۴ صیغهٔ کتابخانهٔ اختیاری). */
+    /** درس‌هایی که جدول صیغه را درس می‌دهند (ماضی، مضارع، امر و نهی، درس ۱ عربی دهم، و نسخهٔ کتابخانهٔ اختیاریِ جدول ۱۴ صیغه). */
     val lessonIds = setOf(
         "arabic0-00-paye-07-mazi",
         "arabic0-00-paye-08-mozare",
         "arabic0-00-paye-09-amr-nahy",
         "ar1406-01-word-types-sigha",
-        "arabic_step03_complete_14_sigha_tables",
+        // «پله ۳ عربی: جدول فوق‌منظم ۱۴ صیغه…» فقط در کتابخانهٔ اختیاری، با پیشوند opt- (شناسهٔ اصلی‌اش به درس ماضی نگاشت شده)
+        com.example.data.catalog.OptionalLibrary1406.ID_PREFIX + "arabic_step03_complete_14_sigha_tables",
     )
     fun appliesTo(id: String) = id in lessonIds
 
