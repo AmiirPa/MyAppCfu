@@ -53,7 +53,8 @@ class NotInBookShotsTest {
             }
         }
         // خواننده درس را بیرون از ترد UI آماده می‌کند؛ تا دکمهٔ «متوجه شدم» پیدا شود صبر کن
-        val next = { rule.onAllNodesWithText("متوجه شدم", substring = true, useUnmergedTree = true) }
+        // فقط خود دکمه (متن دقیق)، نه جملهٔ راهنمای «هر بخش را که فهمیدی، «متوجه شدم» را بزن.»
+        val next = { rule.onAllNodesWithText("متوجه شدم", substring = false, useUnmergedTree = true) }
         rule.waitUntil(60_000) { next().fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1500)
         repeat(advance) {
