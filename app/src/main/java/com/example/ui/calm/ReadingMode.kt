@@ -332,7 +332,7 @@ fun FocusBar(sec: FocusSection?, accent: Color, modifier: Modifier = Modifier, o
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RoundNav(Icons.AutoMirrored.Filled.KeyboardArrowRight, "تکهٔ قبلی", accent, Modifier.testTag("focus_prev_unit")) { if (!sec.prev()) onBeforeStart() }
+        RmRoundNav(Icons.AutoMirrored.Filled.KeyboardArrowRight, "تکهٔ قبلی", accent, Modifier.testTag("focus_prev_unit")) { if (!sec.prev()) onBeforeStart() }
         Text(
             "تکهٔ ${faDigits(pos + 1)} از ${faDigits(count)}",
             style = MaterialTheme.typography.titleSmall.atLeast14(),
@@ -341,12 +341,12 @@ fun FocusBar(sec: FocusSection?, accent: Color, modifier: Modifier = Modifier, o
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        RoundNav(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "تکهٔ بعدی", accent, Modifier.testTag("focus_next_unit")) { if (!sec.next()) onPastEnd() }
+        RmRoundNav(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "تکهٔ بعدی", accent, Modifier.testTag("focus_next_unit")) { if (!sec.next()) onPastEnd() }
     }
 }
 
 @Composable
-private fun RoundNav(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, accent: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun RmRoundNav(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, accent: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -399,7 +399,7 @@ fun PageFlowBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RoundNav(Icons.AutoMirrored.Filled.KeyboardArrowRight, "صفحهٔ قبل", accent, Modifier.testTag("flow_prev_page")) { if (page > 0) go(page - 1) else onBeforeStart() }
+        RmRoundNav(Icons.AutoMirrored.Filled.KeyboardArrowRight, "صفحهٔ قبل", accent, Modifier.testTag("flow_prev_page")) { if (page > 0) go(page - 1) else onBeforeStart() }
         Text(
             "صفحهٔ ${faDigits(page + 1)} از ${faDigits(count)}",
             style = MaterialTheme.typography.titleSmall.atLeast14(),
@@ -408,7 +408,7 @@ fun PageFlowBar(
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        RoundNav(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "صفحهٔ بعد", accent, Modifier.testTag("flow_next_page")) { if (page < count - 1) go(page + 1) else onPastEnd() }
+        RmRoundNav(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "صفحهٔ بعد", accent, Modifier.testTag("flow_next_page")) { if (page < count - 1) go(page + 1) else onPastEnd() }
     }
 }
 
@@ -517,19 +517,19 @@ fun ReadingModeControls(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().testTag("reading_mode_controls"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("حالت خواندن", style = MaterialTheme.typography.titleMedium.atLeast14(), fontWeight = FontWeight.Bold, color = c.onSurface)
         Text("با هر سبکی ترکیب می‌شود.", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant)
-        ModeLabel("پیمایش")
-        Segmented(ReadingFlow.entries.map { it.label }, ReadingFlow.entries.indexOf(m.flow), "mode_flow") { ReadingModeState.updateFlow(ctx, ReadingFlow.entries[it]) }
-        ModeSwitch("تمرکز: جمله‌به‌جمله", "یک تکه پررنگ، بقیه کم‌رنگ؛ لمس یا «بعدی» = تکهٔ بعد", m.focus, "mode_focus") { ReadingModeState.updateFocus(ctx, it) }
-        ModeSwitch("خط‌کش خواندن", "نوار روشن روی متن؛ لبهٔ صفحه را بکش یا لمس کن", m.ruler, "mode_ruler") { ReadingModeState.updateRuler(ctx, it) }
-        ModeLabel("کاغذ")
-        Segmented(ReadingPaper.entries.map { it.label }, ReadingPaper.entries.indexOf(m.paper), "mode_paper") { ReadingModeState.updatePaper(ctx, ReadingPaper.entries[it]) }
-        Stepper(
+        RmModeLabel("پیمایش")
+        RmSegmented(ReadingFlow.entries.map { it.label }, ReadingFlow.entries.indexOf(m.flow), "mode_flow") { ReadingModeState.updateFlow(ctx, ReadingFlow.entries[it]) }
+        RmModeSwitch("تمرکز: جمله‌به‌جمله", "یک تکه پررنگ، بقیه کم‌رنگ؛ لمس یا «بعدی» = تکهٔ بعد", m.focus, "mode_focus") { ReadingModeState.updateFocus(ctx, it) }
+        RmModeSwitch("خط‌کش خواندن", "نوار روشن روی متن؛ لبهٔ صفحه را بکش یا لمس کن", m.ruler, "mode_ruler") { ReadingModeState.updateRuler(ctx, it) }
+        RmModeLabel("کاغذ")
+        RmSegmented(ReadingPaper.entries.map { it.label }, ReadingPaper.entries.indexOf(m.paper), "mode_paper") { ReadingModeState.updatePaper(ctx, ReadingPaper.entries[it]) }
+        RmStepper(
             "اندازهٔ متن", "${faDigits((calm.readingScale * 100).roundToInt())}٪", "mode_text_size",
             canDec = calm.readingScale > 0.86f, canInc = calm.readingScale < 1.29f,
             onDec = { calm.updateReadingScale(((calm.readingScale - 0.05f) * 100).roundToInt() / 100f) },
             onInc = { calm.updateReadingScale(((calm.readingScale + 0.05f) * 100).roundToInt() / 100f) }
         )
-        Stepper(
+        RmStepper(
             "فاصلهٔ سطرها", "${faDigits((m.lineSpacing * 100).roundToInt())}٪", "mode_line_spacing",
             canDec = m.lineSpacing > ReadingModeState.MIN_SPACING + 0.01f, canInc = m.lineSpacing < ReadingModeState.MAX_SPACING - 0.01f,
             onDec = { ReadingModeState.updateLineSpacing(ctx, m.lineSpacing - 0.1f) },
@@ -539,12 +539,12 @@ fun ReadingModeControls(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ModeLabel(text: String) {
+private fun RmModeLabel(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 }
 
 @Composable
-private fun Segmented(labels: List<String>, selected: Int, tag: String, onPick: (Int) -> Unit) {
+private fun RmSegmented(labels: List<String>, selected: Int, tag: String, onPick: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         labels.forEachIndexed { i, l ->
@@ -572,7 +572,7 @@ private fun Segmented(labels: List<String>, selected: Int, tag: String, onPick: 
 }
 
 @Composable
-private fun ModeSwitch(title: String, subtitle: String, value: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun RmModeSwitch(title: String, subtitle: String, value: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier
@@ -592,11 +592,11 @@ private fun ModeSwitch(title: String, subtitle: String, value: Boolean, tag: Str
 }
 
 @Composable
-private fun Stepper(title: String, value: String, tag: String, canDec: Boolean, canInc: Boolean, onDec: () -> Unit, onInc: () -> Unit) {
+private fun RmStepper(title: String, value: String, tag: String, canDec: Boolean, canInc: Boolean, onDec: () -> Unit, onInc: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleSmall.atLeast14(), fontWeight = FontWeight.SemiBold, color = c.onSurface, modifier = Modifier.weight(1f))
-        StepBtn(Icons.Filled.Remove, "کمتر", canDec, Modifier.testTag("${tag}_dec"), onDec)
+        RmStepBtn(Icons.Filled.Remove, "کمتر", canDec, Modifier.testTag("${tag}_dec"), onDec)
         Text(
             value,
             style = MaterialTheme.typography.titleSmall.atLeast14(),
@@ -605,12 +605,12 @@ private fun Stepper(title: String, value: String, tag: String, canDec: Boolean, 
             modifier = Modifier.widthIn(min = 64.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        StepBtn(Icons.Filled.Add, "بیشتر", canInc, Modifier.testTag("${tag}_inc"), onInc)
+        RmStepBtn(Icons.Filled.Add, "بیشتر", canInc, Modifier.testTag("${tag}_inc"), onInc)
     }
 }
 
 @Composable
-private fun StepBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun RmStepBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
