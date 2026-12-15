@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import com.example.ui.calm.focusUnit
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -98,7 +99,8 @@ fun IllustratedHero(
 ) {
     val c = MaterialTheme.colorScheme
     MinimalHeroSurface(
-        modifier = modifier,
+        // «تمرکز»: سرصفحهٔ درس هم یک تکه است (بیرون از خوانندهٔ درس بی‌اثر)
+        modifier = modifier.focusUnit(),
         onClick = onClick,
         minHeight = minHeight,
         tag = tag
