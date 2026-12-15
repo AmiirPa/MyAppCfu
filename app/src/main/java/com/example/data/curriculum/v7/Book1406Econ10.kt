@@ -7,7 +7,7 @@ package com.example.data.curriculum
 
 object Book1406Econ10 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        listOf(l1(), z02(), z03(), z04(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9(), l10(), l11(), l12(), l13(), l14(), l15())
+        listOf(l1(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9(), l10(), l11(), l12(), l13(), l14(), l15(), l16(), l17(), l18())
     }
 
     private fun l1() = ZeroLesson(
@@ -45,7 +45,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("کالا", "چیزِ لمس‌کردنی که نیازی را برمی‌آورد"), GlossaryItem("خدمت", "کاری که برای دیگری انجام می‌شود"), GlossaryItem("خانوار", "خانواده به عنوان خریدار و مصرف‌کننده"), GlossaryItem("بنگاه", "مغازه، شرکت یا کارخانهٔ تولیدکننده"), GlossaryItem("بازار", "جای به هم رسیدن خریدار و فروشنده"), GlossaryItem("درآمد", "پولی که به دست می‌آید"), GlossaryItem("هزینه", "پولی که خرج می‌شود"), GlossaryItem("سود / زیان", "درآمد منهای هزینه؛ مثبت / منفی"), GlossaryItem("کمیابی", "کمتر بودن منابع از خواسته‌ها"))
     )
 
-    private fun z02() = ZeroLesson(
+    private fun l2() = ZeroLesson(
         id = "econ-z02-darsad-sood-maliyat",
         subjectId = "economics",
         orderIndex = 2,
@@ -80,7 +80,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("درصد", "نسبتی با مخرج ۱۰۰ برای سنجش سهم یا تغییر"), GlossaryItem("مالیات بر درآمد", "سهم قانونی دولت از درآمد افراد یا شرکت‌ها"), GlossaryItem("معافیت مالیاتی", "مقدار درآمدی که مالیاتی به آن تعلق نمی‌گیرد"), GlossaryItem("مالیات بر ارزش افزوده", "درصدی که هنگام خرید به قیمت کالا یا خدمت اضافه می‌شود"), GlossaryItem("بهره / سود بانکی", "عایدی سپرده‌گذار از به‌کارافتادن پولش در بانک"))
     )
 
-    private fun z03() = ZeroLesson(
+    private fun l3() = ZeroLesson(
         id = "econ-z03-nemoodar-budje-arze-taghaza",
         subjectId = "economics",
         orderIndex = 3,
@@ -115,7 +115,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("خط بودجه", "ترکیب‌هایی از دو کالا که تمام پول مصرف‌کننده صرف آن می‌شود"), GlossaryItem("مرز امکانات تولید", "حداکثر تولید ممکن از دو کالا با استفادهٔ کامل از منابع موجود"), GlossaryItem("تقاضا", "خواستِ همراه با توانایی پرداخت خریدار در قیمت‌های مختلف"), GlossaryItem("عرضه", "مقدار کالایی که تولیدکننده حاضر به فروش در قیمت‌های مختلف است"), GlossaryItem("قیمت تعادلی", "قیمتی که در آن مقدار عرضه و تقاضا برابر است"))
     )
 
-    private fun z04() = ZeroLesson(
+    private fun l4() = ZeroLesson(
         id = "econ-z04-tavarom-dahak-tolid",
         subjectId = "economics",
         orderIndex = 4,
@@ -150,7 +150,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("کالای نهایی", "کالایی که به دست مصرف‌کنندهٔ نهایی می‌رسد و دیگر در تولید کالای دیگر به کار نمی‌رود"), GlossaryItem("کالای واسطه‌ای", "کالایی که برای ساختن کالای دیگر مصرف می‌شود، مثل آرد در نانوایی"), GlossaryItem("تورم", "افزایش مداوم سطح عمومی قیمت‌ها و کاهش قدرت خرید پول"), GlossaryItem("جمعیت فعال", "مجموع افراد شاغل و بیکارِ جویای کار"), GlossaryItem("دهک درآمدی", "هر یک از ده گروه ۱۰ درصدی خانوارها که بر اساس درآمد چیده شده‌اند"))
     )
 
-    private fun l2() = ZeroLesson(
+    private fun l5() = ZeroLesson(
         id = "eco-new-01-kasbokar-karafarini",
         subjectId = "economics",
         orderIndex = 2,
@@ -186,7 +186,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("کارآفرینی", "تمایل به سازماندهی، فعالیت و پذیرش ریسک کسب‌وکار"), GlossaryItem("درآمد", "پولی که از فروش محصولات به دست می‌آید"), GlossaryItem("سود حسابداری", "تفاوت درآمد و هزینه‌ها"))
     )
 
-    private fun l3() = ZeroLesson(
+    private fun l6() = ZeroLesson(
         id = "eco-new-02-entekhab-noe-kasbokar",
         subjectId = "economics",
         orderIndex = 3,
@@ -222,7 +222,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("شرکت", "کسب‌وکاری که هویت قانونی دارد"), GlossaryItem("شرکت سهامی", "شرکتی که سرمایه‌اش به شکل سهام تقسیم شده"), GlossaryItem("تعاونی", "کسب‌وکار مشارکتی برای منافع مشترک با قاعدهٔ هر نفر یک رأی"))
     )
 
-    private fun l4() = ZeroLesson(
+    private fun l7() = ZeroLesson(
         id = "eco-new-03-osul-entekhab-dorost",
         subjectId = "economics",
         orderIndex = 4,
@@ -258,7 +258,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("کمیابی", "شکاف میان منابع محدود و خواسته‌های نامحدود"), GlossaryItem("هزینهٔ فرصت", "ارزش بهترین جایگزین بعدی که از دست می‌رود"), GlossaryItem("هزینهٔ هدررفته", "هزینه‌ای که پرداخت شده و برنمی‌گردد"))
     )
 
-    private fun l5() = ZeroLesson(
+    private fun l8() = ZeroLesson(
         id = "eco-new-04-marz-emkanat-tolid",
         subjectId = "economics",
         orderIndex = 5,
@@ -294,7 +294,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("الگو", "نمایش ساده‌شدهٔ واقعیت"), GlossaryItem("مرز امکانات تولید", "منحنی حداکثر ترکیب‌های ممکن تولید دو کالا"), GlossaryItem("کارا", "وضعی که بهتر کردن وضع کسی بدون بدتر کردن وضع دیگری ممکن نیست"))
     )
 
-    private fun l6() = ZeroLesson(
+    private fun l9() = ZeroLesson(
         id = "eco-new-05-bazar",
         subjectId = "economics",
         orderIndex = 6,
@@ -330,7 +330,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("بازار", "مجموعهٔ فروشندگان و خریداران در هر جای ممکن"), GlossaryItem("قیمت تعادلی", "قیمتی که در آن مقدار عرضه با تقاضا برابر است"), GlossaryItem("کالای پست", "کالایی که با افزایش درآمد، تقاضایش کم می‌شود"))
     )
 
-    private fun l7() = ZeroLesson(
+    private fun l10() = ZeroLesson(
         id = "eco-new-06-naghsh-dolat",
         subjectId = "economics",
         orderIndex = 7,
@@ -366,7 +366,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("کالای عمومی", "کالایی که هم‌زمان مصرف می‌شود و نمی‌توان دیگران را از آن بازداشت"), GlossaryItem("مالیات", "پرداخت‌های لازم به دولت"), GlossaryItem("مالیات بر ارزش افزوده", "مالیاتی که از تفاوت ارزش فروش و خرید در هر مرحله گرفته می‌شود"))
     )
 
-    private fun l8() = ZeroLesson(
+    private fun l11() = ZeroLesson(
         id = "eco-new-07-tejarat-beynolmelal",
         subjectId = "economics",
         orderIndex = 8,
@@ -402,7 +402,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("مزیت مطلق", "توانایی تولید بیشتر کالا نسبت به شریک تجاری با منابع معین"), GlossaryItem("مزیت نسبی", "توانایی تولید با هزینهٔ فرصت پایین‌تر"), GlossaryItem("تحریم اقتصادی", "ایجاد موانع در روابط تجاری و مالی یک کشور"))
     )
 
-    private fun l9() = ZeroLesson(
+    private fun l12() = ZeroLesson(
         id = "eco-new-08-rokud-bikari-faqr",
         subjectId = "economics",
         orderIndex = 9,
@@ -438,7 +438,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("رکود", "انقباض شدید و طولانی در تولید، درآمد واقعی و اشتغال"), GlossaryItem("نیروی کار", "مجموع شاغلان و بیکاران جویای کار"), GlossaryItem("بیکاری ساختاری", "عدم تطابق جویندگان کار با شغل‌های موجود"))
     )
 
-    private fun l10() = ZeroLesson(
+    private fun l13() = ZeroLesson(
         id = "eco-new-09-tavarom",
         subjectId = "economics",
         orderIndex = 10,
@@ -474,7 +474,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("تورم", "افزایش سطح عمومی قیمت‌ها"), GlossaryItem("شاخص قیمت مصرف‌کننده", "سنجش سطح عمومی قیمتی که یک مصرف‌کنندهٔ نوعی با آن روبه‌روست"), GlossaryItem("نقدینگی", "حجم پول به‌اضافهٔ شبه‌پول"))
     )
 
-    private fun l11() = ZeroLesson(
+    private fun l14() = ZeroLesson(
         id = "eco-new-10-moqavemsazi",
         subjectId = "economics",
         orderIndex = 11,
@@ -510,7 +510,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("تاب‌آوری اقتصادی", "توانایی مقاومت در برابر شوک‌ها و بازیابی سریع"), GlossaryItem("اقتصاد مقاوم", "تقویت ساختار اقتصاد تا تحریم‌ها بی‌اثر یا کم‌اثر شود"), GlossaryItem("انحصار", "محدود شدن تعداد فروشنده یا خریدار به یک یا چند نفر"))
     )
 
-    private fun l12() = ZeroLesson(
+    private fun l15() = ZeroLesson(
         id = "eco-new-11-roshd-pishraft",
         subjectId = "economics",
         orderIndex = 12,
@@ -546,7 +546,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("رشد اقتصادی", "افزایش توانایی تولید کالاها و خدمات در طول زمان"), GlossaryItem("تولید ناخالص داخلی", "ارزش پولی کالاها و خدمات نهایی تولیدشده داخل مرزها در یک سال"), GlossaryItem("GDP واقعی", "تولید کل به قیمت سال پایه، پس از حذف اثر تغییر قیمت"))
     )
 
-    private fun l13() = ZeroLesson(
+    private fun l16() = ZeroLesson(
         id = "eco-new-12-budjebandi",
         subjectId = "economics",
         orderIndex = 13,
@@ -582,7 +582,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("بودجه", "طرح مشخص برای چگونگی خرج کردن پول"), GlossaryItem("هزینهٔ ثابت", "خرجی که هر ماه تقریباً یکسان است"), GlossaryItem("هزینهٔ متغیر", "خرجی که مقدارش از ماهی به ماه دیگر تغییر می‌کند"))
     )
 
-    private fun l14() = ZeroLesson(
+    private fun l17() = ZeroLesson(
         id = "eco-new-13-tasmimgiri-makharej",
         subjectId = "economics",
         orderIndex = 14,
@@ -618,7 +618,7 @@ object Book1406Econ10 {
         glossary = listOf(GlossaryItem("خرید هوشمندانه", "خریدی که با شناخت نیاز و ویژگی‌های کالا انجام می‌شود"), GlossaryItem("خرید مقایسه‌ای", "مقایسهٔ گزینه‌ها با معیارهای مشخص پیش از خرید"), GlossaryItem("مصرف مسئولانه", "مصرف بدون اسراف و با مدیریت پسماند"))
     )
 
-    private fun l15() = ZeroLesson(
+    private fun l18() = ZeroLesson(
         id = "eco-new-14-pasandaz-sarmayegozari",
         subjectId = "economics",
         orderIndex = 15,
