@@ -13,11 +13,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.hasScrollToIndexAction
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.data.curriculum.FlashcardAndQuizBank
@@ -33,7 +28,6 @@ import com.example.ui.calm.ToolId
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -45,26 +39,12 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ScreensSweepTest {
-    @get:Rule
-    val rule = createEmptyComposeRule()
-
     private var scenario: ActivityScenario<*>? = null
+    private var activity: android.app.Activity? = null
+    private val d = UiDriver { activity }
 
     @After
-    fun closeActivity() { scenario?.close() }
-
-    private fun walkLists() {
-        // every vertical/horizontal lazy list on screen, item by item until its end (an out-of-range index is refused)
-        val lists = rule.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().size
-        for (l in 0 until minOf(lists, 3)) {
-            var i = 0
-            while (i < 300) {
-                val ok = runCatching { rule.onAllNodes(hasScrollToIndexAction())[l].performScrollToIndex(i) }.isSuccess
-                if (!ok) break
-                rule.waitForIdle(); i++
-            }
-        }
-    }
+    fun closeActivity() { scenario?.close(); activity = null }
 
     private fun routes(): List<Route> {
         val all = FlashcardAndQuizBank.allLessons
@@ -103,6 +83,7 @@ class ScreensSweepTest {
         val sc = ActivityScenario.launch(ComponentActivity::class.java)
         scenario = sc
         sc.onActivity {
+            activity = it
             it.setContent {
                 MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize()) {
@@ -111,13 +92,14 @@ class ScreensSweepTest {
                 } } }
             }
         }
-        rule.waitForIdle()
+        d.idle()
         val failed = ArrayList<String>()
         list.forEachIndexed { i, r ->
             try {
-                rule.runOnUiThread { nav.clear(); current = r }
-                rule.waitForIdle()
-                walkLists()
+                Log.i("ScreenSweep", "opening #$i ${r.key}")
+                d.onMain { nav.clear(); current = r }
+                d.idle()
+                d.walkLists()
                 Log.i("ScreenSweep", "ok #$i ${r.key}")
             } catch (t: Throwable) {
                 Log.e("ScreenSweep", "FAIL route #$i ${r.key}", t)
@@ -136,14 +118,17 @@ class ScreensSweepTest {
             .putString("start_level_v7", "FROM_ZERO").commit()
         ctx.getSharedPreferences("keypad_mode_prefs_v1", android.content.Context.MODE_PRIVATE).edit()
             .putBoolean("keypad_offered", true).commit()
-        scenario = ActivityScenario.launch(MainActivity::class.java)
-        rule.waitForIdle()
-        rule.waitUntil(60_000) { rule.onAllNodesWithText(CalmTab.SUBJECTS.label).fetchSemanticsNodes().isNotEmpty() }
+        val sc = ActivityScenario.launch(MainActivity::class.java)
+        scenario = sc
+        sc.onActivity { activity = it }
+        d.idle()
+        d.waitUntil(60_000) { d.hasText(CalmTab.SUBJECTS.label) }
         for (round in 0 until 2) for (t in CalmTab.entries) {
             try {
-                rule.onAllNodesWithText(t.label)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-                rule.waitForIdle()
-                walkLists()
+                Log.i("ScreenSweep", "opening tab ${t.name} (round $round)")
+                // the bottom bar item is the last node with the tab label (screens may repeat the word above it)
+                d.click(d.byText(t.label).last())
+                d.walkLists()
                 Log.i("ScreenSweep", "tab ${t.name} ok (round $round)")
             } catch (t2: Throwable) {
                 Log.e("ScreenSweep", "FAIL tab ${t.name}", t2)
