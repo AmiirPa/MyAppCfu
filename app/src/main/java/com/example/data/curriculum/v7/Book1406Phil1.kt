@@ -7,10 +7,10 @@ package com.example.data.curriculum
 
 object Book1406Phil1 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        listOf(z01(), z02(), z03(), l1(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9(), l10(), l11())
+        listOf(l1(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9(), l10(), l11(), l12(), l13(), l14())
     }
 
-    private fun z01() = ZeroLesson(
+    private fun l1() = ZeroLesson(
         id = "phil-z01-chisti-falsafe-az-sefr",
         subjectId = "philosophy",
         orderIndex = 1,
@@ -45,7 +45,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("پرسش بنیادی", "سؤالی دربارهٔ اصل هستی، انسان و معنای زندگی که با آزمایشگاه حل نمی‌شود"), GlossaryItem("هستی‌شناسی", "بخش ریشه‌ای فلسفه که دربارهٔ قوانین عام خود وجود بحث می‌کند"), GlossaryItem("معرفت‌شناسی", "بخش ریشه‌ای فلسفه دربارهٔ امکان، منابع و مرز شناخت انسان"), GlossaryItem("فلسفهٔ مضاف", "شاخه‌های فلسفه که مبانی یک حوزهٔ خاص مثل اخلاق یا تاریخ را بررسی می‌کنند"), GlossaryItem("فطرت ثانی", "ورود از دغدغه‌های روزمره به پرسش‌های بنیادی و فلسفی"))
     )
 
-    private fun z02() = ZeroLesson(
+    private fun l2() = ZeroLesson(
         id = "phil-z02-hasti-mahiyat-ellat-az-sefr",
         subjectId = "philosophy",
         orderIndex = 2,
@@ -80,7 +80,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("وجود (هستی)", "بودنِ واقعی چیزی که منشأ اثر است"), GlossaryItem("ماهیت (چیستی)", "پاسخ به پرسشِ «این چیز چیست؟»"), GlossaryItem("وجود ذهنی / عینی", "بودن در ذهن بدون اثر خارجی / بودن در واقعیت بیرون با آثار واقعی"), GlossaryItem("ممکن‌الوجود", "موجودی که برای پیدایش خود به علت نیاز دارد"), GlossaryItem("علت / معلول", "پدیدآورندهٔ وابستگی / آنچه هستی‌اش از علت گرفته شده است"))
     )
 
-    private fun z03() = ZeroLesson(
+    private fun l3() = ZeroLesson(
         id = "phil-z03-marefat-nafs-az-sefr",
         subjectId = "philosophy",
         orderIndex = 3,
@@ -115,7 +115,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("شکاکیت مطلق", "ادعای اینکه هیچ حقیقتی قابل شناخت قطعی نیست"), GlossaryItem("نسبی‌گرایی", "باور به اینکه درستی و نادرستی در هر چیز فقط بسته به نظر هر فرد تغییر می‌کند"), GlossaryItem("علم حضوری / شهود درونی", "یافت بی‌واسطهٔ حالات درونی خود بدون نیاز به تصویر حسی"), GlossaryItem("نفس / روح", "حقیقت غیرمادی و پایدار انسان که منشأ آگاهی و اراده است"), GlossaryItem("اختیار", "توانایی انتخاب آگاهانه میان راه‌های مختلف در زندگی"))
     )
 
-    private fun l1() = ZeroLesson(
+    private fun l4() = ZeroLesson(
         id = "phil1-01-ashnayi-ba-falsafeh",
         subjectId = "philosophy",
         orderIndex = 1,
@@ -154,7 +154,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("فطرت ثانی", "مرتبه‌ای که انسان وارد پرسش‌های اساسی می‌شود (ملاصدرا)"), GlossaryItem("سائر", "رونده؛ کسی که به شنیده‌ها بسنده نمی‌کند"), GlossaryItem("سوفیست", "در اصل دانشمند؛ بعدها مغالطه‌کار"), GlossaryItem("مابعدالطبیعه (متافیزیک)", "نام فلسفهٔ اولی، چون پس از طبیعیات ارسطو قرار گرفت"), GlossaryItem("فلسفهٔ اولی", "بخشی از دانش ارسطویی که امروز فلسفه نامیده می‌شود"))
     )
 
-    private fun l2() = ZeroLesson(
+    private fun l5() = ZeroLesson(
         id = "phil1-02-rishe-va-shakheha",
         subjectId = "philosophy",
         orderIndex = 2,
@@ -191,7 +191,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("هستی‌شناسی (وجودشناسی)", "بحث از احکام کلی و عام حاکم بر هستی"), GlossaryItem("معرفت‌شناسی", "بحث از توانایی و ابزار انسان در شناخت هستی"), GlossaryItem("فلسفهٔ مضاف", "شاخه‌ای از فلسفه که به نام یک دانش یا موضوع اضافه می‌شود"), GlossaryItem("لیبرالیسم", "دیدگاه سیاسی تأمین‌کنندهٔ آزادی‌های فردی"), GlossaryItem("سوسیالیسم", "دیدگاه سیاسی تأمین‌کنندهٔ منافع جمعی"))
     )
 
-    private fun l3() = ZeroLesson(
+    private fun l6() = ZeroLesson(
         id = "phil1-03-falsafe-va-zendegi",
         subjectId = "philosophy",
         orderIndex = 3,
@@ -229,7 +229,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("آزاداندیشی", "ساختن بنیان‌های فکری خود با دلیل"), GlossaryItem("تمثیل غار", "داستان افلاطون در کتاب جمهوری دربارهٔ رهایی از سایه‌ها به سوی حقیقت"), GlossaryItem("عادت غیرمنطقی", "عقیده‌ای که با گذر زمان و انتقال نسل‌ها بی‌دلیل پذیرفته شده"), GlossaryItem("تعصب", "پایبندی بی‌دلیل به یک عقیده"))
     )
 
-    private fun l4() = ZeroLesson(
+    private fun l7() = ZeroLesson(
         id = "phil1-04-aghaz-tarikhi",
         subjectId = "philosophy",
         orderIndex = 4,
@@ -268,7 +268,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("ایونیا", "بخشی از یونان باستان در غرب آسیای صغیر؛ زادگاه فلسفهٔ یونانی"), GlossaryItem("سیلان", "جریان و تغییر پیوسته"), GlossaryItem("شدن", "حرکت و تغییر؛ در برابر «بودن»"), GlossaryItem("اتم", "واژهٔ یونانی به معنای قسمت‌ناپذیر"), GlossaryItem("حکمای خسروانی", "حکیمان ایران باستان که به گفتهٔ سهروردی حکمت و سلوک را جمع کرده بودند"))
     )
 
-    private fun l5() = ZeroLesson(
+    private fun l8() = ZeroLesson(
         id = "phil1-05-zendegi-bar-asas-andishe",
         subjectId = "philosophy",
         orderIndex = 5,
@@ -306,7 +306,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("روش سقراطی", "رسیدن به حقیقت با پرسش و پاسخ پیاپی"), GlossaryItem("هیئت منصفه", "گروهی از مردم که در دادگاه رأی می‌دادند"), GlossaryItem("شوکران", "گیاهی سمی که سقراط با نوشیدن جام آن درگذشت"), GlossaryItem("فضیلت", "خوبی و کمال اخلاقی نفس"), GlossaryItem("آپولوژی", "رسالهٔ افلاطون دربارهٔ دفاعیهٔ سقراط"))
     )
 
-    private fun l6() = ZeroLesson(
+    private fun l9() = ZeroLesson(
         id = "phil1-06-emkan-shenakht",
         subjectId = "philosophy",
         orderIndex = 6,
@@ -344,7 +344,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("معرفت‌شناسی", "بخشی از فلسفه که دربارهٔ امکان، ارزش، ابزار و حدود شناخت بحث می‌کند"), GlossaryItem("شکاکیت مطلق", "شک در اصل دانستن و همهٔ دانسته‌ها"), GlossaryItem("محسوس", "آنچه با حواس یا ابزارهای مبتنی بر حس درک می‌شود"), GlossaryItem("نامحسوس", "موجود غیرمادی که با حس و ابزار درک نمی‌شود؛ مثل روح"), GlossaryItem("بدیهی", "آشکار و بی‌نیاز از دلیل"))
     )
 
-    private fun l7() = ZeroLesson(
+    private fun l10() = ZeroLesson(
         id = "phil1-07-abzar-shenakht",
         subjectId = "philosophy",
         orderIndex = 7,
@@ -383,7 +383,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("شناخت تجربی", "شناختی که عقل با همکاری حس به دست می‌آورد"), GlossaryItem("شناخت عقلی محض", "شناخت با استدلال، بدون یافته‌های تجربی"), GlossaryItem("شهود", "دیدن و یافتن حقیقت با قلب"), GlossaryItem("اشراق", "تابش نور حقیقت بر قلب؛ مکتب سهروردی"), GlossaryItem("معارف وحیانی", "آگاهی‌هایی که خدا از راه وحی به پیامبران می‌دهد"))
     )
 
-    private fun l8() = ZeroLesson(
+    private fun l11() = ZeroLesson(
         id = "phil1-08-tarikhche-marefat",
         subjectId = "philosophy",
         orderIndex = 8,
@@ -422,7 +422,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("عالم مُثُل", "جهان برتر از طبیعت در فلسفهٔ افلاطون که طبیعت سایهٔ آن است"), GlossaryItem("مشّاء", "روش ارسطو؛ آموزش هنگام راه رفتن"), GlossaryItem("تجربه‌گرایی", "دیدگاهی که تجربه را اساس معرفت می‌داند"), GlossaryItem("عقل‌گرایی", "پذیرش قواعد عقلی که از تجربه به دست نمی‌آیند"), GlossaryItem("پوزیتیویسم", "اثبات‌گرایی: گزارهٔ تجربه‌ناپذیر بی‌معناست"), GlossaryItem("پراگماتیسم", "اصالت عمل: درستی = سودمندی عملی"))
     )
 
-    private fun l9() = ZeroLesson(
+    private fun l12() = ZeroLesson(
         id = "phil1-09-chisti-ensan-1",
         subjectId = "philosophy",
         orderIndex = 9,
@@ -460,7 +460,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("نفس", "حقیقت غیرجسمانی انسان؛ روح"), GlossaryItem("تک‌ساحتی", "دارای فقط یک بُعد (مادی)"), GlossaryItem("ماتریالیسم", "مادی‌گرایی؛ همه چیز را فقط ماده دانستن"), GlossaryItem("بالقوه / بالفعل", "استعداد داشتن / به فعلیت رسیدن"), GlossaryItem("داروینیست", "کسی که از نظریهٔ داروین نتیجهٔ فلسفی می‌گیرد"))
     )
 
-    private fun l10() = ZeroLesson(
+    private fun l13() = ZeroLesson(
         id = "phil1-10-chisti-ensan-2",
         subjectId = "philosophy",
         orderIndex = 10,
@@ -497,7 +497,7 @@ object Book1406Phil1 {
         glossary = listOf(GlossaryItem("مجرد", "غیرمادی"), GlossaryItem("نورالانوار", "نور محض؛ تعبیر سهروردی از خداوند"), GlossaryItem("حکمت متعالیه", "مکتب فلسفی ملاصدرا"), GlossaryItem("قصیدهٔ عینیه", "شعر عربی ابن‌سینا دربارهٔ هبوط روح"), GlossaryItem("قصة الغربة الغربیة", "داستان تمثیلی سهروردی دربارهٔ غربت نفس"))
     )
 
-    private fun l11() = ZeroLesson(
+    private fun l14() = ZeroLesson(
         id = "phil1-11-ensan-mowjud-akhlaqgara",
         subjectId = "philosophy",
         orderIndex = 11,
