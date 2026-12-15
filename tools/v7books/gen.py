@@ -16,7 +16,9 @@ FIG = os.path.join(ROOT, "app/src/main/java/com/example/data/figures/PhiloMathFi
 BOOKS = ["logic10", "econ10", "math1", "math2", "math3", "phil1", "phil2", "psych11"]
 import retired as RET
 import basics as BAS
+import aistudio_cb0d7c67 as AIS
 TITLES = {}
+ORIG_TITLES = {}
 BOX = "اول این‌ها رو بلد باش"
 OBJS = []
 PATTERNS = [[2, 0, 3, 1], [1, 3, 0, 2], [3, 1, 2, 0], [0, 2, 1, 3]]
@@ -42,8 +44,42 @@ def check_svg(svg, where):
     assert tags <= ok, (where, tags - ok)
 
 def order_index(L, nrecap):
-    """مرورهای پیش‌نیاز (recap، بدون شمارهٔ کتاب) پیش از درس ۱ و به ترتیب order خودشان؛ درس‌های کتاب پس از آن‌ها."""
+    """مرورهای پیش‌نیاز (recap، بدون شمارهٔ کتاب) پیش از درس ۱ و به ترتیب order خودشان؛ درس‌های کتاب پس از آن‌ها.
+    درس‌های افزودهٔ AI Studio (aistudio=True) order خودشان را دارند و شمارهٔ درس‌های قبلی را جابه‌جا نمی‌کنند."""
     return L["order"] if L.get("recap") else nrecap + L["n"]
+
+
+def apply_aistudio(name, m):
+    """افزوده‌های کامیت cb0d7c67 (AI Studio) از tools/v7books/aistudio_cb0d7c67.py؛ هیچ متن قبلی حذف نمی‌شود."""
+    for L in m.LESSONS:
+        P = AIS.PATCH.get(L["id"])
+        if not P:
+            continue
+        shift = 1 if L.get("basics") else 0
+        steps = [tuple(st) + ("",) * (4 - len(st)) for st in L["steps"]]
+        for num, d in P.get("steps", {}).items():
+            t, body, dia, tr = steps[num - 1 - shift]
+            steps[num - 1 - shift] = (t, body, d.get("dia", dia), d.get("tr", tr))
+        L["steps"] = steps
+        for j, trap in P.get("ex_trap", {}).items():
+            q, sol, _ = L["ex"][j]
+            L["ex"][j] = (q, sol, trap)
+        if "formulas" in P:
+            L["formulas"] = list(P["formulas"])
+        if "title" in P:
+            # جعبهٔ «اول این‌ها رو بلد باش» درس‌های کتاب همان عنوان قبلی را نشان می‌دهد (متن درس‌های کتاب دست نمی‌خورد)
+            ORIG_TITLES[L["id"]] = L["title"]
+            L["title"] = P["title"]
+        if P.get("prereq_add"):
+            L["prereq"] = list(L.get("prereq", [])) + list(P["prereq_add"])
+    for after, NL in AIS.NEW.get(name, []):
+        NL = dict(NL)
+        assert NL.get("aistudio") and NL.get("recap"), NL["id"]
+        ids = [x["id"] for x in m.LESSONS]
+        pos = 0 if after is None else ids.index(after) + 1
+        while pos < len(m.LESSONS) and m.LESSONS[pos].get("aistudio"):
+            pos += 1
+        m.LESSONS.insert(pos, NL)
 
 def lesson_fun(i, L, B, nrecap=0):
     o = []
@@ -82,10 +118,12 @@ def lesson_fun(i, L, B, nrecap=0):
     q, opts, ci, ex = L["mini"]
     if L.get("recap") and not q.startswith("«پایه"): q = "«پایه — تألیفی» " + q
     assert len(opts) == 4 and 0 <= ci < 4 and len(set(opts)) == 4, L["id"]
-    # جای گزینهٔ درست را به‌صورت قطعی و متوازن می‌چرخانیم (۲۵٪ هر جایگاه)
-    global MINI_K
-    pos = PATTERNS[(MINI_K // 4) % 4][MINI_K % 4]; MINI_K += 1
-    opts = list(opts); right = opts.pop(ci); opts.insert(pos, right); ci = pos
+    if not L.get("aistudio"):
+        # جای گزینهٔ درست را به‌صورت قطعی و متوازن می‌چرخانیم (۲۵٪ هر جایگاه)
+        # (درس‌های AI Studio ترتیب خودشان را دارند تا چرخش درس‌های قبلی عوض نشود)
+        global MINI_K
+        pos = PATTERNS[(MINI_K // 4) % 4][MINI_K % 4]; MINI_K += 1
+        opts = list(opts); right = opts.pop(ci); opts.insert(pos, right); ci = pos
     o.append("        miniCheck = MiniCheckQuestion(%s, %s, %d, %s)," % (k(q), kl(opts), ci, k(ex)))
     o.append("        grade = Grade.%s," % B["grade"])
     o.append("        bookTitle = %s," % k(B["book_title"]))
@@ -107,8 +145,9 @@ def main():
     for name in BOOKS:
         if os.path.exists(os.path.join(HERE, name + ".py")):
             mods[name] = load(name)
+            apply_aistudio(name, mods[name])
             for L in mods[name].LESSONS:
-                TITLES[L["id"]] = L["title"]
+                TITLES[L["id"]] = ORIG_TITLES.get(L["id"], L["title"])
                 if L["id"] in BAS.BASICS: L["basics"] = BAS.BASICS[L["id"]]
     for name in BOOKS:
         if name not in mods:
@@ -126,15 +165,16 @@ def main():
         nums = [L["n"] for L in m.LESSONS if not L.get("recap")]
         assert nums == list(range(1, len(nums) + 1)), (name, nums)
         assert all(L["n"] == 0 for L in m.LESSONS if L.get("recap")), name
-        rec = [L for L in m.LESSONS if L.get("recap")]
+        rec = [L for L in m.LESSONS if L.get("recap") and not L.get("aistudio")]
         assert [L.get("order") for L in rec] == list(range(1, len(rec) + 1)), (name, "recap order must be 1..k", [L.get("order") for L in rec])
-        assert m.LESSONS[:len(rec)] == rec, (name, "recap lessons must come first")
+        assert [L for L in m.LESSONS if not L.get("aistudio")][:len(rec)] == rec, (name, "recap lessons must come first")
+        assert all(L.get("recap") for L in m.LESSONS[:len(m.LESSONS) - len(nums)]), (name, "AI Studio lessons sit among the recap lessons")
         nrecap = len(rec)
         for i, L in enumerate(m.LESSONS, 1):
             assert L["id"] not in ids, L["id"]; ids.add(L["id"])
             nsteps = len(L["steps"])
             assert nsteps >= 2 and len(L["ex"]) >= 6, (L["id"], nsteps, len(L["ex"]))
-            assert L.get("figs") and L.get("traps") and L.get("gloss") and L.get("keys"), ("missing figs/traps/gloss/keys", L["id"])
+            assert (L.get("figs") or L.get("aistudio")) and L.get("traps") and L.get("gloss") and L.get("keys"), ("missing figs/traps/gloss/keys", L["id"])
             assert L.get("prereq") or L["n"] <= 1 or L.get("recap"), ("missing prereq", L["id"])
             assert L.get("recap") or len(L.get("basics", [])) >= 3, ("missing basics box", L["id"])
             shift = 1 if L.get("basics") else 0
