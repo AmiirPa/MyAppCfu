@@ -12,7 +12,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.test.core.app.ActivityScenario
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -37,8 +40,24 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class LessonOpenSweepTest {
+    // The activity sets its own content (as the app does), so the reader runs on the real window Recomposer and the
+    // main-thread frame clock. With rule.setContent the test Recomposer's unconfined test dispatcher resumed a
+    // composition coroutine (produceState + withContext(Dispatchers.Default)) inline on the worker thread, which made
+    // Compose apply changes off the main thread (CalledFromWrongThreadException, then a corrupt SlotTable on dispose):
+    // a test-harness-only failure that a phone never runs into.
     @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
+    val rule = createEmptyComposeRule()
+
+    private var scenario: ActivityScenario<ComponentActivity>? = null
+
+    private fun setContent(content: @Composable () -> Unit) {
+        val sc = ActivityScenario.launch(ComponentActivity::class.java)
+        scenario = sc
+        sc.onActivity { it.setContent(content = content) }
+    }
+
+    @org.junit.After
+    fun closeActivity() { scenario?.close() }
 
     private fun allIds(): List<String> =
         (FlashcardAndQuizBank.allLessons.map { it.id } + com.example.data.catalog.OptionalLibrary1406.byId.keys).distinct()
@@ -53,7 +72,7 @@ class LessonOpenSweepTest {
             allQuizQuestions = FlashcardAndQuizBank.quizQuestions
         )
         var current by mutableStateOf(ids.first())
-        rule.setContent {
+        setContent {
             MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize()) { key(current) { LessonReaderScreen(current, vm, state, CalmNavigator()) } }
             } } }
@@ -143,7 +162,7 @@ class LessonOpenSweepTest {
             allQuizQuestions = FlashcardAndQuizBank.quizQuestions
         )
         var current by mutableStateOf(sample.first())
-        rule.setContent {
+        setContent {
             MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize()) { key(current) { LessonReaderScreen(current, vm, state, CalmNavigator()) } }
             } } }
