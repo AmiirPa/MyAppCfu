@@ -568,7 +568,11 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── متن بخش ──
         // «سبک خواندن» (reading_style_prefs_v1): عمودی = همان رفتار قبلی؛ بقیه فقط شیوهٔ نمایش همین بخش‌ها.
-        val sectionBody: @Composable (Int) -> Unit = { i ->
+        val sectionBody: @Composable (Int) -> Unit = { i -> androidx.compose.runtime.CompositionLocalProvider(LocalNotInBookLessonId provides lesson.id) {
+            // «در کتاب نیست»: درس افزودهٔ AI Studio (cb0d7c67) بالای هر بخش برچسب می‌گیرد؛ متن درس دست نمی‌خورد
+            if (i != -1 && com.example.data.curriculum.NotInBook1406.isLesson(lesson.id)) {
+                NotInBookTag(Modifier.padding(bottom = 10.dp), wholeLesson = true)
+            }
             if (i == -1) {
                 FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
                 // «حفظ کن» (تاشو): اشتباه فقط از همان ثبت نتیجهٔ مینی‌چک موجود ثبت می‌شود.
@@ -608,7 +612,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     }
                 }
             }
-        }
+        } }
         val useSwipe = readingMode == ReadingStyle.SWIPE && !finished && sections.size > 1
         val useCompact = readingMode == ReadingStyle.COMPACT && !finished && sections.isNotEmpty()
         val useVPager = readingMode == ReadingStyle.VPAGER && !finished && sections.size > 1
@@ -1429,6 +1433,7 @@ private fun IntroSection(
     if (prereqs.isNotEmpty() || keyTerms.isNotEmpty()) {
         Spacer(Modifier.height(14.dp))
         PrerequisiteBox(
+            ownerLessonId = lesson.id,
             items = prereqs,
             progress = progress,
             keyTerms = keyTerms,
@@ -1439,7 +1444,7 @@ private fun IntroSection(
     }
     if (lesson.subtitle.isNotBlank()) {
         Spacer(Modifier.height(14.dp))
-        LessonPartCard(LessonPart.INTRO, "این درس دربارهٔ چیست؟") { ReadingText(lesson.subtitle, cardBullets = true) }
+        LessonPartCard(LessonPart.INTRO, "این درس دربارهٔ چیست؟") { ReadingText(lesson.subtitle, cardBullets = true); NotInBookFor(lesson.subtitle) }
     }
     LessonFiguresAt(lesson.id, 0)
     if (false && controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) { // v7-ui: جای خود را به «اول این‌ها رو بلد باش» داد
@@ -1529,7 +1534,7 @@ private fun IntroSection(
             part = LessonPart.TRAP,
             title = "چرا این درس برای خیلی‌ها سخت است؟",
             key = "why_${lesson.id}"
-        ) { ReadingText(lesson.whyStudentsStruggle) }
+        ) { ReadingText(lesson.whyStudentsStruggle); NotInBookFor(lesson.whyStudentsStruggle) }
     }
     LessonKonkoorQuestionsEntry(lesson.id)
     Spacer(Modifier.height(22.dp))
@@ -1568,14 +1573,18 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         )
     } else {
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
-    if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
+    if (s.step.title.isNotBlank()) { SectionHeading(s.step.title); NotInBookFor(s.step.title) }
     // «خیلی ساده» همین گام (افزوده؛ متن گام زیرش دست‌نخورده)
     com.example.ui.learn.SimpleStepNote(lesson, s.index)
     ReadingText(mainText, accent, cardBullets = true)
     }
+    // «در کتاب نیست» (aistudio-fix) for both the page styles (styles branch) and the classic step layout
+    if (pageStyle != null && pageStyle.isPageStyle) NotInBookFor(s.step.title)
+    NotInBookFor(s.step.simpleExplanation)
     if (s.step.visualDiagramText.isNotBlank()) {
         Spacer(Modifier.height(20.dp))
         LessonDiagramCard(s.step.visualDiagramText)
+        NotInBookFor(s.step.visualDiagramText)
     }
     LessonFiguresAt(lesson.id, s.index + 1)
     val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
@@ -1583,6 +1592,7 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(18.dp))
         LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
             ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY))
+            NotInBookFor(memoryTrick)
         }
     }
     if (detailText.isNotBlank()) {
@@ -1627,6 +1637,7 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
     LessonPartCard(LessonPart.EXAMPLE, "صورت مسئله", tag = "lesson_example_question") {
         ReadingText(s.example.question, exAccent)
+        NotInBookFor(s.example.question)
     }
     Spacer(Modifier.height(16.dp))
     if (!show) {
@@ -1639,6 +1650,7 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
         Column {
             LessonPartCard(LessonPart.SOLUTION, "راه‌حل قدم‌به‌قدم", tag = "lesson_example_solution") {
                 SolutionTimeline(s.example.stepByStepSolution, lessonPartAccent(LessonPart.SOLUTION))
+                NotInBookFor(s.example.stepByStepSolution)
             }
             if (s.example.commonTrapAlert.isNotBlank()) {
                 Spacer(Modifier.height(12.dp))
@@ -1646,7 +1658,10 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
                     part = LessonPart.TRAP,
                     title = "حواست باشد: دام این مثال",
                     key = "extrap_${s.index}_${s.example.question.hashCode()}"
-                ) { ReadingText(s.example.commonTrapAlert, lessonPartAccent(LessonPart.TRAP)) }
+                ) {
+                    ReadingText(s.example.commonTrapAlert, lessonPartAccent(LessonPart.TRAP))
+                    NotInBookFor(s.example.commonTrapAlert)
+                }
             }
         }
     }
@@ -1670,6 +1685,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
                     if (fi > 0) FlatDivider()
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                         ReadingText(f, gold)
+                        NotInBookFor(f)
                         Spacer(Modifier.height(6.dp))
                         MemorizedChip(memoStore.isMemorized(key)) { memoStore.toggle(key) }
                     }
@@ -1691,6 +1707,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             ReadingText(p, pAccent)
+                            NotInBookFor(p)
                             Spacer(Modifier.height(6.dp))
                             MemorizedChip(memoStore.isMemorized(key)) { memoStore.toggle(key) }
                         }
@@ -1706,7 +1723,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
             Column {
                 s.memoryHooks.forEachIndexed { hi, hook ->
                     if (hi > 0) FlatDivider()
-                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { ReadingText(hook, m) }
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { ReadingText(hook, m); NotInBookFor(hook) }
                 }
             }
         }
@@ -1726,7 +1743,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
                     Row(verticalAlignment = Alignment.Top) {
                         NumberDot(i + 1, t, size = 22.dp, filled = false)
                         Spacer(Modifier.width(8.dp))
-                        Box(Modifier.weight(1f)) { ReadingText(p, t) }
+                        Column(Modifier.weight(1f)) { ReadingText(p, t); NotInBookFor(p) }
                     }
                 }
             }
@@ -1749,6 +1766,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
                         Text(item.term, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = g)
                         Spacer(Modifier.height(2.dp))
                         ReadingText(item.meaning)
+                        NotInBookFor(item.meaning)
                     }
                 }
             }
@@ -1771,7 +1789,7 @@ private fun FlatDivider() {
 private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
     SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
-    LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") { ReadingText(q.question) }
+    LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") { ReadingText(q.question); NotInBookFor(q.question) }
     Spacer(Modifier.height(18.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         q.options.forEachIndexed { i, opt ->
@@ -1805,7 +1823,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
             if (q.explanation.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
-                LessonPartCard(LessonPart.NOTE, "توضیح") { ReadingText(q.explanation) }
+                LessonPartCard(LessonPart.NOTE, "توضیح") { ReadingText(q.explanation); NotInBookFor(q.explanation) }
             }
         }
     }
@@ -2024,7 +2042,8 @@ private fun FocusStepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: 
     }
     val chunks = remember(s.step.simpleExplanation) { focusChunks(splitDetailedPart(s.step.simpleExplanation).first) }
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
-    if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
+    if (s.step.title.isNotBlank()) { SectionHeading(s.step.title); NotInBookFor(s.step.title) }
+    NotInBookFor(s.step.simpleExplanation)
     if (chunks.isEmpty()) { StepSection(lesson, s, accent); return }
     val p = pos.coerceIn(0, chunks.lastIndex)
     val chunk = chunks[p]
@@ -2112,7 +2131,7 @@ private fun KeyPointsStepSection(lesson: ZeroLesson, s: LessonSection.Step, acce
     }
     val controller = LocalAppThemeController.current
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)} · نکته‌ها", com.example.ui.calm.art.GlyphKind.STEP)
-    if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
+    if (s.step.title.isNotBlank()) { SectionHeading(s.step.title); NotInBookFor(s.step.title) }
     Column(Modifier.testTag("reading_keypoints")) {
         val hasSimple = remember(lesson.id, s.index) { com.example.data.curriculum.SimpleLayer1406.forLesson(lesson.id)?.ideasForStep(s.index)?.isNotEmpty() == true }
         com.example.ui.learn.SimpleStepNote(lesson, s.index)
@@ -2122,6 +2141,7 @@ private fun KeyPointsStepSection(lesson: ZeroLesson, s: LessonSection.Step, acce
             Spacer(Modifier.height(12.dp))
             LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
                 ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY))
+                NotInBookFor(memoryTrick)
             }
         }
         if (!hasSimple && !showTrick) {
