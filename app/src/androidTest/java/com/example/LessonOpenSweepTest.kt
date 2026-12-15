@@ -229,7 +229,7 @@ class LessonOpenSweepTest {
         rule.waitForIdle()
         var entered = 0; var expanded = 0
         val zeroTrack = androidx.compose.ui.test.SemanticsMatcher("testTag starts with zero_track_") {
-            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("zero_track_") == true
+            (if (androidx.compose.ui.semantics.SemanticsProperties.TestTag in it.config) it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] else null)?.startsWith("zero_track_") == true
         }
         for (tab in listOf("همه", "پایه از صفر", "دبستان تا نهم", "پیش‌نیاز دهم")) {
             try {
