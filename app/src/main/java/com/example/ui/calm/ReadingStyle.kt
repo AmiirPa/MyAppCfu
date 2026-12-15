@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,11 @@ import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.SwipeVertical
 import androidx.compose.material.icons.outlined.ImportContacts
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.Article
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -92,7 +98,13 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
     QA("پرسش و پاسخ", "عنوان هر گام مثل یک پرسش؛ توضیح تا لمس نکنی پنهان است"),
     KEYPOINTS("فقط نکته‌ها", "فقط «خیلی ساده»، نکته‌های حفظ و جمع‌بندی؛ متن کامل هر گام با یک لمس"),
     VPAGER("کشویی عمودی", "هر بخش یک صفحهٔ کامل؛ برای بخش بعدی به بالا بکش"),
-    BOOK("دو ستونه / کتابی", "روی صفحهٔ پهن (تبلت): دو بخش کنار هم مثل کتاب؛ روی گوشی همان عمودی");
+    BOOK("دو ستونه / کتابی", "روی صفحهٔ پهن (تبلت): دو بخش کنار هم مثل کتاب؛ روی گوشی همان عمودی"),
+    // ── سبک‌های صفحهٔ تازه (۱۴۰۵/۰۹/۲۳)؛ نُه سبک بالا دست‌نخورده. فقط شکل نمایش؛ متن درس همان است ──
+    PAGE_WHITE_BOOK("کتاب سفید", "صفحهٔ روشن و آرام مثل کتاب؛ جدول‌ها ردیف‌به‌ردیف با گروه‌بندی"),
+    PAGE_IDEA_CARD("کارت یک‌ایده", "هر بار یک ایده در یک کارت؛ صیغه‌ها یکی‌یکی با تکه‌های رنگی"),
+    PAGE_CONJ_TABLE("جدول صرف", "فهرست صیغه‌ها به‌شکل جدول شخص و عدد و جنس؛ متن دیگر مثل کتاب سفید"),
+    PAGE_DARK_FOCUS("تمرکز تیره", "زمینهٔ تیره؛ تکهٔ فعلی روشن و بقیه کم‌رنگ؛ «ادامه» تکهٔ بعد (در همهٔ بخش‌ها)"),
+    PAGE_NOTEBOOK("دفتر ماژیک", "کاغذ خط‌دار با ماژیک رنگی روی پایان‌ها و یادداشت چسبان");
 
     val icon: ImageVector
         get() = when (this) {
@@ -105,7 +117,15 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
             KEYPOINTS -> Icons.Outlined.TipsAndUpdates
             VPAGER -> Icons.Outlined.SwipeVertical
             BOOK -> Icons.Outlined.ImportContacts
+            PAGE_WHITE_BOOK -> Icons.Outlined.Article
+            PAGE_IDEA_CARD -> Icons.Outlined.Style
+            PAGE_CONJ_TABLE -> Icons.Outlined.TableChart
+            PAGE_DARK_FOCUS -> Icons.Outlined.DarkMode
+            PAGE_NOTEBOOK -> Icons.Outlined.EditNote
         }
+
+    /** یکی از پنج سبک صفحهٔ تازه؟ */
+    val isPageStyle: Boolean get() = name.startsWith("PAGE_")
 
     /**
      * فلش‌کارت و آزمون کوتاه فقط چهار سبک اول را دارند؛ سبک‌های تازه به نزدیک‌ترینشان نگاشته می‌شوند
@@ -115,6 +135,9 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
         FOCUS, QA -> PAGED
         VPAGER -> SWIPE
         KEYPOINTS, BOOK -> VERTICAL
+        // سبک‌های صفحهٔ تازه فقط برای خوانندهٔ درس‌اند؛ فلش‌کارت و آزمون: «کارت یک‌ایده» ← یکی‌یکی، بقیه ← عمودی
+        PAGE_IDEA_CARD -> PAGED
+        PAGE_WHITE_BOOK, PAGE_CONJ_TABLE, PAGE_DARK_FOCUS, PAGE_NOTEBOOK -> VERTICAL
         else -> this
     }
 }
@@ -146,12 +169,58 @@ object ReadingStyleState {
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, value.name).apply()
         }
     }
+
+    // ── «برای همهٔ درس‌ها» خاموش: سبک فقط برای همان درس (پرونده‌ای جدا و کوچک؛ سبک همگانی دست نمی‌خورد) ──
+    private const val LESSON_PREFS = "reading_style_lesson_v1"
+    private const val MAX_LESSON_OVERRIDES = 200
+    @Volatile private var lessonLoaded = false
+    private val lessonOverrides = androidx.compose.runtime.mutableStateMapOf<String, ReadingStyle>()
+
+    private fun initLessons(context: Context) {
+        if (lessonLoaded) return
+        synchronized(this) {
+            if (lessonLoaded) return
+            runCatching {
+                context.applicationContext.getSharedPreferences(LESSON_PREFS, Context.MODE_PRIVATE).all.forEach { (k, v) ->
+                    val st = ReadingStyle.entries.firstOrNull { it.name == v } ?: return@forEach
+                    lessonOverrides[k] = st
+                }
+            }
+            lessonLoaded = true
+        }
+    }
+
+    /** سبک ویژهٔ این درس، اگر کاربر «برای همهٔ درس‌ها» را خاموش کرده باشد. */
+    fun lessonOverride(context: Context, lessonId: String): ReadingStyle? {
+        initLessons(context)
+        return lessonOverrides[lessonId]
+    }
+
+    fun setLessonOverride(context: Context, lessonId: String, value: ReadingStyle?) {
+        initLessons(context)
+        runCatching {
+            val prefs = context.applicationContext.getSharedPreferences(LESSON_PREFS, Context.MODE_PRIVATE)
+            if (value == null) {
+                lessonOverrides.remove(lessonId)
+                prefs.edit().remove(lessonId).apply()
+            } else {
+                if (lessonId !in lessonOverrides && lessonOverrides.size >= MAX_LESSON_OVERRIDES) {
+                    lessonOverrides.keys.firstOrNull()?.let { old -> lessonOverrides.remove(old); prefs.edit().remove(old).apply() }
+                }
+                lessonOverrides[lessonId] = value
+                prefs.edit().putString(lessonId, value.name).apply()
+            }
+        }
+    }
 }
 
+/** سبک فعلی؛ با [lessonId] اگر آن درس سبک ویژهٔ خودش را دارد، همان. */
 @Composable
-fun rememberReadingStyle(): ReadingStyle {
-    ReadingStyleState.init(LocalContext.current)
-    return ReadingStyleState.style
+fun rememberReadingStyle(lessonId: String? = null): ReadingStyle {
+    val ctx = LocalContext.current
+    ReadingStyleState.init(ctx)
+    val global = ReadingStyleState.style
+    return if (lessonId == null) global else ReadingStyleState.lessonOverride(ctx, lessonId) ?: global
 }
 
 /** هیچ متنی در این بخش زیر ۱۴sp نیست. */
@@ -206,24 +275,55 @@ fun ReadingStyleSettingsCard(modifier: Modifier = Modifier) {
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            ReadingModeControls()
         }
     }
 }
 
 private fun Modifier.clip16(): Modifier = this.clip(RoundedCornerShape(12.dp))
 
-/** کلید تغییر سریع سبک خواندن در سربرگ درس (منوی کشویی، بی‌ترک صفحه). */
+/**
+ * کلید تغییر سریع سبک خواندن در سربرگ درس: برگهٔ پایین «سبک خواندن» با پیش‌نمایش واقعی پنج سبک تازه
+ * (همان گام درس باز)، نُه سبک قبلی، «برای همهٔ درس‌ها» و «حالت خواندن».
+ */
 @Composable
-fun ReadingStyleQuickSwitch(modifier: Modifier = Modifier) {
+fun ReadingStyleQuickSwitch(
+    modifier: Modifier = Modifier,
+    lessonId: String? = null,
+    preview: com.example.ui.calm.pagestyles.StylePreviewSource? = null
+) {
     val ctx = LocalContext.current
-    val current = rememberReadingStyle()
+    val current = rememberReadingStyle(lessonId)
     var open by androidx.compose.runtime.remember { mutableStateOf(false) }
     Box(modifier) {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("reading_style_switch")) {
             Icon(current.icon, contentDescription = "سبک خواندن: ${current.label}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // برگهٔ پایین با پس‌زمینهٔ تیره‌شده (نه منوی شناور): متن درس پشت فهرست دیده نمی‌شود و کنارش بیرون نمی‌زند
-        if (open) ReadingStyleSheet(current = current, onPick = { ReadingStyleState.update(ctx, it); open = false }, onDismiss = { open = false })
+        if (open) {
+            val perLesson = lessonId != null && ReadingStyleState.lessonOverride(ctx, lessonId) != null
+            com.example.ui.calm.pagestyles.ReadingStyleChooserSheet(
+                current = current,
+                onPick = { s ->
+                    if (lessonId != null && perLesson) ReadingStyleState.setLessonOverride(ctx, lessonId, s)
+                    else ReadingStyleState.update(ctx, s)
+                    open = false
+                },
+                onDismiss = { open = false },
+                preview = preview,
+                forAllLessons = if (lessonId != null) !perLesson else null,
+                onForAllLessons = { all ->
+                    if (lessonId != null) {
+                        if (all) {
+                            ReadingStyleState.setLessonOverride(ctx, lessonId, null)
+                            ReadingStyleState.update(ctx, current)
+                        } else {
+                            ReadingStyleState.setLessonOverride(ctx, lessonId, current)
+                        }
+                    }
+                }
+            )
+        }
     }
 }
 
