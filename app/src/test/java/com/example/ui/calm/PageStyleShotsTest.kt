@@ -56,7 +56,8 @@ class PageStyleShotsTest {
 
     private fun shot(name: String, style: ReadingStyle, lessonId: String, nexts: Int, modes: (Context) -> Unit = {}) {
         if (name.contains("big_text")) LocalPrefsHook.scale = 1.3f
-        ReadingStyleState.update(ctx, style)
+        // ناوبری با سبک عمودی (کلید «بعدی» در سبک‌های تمرکزی اول تکه را جلو می‌برد)، بعد سبک موردنظر
+        ReadingStyleState.update(ctx, ReadingStyle.VERTICAL)
         val vm = KonkoorViewModel(null, null)
         val state = uiState()
         val nav = CalmNavigator()
@@ -74,6 +75,8 @@ class PageStyleShotsTest {
             rule.runOnUiThread { com.example.ui.keypad.KeypadKeys.reader?.invoke(com.example.ui.keypad.ReaderKey.NEXT) }
             rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
         }
+        rule.runOnUiThread { ReadingStyleState.update(ctx, style) }
+        rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
         rule.runOnUiThread { modes(ctx) }
         rule.mainClock.advanceTimeBy(1500)
         rule.waitForIdle()
@@ -92,22 +95,45 @@ class PageStyleShotsTest {
         }
     }
 
-    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
-    fun chooser_sheet_light_411() {
-        shot("readmode_tmp_sheet", ReadingStyle.PAGE_CONJ_TABLE, MOZARE, 3)
-        rule.onNodeWithTag("reading_style_switch").performClick()
+    /** برگهٔ سبک (محتوای همان برگه، در پنجرهٔ اصلی تا در عکس بیاید) با پیش‌نمایش واقعی گام ۳ مضارع. */
+    private fun sheet(name: String, current: ReadingStyle) {
+        val lesson = FlashcardAndQuizBank.lessonsById.getValue(MOZARE)
+        val st = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }[2]
+        val src = com.example.ui.calm.pagestyles.StylePreviewSource(
+            com.example.ui.calm.pagestyles.StepModel.parse(st.title, splitDetailedPart(st.simpleExplanation).first), 2, 5
+        )
+        rule.setContent {
+            MyApplicationTheme {
+                CalmTheme {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Box(Modifier.fillMaxSize()) {
+                            com.example.ui.calm.pagestyles.ReadingStyleChooserContent(current, {}, {}, src, true, {})
+                        }
+                    }
+                }
+            }
+        }
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("reading_style_tile_page_notebook").fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(2000); rule.waitForIdle()
-        save("readmode_chooser_sheet_light_411")
+        save(name)
     }
 
-    @Test @Config(qualifiers = "w320dp-h640dp-night-xhdpi")
-    fun chooser_sheet_dark_320() {
-        shot("readmode_tmp_sheet320", ReadingStyle.VERTICAL, MOZARE, 3)
+    @Test @Config(qualifiers = "w411dp-h1400dp-xhdpi")
+    fun chooser_sheet_light_411() = sheet("readmode_chooser_sheet_light_411", ReadingStyle.PAGE_CONJ_TABLE)
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-night-xhdpi")
+    fun chooser_sheet_dark_320() = sheet("readmode_chooser_sheet_dark_320", ReadingStyle.VERTICAL)
+
+    /** باز شدن برگهٔ واقعی از سربرگ درس. */
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun chooser_opens_from_reader() {
+        shot("readmode_reader_before_sheet", ReadingStyle.PAGE_WHITE_BOOK, MOZARE, 3)
         rule.onNodeWithTag("reading_style_switch").performClick()
-        rule.waitUntil(20_000) { rule.onAllNodesWithTag("reading_style_tile_page_white_book").fetchSemanticsNodes().isNotEmpty() }
-        rule.mainClock.advanceTimeBy(2000); rule.waitForIdle()
-        save("readmode_chooser_sheet_dark_320")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("reading_style_tile_page_idea_card").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("reading_style_tile_page_idea_card").performClick()
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+        org.junit.Assert.assertEquals(ReadingStyle.PAGE_IDEA_CARD, ReadingStyleState.style)
+        save("readmode_reader_after_pick_idea")
     }
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")

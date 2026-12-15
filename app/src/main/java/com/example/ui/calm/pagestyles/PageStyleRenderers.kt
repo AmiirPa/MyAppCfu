@@ -212,17 +212,27 @@ private fun Kicker(stepIndex: Int, stepTotal: Int, p: PagePalette, ty: PageType)
 
 @Composable
 private fun Heading(step: ParsedStep, p: PagePalette, ty: PageType, titleSize: Float = 24f, marker: Color? = null) {
+    var layout by remember(step.titleMain) { mutableStateOf<TextLayoutResult?>(null) }
     Row(Modifier.fillMaxWidth().focusUnit().padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
         PText(
             step.titleMain,
             style = ty.t(titleSize, FontWeight.Bold, 1.35f),
             color = p.ink,
+            onTextLayout = { layout = it },
             modifier = Modifier
                 .weight(1f, fill = false)
                 .then(
                     if (marker != null) Modifier.drawBehind {
-                        val h = size.height * 0.5f
-                        drawRect(marker, Offset(0f, this.size.height - h - 2f), Size(this.size.width, h))
+                        // ماژیک زیر نیمهٔ پایین هر سطر عنوان (نه یک کادر بزرگ)
+                        val l = layout ?: return@drawBehind
+                        for (line in 0 until l.lineCount) {
+                            val left = l.getLineLeft(line)
+                            val right = l.getLineRight(line)
+                            val top = l.getLineTop(line)
+                            val bottom = l.getLineBottom(line)
+                            val h = (bottom - top) * 0.48f
+                            drawRect(marker, Offset(minOf(left, right) - 4f, bottom - h - (bottom - top) * 0.08f), Size(kotlin.math.abs(right - left) + 8f, h))
+                        }
                     } else Modifier
                 )
         )
@@ -385,7 +395,7 @@ private fun NotebookBody(step: ParsedStep, stepIndex: Int, stepTotal: Int, p: Pa
                 val stepPx = gap.sp.toPx()
                 var y = stepPx
                 while (y < size.height) {
-                    drawLine(ruleColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.2.dp.toPx())
+                    drawLine(ruleColor.copy(alpha = 0.55f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                     y += stepPx
                 }
                 // خط حاشیه (سمت راست در راست‌به‌چپ)
@@ -589,12 +599,17 @@ private sealed interface Idea {
     data class BlockIdea(val block: StepBlock) : Idea
 }
 
+private val BOX_CHARS = "│┌┐└┘├┤┬┴┼─═║╔╗╚╝"
+
+/** ایده‌ها: هر صیغهٔ جدول یک کارت؛ هر سطر پاراگراف چندسطری یک کارت (شکل‌های جعبه‌ای یک‌جا). سطر آغاز جدول بالای نقطه‌ها می‌آید. */
 private fun ideasOf(step: ParsedStep): List<Idea> = buildList {
     step.blocks.forEach { b ->
-        if (b is StepBlock.Table) {
-            if (!b.lead.isNullOrBlank()) add(Idea.BlockIdea(StepBlock.Para(b.lead)))
-            b.rows.forEachIndexed { i, r -> add(Idea.RowIdea(r, i, b.rows.size)) }
-        } else add(Idea.BlockIdea(b))
+        when {
+            b is StepBlock.Table -> b.rows.forEachIndexed { i, r -> add(Idea.RowIdea(r, i, b.rows.size)) }
+            b is StepBlock.Para && b.raw.contains('\n') && b.raw.none { it in BOX_CHARS } ->
+                b.raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { add(Idea.BlockIdea(StepBlock.Para(it))) }
+            else -> add(Idea.BlockIdea(b))
+        }
     }
     step.sections.forEach { add(Idea.BlockIdea(it)) }
 }
@@ -620,6 +635,11 @@ private fun IdeaCardBody(
     Heading(step, p, ty, titleSize = 20f)
     afterHeading()
     val idea = ideas[i]
+    // سطر آغاز جدول (مثل «با «یَذْهَبُ» (می‌رود):») کنار کارت‌های صیغه
+    val lead = step.blocks.filterIsInstance<StepBlock.Table>().firstOrNull()?.lead
+    if (idea is Idea.RowIdea && !lead.isNullOrBlank()) {
+        PText(lead, style = ty.t(16f), color = p.mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().focusUnit().padding(top = 4.dp))
+    }
     PText(
         if (idea is Idea.RowIdea) "صیغهٔ ${faDigits(idea.no + 1)} از ${faDigits(idea.of)}" else "${faDigits(i + 1)} از ${faDigits(ideas.size)}",
         style = ty.t(15f, FontWeight.Medium, 1.3f),
@@ -633,7 +653,7 @@ private fun IdeaCardBody(
         color = p.card,
         shadowElevation = if (p.dark) 0.dp else 1.dp,
         border = if (p.dark) BorderStroke(1.dp, p.outline) else null,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).testTag("page_idea_card")
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (idea is Idea.RowIdea) 220.dp else 96.dp).testTag("page_idea_card")
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (idea) {
