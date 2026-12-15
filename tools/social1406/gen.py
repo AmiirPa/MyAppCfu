@@ -97,6 +97,17 @@ def parse(path):
         L['steps'].insert(0,dict(title='اول این‌ها رو بلد باش',text=['این درس از این واژه‌ها استفاده می‌کند. هر کدام را در یک جملهٔ ساده با یک مثال کوچک ببین؛ اگر یکی را نمی‌دانی، اول درس «پایه از صفر مطلق» کنارش را بخوان.']+lines,dia=[],trick='یک واژهٔ نامفهوم = یک تست از دست رفته؛ اول این فهرست، بعد درس.'))
         for g in figs:
             if g['lesson']==L['id']: g['after']+=1
+    # افزوده‌های کامیت cb0d7c67 (AI Studio): فقط فیلدهای خالی؛ برچسب «در کتاب نیست» در tools/notinbook/notinbook.tsv
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    import aistudio_cb0d7c67 as AIS
+    for L in lessons:
+        P=AIS.PATCH.get(L['id'])
+        if not P: continue
+        for num,d in P.get('steps',{}).items():
+            st=L['steps'][num-1]
+            if 'dia' in d: assert not clean(st['dia']),(L['id'],num); st['dia']=d['dia'].split('\n')
+            if 'tr' in d: assert not st['trick'],(L['id'],num); st['trick']=d['tr']
+        if 'gold' in P: assert not L['gold'],L['id']; L['gold']=list(P['gold'])
     return book,lessons,figs
 ZERO={}
 def esc(t): return t.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
