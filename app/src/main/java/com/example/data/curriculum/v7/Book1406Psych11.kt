@@ -7,7 +7,7 @@ package com.example.data.curriculum
 
 object Book1406Psych11 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        listOf(l1(), z02(), z03(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9())
+        listOf(l1(), l2(), l3(), l4(), l5(), l6(), l7(), l8(), l9(), l10(), l11())
     }
 
     private fun l1() = ZeroLesson(
@@ -45,7 +45,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("رفتار", "هر فعالیت قابل مشاهدهٔ جاندار"), GlossaryItem("شناخت", "فرایندهای ذهنی مثل توجه، ادراک، حافظه و تفکر"), GlossaryItem("محرک", "هر چیز محیطی که بر حواس اثر می‌گذارد"), GlossaryItem("فرضیه", "پاسخ حدسی و آزمودنی به یک مسئله"), GlossaryItem("متغیر", "هر چیزی که مقدارهای مختلف می‌گیرد"))
     )
 
-    private fun z02() = ZeroLesson(
+    private fun l2() = ZeroLesson(
         id = "psych-z02-pazhuhesh-motaghayer",
         subjectId = "psychology",
         orderIndex = 2,
@@ -80,7 +80,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("توصیف / تبیین", "بیان چیستی پدیده / بیان علت و چرایی آن"), GlossaryItem("متغیر مستقل", "عاملی که پژوهشگر تغییر می‌دهد تا اثرش را ببیند"), GlossaryItem("متغیر وابسته", "پاسخ یا نتیجه‌ای که پس از تغییر عامل مستقل اندازه گرفته می‌شود"), GlossaryItem("تعریف عملیاتی", "روشن کردن نحوهٔ دقیق اندازه‌گیری یک متغیر"), GlossaryItem("رسش", "تغییرات وابسته به آمادگی زیستی و زمان مثل بلوغ یا راه‌افتادن"))
     )
 
-    private fun z03() = ZeroLesson(
+    private fun l3() = ZeroLesson(
         id = "psych-z03-ehsas-edrak-hafezeh-tafakkor",
         subjectId = "psychology",
         orderIndex = 3,
@@ -115,7 +115,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("احساس / ادراک", "دریافت خام محرک توسط حواس / معنادادن ذهن به پیام حسی"), GlossaryItem("توجه", "انتخاب و تمرکز ذهن روی بخشی از اطلاعات"), GlossaryItem("رمزگردانی", "آماده‌سازی و ثبت اطلاعات برای ماندن در حافظه"), GlossaryItem("بازیابی", "فراخوانی اطلاعات ذخیره‌شده در زمان نیاز"), GlossaryItem("نگرش", "آمادگی ذهنی شامل باور، احساس و رفتار نسبت به یک موضوع"))
     )
 
-    private fun l2() = ZeroLesson(
+    private fun l4() = ZeroLesson(
         id = "psych11-book-01",
         subjectId = "psychology",
         orderIndex = 2,
@@ -154,7 +154,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("تبیین", "بیان چرایی و علت یک پدیده"), GlossaryItem("تعریف عملیاتی", "تعریف دقیق و اندازه‌پذیر متغیر"), GlossaryItem("تکرارپذیری", "امکان تکرار یافته‌ها به دست دیگران"), GlossaryItem("پردازش مفهومی", "پردازش بر پایهٔ معنا"), GlossaryItem("پردازش ادراکی", "پردازش بر پایهٔ ویژگی‌های حسی و فیزیکی"))
     )
 
-    private fun l3() = ZeroLesson(
+    private fun l5() = ZeroLesson(
         id = "psych11-book-02",
         subjectId = "psychology",
         orderIndex = 3,
@@ -192,7 +192,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("رسش", "تغییرات وابسته به آمادگی زیستی که طبق برنامهٔ طبیعی رخ می‌دهد"), GlossaryItem("بازی موازی", "بازی کودکان کنار هم ولی جداجدا"), GlossaryItem("هویت", "پاسخ فرد به «من کیستم؟»"), GlossaryItem("سردرگمی نقش", "تجربهٔ پیاپی نقش‌ها و ایده‌های گوناگون در نوجوانی"), GlossaryItem("خود آرمانی", "ویژگی‌هایی که فرد دوست دارد داشته باشد"))
     )
 
-    private fun l4() = ZeroLesson(
+    private fun l6() = ZeroLesson(
         id = "psych11-book-03",
         subjectId = "psychology",
         orderIndex = 4,
@@ -230,7 +230,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("آستانهٔ مطلق", "کمترین شدت محرک برای احساس شدن"), GlossaryItem("خوگیری", "عادت به محرک و کاهش توجه به آن"), GlossaryItem("آماده‌سازی", "آسان شدن دریافت بعدی به سبب ارائهٔ پیشین محرک"), GlossaryItem("هشدار کاذب", "گزارش علامتی که حاضر نبوده"), GlossaryItem("گشتالت", "کل و هیئت؛ مکتبی که کل را بیش از مجموع اجزا می‌داند"))
     )
 
-    private fun l5() = ZeroLesson(
+    private fun l7() = ZeroLesson(
         id = "psych11-book-04",
         subjectId = "psychology",
         orderIndex = 5,
@@ -268,7 +268,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("رمزگردانی", "تبدیل اطلاعات به شکل قابل نگهداری"), GlossaryItem("بازیابی", "بیرون آوردن اطلاعات از حافظه"), GlossaryItem("حافظهٔ کاذب", "یادآوری رویدادی که رخ نداده"), GlossaryItem("اثر آزمون", "تقویت بازیابی با آزمون‌های مکرر"), GlossaryItem("تداخل", "اثر اطلاعات دیگر بر یادآوری یک مطلب"))
     )
 
-    private fun l6() = ZeroLesson(
+    private fun l8() = ZeroLesson(
         id = "psych11-book-05",
         subjectId = "psychology",
         orderIndex = 6,
@@ -306,7 +306,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("انتقال", "اثر یادگیری‌های گذشته بر حل مسئلهٔ جدید"), GlossaryItem("اثر نهفتگی", "حل شدن مسئله پس از کنار گذاشتن موقت آن"), GlossaryItem("روش اکتشافی", "روش حل مسئلهٔ سریع و بی‌تضمین بر پایهٔ نظر شخصی"), GlossaryItem("ناکامی", "حالت عاطفی ناخوشایند ناشی از ناتوانی در حل مسئله"), GlossaryItem("بارش مغزی", "ارائهٔ همهٔ راه‌حل‌های ممکن و انتخاب با معیار"))
     )
 
-    private fun l7() = ZeroLesson(
+    private fun l9() = ZeroLesson(
         id = "psych11-book-06",
         subjectId = "psychology",
         orderIndex = 7,
@@ -344,7 +344,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("تعارض", "حالت ناخوشایند ناشی از ناتوانی در تصمیم‌گیری"), GlossaryItem("سوگیری تأیید", "استفادهٔ فقط از اطلاعات تأییدکننده"), GlossaryItem("سبک وابسته", "تصمیم با اطاعت کورکورانه از دیگران"), GlossaryItem("سبک اجتنابی", "تصمیم بدون اجرا؛ به تعویق انداختن"), GlossaryItem("حذف تک‌تک جنبه‌ها", "روش میان‌بر برای کم کردن گزینه‌ها"))
     )
 
-    private fun l8() = ZeroLesson(
+    private fun l10() = ZeroLesson(
         id = "psych11-book-07",
         subjectId = "psychology",
         orderIndex = 8,
@@ -382,7 +382,7 @@ object Book1406Psych11 {
         glossary = listOf(GlossaryItem("انگیزهٔ درونی", "انجام کار به خاطر خود کار"), GlossaryItem("ناهماهنگی شناختی", "ناسازگاری میان شناخت‌ها یا شناخت و رفتار"), GlossaryItem("اسناد", "نسبت دادن علت موفقیت یا شکست"), GlossaryItem("درماندگی آموخته‌شده", "باور به بی‌اثر بودن تلاش و دست کشیدن از آن"), GlossaryItem("خودشکوفایی", "شکوفا کردن همهٔ استعدادها"))
     )
 
-    private fun l9() = ZeroLesson(
+    private fun l11() = ZeroLesson(
         id = "psych11-book-08",
         subjectId = "psychology",
         orderIndex = 9,
