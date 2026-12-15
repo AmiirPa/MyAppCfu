@@ -53,11 +53,16 @@ class NotInBookShotsTest {
                 }
             }
         }
+        // خواننده درس را بیرون از ترد UI آماده می‌کند؛ تا دکمهٔ «متوجه شدم» پیدا شود صبر کن
+        val next = { rule.onAllNodesWithText("متوجه شدم", substring = true, useUnmergedTree = true) }
+        rule.waitUntil(60_000) { next().fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1500)
         repeat(advance) {
-            rule.onAllNodesWithText("متوجه شدم")[0].performClick()
+            rule.waitUntil(30_000) { next().fetchSemanticsNodes().isNotEmpty() }
+            next()[0].performClick()
             rule.mainClock.advanceTimeBy(800)
         }
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         System.getProperty("user.dir")?.let { File(it, "build/math-shots") }?.let { dir ->
