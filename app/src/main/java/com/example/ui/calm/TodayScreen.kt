@@ -134,6 +134,10 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             )
         }
     }
+    // مرور شگرد مضارع (روز ۱، ۳، ۷، ۳۰ پس از تسلط): فقط کارت داخل برنامه، بی اعلان؛ وقتی مروری نرسیده چیزی نمی‌کشد.
+    val mozareReview: @Composable () -> Unit = {
+        com.example.ui.learn.MozareReviewTodayCard(onOpen = { nav.openLesson(com.example.ui.learn.MozareTrick.HOME_LESSON) })
+    }
     val subjectSummaries = remember(uiState.subjects, all, progress) { buildSubjectSummaries(uiState.subjects, all, progress) }
     val memoQuick: @Composable () -> Unit = {
         MemorizablesQuickCard(nextLesson = pick?.lesson, nav = nav)
@@ -186,6 +190,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         Column(Modifier.weight(1.1f).staggerIn(0)) {
                             todayPlan()
                             next()
+                            mozareReview()
                             foundation()
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
@@ -200,6 +205,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             } else {
                 if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(0)) { todayPlan() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+                item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
                 item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
                 item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(2)) { subjectProgress() } }
