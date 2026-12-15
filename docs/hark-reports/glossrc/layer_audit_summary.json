@@ -1,0 +1,1041 @@
+{
+ "ریاضی و آمار ۱ (کد ۱۱۰۲۱۲، ۱۲ درس + ۱۲ درس «پایه از صفر»)": {
+  "cards": 24,
+  "paraphrase": 160,
+  "items": 923,
+  "cut": 397,
+  "untraceable": 65,
+  "verbatim": 301
+ },
+ "ریاضی و آمار ۲": {
+  "cards": 7,
+  "cut": 131,
+  "items": 253,
+  "paraphrase": 60,
+  "untraceable": 10,
+  "verbatim": 52
+ },
+ "ریاضی و آمار ۳": {
+  "cards": 9,
+  "untraceable": 21,
+  "items": 312,
+  "paraphrase": 51,
+  "cut": 136,
+  "verbatim": 104,
+  "frame-label": 1
+ },
+ "عربی دهم": {
+  "cards": 12,
+  "verbatim": 208,
+  "items": 533,
+  "cut": 253,
+  "paraphrase": 57,
+  "untraceable": 15
+ },
+ "عربی، زبان قرآن ۱": {
+  "cards": 8,
+  "cut": 129,
+  "items": 300,
+  "paraphrase": 41,
+  "verbatim": 119,
+  "untraceable": 11
+ },
+ "عربی، زبان قرآن ۲": {
+  "cards": 7,
+  "cut": 118,
+  "items": 246,
+  "paraphrase": 21,
+  "untraceable": 12,
+  "verbatim": 95
+ },
+ "عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪": {
+  "cards": 5,
+  "verbatim": 75,
+  "items": 180,
+  "cut": 78,
+  "paraphrase": 20,
+  "untraceable": 7
+ },
+ "مبانی و پیش‌نیازها": {
+  "cards": 32,
+  "paraphrase": 141,
+  "items": 1124,
+  "cut": 517,
+  "verbatim": 412,
+  "untraceable": 54
+ },
+ "علوم و فنون ادبی دهم": {
+  "cards": 12,
+  "cut": 164,
+  "items": 383,
+  "paraphrase": 86,
+  "untraceable": 24,
+  "verbatim": 109
+ },
+ "علوم و فنون ادبی یازدهم": {
+  "cards": 12,
+  "paraphrase": 74,
+  "items": 379,
+  "cut": 155,
+  "untraceable": 36,
+  "verbatim": 114
+ },
+ "علوم و فنون ادبی دوازدهم": {
+  "cards": 23,
+  "cut": 216,
+  "items": 730,
+  "paraphrase": 97,
+  "verbatim": 392,
+  "untraceable": 25,
+  "frame-label": 11
+ },
+ "فارسی دهم": {
+  "cards": 18,
+  "cut": 176,
+  "items": 556,
+  "paraphrase": 119,
+  "untraceable": 84,
+  "verbatim": 177,
+  "frame-label": 2
+ },
+ "فارسی یازدهم": {
+  "cards": 18,
+  "paraphrase": 146,
+  "items": 570,
+  "untraceable": 78,
+  "cut": 176,
+  "verbatim": 170,
+  "frame-label": 2
+ },
+ "فارسی دوازدهم": {
+  "cards": 20,
+  "paraphrase": 105,
+  "items": 646,
+  "cut": 256,
+  "untraceable": 66,
+  "verbatim": 219,
+  "frame-label": 3
+ },
+ "Vision 1 کامل": {
+  "cards": 4,
+  "paraphrase": 22,
+  "items": 130,
+  "cut": 53,
+  "verbatim": 49,
+  "untraceable": 6
+ },
+ "Vision 2 کامل": {
+  "cards": 3,
+  "paraphrase": 15,
+  "items": 93,
+  "cut": 47,
+  "verbatim": 28,
+  "untraceable": 3
+ },
+ "Vision 3 + بانک کامل لغات هفتم تا دوازدهم": {
+  "cards": 3,
+  "paraphrase": 15,
+  "items": 93,
+  "cut": 38,
+  "verbatim": 35,
+  "untraceable": 5
+ },
+ "منطق دهم (کد ۱۱۰۲۲۳، ۱۰ درس)": {
+  "cards": 16,
+  "cut": 267,
+  "items": 550,
+  "paraphrase": 88,
+  "untraceable": 18,
+  "verbatim": 177,
+  "frame-label": 1
+ },
+ "روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)": {
+  "cards": 11,
+  "paraphrase": 79,
+  "items": 349,
+  "cut": 108,
+  "verbatim": 124,
+  "untraceable": 38,
+  "frame-label": 2
+ },
+ "اقتصاد دهم (کد ۱۱۰۲۲۱، ۱۴ درس)": {
+  "cards": 15,
+  "cut": 229,
+  "items": 517,
+  "untraceable": 33,
+  "verbatim": 144,
+  "paraphrase": 111
+ },
+ "جامعه‌شناسی ۱ (درس ۱ تا ۱۶)": {
+  "cards": 24,
+  "cut": 265,
+  "items": 788,
+  "untraceable": 70,
+  "verbatim": 259,
+  "paraphrase": 194,
+  "frame-label": 3
+ },
+ "تاریخ ۱ (ایران و جهان باستان)": {
+  "cards": 21,
+  "verbatim": 213,
+  "items": 719,
+  "cut": 331,
+  "paraphrase": 130,
+  "untraceable": 45
+ },
+ "جغرافیای ایران (دهم)": {
+  "cards": 15,
+  "cut": 201,
+  "items": 502,
+  "paraphrase": 100,
+  "verbatim": 159,
+  "untraceable": 42
+ },
+ "فلسفه ۱ (کد ۱۱۱۲۲۶، ۱۱ درس)": {
+  "cards": 11,
+  "paraphrase": 91,
+  "items": 378,
+  "cut": 171,
+  "verbatim": 97,
+  "untraceable": 19
+ },
+ "فلسفه ۲ (کد ۱۱۲۲۲۶، ۱۲ درس)": {
+  "cards": 13,
+  "cut": 167,
+  "items": 436,
+  "paraphrase": 98,
+  "untraceable": 24,
+  "verbatim": 147,
+  "frame-label": 1
+ },
+ "جامعه‌شناسی ۲ (درس ۱ تا ۱۵)": {
+  "cards": 17,
+  "cut": 179,
+  "items": 532,
+  "paraphrase": 130,
+  "untraceable": 37,
+  "verbatim": 186,
+  "frame-label": 2
+ },
+ "جامعه‌شناسی ۳ و ۳ رویکرد کنکور": {
+  "cards": 13,
+  "paraphrase": 95,
+  "items": 449,
+  "cut": 146,
+  "untraceable": 32,
+  "verbatim": 176,
+  "frame-label": 3
+ },
+ "تاریخ ۲ (اسلام و ایران تا صفویه)": {
+  "cards": 16,
+  "cut": 253,
+  "items": 566,
+  "untraceable": 25,
+  "paraphrase": 105,
+  "verbatim": 183
+ },
+ "تاریخ ۳ معاصر + جداول عهدنامه‌ها و سلسله‌ها": {
+  "cards": 13,
+  "cut": 163,
+  "items": 470,
+  "paraphrase": 117,
+  "untraceable": 28,
+  "verbatim": 162,
+  "frame-label": 1
+ },
+ "جغرافیا ۲ (ناحیه‌ای جهان)": {
+  "cards": 12,
+  "cut": 148,
+  "items": 378,
+  "paraphrase": 75,
+  "untraceable": 28,
+  "verbatim": 127
+ },
+ "جغرافیا ۳ (کاربردی)": {
+  "cards": 7,
+  "untraceable": 13,
+  "items": 224,
+  "cut": 81,
+  "paraphrase": 37,
+  "verbatim": 93,
+  "frame-label": 1
+ },
+ "دین و زندگی دهم": {
+  "cards": 19,
+  "paraphrase": 122,
+  "items": 622,
+  "cut": 282,
+  "verbatim": 187,
+  "untraceable": 31
+ },
+ "دین و زندگی یازدهم": {
+  "cards": 18,
+  "cut": 215,
+  "items": 576,
+  "paraphrase": 127,
+  "untraceable": 40,
+  "verbatim": 194
+ },
+ "دین و زندگی دوازدهم": {
+  "cards": 14,
+  "paraphrase": 71,
+  "items": 438,
+  "cut": 179,
+  "untraceable": 15,
+  "verbatim": 173,
+  "frame-label": 1
+ },
+ "مهارت معلمی قرائتی (فصل ۱ تا ۳)": {
+  "cards": 1,
+  "verbatim": 12,
+  "items": 35,
+  "cut": 17,
+  "untraceable": 2,
+  "paraphrase": 4
+ },
+ "منابع فرهنگیان دوازدهم": {
+  "cards": 1,
+  "cut": 17,
+  "items": 45,
+  "verbatim": 22,
+  "paraphrase": 5,
+  "untraceable": 1
+ },
+ "ریاضی هفتم فصل (پایهٔ 7)": {
+  "cards": 9,
+  "verbatim": 298,
+  "items": 335,
+  "frame-label": 9,
+  "cut": 34,
+  "paraphrase": 3
+ },
+ "math (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 105,
+  "items": 112,
+  "frame-label": 3,
+  "cut": 7
+ },
+ "ریاضی هشتم (پایهٔ 8)": {
+  "cards": 5,
+  "verbatim": 162,
+  "items": 181,
+  "frame-label": 5,
+  "cut": 16,
+  "paraphrase": 3
+ },
+ "ریاضی هشتم فصل (پایهٔ 8)": {
+  "cards": 4,
+  "verbatim": 141,
+  "items": 157,
+  "frame-label": 4,
+  "cut": 16
+ },
+ "تمرین ریاضی هشتم فصل (پایهٔ 8)": {
+  "cards": 4,
+  "verbatim": 140,
+  "items": 149,
+  "frame-label": 4,
+  "cut": 9
+ },
+ "ریاضی نهم فصل (پایهٔ 9)": {
+  "cards": 5,
+  "verbatim": 171,
+  "items": 191,
+  "frame-label": 5,
+  "cut": 18,
+  "paraphrase": 2
+ },
+ "ریاضی نهم (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 103,
+  "items": 109,
+  "frame-label": 3,
+  "cut": 5,
+  "paraphrase": 1
+ },
+ "math (پایهٔ 9)": {
+  "cards": 4,
+  "verbatim": 125,
+  "items": 132,
+  "frame-label": 4,
+  "cut": 7
+ },
+ "عربی هفتم (پایهٔ 7)": {
+  "cards": 16,
+  "verbatim": 537,
+  "items": 614,
+  "frame-label": 16,
+  "cut": 76,
+  "paraphrase": 1
+ },
+ "عربی هفتم درس (پایهٔ 7)": {
+  "cards": 1,
+  "verbatim": 36,
+  "items": 40,
+  "frame-label": 1,
+  "cut": 3,
+  "paraphrase": 1
+ },
+ "arabic (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 64,
+  "items": 69,
+  "frame-label": 2,
+  "cut": 5
+ },
+ "عربی هشتم درس (پایهٔ 8)": {
+  "cards": 10,
+  "verbatim": 349,
+  "items": 395,
+  "frame-label": 10,
+  "cut": 46
+ },
+ "تمرین عربی هشتم درس ۲ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 35,
+  "items": 39,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "تمرین عربی هشتم درس ۴ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 28,
+  "items": 32,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "عربی نهم، درس (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 62,
+  "items": 65,
+  "frame-label": 2,
+  "cut": 3
+ },
+ "عربی نهم درس (پایهٔ 9)": {
+  "cards": 8,
+  "verbatim": 282,
+  "items": 315,
+  "frame-label": 8,
+  "cut": 32,
+  "paraphrase": 1
+ },
+ "arabic (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 102,
+  "items": 111,
+  "frame-label": 3,
+  "cut": 9
+ },
+ "فارسی هفتم (پایهٔ 7)": {
+  "cards": 17,
+  "verbatim": 520,
+  "items": 591,
+  "frame-label": 17,
+  "cut": 71
+ },
+ "farsi (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 97,
+  "items": 108,
+  "frame-label": 3,
+  "cut": 11
+ },
+ "فارسی هشتم (پایهٔ 8)": {
+  "cards": 17,
+  "verbatim": 541,
+  "items": 608,
+  "frame-label": 17,
+  "cut": 67
+ },
+ "تمرین فارسی هشتم فصل (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 30,
+  "items": 32,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "تمرین فارسی هشتم درس ۷ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 30,
+  "items": 33,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "تمرین فارسی هشتم درس ۹ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 35,
+  "items": 38,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "فارسی نهم (پایهٔ 9)": {
+  "cards": 17,
+  "verbatim": 540,
+  "items": 590,
+  "frame-label": 17,
+  "cut": 50
+ },
+ "farsi (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 82,
+  "items": 91,
+  "frame-label": 3,
+  "cut": 9
+ },
+ "انگلیسی هفتم (پایهٔ 7)": {
+  "cards": 8,
+  "verbatim": 253,
+  "items": 280,
+  "frame-label": 8,
+  "cut": 27
+ },
+ "english (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 62,
+  "items": 66,
+  "frame-label": 2,
+  "cut": 3,
+  "paraphrase": 1
+ },
+ "انگلیسی هشتم درس (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 33,
+  "items": 38,
+  "frame-label": 1,
+  "cut": 5
+ },
+ "انگلیسی هشتم (پایهٔ 8)": {
+  "cards": 6,
+  "verbatim": 193,
+  "items": 209,
+  "frame-label": 6,
+  "cut": 16
+ },
+ "تمرین انگلیسی هشتم درس ۱ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 28,
+  "items": 32,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "تمرین انگلیسی هشتم درس ۳ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 28,
+  "items": 32,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "انگلیسی نهم درس (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 70,
+  "items": 80,
+  "frame-label": 2,
+  "cut": 10
+ },
+ "انگلیسی نهم (پایهٔ 9)": {
+  "cards": 4,
+  "verbatim": 124,
+  "items": 139,
+  "frame-label": 4,
+  "cut": 14,
+  "paraphrase": 1
+ },
+ "Prospect 3 (کتاب زبان نهم) — درس ۳ و (پایهٔ 9)": {
+  "cards": 1,
+  "verbatim": 27,
+  "items": 32,
+  "frame-label": 1,
+  "cut": 5
+ },
+ "Prospect 3 (کتاب زبان نهم) — درس (پایهٔ 9)": {
+  "cards": 1,
+  "verbatim": 29,
+  "items": 34,
+  "frame-label": 1,
+  "cut": 5
+ },
+ "english (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 65,
+  "items": 70,
+  "frame-label": 2,
+  "cut": 5
+ },
+ "مطالعات هفتم (پایهٔ 7)": {
+  "cards": 24,
+  "verbatim": 786,
+  "items": 880,
+  "frame-label": 24,
+  "cut": 92,
+  "paraphrase": 2
+ },
+ "social_studies (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 95,
+  "items": 102,
+  "frame-label": 3,
+  "cut": 7
+ },
+ "مطالعات هشتم (پایهٔ 8)": {
+  "cards": 24,
+  "verbatim": 727,
+  "items": 823,
+  "frame-label": 24,
+  "cut": 95,
+  "paraphrase": 1
+ },
+ "تمرین مطالعات هشتم درس ۱ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 32,
+  "items": 36,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "تمرین مطالعات هشتم درس ۹ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 31,
+  "items": 34,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "تمرین مطالعات هشتم درس ۱۷ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 32,
+  "items": 36,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "مطالعات نهم (پایهٔ 9)": {
+  "cards": 14,
+  "verbatim": 429,
+  "items": 479,
+  "frame-label": 14,
+  "cut": 50
+ },
+ "مطالعات اجتماعی نهم (پایهٔ 9)": {
+  "cards": 10,
+  "verbatim": 307,
+  "items": 340,
+  "frame-label": 10,
+  "cut": 33
+ },
+ "social_studies (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 100,
+  "items": 107,
+  "frame-label": 3,
+  "cut": 7
+ },
+ "پیام هفتم (پایهٔ 7)": {
+  "cards": 12,
+  "verbatim": 371,
+  "items": 422,
+  "frame-label": 12,
+  "cut": 51
+ },
+ "پیام‌های آسمان هفتم (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 97,
+  "items": 103,
+  "frame-label": 3,
+  "cut": 6
+ },
+ "payam (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 63,
+  "items": 69,
+  "frame-label": 2,
+  "cut": 6
+ },
+ "پیام هشتم (پایهٔ 8)": {
+  "cards": 10,
+  "verbatim": 309,
+  "items": 339,
+  "frame-label": 10,
+  "cut": 30
+ },
+ "پیام هشتم درس (پایهٔ 8)": {
+  "cards": 5,
+  "verbatim": 147,
+  "items": 172,
+  "frame-label": 5,
+  "cut": 25
+ },
+ "تمرین پیام‌های آسمان هشتم درس ۱ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 27,
+  "items": 29,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "تمرین پیام‌های آسمان هشتم درس ۸ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 30,
+  "items": 33,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "پیام نهم (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 60,
+  "items": 69,
+  "frame-label": 2,
+  "cut": 9
+ },
+ "پیام‌های آسمان نهم درس (پایهٔ 9)": {
+  "cards": 10,
+  "verbatim": 311,
+  "items": 350,
+  "frame-label": 10,
+  "cut": 39
+ },
+ "payam (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 67,
+  "items": 72,
+  "frame-label": 2,
+  "cut": 5
+ },
+ "quran (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 37,
+  "items": 41,
+  "cut": 1,
+  "frame-label": 2,
+  "paraphrase": 3
+ },
+ "قرآن پایه هفتم، درس (پایهٔ 7)": {
+  "cards": 11,
+  "verbatim": 194,
+  "items": 194,
+  "frame-label": 11
+ },
+ "quran (پایهٔ 8)": {
+  "cards": 3,
+  "verbatim": 24,
+  "items": 29,
+  "frame-label": 3,
+  "cut": 2,
+  "paraphrase": 3
+ },
+ "قرآن پایه هشتم، درس (پایهٔ 8)": {
+  "cards": 11,
+  "verbatim": 177,
+  "items": 182,
+  "frame-label": 11,
+  "paraphrase": 3,
+  "cut": 2
+ },
+ "quran (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 44,
+  "items": 56,
+  "cut": 9,
+  "frame-label": 3,
+  "untraceable": 3
+ },
+ "قرآن پایه نهم، درس (پایهٔ 9)": {
+  "cards": 11,
+  "verbatim": 135,
+  "items": 141,
+  "cut": 4,
+  "frame-label": 11,
+  "paraphrase": 2
+ },
+ "علوم هفتم فصل (پایهٔ 7)": {
+  "cards": 15,
+  "verbatim": 493,
+  "items": 550,
+  "frame-label": 15,
+  "cut": 57
+ },
+ "science (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 105,
+  "items": 112,
+  "frame-label": 3,
+  "cut": 7
+ },
+ "علوم هشتم فصل (پایهٔ 8)": {
+  "cards": 15,
+  "verbatim": 479,
+  "items": 543,
+  "frame-label": 15,
+  "cut": 63,
+  "paraphrase": 1
+ },
+ "تمرین علوم هشتم فصل (پایهٔ 8)": {
+  "cards": 2,
+  "verbatim": 71,
+  "items": 76,
+  "frame-label": 2,
+  "cut": 5
+ },
+ "تمرین علوم هشتم فصل ۹ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 35,
+  "items": 38,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "علوم نهم (پایهٔ 9)": {
+  "cards": 7,
+  "verbatim": 219,
+  "items": 238,
+  "frame-label": 7,
+  "cut": 19
+ },
+ "علوم نهم، فصل (پایهٔ 9)": {
+  "cards": 8,
+  "verbatim": 258,
+  "items": 277,
+  "frame-label": 8,
+  "cut": 19
+ },
+ "science (پایهٔ 9)": {
+  "cards": 4,
+  "verbatim": 140,
+  "items": 149,
+  "frame-label": 4,
+  "cut": 9
+ },
+ "تفکر هفتم (پایهٔ 7)": {
+  "cards": 33,
+  "verbatim": 1008,
+  "items": 1139,
+  "frame-label": 33,
+  "cut": 131
+ },
+ "tafakkor (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 59,
+  "items": 65,
+  "frame-label": 2,
+  "cut": 3,
+  "paraphrase": 3
+ },
+ "تفکر هشتم (پایهٔ 8)": {
+  "cards": 34,
+  "verbatim": 1018,
+  "items": 1130,
+  "frame-label": 34,
+  "cut": 111,
+  "paraphrase": 1
+ },
+ "تمرین تفکر هشتم فعالیت‌های ۱ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 32,
+  "items": 34,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "نگارش هفتم (پایهٔ 7)": {
+  "cards": 3,
+  "verbatim": 105,
+  "items": 119,
+  "frame-label": 3,
+  "cut": 14
+ },
+ "نگارش هفتم درس (پایهٔ 7)": {
+  "cards": 5,
+  "verbatim": 167,
+  "items": 189,
+  "frame-label": 5,
+  "cut": 22
+ },
+ "negaresh (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 64,
+  "items": 70,
+  "frame-label": 2,
+  "cut": 6
+ },
+ "نگارش هشتم (پایهٔ 8)": {
+  "cards": 8,
+  "verbatim": 246,
+  "items": 281,
+  "frame-label": 8,
+  "cut": 35
+ },
+ "تمرین نگارش هشتم درس ۱ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 31,
+  "items": 33,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "نگارش نهم (پایهٔ 9)": {
+  "cards": 3,
+  "verbatim": 92,
+  "items": 106,
+  "frame-label": 3,
+  "cut": 13,
+  "paraphrase": 1
+ },
+ "نگارش نهم درس (پایهٔ 9)": {
+  "cards": 5,
+  "verbatim": 150,
+  "items": 175,
+  "frame-label": 5,
+  "cut": 25
+ },
+ "negaresh (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 54,
+  "items": 60,
+  "frame-label": 2,
+  "cut": 6
+ },
+ "negaresh (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 18,
+  "items": 19,
+  "frame-label": 1,
+  "paraphrase": 1
+ },
+ "کار و فناوری هفتم (پایهٔ 7)": {
+  "cards": 12,
+  "verbatim": 370,
+  "items": 402,
+  "frame-label": 12,
+  "cut": 32
+ },
+ "karfan (پایهٔ 7)": {
+  "cards": 2,
+  "verbatim": 51,
+  "items": 58,
+  "frame-label": 2,
+  "cut": 7
+ },
+ "کار و فناوری هشتم پودمان (پایهٔ 8)": {
+  "cards": 4,
+  "verbatim": 131,
+  "items": 149,
+  "frame-label": 4,
+  "cut": 18
+ },
+ "کار و فناوری هشتم (پایهٔ 8)": {
+  "cards": 5,
+  "verbatim": 145,
+  "items": 169,
+  "frame-label": 5,
+  "cut": 24
+ },
+ "تمرین کار و فناوری هشتم پودمان ۱ و (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 28,
+  "items": 31,
+  "frame-label": 1,
+  "cut": 3
+ },
+ "کار و فناوری نهم (پایهٔ 9)": {
+  "cards": 11,
+  "verbatim": 357,
+  "items": 400,
+  "frame-label": 11,
+  "cut": 42,
+  "paraphrase": 1
+ },
+ "karfan (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 64,
+  "items": 69,
+  "frame-label": 2,
+  "cut": 5
+ },
+ "karfan (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 19,
+  "items": 21,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "فرهنگ و هنر هفتم (پایهٔ 7)": {
+  "cards": 35,
+  "verbatim": 1033,
+  "items": 1138,
+  "frame-label": 35,
+  "cut": 105
+ },
+ "honar (پایهٔ 7)": {
+  "cards": 1,
+  "verbatim": 29,
+  "items": 33,
+  "frame-label": 1,
+  "cut": 4
+ },
+ "فرهنگ و هنر هشتم (پایهٔ 8)": {
+  "cards": 12,
+  "verbatim": 370,
+  "items": 414,
+  "frame-label": 12,
+  "cut": 44
+ },
+ "هنر هشتم (پایهٔ 8)": {
+  "cards": 23,
+  "verbatim": 668,
+  "items": 758,
+  "frame-label": 23,
+  "cut": 90
+ },
+ "تمرین فرهنگ و هنر هشتم درس ۱ تا (پایهٔ 8)": {
+  "cards": 1,
+  "verbatim": 33,
+  "items": 35,
+  "frame-label": 1,
+  "cut": 2
+ },
+ "فرهنگ و هنر نهم (پایهٔ 9)": {
+  "cards": 30,
+  "verbatim": 904,
+  "items": 1015,
+  "frame-label": 30,
+  "cut": 109,
+  "paraphrase": 2
+ },
+ "honar (پایهٔ 9)": {
+  "cards": 4,
+  "verbatim": 119,
+  "items": 130,
+  "frame-label": 4,
+  "cut": 9,
+  "untraceable": 2
+ },
+ "آمادگی دفاعی نهم (پایهٔ 9)": {
+  "cards": 9,
+  "verbatim": 287,
+  "items": 320,
+  "frame-label": 9,
+  "cut": 33
+ },
+ "defa (پایهٔ 9)": {
+  "cards": 2,
+  "verbatim": 64,
+  "items": 68,
+  "frame-label": 2,
+  "cut": 4
+ },
+ "درسی دهم (خودکفایی)": {
+  "cards": 7,
+  "verbatim": 192,
+  "items": 221,
+  "frame-label": 7,
+  "cut": 29
+ },
+ "درسی یازدهم (خودکفایی)": {
+  "cards": 6,
+  "verbatim": 148,
+  "items": 174,
+  "frame-label": 6,
+  "cut": 26
+ },
+ "درسی دوازدهم (خودکفایی)": {
+  "cards": 5,
+  "verbatim": 138,
+  "items": 148,
+  "frame-label": 5,
+  "cut": 9,
+  "paraphrase": 1
+ }
+}
