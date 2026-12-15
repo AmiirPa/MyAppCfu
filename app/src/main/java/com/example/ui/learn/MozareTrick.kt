@@ -204,7 +204,8 @@ private fun SectionTitle(text: String, tag: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().testTag(tag)) {
         Box(Modifier.width(4.dp).height(28.dp).background(c.primary))
         Spacer(Modifier.width(8.dp))
-        FigText(text, style = head, color = c.onSurface)
+        // RLM پس از «.»: «۲. ۴ حرف اول» در RTL به «۴ .۲» جابه‌جا نشود
+        FigText(text.replaceFirst(". ", ".\u200F "), style = head, color = c.onSurface)
     }
 }
 
@@ -648,31 +649,38 @@ internal fun PeopleScene(people: List<Int>, mode: SceneMode, modifier: Modifier 
     val arrowW = if (mode == SceneMode.YOU || mode == SceneMode.AWAY) 24.dp else 0.dp
     val pad = if (mode == SceneMode.AWAY) 6.dp else 0.dp
     Canvas(modifier.size(width = figsW + arrowW + pad * 2, height = height).semantics { contentDescription = desc }) {
-        val h = size.height
-        val fw = figW.toPx()
-        val st = step.toPx()
-        val p = pad.toPx()
-        val alpha = if (mode == SceneMode.AWAY) 0.5f else 1f
-        val figTop = 0f
-        val inset = if (mode == SceneMode.AWAY) fw * 0.06f else 0f
-        val fwd = fw - inset * 2
-        people.forEachIndexed { i, g ->
-            drawPerson(g == 0, p + i * st + inset, figTop + inset * 1.5f, fwd, alpha, self = mode == SceneMode.SELF)
-        }
-        val figsRight = p * 2 + figsW.toPx()
-        if (mode == SceneMode.AWAY) {
-            drawRoundRect(
-                boxColor, topLeft = Offset(1f, 1f), size = Size(figsRight - 2f, h - 2f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-                style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
-            )
-        }
-        if (arrowW > 0.dp) {
-            val y = h * 0.42f
-            drawArrow(
-                from = Offset(size.width - 1.dp.toPx(), y), to = Offset(figsRight + 3.dp.toPx(), y),
-                color = arrowColor, stroke = 3.dp.toPx(), dashed = mode == SceneMode.AWAY
-            )
+        // اگر جا کمتر از اندازهٔ خواسته بود (کاشی باریک در ۳۲۰dp)، کل صحنه یکجا کوچک می‌شود تا پیکان و کادر بریده نشوند
+        val needW = (figsW + arrowW + pad * 2).toPx()
+        val k = if (size.width < needW - 0.5f) size.width / needW else 1f
+        val h0 = size.height
+        translate(0f, (h0 - h0 * k) / 2f) {
+            scale(k, k, pivot = Offset.Zero) {
+                val h = h0
+                val fw = figW.toPx()
+                val st = step.toPx()
+                val p = pad.toPx()
+                val alpha = if (mode == SceneMode.AWAY) 0.5f else 1f
+                val inset = if (mode == SceneMode.AWAY) fw * 0.06f else 0f
+                val fwd = fw - inset * 2
+                people.forEachIndexed { i, g ->
+                    drawPerson(g == 0, p + i * st + inset, inset * 1.5f, fwd, alpha, self = mode == SceneMode.SELF)
+                }
+                val figsRight = p * 2 + figsW.toPx()
+                if (mode == SceneMode.AWAY) {
+                    drawRoundRect(
+                        boxColor, topLeft = Offset(1f, 1f), size = Size(figsRight - 2f, h - 2f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+                        style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
+                    )
+                }
+                if (arrowW > 0.dp) {
+                    val y = h * 0.42f
+                    drawArrow(
+                        from = Offset(needW - 1.dp.toPx(), y), to = Offset(figsRight + 3.dp.toPx(), y),
+                        color = arrowColor, stroke = 3.dp.toPx(), dashed = mode == SceneMode.AWAY
+                    )
+                }
+            }
         }
     }
 }
