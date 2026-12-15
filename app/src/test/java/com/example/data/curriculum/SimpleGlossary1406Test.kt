@@ -62,7 +62,10 @@ class SimpleGlossary1406Test {
     @Test
     fun everyShownMeaningIsTakenFromItsSourceLesson() {
         val all by lazy { canon((FlashcardAndQuizBank.allLessons.map { runCatching { FlashcardAndQuizBank.getEnrichedLesson(it) }.getOrDefault(it) } +
-            com.example.data.catalog.OptionalLibrary1406.byId.values)
+            com.example.data.catalog.OptionalLibrary1406.byId.values +
+            // since cb0d7c67 grades 1–9 («کتابخانهٔ اختیاری») are also in the main catalog, enriched above; the lessons' own raw
+            // text (what this test read for them before) stays part of the app text too
+            FlashcardAndQuizBank.allLessons)
             .joinToString("\n") { fullText(it) }) }
         var n = 0
         for ((name, terms) in SimpleGlossaryIndex1406.dicts) for (t in terms()) {
@@ -71,7 +74,11 @@ class SimpleGlossary1406Test {
             val src = if (main != null) runCatching { FlashcardAndQuizBank.getEnrichedLesson(main) }.getOrDefault(main)
                 else com.example.data.catalog.OptionalLibrary1406.byId.getValue(t.sourceId)
             val ft = canon(fullText(src))
-            assertTrue("$name ${t.term}: meaning not in source lesson ${t.sourceId}", canon(t.meaning) in ft)
+            // since AI Studio cb0d7c67 grades 1–9 are also in the main catalog (main != null, enriched copy checked above);
+            // before cb0d7c67 such «کتابخانهٔ اختیاری» ids were checked against their raw lesson text, so that stays a valid source
+            val opt = (listOfNotNull(com.example.data.catalog.OptionalLibrary1406.byId[t.sourceId]) +
+                listOfNotNull(main)).joinToString("\n") { canon(fullText(it)) }
+            assertTrue("$name ${t.term}: meaning not in source lesson ${t.sourceId}", canon(t.meaning) in ft || canon(t.meaning) in opt)
             assertTrue("$name ${t.term}: why is not the source line", t.why.startsWith("این کلمه در این درس آمده است: "))
             t.examples.forEach { e ->
                 assertTrue("$name ${t.term}: example sentence not in lesson text", canon(e.note) in all)
