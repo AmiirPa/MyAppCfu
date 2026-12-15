@@ -79,12 +79,22 @@ class FocusModeTest {
         return n
     }
 
+    /** فقط ناحیهٔ متن (زیر سربرگ و بالای نوارهای پایین): کم‌رنگی تکه‌ها، نه خود نوار تمرکز. */
+    private fun diffContent(a: IntArray, b: IntArray): Int {
+        if (a.size != b.size) return Int.MAX_VALUE
+        val w = rule.activity.window.decorView.width
+        val h = a.size / w
+        var n = 0
+        for (y in (h * 18 / 100) until (h * 70 / 100)) for (x in 0 until w) { val i = y * w + x; if (a[i] != b[i]) n++ }
+        return n
+    }
+
     private fun setFocus(on: Boolean) {
         rule.runOnUiThread { ReadingModeState.updateFocus(ctx, on) }
         rule.mainClock.advanceTimeBy(1200); rule.waitForIdle()
     }
 
-    private fun check(style: ReadingStyle, lessonId: String, nexts: Int) {
+    private fun check(style: ReadingStyle, lessonId: String, nexts: Int, minShare: Int = 200) {
         open(style, lessonId, nexts)
         assertEquals("focus bar must be hidden when focus is off ($style)", 0, rule.onAllNodesWithTag("focus_bar").fetchSemanticsNodes().size)
         val off = capture()
@@ -92,9 +102,9 @@ class FocusModeTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("focus_section_on", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("focus_bar").fetchSemanticsNodes().isNotEmpty() }
         val on = capture()
-        val changed = diff(off, on)
-        // نوار تمرکز به‌تنهایی چند هزار پیکسل است؛ کم‌رنگی تکه‌ها باید بسیار بیشتر از آن تغییر بدهد
-        assertTrue("focus on must render differently from focus off for $style (changed=$changed)", changed > on.size / 50)
+        val changed = diffContent(off, on)
+        // ناحیهٔ متن (نه نوار): تکه‌های غیرفعال کم‌رنگ شده‌اند
+        assertTrue("focus on must dim text for $style (changed=$changed)", changed > on.size / minShare)
         // «تکهٔ بعدی» تکهٔ پررنگ را جابه‌جا می‌کند
         val before = capture()
         rule.onNodeWithTag("focus_next_unit").performClick()
@@ -108,7 +118,7 @@ class FocusModeTest {
     fun focus_vertical_step() = check(ReadingStyle.VERTICAL, MOZARE, 3)
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
-    fun focus_vertical_intro() = check(ReadingStyle.VERTICAL, SOC, 0)
+    fun focus_vertical_intro() = check(ReadingStyle.VERTICAL, SOC, 0, minShare = 5000)
 
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun focus_white_book_step() = check(ReadingStyle.PAGE_WHITE_BOOK, MOZARE, 3)
