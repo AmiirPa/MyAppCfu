@@ -379,7 +379,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
         // «ظاهر و چیدمان»: در مدل‌های غیر «آرام» روی صفحهٔ باریک (هانوفر ۳۲۰dp) عنوان بخش در ردیف خودش می‌آید تا دکمه‌ها
         // آن را تا «..» یا صفر فشرده نکنند. «آرام» (پیش‌فرض) دقیقاً همان ردیف قبلی است.
-        val sectionLabelOwnRow = LocalAppLook.current != AppLook.CALM &&
+        // visual-redesign: ظاهرهای تازه مقیاس «آرام» را دارند، پس همان ردیف «آرام» (جا برای متن درس در صفحهٔ اول)
+        val sectionLabelOwnRow = LocalAppLook.current != AppLook.CALM && LocalAppLook.current.skin == null &&
             androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
         if (sectionLabelOwnRow && !finished && sections.isNotEmpty()) {
             val part = parts[index]

@@ -305,6 +305,7 @@ fun SectionHeader(
             color = if (skin?.kind == SkinKind.PAGE) c.primary else c.onBackground,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
+            textAlign = if (skin != null) (if (LocalLayoutDirection.current == LayoutDirection.Rtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left) else null,
             modifier = if (skin?.kind == SkinKind.PAGE) Modifier else Modifier.weight(1f)
         )
         if (skin?.kind == SkinKind.PAGE) {

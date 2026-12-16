@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -325,21 +326,30 @@ fun SkinStepHeader(index: Int, total: Int, title: String) {
     val skin = LocalLookSkin.current ?: return
     val c = MaterialTheme.colorScheme
     val label = "گام ${faDigits(index + 1)} از ${faDigits(total)}"
+    // صفحهٔ باریک (هانوفر ۳۲۰dp): سرتیتر جمع‌وجورتر تا متن درس در همان صفحهٔ اول دیده شود
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+    val tSize = if (narrow) minOf(skin.titleSize, 19f) else skin.titleSize
+    val gap = if (narrow) 0.5f else 1f
     val titleStyle = MaterialTheme.typography.headlineSmall.copy(
-        fontSize = skin.titleSize.sp,
-        lineHeight = (skin.titleSize * 1.45f).sp,
+        fontSize = tSize.sp,
+        lineHeight = (tSize * 1.45f).sp,
         textDirection = TextDirection.Rtl
     )
     val formatted = remember(title) { runCatching { com.example.ui.components.BidiFormatter.formatMixedPersianText(title) }.getOrDefault(title) }
     when (skin.kind) {
         SkinKind.PAGE -> Column(Modifier.fillMaxWidth().testTag("skin_step_header")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    faDigits(index + 1),
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 44.sp),
-                    fontWeight = FontWeight.Light,
-                    color = c.primary
-                )
+                Box(
+                    Modifier.size(if (narrow) 34.dp else 44.dp).border(1.5.dp, c.primary, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        faDigits(index + 1),
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 26.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = c.primary
+                    )
+                }
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
@@ -347,12 +357,12 @@ fun SkinStepHeader(index: Int, total: Int, title: String) {
                 }
             }
             if (title.isNotBlank()) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(10.dp * gap))
                 Text(formatted, style = titleStyle, fontWeight = FontWeight.Bold, color = c.onSurface, modifier = Modifier.fillMaxWidth().focusUnit())
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(14.dp * gap))
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.outlineVariant))
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(18.dp * gap))
         }
         SkinKind.TILES -> Column(Modifier.fillMaxWidth().testTag("skin_step_header")) {
             Row(
@@ -364,15 +374,15 @@ fun SkinStepHeader(index: Int, total: Int, title: String) {
                 Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), fontWeight = FontWeight.Bold, color = c.onPrimary)
             }
             if (title.isNotBlank()) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp * gap))
                 Text(formatted, style = titleStyle, fontWeight = FontWeight.Bold, color = c.onSurface, modifier = Modifier.fillMaxWidth().focusUnit())
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp * gap))
         }
         SkinKind.BOLD -> Column(Modifier.fillMaxWidth().testTag("skin_step_header")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(46.dp).background(c.primary, RoundedCornerShape(6.dp)),
+                    Modifier.size(if (narrow) 36.dp else 46.dp).background(c.primary, RoundedCornerShape(6.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(faDigits(index + 1), style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), fontWeight = FontWeight.Black, color = c.onPrimary)
@@ -381,12 +391,12 @@ fun SkinStepHeader(index: Int, total: Int, title: String) {
                 Text(label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), fontWeight = FontWeight.Bold, color = c.primary)
             }
             if (title.isNotBlank()) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp * gap))
                 Text(formatted, style = titleStyle, fontWeight = FontWeight.ExtraBold, color = c.onSurface, modifier = Modifier.fillMaxWidth().focusUnit())
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(12.dp * gap))
             Box(Modifier.fillMaxWidth().height(3.dp).background(c.onSurface))
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(18.dp * gap))
         }
     }
 }
@@ -763,6 +773,119 @@ fun SkinProgress(count: Int, current: Int, finished: Boolean, modifier: Modifier
                     val left = i * (w + gap)
                     drawRect(col, Offset(xOf(left, w), if (isCur) y - 2.dp.toPx() else y), Size(w, if (isCur) t + 4.dp.toPx() else t))
                 }
+            }
+        }
+    }
+}
+
+
+/* ───────────── امروز ───────────── */
+
+/**
+ * کارت بالای «امروز» (روزشمار کنکور و حلقهٔ پیشرفت) در ظاهرهای تازه:
+ *  • کاشی نرم: کاشی گرد بنفش‌آبی ملایم با سایهٔ نرم.  • پررنگ: کارت زرد ملایم با قاب ۲dp.  • صفحهٔ کتاب: کاغذ با نوار رنگی بالا.
+ */
+@Composable
+fun SkinHeroSurface(modifier: Modifier, contentPadding: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val skin = LocalLookSkin.current ?: return
+    val c = MaterialTheme.colorScheme
+    when (skin.kind) {
+        SkinKind.TILES -> Column(
+            modifier
+                .shadow(3.dp, RoundedCornerShape(28.dp), clip = false)
+                .clip(RoundedCornerShape(28.dp))
+                .background(c.primaryContainer)
+                .padding(contentPadding + 2.dp),
+            content = content
+        )
+        SkinKind.BOLD -> Column(
+            modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(c.secondaryContainer)
+                .border(2.dp, c.onSurface, RoundedCornerShape(6.dp))
+                .padding(contentPadding),
+            content = content
+        )
+        SkinKind.PAGE -> Column(
+            modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(c.surfaceContainerLowest)
+                .border(1.dp, c.outlineVariant, RoundedCornerShape(6.dp))
+                .drawBehind { drawRect(c.tertiary, Offset.Zero, Size(size.width, 4.dp.toPx())) }
+                .padding(start = contentPadding, end = contentPadding, top = contentPadding + 4.dp, bottom = contentPadding),
+            content = content
+        )
+    }
+}
+
+/** سوئیچ دو بخشی «امروز من / برنامه» در ظاهرهای تازه (همان کار، همان برچسب‌ها و برچسب‌های تست). */
+@Composable
+fun SkinSegmentSwitch(items: List<Triple<Int, String, String>>, selected: Int, onSelect: (Int) -> Unit) {
+    val skin = LocalLookSkin.current ?: return
+    val c = MaterialTheme.colorScheme
+    val outerShape: Shape = when (skin.kind) {
+        SkinKind.TILES -> RoundedCornerShape(50)
+        SkinKind.BOLD -> RoundedCornerShape(6.dp)
+        SkinKind.PAGE -> RoundedCornerShape(0.dp)
+    }
+    val innerShape: Shape = when (skin.kind) {
+        SkinKind.TILES -> RoundedCornerShape(50)
+        SkinKind.BOLD -> RoundedCornerShape(4.dp)
+        SkinKind.PAGE -> RoundedCornerShape(0.dp)
+    }
+    val outer = when (skin.kind) {
+        SkinKind.TILES -> Modifier.clip(outerShape).background(c.surfaceContainerHighest).padding(4.dp)
+        SkinKind.BOLD -> Modifier.clip(outerShape).border(2.dp, c.onSurface, outerShape).padding(3.dp)
+        SkinKind.PAGE -> Modifier.drawBehind {
+            drawRect(c.outlineVariant, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx()))
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp, bottom = 2.dp)
+            .then(outer)
+            .testTag("today_segment_switch"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        items.forEach { (idx, label, tag) ->
+            val isSel = idx == selected
+            val bg = when {
+                !isSel || skin.kind == SkinKind.PAGE -> Color.Transparent
+                skin.kind == SkinKind.TILES -> c.surfaceContainerLowest
+                else -> c.primary
+            }
+            val fg = when {
+                isSel && skin.kind == SkinKind.BOLD -> c.onPrimary
+                isSel -> c.primary
+                else -> c.onSurfaceVariant
+            }
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .keypadFocusRing(innerShape)
+                    .clip(innerShape)
+                    .background(bg)
+                    .then(
+                        if (isSel && skin.kind == SkinKind.PAGE) Modifier.drawBehind {
+                            drawRect(c.tertiary, Offset(size.width * 0.2f, size.height - 3.dp.toPx()), Size(size.width * 0.6f, 3.dp.toPx()))
+                        } else Modifier
+                    )
+                    .clickable(role = Role.Tab) { if (!isSel) onSelect(idx) }
+                    .semantics { this.selected = isSel }
+                    .testTag(tag)
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                    color = fg,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

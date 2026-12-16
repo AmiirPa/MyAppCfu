@@ -168,6 +168,11 @@ fun MinimalHeroSurface(
     } else {
         base.clip(shape)
     }
+    val skin = com.example.ui.calm.LocalLookSkin.current
+    if (skin != null && !flat) {
+        com.example.ui.calm.SkinHeroSurface(clickableMod.heightIn(min = minHeight), contentPadding, content)
+        return
+    }
     Surface(
         modifier = clickableMod.heightIn(min = minHeight),
         shape = shape,

@@ -148,6 +148,10 @@ class VisualRedesignShotsTest {
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun today_light_411() = tab(CalmTab.TODAY, "today_next_lesson_card", "today", "light_411")
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun subjects_light_411() = tab(CalmTab.SUBJECTS, "calm_subjects_screen", "subjects", "light_411")
 
+    // ── کل گام (بلند): هویت همهٔ بلوک‌ها — راه حل، تمرینی با «دیدن پاسخ»، نمودار، «بیشتر» ──
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi") fun found_full_411() = lessonStep1(found, "found_step1", "full_411")
+    @Test @Config(qualifiers = "w411dp-h2600dp-xhdpi") fun math10_full_411() = lessonStep1(math10, "math10_step1", "full_411")
+
     // ── یک تیره ──
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun found_dark_411() = lessonStep1(found, "found_step1", "dark_411")
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun today_dark_411() = tab(CalmTab.TODAY, "today_next_lesson_card", "today", "dark_411")
