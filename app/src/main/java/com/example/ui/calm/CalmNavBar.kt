@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -64,9 +65,45 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val tabs = CalmTab.entries
+    val skin = LocalLookSkin.current
+
+    if (skin?.kind == SkinKind.TILES) {
+        // visual-redesign «کاشی نرم»: نوار شناور گرد با سایهٔ نرم
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(c.background)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .testTag("app_bottom_nav_bar")
+        ) {
+            Surface(
+                color = c.surfaceContainerLowest,
+                shape = RoundedCornerShape(28.dp),
+                shadowElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 70.dp)
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEach { t ->
+                        CleanNavItem(tab = t, selected = t == selected, labelMode = prefs.navLabelMode, onClick = { onSelect(t) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        return
+    }
 
     Surface(
-        color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        color = when (skin?.kind) {
+            SkinKind.PAGE, SkinKind.BOLD -> c.background
+            else -> if (dark) c.surfaceContainerLow else c.surfaceContainerLowest
+        },
         shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -74,8 +111,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     ) {
         Column(Modifier.fillMaxWidth()) {
             HorizontalDivider(
-                thickness = hairline(),
-                color = c.outlineVariant.copy(alpha = if (dark) 0.5f else 0.7f)
+                thickness = if (skin?.kind == SkinKind.BOLD) 2.dp else hairline(),
+                color = if (skin?.kind == SkinKind.BOLD) c.onSurface else c.outlineVariant.copy(alpha = if (dark) 0.5f else 0.7f)
             )
             Row(
                 modifier = Modifier
@@ -111,13 +148,24 @@ private fun CleanNavItem(
     val anim = transitionsEnabled()
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
+    val skinKind = LocalLookSkin.current?.kind
+    // visual-redesign: صفحهٔ کتاب = بی‌کپسول (فقط رنگ و خط زیر)؛ کاشی نرم / پررنگ = کپسول/مربع پُر رنگ اصلی
     val pillColor by animateColorAsState(
-        targetValue = if (selected) c.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        targetValue = when {
+            !selected || skinKind == SkinKind.PAGE -> androidx.compose.ui.graphics.Color.Transparent
+            skinKind == SkinKind.TILES || skinKind == SkinKind.BOLD -> c.primary
+            else -> c.primaryContainer
+        },
         animationSpec = tween(if (anim) 180 else 0),
         label = "navPill"
     )
     val iconColor by animateColorAsState(
-        targetValue = if (selected) c.onPrimaryContainer else c.onSurfaceVariant,
+        targetValue = when {
+            selected && (skinKind == SkinKind.TILES || skinKind == SkinKind.BOLD) -> c.onPrimary
+            selected && skinKind == SkinKind.PAGE -> c.primary
+            selected -> c.onPrimaryContainer
+            else -> c.onSurfaceVariant
+        },
         animationSpec = tween(if (anim) 180 else 0),
         label = "navIconTint"
     )
@@ -143,8 +191,14 @@ private fun CleanNavItem(
             modifier = Modifier
                 .width(58.dp)
                 .height(30.dp)
-                .clip(CircleShape)
+                .clip(if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape)
                 .background(pillColor)
+                .then(
+                    if (selected && skinKind == SkinKind.PAGE) Modifier.drawBehind {
+                        val t = 3.dp.toPx()
+                        drawRect(c.tertiary, androidx.compose.ui.geometry.Offset(size.width * 0.25f, size.height - t), androidx.compose.ui.geometry.Size(size.width * 0.5f, t))
+                    } else Modifier
+                )
         ) {
             Icon(
                 imageVector = if (selected) tab.selectedIcon else tab.icon,

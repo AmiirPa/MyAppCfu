@@ -3297,8 +3297,22 @@ fun SmartDiagramAndFormulaBlock(
         builtSegments
     }
 
-    Column(
-        modifier = modifier
+    // visual-redesign: داخل بلوک پوسته‌دار (نمودار این گام) بی‌قاب و بی‌سرتیتر؛ در متن کتاب با پوسته، قاب ساده بی‌گرادیان
+    val bareDiagram = com.example.ui.calm.LocalBareDiagram.current
+    val diagramSkin = com.example.ui.calm.LocalLookSkin.current
+    val frameModifier = when {
+        bareDiagram -> Modifier.fillMaxWidth()
+        diagramSkin != null -> Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(diagramSkin.cardRadius.coerceAtMost(16.dp)))
+            .background(accentColor.copy(alpha = 0.06f))
+            .border(
+                width = if (diagramSkin.kind == com.example.ui.calm.SkinKind.BOLD) 2.dp else 1.dp,
+                color = accentColor.copy(alpha = if (diagramSkin.kind == com.example.ui.calm.SkinKind.BOLD) 0.9f else 0.30f),
+                shape = RoundedCornerShape(diagramSkin.cardRadius.coerceAtMost(16.dp))
+            )
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+        else -> Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(
@@ -3315,10 +3329,13 @@ fun SmartDiagramAndFormulaBlock(
                 color = accentColor.copy(alpha = 0.35f),
                 shape = RoundedCornerShape(16.dp)
             )
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+    }
+    Column(
+        modifier = modifier.then(frameModifier),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
+        if (!bareDiagram) Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

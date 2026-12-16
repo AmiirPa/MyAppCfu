@@ -36,7 +36,9 @@ class AppLookTest {
         assertEquals(CalmPalette.SAGE, CalmPalette.fromName(null))
         // پنج رنگ قبلی سر جایشان و به همان ترتیب
         assertEquals(listOf("SAGE", "OCEAN", "LAVENDER", "SAND", "ROSE"), CalmPalette.entries.take(5).map { it.name })
-        assertEquals(listOf("CALM", "COMPACT", "LARGE", "TEXT_ONLY"), AppLook.entries.map { it.name })
+        assertEquals(listOf("CALM", "COMPACT", "LARGE", "TEXT_ONLY", "PAGE", "TILES", "BOLD"), AppLook.entries.map { it.name })
+        // visual-redesign: ظاهرهای قبلی پوسته ندارند (همان کشیدن قبلی)، سه ظاهر تازه دارند
+        assertEquals(listOf(false, false, false, false, true, true, true), AppLook.entries.map { it.skin != null })
     }
 
     @Test
@@ -123,6 +125,49 @@ class AppLookTest {
             assertTrue("${p.name} onSurface/bg", contrast(s.onSurface, s.background) >= 4.5)
             assertTrue("${p.name} onSurfaceVariant/bg", contrast(s.onSurfaceVariant, s.background) >= 4.5)
         }
+    }
+
+    /** visual-redesign: رنگ‌های سه ظاهر تازه، روشن و تیره: متن، متن فرعی و رنگ اصلی روی همهٔ رویه‌ها AA. */
+    @Test
+    fun skinColoursMeetAA() {
+        for (look in AppLook.entries) {
+            val skin = look.skin ?: continue
+            for (dark in listOf(false, true)) {
+                val s = skin.scheme(dark)
+                val name = "${look.name}/${if (dark) "dark" else "light"}"
+                for ((surfaceName, surface) in listOf(
+                    "background" to s.background,
+                    "surface" to s.surface,
+                    "surfaceLowest" to s.surfaceContainerLowest,
+                    "surfaceLow" to s.surfaceContainerLow,
+                    "surfaceContainer" to s.surfaceContainer,
+                    "surfaceHigh" to s.surfaceContainerHigh
+                )) {
+                    assertTrue("$name onSurface/$surfaceName", contrast(s.onSurface, surface) >= 4.5)
+                    assertTrue("$name onSurfaceVariant/$surfaceName", contrast(s.onSurfaceVariant, surface) >= 4.5)
+                    assertTrue("$name primary/$surfaceName", contrast(s.primary, surface) >= 4.5)
+                    assertTrue("$name secondary/$surfaceName", contrast(s.secondary, surface) >= 4.5)
+                    assertTrue("$name tertiary/$surfaceName", contrast(s.tertiary, surface) >= 4.5)
+                }
+                assertTrue("$name onPrimary/primary", contrast(s.onPrimary, s.primary) >= 4.5)
+                assertTrue("$name onSecondary/secondary", contrast(s.onSecondary, s.secondary) >= 4.5)
+                assertTrue("$name onTertiary/tertiary", contrast(s.onTertiary, s.tertiary) >= 4.5)
+                assertTrue("$name onPrimaryContainer/primaryContainer", contrast(s.onPrimaryContainer, s.primaryContainer) >= 4.5)
+                assertTrue("$name onSecondaryContainer/secondaryContainer", contrast(s.onSecondaryContainer, s.secondaryContainer) >= 4.5)
+            }
+        }
+    }
+
+    /** visual-redesign: «پاسخ…» در تمرینی از خط خودش جدا می‌شود و هیچ کلمه‌ای گم نمی‌شود. */
+    @Test
+    fun practiceAnswerSplitKeepsEveryWord() {
+        val raw = "هجاهای «آسمان» را بشمار.\nپاسخ نمونه: آ / سِ / مان"
+        val (q, a) = splitPracticeAnswer(raw)
+        assertEquals("هجاهای «آسمان» را بشمار.", q)
+        assertEquals("پاسخ نمونه: آ / سِ / مان", a)
+        assertEquals(raw.replace("\n", ""), (q + a))
+        // بی خط «پاسخ»: همه پیدا
+        assertEquals("فقط صورت" to "", splitPracticeAnswer("فقط صورت"))
     }
 
     /**

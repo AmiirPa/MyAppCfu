@@ -12,6 +12,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -197,10 +199,12 @@ fun CalmCard(
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
     val flat = flatLook()
-    val shape = if (flat) RoundedCornerShape(4.dp) else RoundedCornerShape(Minimal.card)
+    val skin = LocalLookSkin.current
+    val shape = if (flat) RoundedCornerShape(4.dp) else skin?.cardShape ?: RoundedCornerShape(Minimal.card)
     val haptic = rememberHaptic()
 
     val base = modifier.fillMaxWidth()
+        .then(if (!flat && skin != null && skin.cardShadow > 0.dp) Modifier.shadow(skin.cardShadow, shape, clip = false) else Modifier)
     val interactiveModifier = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
         val indication = androidx.compose.foundation.LocalIndication.current
@@ -216,6 +220,17 @@ fun CalmCard(
     }
 
     val border = when {
+        // visual-redesign: قاب هر ظاهر تازه (صفحهٔ کتاب: خط نازک کاغذی؛ کاشی نرم: بی‌قاب با سایهٔ نرم؛ پررنگ: قاب ۲dp)
+        skin != null && skin.cardBorder == 0.dp && accentBorder == null -> null
+        skin != null -> BorderStroke(
+            skin.cardBorder,
+            when {
+                accentBorder != null -> accentBorder
+                skin.kind == SkinKind.BOLD -> colors.outline
+                tonal -> colors.primary.copy(alpha = 0.35f)
+                else -> colors.outlineVariant
+            }
+        )
         accentBorder != null -> BorderStroke(1.dp, accentBorder.copy(alpha = if (isDark) 0.42f else 0.35f))
         tonal -> BorderStroke(hairline(), colors.primary.copy(alpha = if (isDark) 0.22f else 0.14f))
         else -> BorderStroke(hairline(), colors.outlineVariant.copy(alpha = if (isDark) 0.65f else 0.75f))
@@ -228,6 +243,8 @@ fun CalmCard(
         shape = shape,
         color = when {
             flat -> Color.Transparent
+            skin != null && tonal -> colors.primaryContainer
+            skin != null -> colors.surfaceContainerLowest
             tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.52f)
             isDark -> colors.surfaceContainerLow
             else -> colors.surfaceContainerLowest
@@ -269,21 +286,31 @@ fun SectionHeader(
     onAction: (() -> Unit)? = null
 ) {
     val c = MaterialTheme.colorScheme
+    val skin = LocalLookSkin.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = 22.dp, bottom = 8.dp),
+            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = if (skin != null) 26.dp else 22.dp, bottom = if (skin != null) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // visual-redesign: سرتیتر بخش هر ظاهر (نوار رنگی کوتاه در «پررنگ»، خط نازک تا لبه در «صفحهٔ کتاب»)
+        if (skin?.kind == SkinKind.BOLD) {
+            Box(Modifier.width(5.dp).height(20.dp).background(c.secondary))
+            Spacer(Modifier.width(10.dp))
+        }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = c.onBackground,
+            style = if (skin != null) MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp) else MaterialTheme.typography.titleMedium,
+            fontWeight = if (skin?.kind == SkinKind.BOLD) FontWeight.ExtraBold else FontWeight.Bold,
+            color = if (skin?.kind == SkinKind.PAGE) c.primary else c.onBackground,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            modifier = if (skin?.kind == SkinKind.PAGE) Modifier else Modifier.weight(1f)
         )
+        if (skin?.kind == SkinKind.PAGE) {
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.weight(1f).height(1.dp).background(c.outlineVariant))
+        }
         if (action != null && onAction != null) {
             androidx.compose.material3.TextButton(
                 onClick = onAction,
@@ -1006,8 +1033,8 @@ fun PrimaryAction(
         modifier = modifier
             .heightIn(min = Minimal.buttonHeight)
             .minimalPress(interaction)
-            .then(com.example.ui.keypad.keypadRing(Minimal.pill)),
-        shape = Minimal.pill,
+            .then(com.example.ui.keypad.keypadRing(LocalLookSkin.current?.buttonShape ?: Minimal.pill)),
+        shape = LocalLookSkin.current?.buttonShape ?: Minimal.pill,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.primary,
             contentColor = c.onPrimary,
@@ -1062,8 +1089,9 @@ fun SecondaryAction(
         modifier = modifier
             .heightIn(min = Minimal.buttonHeight)
             .minimalPress(interaction)
-            .then(com.example.ui.keypad.keypadRing(Minimal.pill)),
-        shape = Minimal.pill,
+            .then(com.example.ui.keypad.keypadRing(LocalLookSkin.current?.buttonShape ?: Minimal.pill)),
+        shape = LocalLookSkin.current?.buttonShape ?: Minimal.pill,
+        border = if (LocalLookSkin.current?.kind == SkinKind.BOLD) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         contentPadding = PaddingValues(horizontal = 24.dp)
     ) {
         if (icon != null) {
