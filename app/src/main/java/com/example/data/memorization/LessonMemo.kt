@@ -29,13 +29,39 @@ object LessonMemo {
 
     private val countCache = ConcurrentHashMap<String, Int>()
 
+    private val NOISY_PREFIX_RE = Regex("^[\\s🔑💡🎯📌✅⚠️❗🔸🔹⭐•\\-–]+")
+
+    private fun cleanHeadingText(s: String): String =
+        s.replace(NOISY_PREFIX_RE, "").trim()
+
     private fun splitHeadline(text: String): MemoItem {
-        val t = text.trim()
-        for (sep in listOf(":", "：", " = ", " ← ", " — ")) {
+        val t = cleanHeadingText(text)
+        if (t.isEmpty()) return MemoItem("", "")
+
+        // اگر متن چندخطی است و خط اول کوتاه و شبیه تیتر است، خط اول را عنوان و بقیه را پاسخ قرار بده
+        val nl = t.indexOf('\n')
+        if (nl in 2..76 && nl < t.length - 2) {
+            val head = cleanHeadingText(t.substring(0, nl)).trimEnd(':', '：')
+            val tail = t.substring(nl + 1).trim()
+            if (head.isNotEmpty() && tail.isNotEmpty()) return MemoItem(head, tail)
+        }
+
+        val maxSplit = minOf(t.length - 3, 76)
+        for (sep in listOf(": ", "：", " = ", " ← ", " — ", " - ")) {
             val i = t.indexOf(sep)
-            if (i in 2..46 && i < t.length - sep.length - 1) {
-                return MemoItem(t.substring(0, i).trim(), t.substring(i + sep.length).trim())
+            if (i in 2..maxSplit && i < t.length - sep.length - 1) {
+                return MemoItem(cleanHeadingText(t.substring(0, i)), t.substring(i + sep.length).trim())
             }
+        }
+        // ":" بدون فاصله (از شکستن ساعت یا نسبت مثل 1:2 پرهیز می‌شود)
+        var idx = t.indexOf(':')
+        while (idx in 2..maxSplit && idx < t.length - 2) {
+            val prevDigit = t[idx - 1].isDigit()
+            val nextDigit = t[idx + 1].isDigit()
+            if (!(prevDigit && nextDigit)) {
+                return MemoItem(cleanHeadingText(t.substring(0, idx)), t.substring(idx + 1).trim())
+            }
+            idx = t.indexOf(':', idx + 1)
         }
         return MemoItem(t, "")
     }
@@ -50,12 +76,12 @@ object LessonMemo {
         val formulas = lesson.goldenFormulas.filter { it.isNotBlank() }
         if (formulas.isNotEmpty()) groups += MemoGroup("فرمول‌ها و قاعده‌های طلایی", MemoKind.FORMULA, formulas.map(::splitHeadline))
         if (lesson.glossary.isNotEmpty()) {
-            groups += MemoGroup("واژه‌ها و تعریف‌ها", MemoKind.WORDS, lesson.glossary.filter { it.term.isNotBlank() }.map { MemoItem(it.term, it.meaning) })
+            groups += MemoGroup("واژه‌ها و تعریف‌ها", MemoKind.WORDS, lesson.glossary.filter { it.term.isNotBlank() }.map { MemoItem(it.term.trim(), it.meaning.trim()) })
         }
         val keys = lesson.keyPoints.filter { it.isNotBlank() }
         if (keys.isNotEmpty()) groups += MemoGroup("نکته‌های کلیدی برای حفظ", MemoKind.RULE, keys.map(::splitHeadline))
         // فقط کدهای معنادار (MnemonicPurge1406)؛ «رمز سرعتی تست»ِ ساخت موتور دیگر نمایش داده نمی‌شود (قالبی).
-        val tricks = lesson.steps.mapNotNull { s -> MnemonicPurge1406.display(s.memoryTrick).takeIf { it.isNotBlank() }?.let { MemoItem(s.title, it) } }
+        val tricks = lesson.steps.mapNotNull { s -> MnemonicPurge1406.display(s.memoryTrick).takeIf { it.isNotBlank() }?.let { MemoItem(cleanHeadingText(s.title), it) } }
         if (tricks.isNotEmpty()) groups += MemoGroup("رمزهای حفظ", MemoKind.LIST, tricks)
         val seen = HashSet<String>()
         return groups.mapNotNull { g ->
@@ -69,12 +95,30 @@ object LessonMemo {
         groupsFor(lesson, enrich = false).sumOf { it.items.size }
     }
 
-    /** رمزهای طلایی یک درس (عروض زیر فنون، منطق زیر فلسفه). */
+    /** رمزهای طلایی یک درس (عروض زیر فنون، منطق زیر فلسفه) با عنوان خوانا و شرح کامل. */
     fun goldenCodes(subjectId: String): MemoGroup? {
         val codes = BismillahAndMnemonicsCurriculum.allMnemonicCodes
             .filter { SubjectCatalog.getSubjectById(it.subjectId).id == subjectId && MnemonicPurge1406.isBankCodeVisible(it) }
         if (codes.isEmpty()) return null
-        return MemoGroup("رمزهای طلایی", MemoKind.RULE, codes.map { MemoItem("${it.acronymCode} — ${it.topicTitle}", it.decodedMeaning) })
+        return MemoGroup(
+            "رمزهای طلایی و یادسپاری",
+            MemoKind.RULE,
+            codes.map { c ->
+                val title = c.topicTitle.trim().ifBlank { c.acronymCode.trim() }
+                val detail = buildString {
+                    append(c.decodedMeaning.trim())
+                    val maps = c.howItMaps.trim()
+                    if (maps.isNotBlank() && !c.decodedMeaning.contains(maps)) {
+                        append("\nنگاشت به کتاب: ").append(maps)
+                    }
+                    val code = c.acronymCode.trim()
+                    if (code.isNotBlank() && !title.contains(code) && !c.decodedMeaning.contains(code)) {
+                        append("\nنشانه: ").append(code)
+                    }
+                }
+                MemoItem(title, detail)
+            }
+        )
     }
 
     fun flashcards(subjectId: String): List<FlashcardItem> = FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
@@ -138,10 +182,23 @@ object LessonMemo {
         return flashcardItems(subjectId).map { itemKey(flashScope, it) }
     }
 
+    fun memoBankKeysForSubject(subjectId: String): List<String> =
+        MemoBank.forSubject(subjectId).map { it.storeKey }
+
     fun subjectAllKeys(subjectId: String, lessons: List<ZeroLesson>): List<String> = buildList {
         addAll(essentialItemKeys(subjectId))
         addAll(flashcardItemKeys(subjectId))
         lessons.forEach { addAll(lessonItemKeys(it)) }
+    }
+
+    /** کلیدهای یکپارچهٔ درس (شامل دفترچهٔ کتاب‌محور + بانک قطعی + فلش‌کارت + درس‌به‌درس). */
+    fun subjectUnifiedKeys(subjectId: String, lessons: List<ZeroLesson>): List<String> {
+        val seen = LinkedHashSet<String>()
+        memoBankKeysForSubject(subjectId).forEach { seen.add(it) }
+        essentialItemKeys(subjectId).forEach { seen.add(it) }
+        flashcardItemKeys(subjectId).forEach { seen.add(it) }
+        lessons.forEach { lessonItemKeys(it).forEach { k -> seen.add(k) } }
+        return seen.toList()
     }
 
     fun countMemorized(scope: String, items: List<MemoItem>, memorizedKeys: Set<String>): Int {

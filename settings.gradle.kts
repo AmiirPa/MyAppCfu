@@ -7,6 +7,9 @@ pluginManagement {
         includeGroupByRegex("androidx.*")
       }
     }
+    // Google's mirror of Maven Central first: runners get HTTP 429 from repo.maven.apache.org (runs 49658909165,
+    // 49825443778); Maven Central stays as the fallback
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
     gradlePluginPortal()
   }
@@ -18,6 +21,9 @@ dependencyResolutionManagement {
   repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
   repositories {
     google()
+    // Google's mirror of Maven Central first: runners get HTTP 429 from repo.maven.apache.org (runs 49658909165,
+    // 49825443778); Maven Central stays as the fallback
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
   }
 }

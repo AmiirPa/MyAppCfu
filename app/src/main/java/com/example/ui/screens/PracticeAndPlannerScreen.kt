@@ -44,10 +44,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.BiDiText
 import com.example.ui.components.SvgVectorMathFormulaDiagram
 import com.example.ui.components.containsMathFormulaExpression
@@ -342,7 +343,7 @@ private fun LeitnerDeckView(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -593,7 +594,7 @@ private fun KonkoorQuizEngineView(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -814,15 +815,6 @@ fun StudyPlannerAndFarhangianScreen(
     }
     val today = StreakCalculator.todayEpochDay()
 
-    val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
-    val plannerHeaderBrush = Brush.linearGradient(
-        listOf(
-            plannerAccent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
-
     Scaffold(
         containerColor = PlannerBg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -847,19 +839,10 @@ fun StudyPlannerAndFarhangianScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        )
-                    ),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, PlannerBorder)
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(hairline(), PlannerBorder)
             ) {
                 Row(
                     modifier = Modifier
@@ -914,11 +897,10 @@ fun StudyPlannerAndFarhangianScreen(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(plannerHeaderBrush),
+                                    .clip(RoundedCornerShape(20.dp)),
                                 shape = RoundedCornerShape(20.dp),
-                                color = Color.Transparent,
-                                border = BorderStroke(1.dp, PlannerOnPrimary.copy(alpha = 0.35f))
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(18.dp),
@@ -1715,7 +1697,7 @@ private fun KonkoorPastExamsArchiveView(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
-                                    color = if (activeExamMode == 1) Color.White else MaterialTheme.colorScheme.onSurface
+                                    color = if (activeExamMode == 1) contrastOn(Color(0xFFD97706)) else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Button(
@@ -1918,7 +1900,7 @@ private fun KonkoorPastExamsArchiveView(
                                             text = BidiFormatter.formatMixedPersianText("$sectionCount سوال"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color.White,
+                                            color = contrastOn(subject.color),
                                             maxLines = 1,
                                             softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -2729,59 +2711,15 @@ private fun KonkoorPastExamsArchiveView(
                             },
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            // ۱. بنر گرافیکی برداری (SVG Canvas) بالای کارت فرهنگیان
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        Brush.linearGradient(
-                                            colors = listOf(
-                                                emeraldDark.copy(alpha = 0.85f),
-                                                emeraldMid.copy(alpha = 0.85f),
-                                                tealBright.copy(alpha = 0.85f)
-                                            )
-                                        )
-                                    )
+                            // ۱. سربرگ ساده و خوانای کارت فرهنگیان
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow
                             ) {
-                                Canvas(
-                                    modifier = Modifier
-                                        .matchParentSize()
-                                ) {
-                                    // نقوش هندسی و ستاره ۸پر برداری در پس‌زمینه بنر فرهنگیان
-                                    val w = size.width
-                                    val h = size.height
-                                    drawCircle(
-                                        color = Color.White.copy(alpha = 0.07f),
-                                        radius = h * 0.85f,
-                                        center = Offset(w * 0.12f, h * 0.25f)
-                                    )
-                                    drawCircle(
-                                        color = goldAccent.copy(alpha = 0.14f),
-                                        radius = h * 0.55f,
-                                        center = Offset(w * 0.88f, h * 0.8f),
-                                        style = Stroke(width = 2.dp.toPx())
-                                    )
-                                    // رسم نشان هندسی برداری (لوح و کتاب دانشجو-معلم)
-                                    val emblemCx = w * 0.14f
-                                    val emblemCy = h * 0.52f
-                                    val r = 26.dp.toPx()
-                                    drawCircle(
-                                        color = goldAccent.copy(alpha = 0.22f),
-                                        radius = r,
-                                        center = Offset(emblemCx, emblemCy)
-                                    )
-                                    drawCircle(
-                                        color = goldAccent.copy(alpha = 0.65f),
-                                        radius = r,
-                                        center = Offset(emblemCx, emblemCy),
-                                        style = Stroke(width = 1.5.dp.toPx())
-                                    )
-                                }
-
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -2794,7 +2732,7 @@ private fun KonkoorPastExamsArchiveView(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Surface(
-                                            color = goldAccent,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
                                             shape = RoundedCornerShape(50)
                                         ) {
                                             Row(
@@ -2805,14 +2743,14 @@ private fun KonkoorPastExamsArchiveView(
                                                 Icon(
                                                     imageVector = Icons.Default.School,
                                                     contentDescription = null,
-                                                    tint = Color(0xFF1E293B),
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     modifier = Modifier.size(15.dp)
                                                 )
                                                 Text(
-                                                    text = "🎓 ${paper.badge}",
+                                                    text = paper.badge,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Black,
-                                                    color = Color(0xFF1E293B),
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
@@ -2820,15 +2758,15 @@ private fun KonkoorPastExamsArchiveView(
                                         }
 
                                         Surface(
-                                            color = Color.White.copy(alpha = 0.18f),
+                                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
                                             shape = RoundedCornerShape(50),
-                                            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.35f))
+                                            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant)
                                         ) {
                                             Text(
                                                 text = BidiFormatter.formatMixedPersianText("کنکور ${paper.year}"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2840,7 +2778,7 @@ private fun KonkoorPastExamsArchiveView(
                                         text = "$paperNumber. ${paper.title}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Black,
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -2977,8 +2915,8 @@ private fun KonkoorPastExamsArchiveView(
                                         },
                                         shape = RoundedCornerShape(50),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = emeraldMid,
-                                            contentColor = Color.White
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
                                         )
                                     ) {
                                         Text(
@@ -3009,10 +2947,10 @@ private fun KonkoorPastExamsArchiveView(
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = androidx.compose.foundation.BorderStroke(
-                            0.9.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                            hairline(),
+                            MaterialTheme.colorScheme.outlineVariant
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -4159,7 +4097,7 @@ private fun NahaeeExamsAndTarmimView() {
                                                     text = label,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = if (isPicked) FontWeight.Black else FontWeight.SemiBold,
-                                                    color = if (isPicked) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = if (isPicked) contrastOn(badgeColor) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1
                                                 )
                                             }

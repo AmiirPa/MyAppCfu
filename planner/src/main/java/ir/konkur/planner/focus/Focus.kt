@@ -187,7 +187,7 @@ class FocusService : Service() {
         removeOverlay()
         val wm = getSystemService(WindowManager::class.java)
         val dp = resources.displayMetrics.density
-        val font = runCatching { resources.getFont(R.font.kp_vazirmatn_bold) }.getOrDefault(Typeface.DEFAULT_BOLD)
+        val font = ir.konkur.planner.art.Fonts.app(this, 2)  // v58.3: the app font (the phone font by default)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL

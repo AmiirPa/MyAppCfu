@@ -1,0 +1,313 @@
+package com.example.ui.calm
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.ui.KonkoorUiState
+import com.example.ui.KonkoorViewModel
+import com.example.ui.calm.ds.Minimal
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
+import com.example.ui.keypad.keypadFocusRing
+import com.example.util.StreakCalculator
+
+/*
+ * declutter (۱۴۰۵/۰۹/۲۵): صفحه‌های کمکی برای ۴ تب «امروز · درس‌ها · تمرین · من».
+ * هیچ محتوایی این‌جا تازه نوشته نشده؛ فقط درِ صفحه‌های قبلی جابه‌جا شده است.
+ */
+
+/* ───────────── تب «امروز»: «امروز من» / «برنامه» ───────────── */
+
+@Composable
+fun TodayTabScreen(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    segment: Int,
+    onSegment: (Int) -> Unit
+) {
+    // هر بخش وضعیت خودش را نگه می‌دارد (جای پیمایش، بخش برنامه‌ریز) وقتی بین دو بخش جابه‌جا می‌شوی
+    val holder = rememberSaveableStateHolder()
+    Column(Modifier.fillMaxSize().testTag("today_tab")) {
+        TodaySegmentSwitch(selected = segment, onSelect = onSegment)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (segment == TodaySegment.PLAN) {
+                holder.SaveableStateProvider("today_seg_plan") {
+                    // برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)
+                    SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0)
+                }
+            } else {
+                holder.SaveableStateProvider("today_seg_mine") {
+                    TodayScreen(viewModel, uiState, nav, onOpenPlan = { onSegment(TodaySegment.PLAN) })
+                }
+            }
+        }
+    }
+}
+
+/** سوئیچ ساده‌ی دو بخشی بالای تب «امروز» (بدون حرکت؛ فقط رنگ عوض می‌شود). */
+@Composable
+fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background.red < 0.5f
+    val items = listOf(
+        Triple(TodaySegment.MINE, "امروز من", "today_seg_mine"),
+        Triple(TodaySegment.PLAN, "برنامه", "today_seg_plan")
+    )
+    val flat = flatLook()
+    if (LocalLookSkin.current != null && !flat) {
+        // visual-redesign: سوئیچ «امروز من / برنامه» به شکل هر ظاهر تازه (همان دو بخش، همان برچسب‌ها)
+        SkinSegmentSwitch(items, selected, onSelect)
+        return
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp, bottom = 2.dp)
+            .testTag("today_segment_switch")
+    ) {
+        Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            items.forEach { (idx, label, tag) ->
+                val isSel = idx == selected
+                Surface(
+                    onClick = { if (!isSel) onSelect(idx) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSel) c.primaryContainer else Color.Transparent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .keypadFocusRing(RoundedCornerShape(12.dp))
+                        .semantics { role = Role.Tab; this.selected = isSel }
+                        .testTag(tag)
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSel) c.onPrimaryContainer else c.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** پایین «امروز من»: تنها پیوند «همه» (پیشرفت همهٔ درس‌ها) و در «مسیر و نقشهٔ راه». */
+@Composable
+fun TodayMoreLinks(nav: CalmNavigator) {
+    Column(Modifier.padding(top = 14.dp).testTag("today_more_links")) {
+        GroupCard {
+            LinkRow(
+                title = "همهٔ درس‌ها و پیشرفت",
+                icon = Icons.Filled.Assessment,
+                tint = Tone.secondary,
+                tag = "today_all_link",
+                onClick = { nav.push(Route.Progress) }
+            )
+            GroupDivider()
+            LinkRow(
+                title = "مسیر و نقشهٔ راه",
+                icon = Icons.Filled.Explore,
+                tint = Tone.primary,
+                tag = "today_paths_link",
+                onClick = { nav.push(Route.Paths) }
+            )
+        }
+    }
+}
+
+/* ───────────── «مسیر و نقشهٔ راه» (قبلاً بخش «برنامه‌ریزی و مسیر» تب ابزارها) ───────────── */
+
+@Composable
+fun PathsScreen(nav: CalmNavigator) {
+    // زیر اندروید ۸ که برنامه‌ریز کنکور نیست، «کارهای روزانه و تقویم» هم همین‌جاست (مثل تب ابزارهای قبلی)
+    val plannerTab = com.example.planner.bridge.PlannerLaunch.available
+    LazyColumn(modifier = Modifier.fillMaxSize().testTag("paths_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "paths_hdr") { BackHeader("مسیر و نقشهٔ راه", onBack = { nav.pop() }) }
+        item(key = "paths_rows") {
+            GroupCard(Modifier.padding(top = 8.dp)) {
+                LinkRow("نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore, Tone.secondary, "paths_roadmap", subtitle = "مرحله‌به‌مرحله تا کنکور") {
+                    nav.push(Route.Tool(ToolId.ROADMAP))
+                }
+                GroupDivider()
+                LinkRow("مسیر ۱ تا ۱۰۰", Icons.Filled.Route, Tone.primary, "paths_path100", subtitle = "همهٔ قدم‌های یادگیری یکجا") {
+                    nav.push(Route.Tool(ToolId.PATH_100))
+                }
+                GroupDivider()
+                LinkRow("مسیر مرحله‌ای کنکور ۱۴۰۶", Icons.Filled.School, Tone.tertiary, "paths_staged") {
+                    nav.push(Route.Tool(ToolId.STAGED_PATH))
+                }
+                if (!plannerTab) {
+                    GroupDivider()
+                    LinkRow("کارهای روزانه و تقویم", Icons.Filled.Today, Tone.primary, "paths_daily", subtitle = "فهرست کارها و تقویم شمسی") {
+                        nav.push(Route.Tool(ToolId.DAILY_PLAN))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* ───────────── «پیشرفت درس‌ها» (قبلاً کارت‌های پایین «امروز») ───────────── */
+
+@Composable
+fun SubjectsProgressScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
+    val summaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
+        buildSubjectSummaries(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap)
+    }
+    val today = remember { StreakCalculator.todayEpochDay() }
+    LazyColumn(modifier = Modifier.fillMaxSize().testTag("subjects_progress_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "sp_hdr") { BackHeader("پیشرفت درس‌ها", onBack = { nav.pop() }) }
+        item(key = "sp_list") {
+            KonkoorSubjectsProgress(
+                summaries,
+                onOpenSubject = { id -> nav.push(Route.Subject(id)) },
+                onAllSubjects = { nav.goToSubjectsRoot() }
+            )
+        }
+        item(key = "sp_insights") {
+            StudyInsightsCard(summaries = summaries, studyDays = uiState.completedStudyDays, today = today)
+        }
+    }
+}
+
+/* ───────────── ردیف میان‌برهای بالای «درس‌ها» ───────────── */
+
+@Composable
+fun SubjectsQuickLinks(nav: CalmNavigator) {
+    val links = listOf(
+        QuickLink("پیشرفت", Icons.Filled.Assessment, "subjects_link_progress") { nav.push(Route.Progress) },
+        // منابع و ابزارهای درسی (کتاب‌ها، واژه‌نامه، آزمایشگاه، تاریخ) = «کتابخانه»
+        QuickLink("کتابخانه", Icons.AutoMirrored.Filled.LibraryBooks, "subjects_link_library") { nav.push(Route.Resources) },
+        QuickLink("نشان‌شده‌ها", Icons.Filled.Bookmark, "subjects_link_saved") { nav.push(Route.Saved) }
+    )
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background.red < 0.5f
+    // صفحهٔ باریک (هانوفر ۳۲۰dp): بی آیکون تا هر سه در یک ردیف جا شوند
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = ScreenPadding, vertical = 6.dp)
+            .testTag("subjects_quick_links"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        links.forEach { l ->
+            Surface(
+                onClick = l.onClick,
+                shape = skinCardShape(RoundedCornerShape(14.dp)),
+                color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
+                border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
+                shadowElevation = if (LocalLookSkin.current?.kind == SkinKind.TILES) 2.dp else 0.dp,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .keypadFocusRing(skinCardShape(RoundedCornerShape(14.dp)))
+                    .testTag(l.tag)
+            ) {
+                Row(Modifier.padding(horizontal = if (narrow) 10.dp else 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!narrow) {
+                        Icon(l.icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(l.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+private class QuickLink(val label: String, val icon: ImageVector, val tag: String, val onClick: () -> Unit)
+
+/** ردیف پیوند ساده با متن ۱۴sp به بالا (عنوان ۱۵، زیرعنوان ۱۴). */
+@Composable
+fun LinkRow(
+    title: String,
+    icon: ImageVector,
+    tint: Color,
+    tag: String,
+    subtitle: String? = null,
+    glyph: com.example.ui.calm.art.GlyphKind? = null,
+    onClick: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .keypadFocusRing(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // همان تصویرک قبلی (GlyphTile) وقتی هست؛ وگرنه آیکون برداری
+        if (glyph != null) com.example.ui.calm.art.GlyphTile(glyph, tint, size = 44.dp)
+        else SvgIconBox(icon = icon, tint = tint, size = 38.dp, iconSize = 20.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = c.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}

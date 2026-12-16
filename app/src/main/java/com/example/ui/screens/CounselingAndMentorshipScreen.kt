@@ -61,7 +61,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -69,9 +68,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.AppTab
 import com.example.ui.KonkoorUiState
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.BiDiText
 import com.example.ui.components.BidiFormatter
-import com.example.ui.theme.resolveDynamicAccent
 
 data class CounselingArticle(
     val id: String,
@@ -127,21 +126,14 @@ fun CounselingAndMentorshipScreen(
         // معلم هوشمند (چت + چهار تست) از برنامه‌ریز قبلی، این‌جا ادغام شد؛ صفحه‌ی جدایی ندارد.
         item(key = "ai_tutor") { com.example.ui.ai.AiTutorCard() }
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
-                        RoundedCornerShape(20.dp)
-                    )
-                    .padding(16.dp)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
+                    modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -163,9 +155,9 @@ fun CounselingAndMentorshipScreen(
                     }
                     Box(
                         modifier = Modifier
-                            .size(52.dp)
+                            .size(48.dp)
                             .background(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                                MaterialTheme.colorScheme.primaryContainer,
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -173,8 +165,8 @@ fun CounselingAndMentorshipScreen(
                         Icon(
                             imageVector = Icons.Default.Psychology,
                             contentDescription = null,
-                            tint = resolveDynamicAccent(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.size(28.dp)
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }
@@ -219,21 +211,7 @@ fun CounselingAndMentorshipScreen(
         }
 
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                resolveDynamicAccent(MaterialTheme.colorScheme.primary).copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-                            )
-                        ),
-                        RoundedCornerShape(2.dp)
-                    )
-            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
 
         if (selectedCategoryTab == 5) {
@@ -272,20 +250,6 @@ private fun CounselingArticleCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
-                        RoundedCornerShape(3.dp)
-                    )
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

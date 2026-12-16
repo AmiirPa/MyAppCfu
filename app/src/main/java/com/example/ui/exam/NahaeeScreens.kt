@@ -2,6 +2,7 @@
 
 package com.example.ui.exam
 
+import com.example.ui.calm.atLeast14
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +117,7 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                     Text("${fa1(earned)} از ${fa1(paper.total)}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = t.ink)
                     Text("بندهای نمره‌داده‌شده: ${fa(graded)} از ${fa(totalParts)} · کد درس ${paper.courseCode} · ${fa(paper.minutes)} دقیقه", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                     Gap(4)
-                    Text("منبع: ${com.example.data.exam.SourceText.strip(paper.sourceNote)}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
+                    Text("منبع: ${com.example.data.exam.SourceText.strip(paper.sourceNote)}", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = t.inkFaint)
                 }
             }
             Gap(8)

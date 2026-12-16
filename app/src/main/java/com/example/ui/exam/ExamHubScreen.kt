@@ -2,6 +2,7 @@
 
 package com.example.ui.exam
 
+import com.example.ui.calm.atLeast14
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -270,7 +271,7 @@ private fun ExamIntroScreen(
                         Text("• $line", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.padding(vertical = 2.dp))
                     }
                     Gap(6)
-                    Text("منبع: ${com.example.data.exam.SourceText.strip(set.sourceNote)}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
+                    Text("منبع: ${com.example.data.exam.SourceText.strip(set.sourceNote)}", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = t.inkFaint)
                 }
             }
             Gap(16)

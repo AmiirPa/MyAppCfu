@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
  * فقط درس‌های موجود در دسته‌بندی‌های شفاف، فصل‌بندی‌شده و قابل انتخاب فهرست‌بندی می‌شوند.
  */
 
-/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی ۱۴۰۶، امتحان نهایی و فرهنگیان (فقط دهم تا دوازدهم). */
+/** دسته‌بندی‌های اصلی فهرست دروس برنامه: تخصصی، عمومی، نهایی، فرهنگیان و دروس پایه (دبستان تا نهم). */
 enum class SubjectGroup(val title: String, val shortLabel: String) {
     SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
     GENERAL("دروس عمومی", "دروس عمومی"),
@@ -330,7 +330,7 @@ private fun resolvePathViews(
     if (isGlobalCatalog) {
         cachedPathViewsByStage[start]?.let { return it }
     }
-    val stages = listOf("دهم تا دوازدهم، کنکور و فرهنگیان" to LearningPath1406.steps)
+    val stages = listOf("از پایه تا کنکور ۱۴۰۶ و فرهنگیان" to LearningPath1406.steps)
     val seen = HashSet<String>(512)
     val views = ArrayList<PathStepView>()
     for ((label, steps) in stages) {

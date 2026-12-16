@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_tclock_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/t_clock" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+    android:gravity="center" android:textSize="44sp" android:singleLine="true" android:format12Hour="HH:mm" android:format24Hour="HH:mm"
+    android:layoutDirection="ltr" android:textDirection="ltr" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp"
+    android:autoSizeMaxTextSize="64sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif" android:textStyle="bold" android:includeFontPadding="false" />
