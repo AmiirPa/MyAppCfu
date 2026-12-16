@@ -64,6 +64,12 @@ while read -r id <&3; do
   # wait until the main thread can handle a trivial binder call (dumpsys of the activity top) — measures hangs
   now=$(A shell pidof $PKG | tr -d '\r')
   t1=$(date +%s%N); ms=$(( (t1-t0)/1000000 ))
+  # an adb hiccup can make one pidof come back empty while the app is alive (run 49828730812: "CRASH" with the same
+  # pid afterwards, no process start, no FATAL): ask again before calling it a crash; a real crash keeps a new/no pid
+  for r in 1 2 3; do
+    { [ -n "$now" ] && [ "$now" = "$PID" ]; } && break
+    sleep 1; now=$(A shell pidof $PKG | tr -d '\r')
+  done
   if [ -z "$now" ] || [ "$now" != "$PID" ]; then
     crashes=$((crashes+1))
     echo -e "$n\t$id\tCRASH\t$ms" | tee -a "$OUT/results.tsv"
@@ -78,6 +84,7 @@ while read -r id <&3; do
     if [ "${KILL_EVERY:-0}" -gt 0 ] && [ $((n % KILL_EVERY)) = 0 ]; then
       A shell input keyevent KEYCODE_HOME; sleep 2
       now=$(A shell pidof $PKG | tr -d '\r')
+      for r in 1 2 3; do [ "$now" = "$PID" ] && break; sleep 1; now=$(A shell pidof $PKG | tr -d '\r'); done
       if [ "$now" != "$PID" ]; then crashes=$((crashes+1)); echo -e "$n\t$id\tCRASH-ON-SAVE\t0" | tee -a "$OUT/results.tsv"; fi
       A shell am kill $PKG; sleep 1
       A shell am start -n "$ACT" > /dev/null 2>&1; sleep 5
