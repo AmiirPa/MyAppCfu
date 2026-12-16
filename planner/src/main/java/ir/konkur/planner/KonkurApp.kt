@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 object KonkurApp {
     @Volatile private var app: Application? = null
     private val started = AtomicBoolean(false)
+    fun isStarted(): Boolean = started.get()
 
     /** the application context (was the Application instance) */
     val instance: Application get() = app ?: error("Konkur planner used before PlannerInitProvider attached it")
