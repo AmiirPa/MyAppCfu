@@ -67,7 +67,7 @@ const val ARABIC_FONT_SAMPLE = ARABIC_MIXED_SAMPLE
 const val ARABIC_VERSE_SAMPLE = "﴿ اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ ﴾"
 
 /** نوع‌های فایلی که انتخابگر سیستم نشان می‌دهد (بعضی برنامه‌های فایل، فونت را octet-stream می‌دانند). */
-private val FONT_MIME_TYPES = arrayOf(
+internal val FONT_MIME_TYPES = arrayOf(
     "font/ttf", "font/otf", "font/sfnt", "font/collection",
     "application/x-font-ttf", "application/x-font-otf", "application/font-sfnt",
     "application/vnd.ms-opentype", "application/x-font-truetype", "application/octet-stream"
@@ -103,7 +103,9 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
             }
         }
     }
-    val spec = remember(cfg) { store.spec(cfg) }
+    // قلم فعلی برنامه (پیش‌فرض «فونت گوشی») برای «همان فونت برنامه»
+    val appFamily = MaterialTheme.typography.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
+    val spec = remember(cfg, appFamily) { store.spec(cfg, appFamily) }
 
     Surface(
         shape = RoundedCornerShape(Radius.l),
@@ -144,7 +146,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     FontRow(
                         title = ch.title,
                         note = ch.note,
-                        family = ArabicFontStore.builtInFamily(ch),
+                        family = if (ch == ArabicFontChoice.FOLLOW_APP) appFamily else ArabicFontStore.builtInFamily(ch),
                         selected = cfg.choice == ch,
                         tag = "arabic_font_${ch.id}"
                     ) { store.select(ch); message = null }
@@ -254,13 +256,14 @@ private fun chosenTitle(cfg: ArabicFontConfig): String =
     if (cfg.choice == ArabicFontChoice.CUSTOM) (cfg.customName ?: ArabicFontChoice.CUSTOM.title) else cfg.choice.title
 
 @Composable
-private fun FontRow(
+internal fun FontRow(
     title: String,
     note: String,
     family: FontFamily?,
     selected: Boolean,
     tag: String,
     onRemove: (() -> Unit)? = null,
+    sample: String = ARABIC_ROW_SAMPLE,
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
@@ -284,7 +287,7 @@ private fun FontRow(
             if (family != null) {
                 // نمونهٔ کوتاه با خودِ همین فونت
                 Text(
-                    ARABIC_ROW_SAMPLE,
+                    sample,
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl, fontFamily = family),
                     color = c.onSurface,
                     maxLines = 1,

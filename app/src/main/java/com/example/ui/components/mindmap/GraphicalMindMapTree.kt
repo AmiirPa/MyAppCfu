@@ -2,6 +2,11 @@ package com.example.ui.components.mindmap
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -247,11 +252,8 @@ private fun rememberMindMotion(key: Any): Pair<State<Float>, State<Float>> {
     LaunchedEffect(key, reduce) {
         if (reduce) reveal.snapTo(1f) else reveal.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
     }
-    // perf-jank: the flow loop runs on the shared art clock (rememberLoop): it stops while the map is not on screen
-    // (side pager page, app in background, page transition) instead of an InfiniteTransition that never stopped.
-    val flow = if (reduce) remember { mutableFloatStateOf(0f) } else {
-        com.example.ui.calm.art.rememberLoop(2600, still = 0f)
-    }
+    // جریان بی‌پایان روی خط‌ها حذف شد (حرکت بی‌معنا)؛ فقط آشکار شدن یک‌بارهٔ درخت هنگام باز شدن می‌ماند.
+    val flow = remember { mutableFloatStateOf(0f) }
     return reveal.asState() to flow
 }
 
@@ -316,7 +318,7 @@ private fun MindMapCanvas(
                 }
         ) {
             scale(zoom, pivot = Offset.Zero) {
-                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, !reduce)
+                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, false)
             }
         }
     }

@@ -44,7 +44,7 @@ class WidgetConfigActivity : ComponentActivity() {
             val app by vm.appPrefs.collectAsStateWithLifecycle()
             val a = app
             KonkurTheme(a?.theme ?: "system", a?.customFontPath, a?.accent ?: "indigo", a?.fontScale ?: 1f, a?.dynamicColor ?: true,
-                a?.statusColors ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, a?.appFont ?: "vazirmatn") {
+                a?.statusColors ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, a?.appFont ?: "system") {
                 Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                     ScreenHeader("تنظیم ویجت", kind.fa, onBack = { finish() })
                     StyleEditor(vm, "w", WidgetStyles.idKey(id), kind, null, Modifier.weight(1f)) {

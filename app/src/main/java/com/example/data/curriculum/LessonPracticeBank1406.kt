@@ -46,6 +46,18 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406Geography.entries,
             LessonPracticeBank1406Health12.entries,
             LessonPracticeBank1406Identity12.entries,
+            // ممیزی درس‌های ناقص (۱۴۰۵/۰۹/۲۲): آزمونک درس‌های کتاب ریاضی و آمار و دو درس آزاد فارسی ۳ که آزمونک نداشتند (فقط افزودنی)
+            LessonPracticeBank1406MathGaps.entries,
+            LessonPracticeBank1406Farsi3Gaps.entries,
+            // آزمونک ۸ پرسشی ۳۹ درس «پایه از صفر» (ریاضی، منطق و فلسفه، روان‌شناسی، اقتصاد، دین، جامعه‌شناسی، تاریخ، جغرافیا) که آزمونک نداشتند (فقط افزودنی)
+            LessonPracticeBank1406MathZero.entries,
+            LessonPracticeBank1406LogicZero.entries,
+            LessonPracticeBank1406PsychologyZero.entries,
+            LessonPracticeBank1406EconomicsZero.entries,
+            LessonPracticeBank1406DiniZero.entries,
+            LessonPracticeBank1406SociologyZero.entries,
+            LessonPracticeBank1406HistoryZero.entries,
+            LessonPracticeBank1406GeographyZero.entries,
             // آزمونک درس جامانده فقط وقتی v7 همان درس را کتاب‌محور ننوشته (وگرنه آزمونک خود درس v7؛ بدون تداخل)
             BookGapLessons1406.practice.filterNot { PhiloMathBookIndex1406.owns(it.lessonId) }
         ).flatten()

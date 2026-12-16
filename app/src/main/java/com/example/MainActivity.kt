@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import com.example.ui.calm.skin
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -225,7 +226,9 @@ class MainActivity : ComponentActivity() {
             }
 
             val systemDark = isSystemInDarkTheme()
-            val isDark = themeController.resolveIsDarkTheme(systemDark)
+            // looks-10: «شب کم‌نور» همیشه تیره است؛ آیکون‌های نوار وضعیت روشن بمانند
+            val isDark = themeController.resolveIsDarkTheme(systemDark) ||
+                com.example.ui.calm.AppLookState.look.skin?.alwaysDark == true
             DisposableEffect(isDark) {
                 val statusBarStyle = if (isDark) {
                     SystemBarStyle.dark(AndroidColor.TRANSPARENT)
@@ -267,6 +270,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * «حالت هانوفر / گوشی دکمه‌ای»: کلیدهای عددی، * / #، منو و ← → پیش از فوکوس به میان‌برهای برنامه می‌روند
+     * (فقط وقتی حالت روشن است و کاربر در حال تایپ نیست؛ وگرنه رفتار همیشگی).
+     */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (runCatching { com.example.ui.keypad.KeypadKeys.dispatch(event) }.getOrDefault(false)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
     /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
     private var shownViewModel: KonkoorViewModel? = null
 
@@ -282,6 +294,12 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerLaunch.takeLessonId(intent)?.let { vm.openLesson(it); return }
         // CalmAppRoot opens the planner screen when a route is pending
         com.example.planner.bridge.PlannerLaunch.takePlannerRoute(applicationContext, intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // planner repair: opening the app rebuilds a missing / stale planner day and re-arms its alarms (once a minute at most)
+        com.example.planner.bridge.PlannerLaunch.onAppOpened(applicationContext)
     }
 
     override fun onStop() {

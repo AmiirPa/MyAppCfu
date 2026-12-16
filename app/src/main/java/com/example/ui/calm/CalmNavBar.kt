@@ -1,21 +1,14 @@
 package com.example.ui.calm
 
+import com.example.ui.keypad.keypadFocusRing
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.snap
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +23,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -39,10 +34,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,302 +44,140 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.calm.art.NavGlyph
-import com.example.ui.calm.art.NavGlyphIcon
+import com.example.ui.calm.ds.hairline
 import com.example.ui.theme.NavLabelMode
 import com.example.ui.theme.rememberUiPrefs
 
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
-    CalmTab.PLAN -> NavGlyph.PLAN
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
-    CalmTab.TOOLS -> NavGlyph.TOOLS
+    CalmTab.PRACTICE -> NavGlyph.PRACTICE
     CalmTab.ME -> NavGlyph.ME
 }
 
 /**
- * نوار ناوبری پایین: شناور با گوشه‌های گرد و یک نشانگر کپسولیِ واحد که با فنر بین تب‌ها
- * «می‌لغزد» و هنگام حرکت کمی کش می‌آید (حس مایع)؛ رنگ کپسول هم بین رنگ دو تب نرم عوض می‌شود.
- *
- * perf: موقعیت و رنگ نشانگر فقط در مرحلهٔ رسم (drawBehind) خوانده می‌شوند؛ جابه‌جایی تب‌ها
- * هیچ recomposition فریم‌به‌فریمی برای نوار نمی‌سازد. مرکز هر آیکون از چیدمان واقعی خوانده
- * می‌شود، پس RTL/LTR، حالت برچسب و اندازهٔ فونت همیشه درست‌اند.
+ * نوار ناوبری پایین مینیمال Material 3: تخت با جداکنندهٔ ظریف بالایی،
+ * آیکون‌های استاندارد خطی/توپر و نشانگر کپسولی تمیز.
  */
 @Composable
 fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalBottomBar(selected, onSelect)
+    val prefs = rememberUiPrefs()
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val tabs = CalmTab.entries
+    val skin = LocalLookSkin.current
+
+    if (skin?.kind == SkinKind.TILES) {
+        // visual-redesign «کاشی نرم»: نوار شناور گرد با سایهٔ نرم
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(c.background)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .testTag("app_bottom_nav_bar")
+        ) {
+            Surface(
+                color = c.surfaceContainerLowest,
+                shape = RoundedCornerShape(28.dp),
+                shadowElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 70.dp)
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEach { t ->
+                        CleanNavItem(tab = t, selected = t == selected, labelMode = prefs.navLabelMode, onClick = { onSelect(t) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
         return
     }
-    val prefs = rememberUiPrefs()
-    val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val floating = prefs.floatingNavBar
-    val anim = transitionsEnabled()
-    val tabs = CalmTab.entries
-    // perf: خود State نگه داشته می‌شود و فقط داخل drawBehind خوانده می‌شود؛
-    // پس هر فریم انیمیشن فقط رسم را باطل می‌کند و CalmBottomBar دوباره ترکیب (recompose) نمی‌شود.
-    val indicatorPos = animateFloatAsState(
-        targetValue = selected.ordinal.toFloat(),
-        animationSpec = if (anim) spring(dampingRatio = 0.78f, stiffness = 420f) else snap(),
-        label = "navIndicator"
-    )
-    // مرکز آیکون هر تب نسبت به ردیف (پیکسل)؛ با هر چیدمان به‌روز می‌شود.
-    val centers = remember { List(tabs.size) { mutableStateOf(Offset.Unspecified) } }
-    val rowOrigin = remember { mutableStateOf(Offset.Zero) }
-    val tabColors = remember { tabs.map { com.example.ui.calm.art.Vivid.forGlyph(it.glyph()) } }
-    val capA = if (dark) 0.34f else 0.20f
+
     Surface(
-        shape = if (floating) RoundedCornerShape(30.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
-        shadowElevation = if (floating && !dark) 12.dp else 0.dp,
-        border = androidx.compose.foundation.BorderStroke(
-            0.7.dp,
-            if (dark) androidx.compose.ui.graphics.Brush.verticalGradient(
-                listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.02f))
-            ) else androidx.compose.ui.graphics.SolidColor(c.outlineVariant.copy(alpha = 0.5f))
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .then(if (floating) Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 10.dp) else Modifier)
-            .testTag("app_bottom_nav_bar")
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 66.dp)
-                .padding(horizontal = 6.dp)
-                .onGloballyPositioned { rowOrigin.value = it.positionInRoot() }
-                .drawBehind {
-                    val pos = indicatorPos.value.coerceIn(0f, (tabs.size - 1).toFloat())
-                    val i0 = kotlin.math.floor(pos).toInt().coerceIn(0, tabs.size - 1)
-                    val i1 = (i0 + 1).coerceAtMost(tabs.size - 1)
-                    val f = pos - i0
-                    val a = centers[i0].value
-                    val b = centers[i1].value
-                    if (!a.isSpecified || !b.isSpecified) return@drawBehind
-                    val origin = rowOrigin.value
-                    val center = androidx.compose.ui.geometry.lerp(a, b, f) - origin
-                    // کشیدگی: وسط حرکت کپسول تا ۴۰٪ پهن‌تر می‌شود و در مقصد جمع می‌شود.
-                    val stretch = 1f + 0.4f * kotlin.math.sin(f * Math.PI.toFloat())
-                    val h = 32.dp.toPx()
-                    val w = 62.dp.toPx() * stretch
-                    val col0 = androidx.compose.ui.graphics.lerp(tabColors[i0][0], tabColors[i1][0], f)
-                    val col1 = androidx.compose.ui.graphics.lerp(tabColors[i0][1], tabColors[i1][1], f)
-                    // هالهٔ نرم زیر کپسول
-                    drawCircle(
-                        androidx.compose.ui.graphics.Brush.radialGradient(
-                            listOf(col0.copy(alpha = if (dark) 0.22f else 0.16f), androidx.compose.ui.graphics.Color.Transparent),
-                            center = center, radius = w * 0.62f
-                        ),
-                        radius = w * 0.62f, center = center
-                    )
-                    drawRoundRect(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(col0.copy(alpha = capA), col1.copy(alpha = capA)),
-                            startX = center.x - w / 2f, endX = center.x + w / 2f
-                        ),
-                        topLeft = Offset(center.x - w / 2f, center.y - h / 2f),
-                        size = Size(w, h),
-                        cornerRadius = CornerRadius(h / 2f)
-                    )
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEachIndexed { idx, t ->
-                NavItem(
-                    tab = t,
-                    selected = t == selected,
-                    labelMode = prefs.navLabelMode,
-                    onClick = { onSelect(t) },
-                    onIconCenter = { centers[idx].value = it },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NavItem(
-    tab: CalmTab,
-    selected: Boolean,
-    labelMode: NavLabelMode,
-    onClick: () -> Unit,
-    onIconCenter: (Offset) -> Unit,
-    modifier: Modifier
-) {
-    val c = MaterialTheme.colorScheme
-    val anim = transitionsEnabled()
-    val haptic = rememberHaptic()
-    val p by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = if (anim) spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow) else tween(0),
-        label = "navSel"
-    )
-    val interaction = remember { MutableInteractionSource() }
-    Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .clickable(interactionSource = interaction, indication = null, role = Role.Tab) {
-                if (!selected) haptic()
-                onClick()
-            }
-            .pressScale(interaction, 0.92f)
-            .semantics { this.selected = selected; contentDescription = tab.label }
-            .testTag("nav_tab_${tab.name.lowercase()}"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .width(64.dp)
-                .height(32.dp)
-                .onGloballyPositioned { coords ->
-                    val pos = coords.positionInRoot()
-                    onIconCenter(Offset(pos.x + coords.size.width / 2f, pos.y + coords.size.height / 2f))
-                }
-        ) {
-            // نشانگر کپسولی را خود نوار (CalmBottomBar) با یک کپسول لغزان رسم می‌کند.
-            val dark = c.background.red < 0.5f
-            val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
-            NavGlyphIcon(
-                glyph = tab.glyph(),
-                progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(
-                    c.onSurfaceVariant,
-                    if (dark) androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.White, 0.30f)
-                    else androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.Black, 0.38f),
-                    p.coerceIn(0f, 1f)
-                ),
-                accent = tabColors[1].copy(alpha = 0.30f),
-                modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer {
-                        val s = 1f + 0.08f * p
-                        scaleX = s; scaleY = s
-                        // پرش کوچک رو به بالا هنگام انتخاب
-                        translationY = -1.5.dp.toPx() * p
-                    }
-            )
-        }
-        val showLabel = when (labelMode) {
-            NavLabelMode.ALWAYS -> true
-            NavLabelMode.SELECTED -> selected
-            NavLabelMode.NEVER -> false
-        }
-        AnimatedVisibility(
-            visible = showLabel,
-            enter = fadeIn(tween(180)) + expandVertically(tween(180)),
-            exit = fadeOut(tween(120)) + shrinkVertically(tween(120))
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = tab.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.primary, p.coerceIn(0f, 1f)),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
-    }
-}
-
-
-/**
- * نوار پایین «مینیمال مدرن» (سبک پیکسل): نوار تمام‌عرض روی سطح تُنال، بدون کادر و سایه؛
- * تب فعال یک کپسول «ظرف رنگ دوم» پشت آیکون که با فنر کشسان جابه‌جا می‌شود و وسط راه کمی کش می‌آید.
- * perf: موقعیت کپسول فقط در مرحلهٔ رسم خوانده می‌شود.
- */
-@Composable
-private fun MinimalBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
-    val prefs = rememberUiPrefs()
-    val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val anim = transitionsEnabled()
-    val tabs = CalmTab.entries
-    val indicatorPos = animateFloatAsState(
-        targetValue = selected.ordinal.toFloat(),
-        animationSpec = if (anim) com.example.ui.calm.ds.Minimal.tabSpring() else snap(),
-        label = "minimalNavIndicator"
-    )
-    val centers = remember { List(tabs.size) { mutableStateOf(Offset.Unspecified) } }
-    val rowOrigin = remember { mutableStateOf(Offset.Zero) }
-    val pill = c.secondaryContainer
-    Surface(
-        color = if (dark) c.surfaceContainer else c.surfaceContainer,
+        color = when (skin?.kind) {
+            SkinKind.PAGE, SkinKind.BOLD -> c.background
+            else -> if (dark) c.surfaceContainerLow else c.surfaceContainerLowest
+        },
         shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("app_bottom_nav_bar")
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 64.dp else 80.dp)
-                .padding(horizontal = 8.dp)
-                .onGloballyPositioned { rowOrigin.value = it.positionInRoot() }
-                .drawBehind {
-                    val pos = indicatorPos.value.coerceIn(0f, (tabs.size - 1).toFloat())
-                    val i0 = kotlin.math.floor(pos).toInt().coerceIn(0, tabs.size - 1)
-                    val i1 = (i0 + 1).coerceAtMost(tabs.size - 1)
-                    val f = pos - i0
-                    val a = centers[i0].value
-                    val b = centers[i1].value
-                    if (!a.isSpecified || !b.isSpecified) return@drawBehind
-                    val center = androidx.compose.ui.geometry.lerp(a, b, f) - rowOrigin.value
-                    // کپسول نشانگر با کشش فنری ملایم وسط حرکت (حس Expressive)
-                    val h = 32.dp.toPx()
-                    val w = 64.dp.toPx() * (1f + 0.25f * kotlin.math.sin(f * Math.PI.toFloat()))
-                    drawRoundRect(
-                        color = pill,
-                        topLeft = Offset(center.x - w / 2f, center.y - h / 2f),
-                        size = Size(w, h),
-                        cornerRadius = CornerRadius(h / 2f)
+        Column(Modifier.fillMaxWidth()) {
+            HorizontalDivider(
+                thickness = if (skin?.kind == SkinKind.BOLD) 2.dp else hairline(),
+                color = if (skin?.kind == SkinKind.BOLD) c.onSurface else c.outlineVariant.copy(alpha = if (dark) 0.5f else 0.7f)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 72.dp)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEach { t ->
+                    CleanNavItem(
+                        tab = t,
+                        selected = t == selected,
+                        labelMode = prefs.navLabelMode,
+                        onClick = { onSelect(t) },
+                        modifier = Modifier.weight(1f)
                     )
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEachIndexed { idx, t ->
-                MinimalNavItem(
-                    tab = t,
-                    selected = t == selected,
-                    labelMode = prefs.navLabelMode,
-                    onClick = { onSelect(t) },
-                    onIconCenter = { centers[idx].value = it },
-                    modifier = Modifier.weight(1f)
-                )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MinimalNavItem(
+private fun CleanNavItem(
     tab: CalmTab,
     selected: Boolean,
     labelMode: NavLabelMode,
     onClick: () -> Unit,
-    onIconCenter: (Offset) -> Unit,
     modifier: Modifier
 ) {
     val c = MaterialTheme.colorScheme
     val anim = transitionsEnabled()
     val haptic = rememberHaptic()
-    val p by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = if (anim) com.example.ui.calm.ds.Minimal.tabSpring() else tween(0),
-        label = "minimalNavSel"
-    )
     val interaction = remember { MutableInteractionSource() }
+    val skinKind = LocalLookSkin.current?.kind
+    // looks-10 «بی‌حواس‌پرتی»: نوار پایین فقط با نوشته (بی آیکون)، تب فعلی پررنگ با خط زیر
+    val textOnly = LocalLookSkin.current?.icons == false
+    // visual-redesign: صفحهٔ کتاب = بی‌کپسول (فقط رنگ و خط زیر)؛ کاشی نرم / پررنگ = کپسول/مربع پُر رنگ اصلی
+    val pillColor by animateColorAsState(
+        targetValue = when {
+            !selected || skinKind == SkinKind.PAGE -> androidx.compose.ui.graphics.Color.Transparent
+            skinKind == SkinKind.TILES || skinKind == SkinKind.BOLD -> c.primary
+            else -> c.primaryContainer
+        },
+        animationSpec = tween(if (anim) 180 else 0),
+        label = "navPill"
+    )
+    val iconColor by animateColorAsState(
+        targetValue = when {
+            selected && (skinKind == SkinKind.TILES || skinKind == SkinKind.BOLD) -> c.onPrimary
+            selected && skinKind == SkinKind.PAGE -> c.primary
+            selected -> c.onPrimaryContainer
+            else -> c.onSurfaceVariant
+        },
+        animationSpec = tween(if (anim) 180 else 0),
+        label = "navIconTint"
+    )
+
     Column(
         modifier = modifier
             .fillMaxHeight()
+            // «حالت هانوفر»: کلید ۰ / منو فوکوس را روی تب فعلی می‌آورد؛ حلقهٔ فوکوس فقط با ورودی کلیدی
+            .then(if (selected) Modifier.focusRequester(com.example.ui.keypad.LocalKeypadNavFocus.current) else Modifier)
+            .keypadFocusRing(RoundedCornerShape(16.dp))
             .clickable(interactionSource = interaction, indication = null, role = Role.Tab) {
                 if (!selected) haptic()
                 onClick()
@@ -357,43 +188,51 @@ private fun MinimalNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
+        if (!textOnly) Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(64.dp)
-                .height(32.dp)
-                .onGloballyPositioned { coords ->
-                    val pos = coords.positionInRoot()
-                    onIconCenter(Offset(pos.x + coords.size.width / 2f, pos.y + coords.size.height / 2f))
-                }
+                .width(58.dp)
+                .height(30.dp)
+                .clip(if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape)
+                .background(pillColor)
+                .then(
+                    if (selected && skinKind == SkinKind.PAGE) Modifier.drawBehind {
+                        val t = 3.dp.toPx()
+                        drawRect(c.tertiary, androidx.compose.ui.geometry.Offset(size.width * 0.25f, size.height - t), androidx.compose.ui.geometry.Size(size.width * 0.5f, t))
+                    } else Modifier
+                )
         ) {
-            NavGlyphIcon(
-                glyph = tab.glyph(),
-                progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.onSecondaryContainer, p.coerceIn(0f, 1f)),
-                accent = androidx.compose.ui.graphics.Color.Transparent,
-                modifier = Modifier.size(24.dp)
+            Icon(
+                imageVector = if (selected) tab.selectedIcon else tab.icon,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(22.dp)
             )
         }
-        val showLabel = when (labelMode) {
+        val showLabel = textOnly || when (labelMode) {
             NavLabelMode.ALWAYS -> true
             NavLabelMode.SELECTED -> selected
             NavLabelMode.NEVER -> false
         }
         AnimatedVisibility(
             visible = showLabel,
-            enter = fadeIn(tween(160)),
-            exit = fadeOut(tween(120))
+            enter = fadeIn(tween(140)),
+            exit = fadeOut(tween(100))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = tab.label,
-                    style = MaterialTheme.typography.labelMedium,
+                    // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) c.onSurface else c.onSurfaceVariant,
+                    color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,
-                    softWrap = false
+                    softWrap = false,
+                    modifier = if (textOnly && selected) Modifier.drawBehind {
+                        val t = 2.dp.toPx()
+                        drawRect(c.onSurface, androidx.compose.ui.geometry.Offset(0f, size.height - t), androidx.compose.ui.geometry.Size(size.width, t))
+                    } else Modifier
                 )
             }
         }
