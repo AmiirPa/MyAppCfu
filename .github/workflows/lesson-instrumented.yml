@@ -1,0 +1,244 @@
+name: Lesson open test (instrumented)
+
+# Runs LessonOpenSweepTest (opens every lesson in the real reader, fails on exception / >5 s main thread)
+# on emulators: API 34, and API 26 with 1.5 GB RAM on a 240x320 screen (Hanofer-like); every lesson, and every lesson
+# in each of the 9 reading styles with «حالت هانوفر» off and on (3 shards per device); API 27 (Android 8.1) every lesson + screens;
+# and a sweep of the minified release build (and of the installed official Release) with process death + restore.
+on:
+  push:
+    branches: [ "crashfix/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true"
+
+jobs:
+  # one build for all emulator jobs (8 parallel Gradle builds got HTTP 429 from Maven Central, run 49658909165)
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+      - name: Setup Android SDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Restore cached fallback signing key
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: fallback-debug-keystore-v1
+      - name: Prepare keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Build app + test APKs
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew help --no-daemon -q && break; sleep 20; done
+          # androidTest classpath resolution sometimes fails on a Maven blip (error_prone_annotations, runs 49333022111/49338915079): retry
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m" && break
+            [ $i = 4 ] && exit 1; echo "build attempt $i failed, retrying in $((i*60))s"; sleep $((i*60))
+          done
+          # release (R8) build in its own Gradle call (debug + release compiles in one call ran out of heap in build-apk.yml)
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon --stacktrace -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC" && break
+            [ $i = 3 ] && exit 1; echo "release build attempt $i failed, retrying in $((i*60))s"; sleep $((i*60))
+          done
+          ./gradlew --stop || true
+          ls -l app/build/outputs/apk/release
+          ls -l app/build/outputs/apk/debug app/build/outputs/apk/androidTest/debug
+      - name: Keep the APKs for the emulator jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 3
+      # the minified (R8) release build of this commit, signed with the fallback key, for the release sweep
+      - name: Keep the release APK for the release sweep
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+  instrumented:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 140
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # every lesson once, default style
+          - { name: "api34-all", api: 34, arch: x86_64, ram: "3072M", font: "1.0", small: "0", test: "everyLessonOpens,foundationsScreenTabsAndLessonEntries", args: "" }
+          # API 27 = Android 8.1 (the Hanofer 5300's version), small screen, low RAM
+          - { name: "api27-lowram-all", api: 27, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "everyLessonOpens,foundationsScreenTabsAndLessonEntries", args: "" }
+          - { name: "api27-lowram-screens", api: 27, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "com.example.ScreensSweepTest", args: "" }
+          - { name: "api26-lowram-all", api: 26, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "everyLessonOpens,foundationsScreenTabsAndLessonEntries", args: "" }
+          # every route screen (subjects/books/chapters, flashcards, quiz, review, tools incl. settings and search) + real app bottom tabs
+          - { name: "api34-screens", api: 34, arch: x86_64, ram: "3072M", font: "1.0", small: "0", test: "com.example.ScreensSweepTest", args: "" }
+          - { name: "api26-lowram-screens", api: 26, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "com.example.ScreensSweepTest", args: "" }
+          # every lesson × 9 reading styles × «حالت هانوفر» off/on, in 3 shards per device
+          - { name: "api34-styles-a", api: 34, arch: x86_64, ram: "3072M", font: "1.0", small: "0", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles VERTICAL,SWIPE,PAGED" }
+          - { name: "api34-styles-b", api: 34, arch: x86_64, ram: "3072M", font: "1.0", small: "0", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles COMPACT,FOCUS,QA" }
+          - { name: "api34-styles-c", api: 34, arch: x86_64, ram: "3072M", font: "1.0", small: "0", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles KEYPOINTS,VPAGER,BOOK" }
+          - { name: "api26-lowram-styles-a", api: 26, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles VERTICAL,SWIPE,PAGED" }
+          - { name: "api26-lowram-styles-b", api: 26, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles COMPACT,FOCUS,QA" }
+          - { name: "api26-lowram-styles-c", api: 26, arch: x86, ram: "1536M", font: "1.3", small: "1", test: "lessonsOpenInEveryReadingStyleAndKeypadMode", args: "-e lessons all -e styles KEYPOINTS,VPAGER,BOOK" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: app/build/outputs/apk
+      - name: Lay out the APKs
+        run: |
+          mkdir -p app/build/outputs/apk/androidTest/debug
+          find app/build/outputs/apk -name '*.apk' -exec ls -l {} \;
+          [ -f app/build/outputs/apk/debug/app-debug.apk ] || mv "$(find app/build/outputs/apk -name app-debug.apk | head -1)" app/build/outputs/apk/debug/
+          [ -f app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk ] || mv "$(find app/build/outputs/apk -name app-debug-androidTest.apk | head -1)" app/build/outputs/apk/androidTest/debug/
+          ls -l app/build/outputs/apk/debug app/build/outputs/apk/androidTest/debug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # the emulator action's own SDK download is not retried (corrupt "Android Emulator" zip, run 49822498580)
+      - name: Pre-install emulator + system image (retried)
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          IMG="system-images;android-${{ matrix.api }};google_apis;${{ matrix.arch }}"
+          for i in 1 2 3 4 5; do
+            yes | $SDKM --install emulator "$IMG" --channel=0 > /dev/null || true
+            if [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -f "$ANDROID_HOME/system-images/android-${{ matrix.api }}/google_apis/${{ matrix.arch }}/system.img" ]; then exit 0; fi
+            echo "SDK download attempt $i incomplete, retrying"; rm -rf "$ANDROID_HOME/emulator"; sleep $((i*20))
+          done
+          exit 1
+      - name: Run LessonOpenSweepTest
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: google_apis
+          ram-size: ${{ matrix.ram }}
+          heap-size: 256M
+          cores: 2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: true
+          script: FONT_SCALE=${{ matrix.font }} SMALL=${{ matrix.small }} TEST=${{ matrix.test }} INSTR_ARGS="${{ matrix.args }}" bash .github/scripts/run-instrumented.sh out-${{ matrix.name }}
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumented-${{ matrix.name }}
+          path: out-*/
+          retention-days: 14
+  # The real minified release build (R8, like the APK on the phone): every lesson opened through the app's own
+  # lesson deep link, «حالت هانوفر» on, 240x320 screen, background + process death + restore every 20 lessons.
+  # Also the latest official Release (what the user installs) for comparison. API 27 (Android 8.1), 3 shards each.
+  # (It used to pin v58.3-b696, which predates the TransactionTooLargeException fix caa33762 and always failed.)
+  release-sweep:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    # the latest official Release is only a baseline; only this commit's build decides the run
+    continue-on-error: ${{ matrix.apk != 'this-commit' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        apk: [ "this-commit", "latest-release" ]
+        shard: [ "0/3", "1/3", "2/3" ]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        if: matrix.apk == 'this-commit'
+        with:
+          name: release-apk
+          path: rel
+      - name: Download the official Release APK
+        if: matrix.apk != 'this-commit'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rel
+          # latest official (non-prerelease) Release; retried because GitHub downloads sometimes blip
+          TAG=""
+          for i in 1 2 3 4 5; do
+            TAG=$(gh release view -R "${{ github.repository }}" --json tagName -q .tagName) && [ -n "$TAG" ] && break
+            echo "release lookup attempt $i failed, retrying"; sleep $((i*15))
+          done
+          [ -n "$TAG" ] || exit 1
+          echo "baseline Release: $TAG"
+          for i in 1 2 3 4 5; do
+            gh release download "$TAG" -R "${{ github.repository }}" -p '*.apk' -D rel --clobber && break
+            [ $i = 5 ] && exit 1; echo "download attempt $i failed, retrying"; sleep $((i*15))
+          done
+      - name: Pick the APK
+        run: |
+          cp "$(find rel -name '*.apk' | head -1)" app.apk; ls -l app.apk
+          echo "SHARD_NAME=$(echo '${{ matrix.shard }}' | sed 's#/#of#')" >> $GITHUB_ENV
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # the emulator action's own SDK download is not retried (corrupt "Android Emulator" zip, run 49822498580)
+      - name: Pre-install emulator + system image (retried)
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          IMG="system-images;android-27;google_apis;x86"
+          for i in 1 2 3 4 5; do
+            yes | $SDKM --install emulator "$IMG" --channel=0 > /dev/null || true
+            if [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -f "$ANDROID_HOME/system-images/android-27/google_apis/x86/system.img" ]; then exit 0; fi
+            echo "SDK download attempt $i incomplete, retrying"; rm -rf "$ANDROID_HOME/emulator"; sleep $((i*20))
+          done
+          exit 1
+      - name: Sweep every lesson (release build)
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAX_CRASHES: "8"
+          STYLE: "VERTICAL"
+          KEYPAD: "ON"
+          SMALL: "1"
+          KILL_EVERY: "20"
+          SHARD: ${{ matrix.shard }}
+        with:
+          api-level: 27
+          arch: x86
+          target: google_apis
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: true
+          script: bash .github/scripts/lesson-sweep.sh app.apk .github/scripts/lesson-ids-all.txt out-rel 1.0
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-sweep-${{ matrix.apk }}-${{ env.SHARD_NAME }}
+          path: out-rel/
+          retention-days: 14
