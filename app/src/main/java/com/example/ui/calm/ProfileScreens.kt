@@ -139,6 +139,26 @@ fun ProfileScreen(
             )
         }
 
+        // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
+        SectionHeader("راهنما")
+        GroupCard {
+            GroupRow(
+                title = "مشاوره و روش مطالعه",
+                subtitle = "راهنمای مطالعه و مدیریت آزمون",
+                icon = Icons.Filled.Psychology,
+                tint = Tone.tertiary,
+                onClick = { nav.push(Route.Tool(ToolId.COUNSELING)) },
+                modifier = Modifier.testTag("profile_counseling_tile")
+            )
+        }
+
+        // declutter: «سطح شروع» از پایین صفحهٔ امروز به این‌جا آمد (همان تنظیم)
+        SectionHeader("سطح شروع")
+        Box(Modifier.testTag("profile_start_level")) {
+            val calmPrefs = LocalCalmPrefs.current
+            StartLevelChip(level = calmPrefs.startLevel, onChange = { calmPrefs.updateStartLevel(it) })
+        }
+
         SectionHeader("برنامه")
         GroupCard {
             GroupRow(

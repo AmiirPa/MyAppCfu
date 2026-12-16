@@ -60,7 +60,7 @@ class ScreensSweepTest {
         out += listOf(
             Route.Review, Route.Flashcards(null), Route.Quiz(null), Route.PickSubject(true), Route.PickSubject(false),
             Route.Saved, Route.Practice, Route.Resources, Route.Memorize(null), Route.MemoBook(null), Route.Foundations,
-            Route.OptionalLibrary(null)
+            Route.OptionalLibrary(null), Route.Progress, Route.Paths
         )
         com.example.data.catalog.OptionalLibrary1406.sections.forEach { out += Route.OptionalLibrary(it.id) }
         ToolId.entries.forEach { out += Route.Tool(it) }
@@ -129,6 +129,13 @@ class ScreensSweepTest {
                 // the bottom bar item is the last node with the tab label (screens may repeat the word above it)
                 d.click(d.byText(t.label).last())
                 d.walkLists()
+                if (t == CalmTab.TODAY) {
+                    // declutter: tab «امروز» has two segments; «برنامه» is the old «برنامه‌ی امروز» tab
+                    d.click(d.byTag("today_seg_plan").first())
+                    d.walkLists()
+                    d.click(d.byTag("today_seg_mine").first())
+                    d.walkLists()
+                }
                 Log.i("ScreenSweep", "tab ${t.name} ok (round $round)")
             } catch (t2: Throwable) {
                 Log.e("ScreenSweep", "FAIL tab ${t.name}", t2)

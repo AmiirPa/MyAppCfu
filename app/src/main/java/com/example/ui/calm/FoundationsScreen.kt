@@ -216,7 +216,7 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
                     )
                 }
             )
-            Breadcrumbs(listOf(Crumb("دروس") { nav.goToSubjectsRoot() }, Crumb("پایه‌ها و شروع از صفر", null)))
+            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("پایه‌ها و شروع از صفر", null)))
         }
 
         item(key = "filter_tabs") {

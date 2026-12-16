@@ -95,16 +95,49 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /**
- * چهار تب اصلی ناوبری نسخهٔ ۶: امروز / دروس / ابزارها / من.
- * «تمرین» حالا زیربخش «ابزارها» است (Route.Practice) و ابزارهای درسی زیر «دروس» آمده‌اند.
+ * چهار تب اصلی (declutter): امروز / درس‌ها / تمرین / من.
+ * - «امروز» دو بخش دارد: «امروز من» (خلاصه) و «برنامه» (برنامه‌ریز کنکور؛ همان تب قبلی «برنامه‌ی امروز»).
+ * - تب «ابزارها» پخش شد: تمرین و حفظی‌ها → «تمرین»؛ نقشهٔ راه و مسیرها → امروز › «مسیر و نقشهٔ راه»؛
+ *   منابع → درس‌ها › «کتابخانه»؛ مشاوره → من › «راهنما». هیچ ابزاری حذف نشده، فقط درش جابه‌جا شده.
  */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
-    /** برنامه‌ریز کنکور (ماژول‌های :planner و :engine): برنامه‌ی روزانه‌ی کتاب‌محور، زنگ‌ها، ویجت‌ها و تنظیمات برنامه */
-    PLAN("برنامه‌ی امروز", Icons.Outlined.EventNote, Icons.Filled.EventNote),
-    SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
-    TOOLS("ابزارها", Icons.Outlined.GridView, Icons.Filled.GridView),
+    SUBJECTS("درس‌ها", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
+    PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
+}
+
+/** بخش‌های تب «امروز». */
+object TodaySegment {
+    const val MINE = 0
+    const val PLAN = 1
+}
+
+/** کار کلیدهای «حالت هانوفر» بیرون از درس. */
+internal sealed interface RootKeyAction {
+    data class Tab(val tab: CalmTab) : RootKeyAction
+    /** امروز › برنامه */
+    data object PlanSegment : RootKeyAction
+    /** فوکوس روی نوار پایین */
+    data object FocusNavBar : RootKeyAction
+    /** کلید مصرف شد ولی کاری نیست (مثلاً * روی تب اول) */
+    data object Consumed : RootKeyAction
+}
+
+/** نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۰/منو نوار پایین، * و # تب قبلی/بعدی. */
+internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab): RootKeyAction? {
+    val tabs = CalmTab.entries
+    return when (k) {
+        com.example.ui.keypad.KeypadKey.D1 -> RootKeyAction.Tab(CalmTab.TODAY)
+        com.example.ui.keypad.KeypadKey.D2 -> RootKeyAction.Tab(CalmTab.SUBJECTS)
+        com.example.ui.keypad.KeypadKey.D3 -> RootKeyAction.Tab(CalmTab.PRACTICE)
+        com.example.ui.keypad.KeypadKey.D4 -> RootKeyAction.Tab(CalmTab.ME)
+        com.example.ui.keypad.KeypadKey.D5 -> RootKeyAction.PlanSegment
+        com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> RootKeyAction.FocusNavBar
+        com.example.ui.keypad.KeypadKey.STAR -> tabs.getOrNull(selected.ordinal - 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
+        com.example.ui.keypad.KeypadKey.POUND -> tabs.getOrNull(selected.ordinal + 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
+        else -> null
+    }
 }
 
 /** ابزارهایی که از صفحهٔ اصلی بیرون آمده‌اند و فقط از «ابزارها» در دسترس‌اند. */
@@ -145,6 +178,10 @@ sealed interface Route {
     data object Foundations : Route { override val key get() = "foundations" }
     /** «کتابخانهٔ اختیاری»: null = فهرست بخش‌ها، در غیر این صورت یک بخش (درس‌های غیرضروری برای کنکور/نهایی). */
     data class OptionalLibrary(val sectionId: String?) : Route { override val key get() = "optlib/$sectionId" }
+    /** پیشرفت درس‌ها (فهرست پیشرفت هر درس کنکور + نکته‌های مطالعه)؛ قبلاً کارت‌های پایین «امروز». */
+    data object Progress : Route { override val key get() = "progress" }
+    /** «مسیر و نقشهٔ راه»: نقشهٔ راه ۱۴۰۶، مسیر ۱ تا ۱۰۰، مسیر مرحله‌ای (قبلاً در تب «ابزارها»). */
+    data object Paths : Route { override val key get() = "paths" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -174,6 +211,8 @@ sealed interface Route {
             is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
             is MemoBook -> listOf("memobook", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
+            Progress -> "progress"
+            Paths -> "paths"
         }
 
         fun decode(raw: String): Route? {
@@ -210,6 +249,8 @@ sealed interface Route {
                 "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
                 "memobook" -> MemoBook(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "progress" -> Progress
+                "paths" -> Paths
                 else -> null
             }
         }
@@ -220,6 +261,8 @@ sealed interface Route {
 class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     val stack = mutableStateListOf<Route>().apply { addAll(initialRoutes) }
     var onTabSelect: ((CalmTab) -> Unit)? = null
+    /** امروز › «برنامه» (جای تب قبلی «برنامه‌ی امروز»). */
+    var onPlanSelect: (() -> Unit)? = null
     fun push(route: Route) {
         if (stack.lastOrNull()?.key == route.key) return
         stack.add(route)
@@ -236,6 +279,11 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     fun selectTab(tab: CalmTab) {
         val handler = onTabSelect
         if (handler != null) handler(tab) else clear()
+    }
+    /** بخش «برنامه» تب «امروز» را باز می‌کند (برنامه‌ریز کنکور؛ زیر اندروید ۸ برنامهٔ قبلی). */
+    fun openPlan() {
+        val handler = onPlanSelect
+        if (handler != null) handler() else selectTab(CalmTab.TODAY)
     }
     /** برای breadcrumb: اگر [route] در پشته هست تا آن برمی‌گردد، وگرنه آن را باز می‌کند. */
     fun goTo(route: Route) {
@@ -297,6 +345,8 @@ private fun CalmAppRootBody(
     val snackbar = remember { SnackbarHostState() }
     val nav = rememberSaveable(saver = CalmNavigator.Saver) { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
+    // بخش تب «امروز»: ۰ «امروز من»، ۱ «برنامه». حالت ذخیره‌شدهٔ نسخهٔ قبل («PLAN» / «TOOLS») به «امروز» نگاشت می‌شود.
+    var todaySegment by rememberSaveable { mutableIntStateOf(if (tabName == "PLAN") TodaySegment.PLAN else TodaySegment.MINE) }
     val tab = runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
     val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
     val scope = rememberCoroutineScope()
@@ -336,6 +386,11 @@ private fun CalmAppRootBody(
         }
     }
     nav.onTabSelect = { t -> selectTab(t) }
+    val openPlan: () -> Unit = {
+        todaySegment = TodaySegment.PLAN
+        selectTab(CalmTab.TODAY)
+    }
+    nav.onPlanSelect = openPlan
 
     // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
     LaunchedEffect(pagerState) {
@@ -347,11 +402,11 @@ private fun CalmAppRootBody(
 
     // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
-    // (حالا تب «برنامه‌ی امروز» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان صفحه‌ی ابزار قبلی باز می‌شود)
+    // (حالا امروز › «برنامه» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان برنامهٔ قبلی باز می‌شود)
     LaunchedEffect(plannerRoute) {
         if (plannerRoute == null) return@LaunchedEffect
-        // یک برنامه‌ریز: همیشه تب «برنامه‌ی امروز» (صفحه‌ی ابزار تکراری حذف شد)
-        if (nav.stack.isNotEmpty() || tab != CalmTab.PLAN) selectTab(CalmTab.PLAN)
+        // یک برنامه‌ریز: همیشه امروز › «برنامه» (ویجت، اعلان، کاشی تنظیمات سریع)
+        if (nav.stack.isNotEmpty() || tab != CalmTab.TODAY || todaySegment != TodaySegment.PLAN) openPlan()
     }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
@@ -375,14 +430,17 @@ private fun CalmAppRootBody(
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
     // بازگشت پیش‌بینانه (Predictive Back) با پیش‌نمایش زنده
-    PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY) { progress: Flow<BackEventCompat> ->
+    PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY || todaySegment != TodaySegment.MINE) { progress: Flow<BackEventCompat> ->
         try {
             progress.collect { event ->
                 backProgress = event.progress.coerceIn(0f, 1f)
                 backSwipeEdge = event.swipeEdge
             }
             backProgress = 0f
-            if (!nav.pop()) selectTab(CalmTab.TODAY)
+            if (!nav.pop()) {
+                if (tab == CalmTab.TODAY && todaySegment != TodaySegment.MINE) todaySegment = TodaySegment.MINE
+                else selectTab(CalmTab.TODAY)
+            }
         } catch (e: CancellationException) {
             backProgress = 0f
             throw e
@@ -412,15 +470,15 @@ private fun CalmAppRootBody(
         rtl = keyRtl,
         typing = { runCatching { keyImm?.isAcceptingText == true }.getOrDefault(false) }
     ) { k ->
-        val tabs = CalmTab.entries
-        val go: (Int) -> Boolean = { i -> tabs.getOrNull(i)?.let { selectTab(it) }; true }
-        when (k) {
-            com.example.ui.keypad.KeypadKey.D1 -> go(0)
-            com.example.ui.keypad.KeypadKey.D2 -> go(1)
-            com.example.ui.keypad.KeypadKey.D3 -> go(2)
-            com.example.ui.keypad.KeypadKey.D4 -> go(3)
-            com.example.ui.keypad.KeypadKey.D5 -> go(4)
-            com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> {
+        when (val action = rootKeyAction(k, selectedTab)) {
+            null -> false
+            is RootKeyAction.Tab -> {
+                // ۱ = امروز، همان بخشی که کاربر آخر دیده بود؛ ۵ مستقیم امروز › برنامه
+                selectTab(action.tab); true
+            }
+            RootKeyAction.PlanSegment -> { openPlan(); true }
+            RootKeyAction.Consumed -> true
+            RootKeyAction.FocusNavBar -> {
                 // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
                 if (nav.stack.lastOrNull().isImmersive()) selectTab(tab)
                 scope.launch {
@@ -430,9 +488,6 @@ private fun CalmAppRootBody(
                 }
                 true
             }
-            com.example.ui.keypad.KeypadKey.STAR -> { val cur = selectedTab.ordinal; if (cur > 0) go(cur - 1) else true }
-            com.example.ui.keypad.KeypadKey.POUND -> { val cur = selectedTab.ordinal; if (cur < tabs.lastIndex) go(cur + 1) else true }
-            else -> false
         }
     }
 
@@ -502,7 +557,7 @@ private fun CalmAppRootBody(
                                     label = {
                                         Text(
                                             text = t.label,
-                                            style = MaterialTheme.typography.labelMedium,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 1,
                                             softWrap = false
@@ -616,14 +671,15 @@ private fun CalmAppRootBody(
                                         androidx.compose.runtime.CompositionLocalProvider(
                                             com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled)
                                         ) {
-                                            when (CalmTab.entries[page]) {
-                                                CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                                // برنامه‌ریز کنکور در تب خودش؛ بخش ۰ = «امروز» برنامه‌ی کتاب‌محور (زیر اندروید ۸: برنامه‌ی قبلی)
-                                                CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0)
-                                                CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
-                                                CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
-                                                CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
-                                            }
+                                            CalmTabPage(
+                                                tab = CalmTab.entries[page],
+                                                viewModel = viewModel,
+                                                uiState = uiState,
+                                                nav = nav,
+                                                currentUserId = currentUserId,
+                                                todaySegment = todaySegment,
+                                                onTodaySegment = { todaySegment = it }
+                                            )
                                         }
                                     }
                                 }
@@ -709,6 +765,28 @@ internal fun RouteContent(
         is Route.MemoBook -> MemoBookScreen(route.subjectId, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
+        is Route.Progress -> SubjectsProgressScreen(uiState, nav)
+        is Route.Paths -> PathsScreen(nav)
+    }
+}
+
+/** محتوای هر تب پایین (در صفحه‌گردان). جدا شده تا تست‌ها و تصویرها همان صفحه را بسازند. */
+@Composable
+internal fun CalmTabPage(
+    tab: CalmTab,
+    viewModel: KonkoorViewModel,
+    uiState: com.example.ui.KonkoorUiState,
+    nav: CalmNavigator,
+    currentUserId: String?,
+    todaySegment: Int,
+    onTodaySegment: (Int) -> Unit
+) {
+    when (tab) {
+        // امروز: «امروز من» (خلاصه) یا «برنامه» (برنامه‌ریز کنکور؛ زیر اندروید ۸ برنامهٔ قبلی)
+        CalmTab.TODAY -> TodayTabScreen(viewModel, uiState, nav, todaySegment, onTodaySegment)
+        CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
+        CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
+        CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
     }
 }
 
