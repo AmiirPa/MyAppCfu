@@ -65,6 +65,7 @@ import com.example.data.adaptive.RoadmapPhaseView
 import com.example.data.adaptive.SmartBlockKind
 import com.example.data.adaptive.SubjectTimeAllocation
 import com.example.data.curriculum.SubjectCatalog
+import com.example.ui.calm.ds.contrastOn
 
 /**
  * بخش ۲: نقشهٔ راه تعاملی ۵ فازی کنکور انسانی و فرهنگیان ۱۴۰۶ (از زیرِ صفر تا روز کنکور)
@@ -74,16 +75,34 @@ internal fun LazyListScope.smartRoadmapSectionItems(
     onOpenLesson: (String) -> Unit,
     onOpenLegacyTree: () -> Unit,
     onOpenFullPath100: () -> Unit
+): Unit = smartRoadmapSectionItems(
+    phases = plan.roadmapPhases,
+    paceLine = "برآورد اتمام با روزی ${faDigits(plan.profile.dailyHours)} ساعت: ${faDigits(plan.projectedCompletionDays)} روز",
+    onOpenLesson = onOpenLesson,
+    onOpenLegacyTree = onOpenLegacyTree,
+    onOpenFullPath100 = onOpenFullPath100
+)
+
+/**
+ * Roadmap merge: the roadmap as a view of lesson progress ([phases]); [paceLine] is only the classic (below Android 8)
+ * planner's estimate — with the ONE planner (Android 8+) it is null: no daily hours, no «روز تا اتمام».
+ */
+internal fun LazyListScope.smartRoadmapSectionItems(
+    phases: List<RoadmapPhaseView>,
+    paceLine: String?,
+    onOpenLesson: (String) -> Unit,
+    onOpenLegacyTree: () -> Unit,
+    onOpenFullPath100: () -> Unit
 ) {
     item(key = "roadmap_summary_overview") {
-        RoadmapOverviewBanner(plan = plan)
+        RoadmapOverviewBanner(phases = phases, paceLine = paceLine)
         Spacer(Modifier.height(12.dp))
     }
 
-    items(plan.roadmapPhases, key = { "roadmap_phase_${it.phaseIndex}" }) { phase ->
+    items(phases, key = { "roadmap_phase_${it.phaseIndex}" }) { phase ->
         RoadmapPhaseTimelineCard(
             phase = phase,
-            isLast = phase.phaseIndex == plan.roadmapPhases.lastIndex,
+            isLast = phase.phaseIndex == phases.lastIndex,
             onOpenLesson = onOpenLesson
         )
     }
@@ -137,9 +156,12 @@ internal fun LazyListScope.smartRoadmapSectionItems(
 }
 
 @Composable
-private fun RoadmapOverviewBanner(plan: MasterSmartPlan) {
+private fun RoadmapOverviewBanner(phases: List<RoadmapPhaseView>, paceLine: String?) {
     val colors = MaterialTheme.colorScheme
-    val pct = (plan.overallRoadmapFraction * 100).toInt()
+    val total = phases.sumOf { it.totalLessons }
+    val done = phases.sumOf { it.doneLessons }
+    val fraction = if (total == 0) 0f else done.toFloat() / total
+    val pct = (fraction * 100).toInt()
     CalmCard(
         modifier = Modifier.padding(horizontal = ScreenPadding),
         accentBorder = colors.primary,
@@ -159,7 +181,7 @@ private fun RoadmapOverviewBanner(plan: MasterSmartPlan) {
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = "${faDigits(plan.totalPathDoneLessons)} از ${faDigits(plan.totalPathLessons)} درس کامل • برآورد اتمام با روزی ${faDigits(plan.profile.dailyHours)} ساعت: ${faDigits(plan.projectedCompletionDays)} روز",
+                    text = "${faDigits(done)} از ${faDigits(total)} درس کامل" + (paceLine?.let { " • $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -172,7 +194,7 @@ private fun RoadmapOverviewBanner(plan: MasterSmartPlan) {
         }
         Spacer(Modifier.height(10.dp))
         ThinProgress(
-            fraction = plan.overallRoadmapFraction,
+            fraction = fraction,
             height = 7.dp,
             barColor = colors.primary
         )
@@ -238,7 +260,7 @@ private fun RoadmapPhaseTimelineCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = "تکمیل‌شده",
-                        tint = Color.White,
+                        tint = contrastOn(CalmSuccess),
                         modifier = Modifier.size(16.dp)
                     )
                 } else {
@@ -246,7 +268,7 @@ private fun RoadmapPhaseTimelineCard(
                         text = faDigits(phase.phaseIndex),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) Color.White else colors.onSurfaceVariant
+                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) contrastOn(phaseColor) else colors.onSurfaceVariant
                     )
                 }
             }
@@ -364,7 +386,7 @@ private fun RoadmapPhaseTimelineCard(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = phaseColor,
-                        contentColor = Color.White
+                        contentColor = contrastOn(phaseColor)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -458,7 +480,7 @@ private fun RoadmapMilestoneRow(
                             text = faDigits(milestone.stepNumber),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (milestone.isCurrent) Color.White else colors.onSurfaceVariant
+                            color = if (milestone.isCurrent) contrastOn(accent) else colors.onSurfaceVariant
                         )
                     }
                 }
