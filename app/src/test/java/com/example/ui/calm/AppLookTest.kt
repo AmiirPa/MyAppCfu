@@ -124,4 +124,23 @@ class AppLookTest {
             assertTrue("${p.name} onSurfaceVariant/bg", contrast(s.onSurfaceVariant, s.background) >= 4.5)
         }
     }
+
+    /**
+     * قاعدهٔ شکل آدم‌ها (مرد آبی، زن صورتی با روسری) به رنگ برنامه وابسته نیست: رنگ‌های PersonFigures ثابت‌اند و
+     * هیچ رنگ یا مدل ظاهری آن‌ها را عوض نمی‌کند. اینجا بدنهٔ مرد آبی و بدنه/روسری زن صورتی می‌ماند.
+     */
+    @Test
+    fun genderFiguresKeepBlueAndPinkInEveryLook() {
+        fun hue(c: Color): Float {
+            val hsv = FloatArray(3)
+            android.graphics.Color.RGBToHSV((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), hsv)
+            return hsv[0]
+        }
+        for (look in AppLook.entries) for (p in CalmPalette.entries) {
+            val manBody = com.example.ui.learn.PersonFigures.man.first().color
+            val womanBody = com.example.ui.learn.PersonFigures.woman.first().color
+            assertTrue("$look/$p man blue", hue(manBody) in 190f..240f)
+            assertTrue("$look/$p woman pink", hue(womanBody) >= 320f || hue(womanBody) <= 10f)
+        }
+    }
 }
