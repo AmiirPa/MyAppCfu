@@ -126,6 +126,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # the emulator action's own SDK download is not retried (corrupt "Android Emulator" zip, run 49822498580)
+      - name: Pre-install emulator + system image (retried)
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          IMG="system-images;android-${{ matrix.api }};google_apis;${{ matrix.arch }}"
+          for i in 1 2 3 4 5; do
+            yes | $SDKM --install emulator "$IMG" --channel=0 > /dev/null || true
+            if [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -f "$ANDROID_HOME/system-images/android-${{ matrix.api }}/google_apis/${{ matrix.arch }}/system.img" ]; then exit 0; fi
+            echo "SDK download attempt $i incomplete, retrying"; rm -rf "$ANDROID_HOME/emulator"; sleep $((i*20))
+          done
+          exit 1
       - name: Run LessonOpenSweepTest
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -194,6 +205,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # the emulator action's own SDK download is not retried (corrupt "Android Emulator" zip, run 49822498580)
+      - name: Pre-install emulator + system image (retried)
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          IMG="system-images;android-27;google_apis;x86"
+          for i in 1 2 3 4 5; do
+            yes | $SDKM --install emulator "$IMG" --channel=0 > /dev/null || true
+            if [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -f "$ANDROID_HOME/system-images/android-27/google_apis/x86/system.img" ]; then exit 0; fi
+            echo "SDK download attempt $i incomplete, retrying"; rm -rf "$ANDROID_HOME/emulator"; sleep $((i*20))
+          done
+          exit 1
       - name: Sweep every lesson (release build)
         uses: reactivecircus/android-emulator-runner@v2
         env:
