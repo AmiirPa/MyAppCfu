@@ -1,6 +1,8 @@
 package com.example.ui.components
 
 import com.example.data.curriculum.normalizedSubjectId
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.ui.theme.resolveDynamicAccent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -36,6 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
@@ -108,6 +112,15 @@ fun LessonInteractiveVisualCard(
     lesson: ZeroLesson,
     subjectColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonInteractiveVisualCardFigureBody(lesson = lesson, subjectColor = subjectColor) }
+}
+
+@Composable
+private fun LessonInteractiveVisualCardFigureBody(
+    lesson: ZeroLesson,
+    subjectColor: Color
+) {
     val resolvedSubjectId = if (
         lesson.subjectId.equals("arooz", ignoreCase = true) ||
         lesson.id.contains("arooz", ignoreCase = true) ||
@@ -142,6 +155,17 @@ fun WorkedExampleVisualDiagram(
     example: com.example.data.curriculum.WorkedExample,
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { WorkedExampleVisualDiagramFigureBody(lesson = lesson, exampleIndex = exampleIndex, example = example, accentColor = accentColor) }
+}
+
+@Composable
+private fun WorkedExampleVisualDiagramFigureBody(
+    lesson: ZeroLesson,
+    exampleIndex: Int,
+    example: com.example.data.curriculum.WorkedExample,
+    accentColor: Color
+) {
     val resolvedSubjectId = if (
         lesson.subjectId.equals("arooz", ignoreCase = true) ||
         lesson.id.contains("arooz", ignoreCase = true) ||
@@ -162,9 +186,20 @@ fun WorkedExampleVisualDiagram(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonInteractiveVisualCard(
+    lessonId: String,
+    subjectId: String,
+    accentColor: Color,
+    lessonTitle: String = ""
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonInteractiveVisualCardFigureBody(lessonId = lessonId, subjectId = subjectId, accentColor = accentColor, lessonTitle = lessonTitle) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LessonInteractiveVisualCardFigureBody(
     lessonId: String,
     subjectId: String,
     accentColor: Color,
@@ -204,19 +239,10 @@ fun LessonInteractiveVisualCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    diagramAccent.copy(alpha = 0.45f),
-                    MaterialTheme.colorScheme.primaryContainer,
-                    diagramAccent.copy(alpha = 0.25f)
-                )
-            )
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -234,14 +260,7 @@ fun LessonInteractiveVisualCard(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.85f),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                                )
-                            )
-                        )
+                        .background(MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
@@ -348,15 +367,7 @@ fun LessonInteractiveVisualCard(
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                         shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.35f),
-                                    MaterialTheme.colorScheme.outlineVariant
-                                )
-                            )
-                        ),
+                        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -507,15 +518,7 @@ fun LessonInteractiveVisualCard(
                         Surface(
                             color = MaterialTheme.colorScheme.surface,
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -541,15 +544,7 @@ fun LessonInteractiveVisualCard(
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -946,19 +941,13 @@ private fun InteractiveMathVisualAnimator(
                             fontWeight = FontWeight.Bold,
                             color = col,
                         )
+                        val barFill = if (isSelected) col else col.copy(alpha = 0.72f)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(h)
                                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            if (isSelected) col.copy(alpha = 0.85f) else col.copy(alpha = 0.65f),
-                                            col.copy(alpha = 0.35f)
-                                        )
-                                    )
-                                )
+                                .background(barFill)
                                 .border(
                                     width = if (isSelected) 2.dp else 1.dp,
                                     color = col,
@@ -971,7 +960,7 @@ private fun InteractiveMathVisualAnimator(
                                     text = BidiFormatter.formatLtrFormula(labels[idx]),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = contrastOn(barFill),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(horizontal = 2.dp)
                                 )
@@ -2722,7 +2711,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Surface(
                             color = Color(0xFFE11D48),
                             shape = RoundedCornerShape(50),
-                            shadowElevation = 2.dp,
+                            shadowElevation = 0.dp,
                             modifier = Modifier
                                 .scale(if (activeStep == 0) pulseScale else 1f)
                                 .clickable { onSelectStep(0) }
@@ -3795,6 +3784,16 @@ fun SubjectGraphicalMasterTable(
     lessonId: String = "",
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SubjectGraphicalMasterTableFigureBody(subjectId = subjectId, lessonId = lessonId, accentColor = accentColor) }
+}
+
+@Composable
+private fun SubjectGraphicalMasterTableFigureBody(
+    subjectId: String,
+    lessonId: String = "",
+    accentColor: Color
+) {
     if (subjectId == "arabic") {
         Arabic14SighaGraphicalTable(accentColor = accentColor)
         return
@@ -4002,6 +4001,12 @@ fun SubjectGraphicalMasterTable(
  */
 @Composable
 fun Arabic14SighaGraphicalTable(accentColor: Color) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { Arabic14SighaGraphicalTableFigureBody(accentColor = accentColor) }
+}
+
+@Composable
+private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
     var selectedRootIdx by remember { mutableIntStateOf(0) }
     var selectedRoomFilter by remember { mutableIntStateOf(0) } // 0=همه، 1=غایب، 2=مخاطب، 3=متکلم
     var compactGridView by remember { mutableStateOf(true) }
@@ -4056,6 +4061,48 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
             SighaRow("۱۳", 3, "متکلم وحده (من)", "أَنا (من)", "${maziStem}ْتُ", "أَ${mozareStem}ُ", "—", "ماضی: تُ (من) | مضارع: أ اول کلمه!", motakallemColor),
             SighaRow("۱۴", 3, "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
         )
+    }
+
+    // «جدول / نمای نموداری»: نمای نموداری (آدمک‌های جنسیت‌دار) پیش‌فرض است؛ جدول موجود یک لمس دورتر می‌ماند.
+    var sighaDiagramView by rememberSaveable { mutableStateOf(true) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("arabic_14_sigha_view_toggle"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        listOf("جدول" to false, "نمای نموداری" to true).forEach { (label, diagram) ->
+            val on = sighaDiagramView == diagram
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { sighaDiagramView = diagram }
+                    .testTag(if (diagram) "arabic_14_sigha_view_diagram" else "arabic_14_sigha_view_table"),
+                shape = RoundedCornerShape(12.dp),
+                color = if (on) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(if (on) 2.dp else 1.dp, if (on) accentColor else MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium,
+                        color = if (on) accentColor else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+    if (sighaDiagramView) {
+        com.example.ui.learn.SighaDiagramGrid(
+            rootLabels = roots.map { it.label },
+            selectedRoot = selectedRootIdx,
+            onRoot = { selectedRootIdx = it },
+            maziStem = maziStem,
+            mozareStem = mozareStem,
+            cells = sighaRows.map { com.example.ui.learn.SighaCell(it.num, it.roomIdx, it.roomName, it.pronoun, it.mazi, it.mozare, it.amr, it.keyHint) }
+        )
+        return
     }
 
     val filteredRows = remember(sighaRows, selectedRoomFilter) {
@@ -4222,7 +4269,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                     Surface(
                                         color = r.roomColor,
                                         shape = CircleShape,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(28.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
@@ -4297,7 +4344,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                     Surface(
                                         color = r.roomColor,
                                         shape = CircleShape,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(28.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
@@ -4399,9 +4446,19 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 /**
  * Reusable Graphical Tree Diagram (نمودار درختی) for every subject.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SubjectGraphicalMasterTree(
+    subjectId: String,
+    lessonId: String = "",
+    accentColor: Color
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SubjectGraphicalMasterTreeFigureBody(subjectId = subjectId, lessonId = lessonId, accentColor = accentColor) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SubjectGraphicalMasterTreeFigureBody(
     subjectId: String,
     lessonId: String = "",
     accentColor: Color
@@ -5566,6 +5623,20 @@ fun WorkedExampleVisualDiagram(
     trapAlert: String,
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { WorkedExampleVisualDiagramFigureBody(lessonId = lessonId, subjectId = subjectId, exampleIndex = exampleIndex, question = question, solution = solution, trapAlert = trapAlert, accentColor = accentColor) }
+}
+
+@Composable
+private fun WorkedExampleVisualDiagramFigureBody(
+    lessonId: String,
+    subjectId: String,
+    exampleIndex: Int,
+    question: String,
+    solution: String,
+    trapAlert: String,
+    accentColor: Color
+) {
     var activeNode by remember(lessonId, exampleIndex) { mutableIntStateOf(0) }
 
     val solutionSteps = remember(solution) {
@@ -5900,6 +5971,15 @@ fun SlowLearnerSuperMethodCard(
     lesson: ZeroLesson,
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SlowLearnerSuperMethodCardFigureBody(lesson = lesson, accentColor = accentColor) }
+}
+
+@Composable
+private fun SlowLearnerSuperMethodCardFigureBody(
+    lesson: ZeroLesson,
+    accentColor: Color
+) {
     var selectedMode by remember(lesson.id) { mutableIntStateOf(0) }
     val lockedItems = remember(lesson.id) { mutableStateListOf<Int>() }
 
@@ -5919,22 +5999,14 @@ fun SlowLearnerSuperMethodCard(
             .testTag("slow_learner_super_method_card"),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.14f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
-                )
-                .border(1.5.dp, accentColor.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -5952,7 +6024,7 @@ fun SlowLearnerSuperMethodCard(
                         Text(
                             text = "🚀 متد اختراعی دیرآموز (تضمین ۱۰۰٪ کنکور)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = contrastOn(accentColor),
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
@@ -6299,9 +6371,17 @@ data class ChartFamilyInfo(
     val color: Color
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FifteenChartFamiliesGalleryCard(
+    modifier: Modifier = Modifier
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { FifteenChartFamiliesGalleryCardFigureBody(modifier = modifier) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FifteenChartFamiliesGalleryCardFigureBody(
     modifier: Modifier = Modifier
 ) {
     val chartFamilies = remember {
@@ -6410,7 +6490,7 @@ fun FifteenChartFamiliesGalleryCard(
                             Text(
                                 text = "${item.id}. ${item.nameFa}",
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 12.sp
+                                fontSize = 14.sp
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(

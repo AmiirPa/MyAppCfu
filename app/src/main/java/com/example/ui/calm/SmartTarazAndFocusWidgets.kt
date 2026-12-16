@@ -59,6 +59,7 @@ import com.example.data.firebase.CloudExamResult
 import com.example.ui.KonkoorViewModel
 import com.example.ui.PomodoroState
 import com.example.ui.sharedPomodoroTimer
+import com.example.ui.calm.ds.contrastOn
 import kotlin.math.roundToInt
 
 /**
@@ -136,7 +137,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                 Button(
                     onClick = { sharedPomodoroTimer.toggle() },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = contrastOn(accent)),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
                         .height(42.dp)

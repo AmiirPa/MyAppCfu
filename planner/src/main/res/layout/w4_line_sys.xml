@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_line_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <TextView  android:id="@+id/l_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:paddingTop="1dp" android:paddingBottom="1dp" android:fontFamily="sans-serif" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/l_text_img" android:layout_width="match_parent" android:layout_height="wrap_content"  android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</FrameLayout>

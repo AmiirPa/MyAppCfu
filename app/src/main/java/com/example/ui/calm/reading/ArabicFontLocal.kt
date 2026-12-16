@@ -24,13 +24,18 @@ data class ArabicFontSpec(
     /** فونت آیه‌های داخل ﴿ ﴾. */
     val verseFamily: FontFamily,
     /** ضریب اندازهٔ متن عربی نسبت به متن فارسی کنارش. */
-    val scale: Float
+    val scale: Float,
+    /**
+     * آیا «حرکات رنگی» با این قلم بی‌خطر است؟ فقط قلم عربیِ مخصوص؛ با قلم برنامه/گوشی رنگ جدای حرکت
+     * پیوستگی حروف را می‌شکند و حرکات هم‌رنگ متن می‌مانند.
+     */
+    val marksColorSafe: Boolean = false
 ) {
     companion object {
         val Default: ArabicFontSpec by lazy(LazyThreadSafetyMode.PUBLICATION) {
             ArabicFontSpec(
                 family = ArabicFontStore.builtInFamily(ArabicFontChoice.DEFAULT),
-                verseFamily = ArabicFontStore.builtInFamily(ArabicFontChoice.AMIRI_QURAN),
+                verseFamily = ArabicFontStore.builtInFamily(ArabicFontChoice.DEFAULT),
                 scale = ArabicFontConfig.DEFAULT_SCALE
             )
         }

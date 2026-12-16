@@ -570,7 +570,7 @@ fun SoldierScreen(vm: MainViewModel, onBack: () -> Unit) {
 @Composable
 fun FontChips(selected: String?, onSelect: (String) -> Unit) {
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("vazirmatn" to "وزیرمتن", "shabnam" to "شبنم", "sahel" to "ساحل", "samim" to "صمیم").forEach { (id, fa) ->
+        listOf("system" to "فونت گوشی", "vazirmatn" to "وزیرمتن", "shabnam" to "شبنم", "sahel" to "ساحل", "samim" to "صمیم").forEach { (id, fa) ->
             FilterChip(selected = selected == id, onClick = { onSelect(id) }, shape = RoundedCornerShape(12.dp),
                 label = { Text(fa, fontFamily = ir.konkur.planner.ui.theme.bundledFamily(id, ir.konkur.engine.Fa.englishDigits), maxLines = 1) },
                 modifier = Modifier.testTag("font_$id"))
@@ -701,8 +701,10 @@ fun IslandPreview(st: ir.konkur.planner.island.Island.Settings) {
         contentAlignment = Alignment.Center) {
         val wPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() }.toInt()
         androidx.compose.ui.viewinterop.AndroidView(factory = { c ->
-            val tf = runCatching { ir.konkur.planner.art.Fonts.get(c, "vazirmatn", 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
-            val tfb = runCatching { ir.konkur.planner.art.Fonts.get(c, "vazirmatn", 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
+            // v58.3: the preview uses the same font as the real island (the phone font by default)
+            val fam = runCatching { ir.konkur.planner.notify.FontPick.family(ir.konkur.planner.data.FocusState.app(c)) }.getOrNull() ?: "system"
+            val tf = runCatching { ir.konkur.planner.art.Fonts.get(c, fam, 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
+            val tfb = runCatching { ir.konkur.planner.art.Fonts.get(c, fam, 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
             val dn = c.resources.displayMetrics.density
             ir.konkur.planner.island.IslandView(c, tf, tfb, st, dark, accent,
                 { Island.Screen(wPx, (200 * dn).toInt(), dn, 0, 0, wPx / 2 - (6 * dn).toInt(), (10 * dn).toInt(), wPx / 2 + (6 * dn).toInt(), (22 * dn).toInt()) },

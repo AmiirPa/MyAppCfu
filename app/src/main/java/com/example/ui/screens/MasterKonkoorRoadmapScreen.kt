@@ -72,7 +72,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +80,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.AppTab
 import com.example.ui.KonkoorUiState
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.BidiFormatter
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.LearningPath1406
@@ -92,7 +93,6 @@ import com.example.ui.theme.SubjectFarhangianColor
 import com.example.ui.theme.SubjectFonoonColor
 import com.example.ui.theme.SubjectMathColor
 import com.example.ui.theme.SubjectPhilosophyColor
-import com.example.ui.theme.resolveDynamicAccent
 
 // ==========================================
 // MODELS FOR THE COMPREHENSIVE ROADMAP
@@ -148,7 +148,6 @@ fun MasterKonkoorRoadmapScreen(
     val completedCount = uiState.completedRoadmapSteps.size
     val totalSteps = allSteps.size
     val progressPct = if (totalSteps > 0) (completedCount.toFloat() / totalSteps * 100).toInt() else 0
-    val headerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
 
     val filteredSteps = remember(selectedStudentLevel, allSteps) {
         when (selectedStudentLevel) {
@@ -205,15 +204,6 @@ fun MasterKonkoorRoadmapScreen(
                 )
             }
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
-            val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
-            val headerBrush = remember(headerAccent, secondaryContainerColor) {
-                Brush.linearGradient(
-                    listOf(
-                        headerAccent.copy(alpha = 0.16f),
-                        secondaryContainerColor.copy(alpha = 0.28f)
-                    )
-                )
-            }
 
             Row(
                 modifier = Modifier
@@ -461,22 +451,13 @@ private fun RoadmapHeroProgressCard(
     totalSteps: Int,
     progressPct: Int
 ) {
-    val heroAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
+    val colors = MaterialTheme.colorScheme
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f)
-                    )
-                ),
-                RoundedCornerShape(24.dp)
-            ),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
+        border = BorderStroke(hairline(), colors.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -492,7 +473,7 @@ private fun RoadmapHeroProgressCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        color = MaterialTheme.colorScheme.primary,
+                        color = colors.primaryContainer,
                         shape = CircleShape,
                         modifier = Modifier.size(40.dp)
                     ) {
@@ -500,7 +481,7 @@ private fun RoadmapHeroProgressCard(
                             Icon(
                                 Icons.Default.Explore,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
+                                tint = colors.onPrimaryContainer,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -510,19 +491,19 @@ private fun RoadmapHeroProgressCard(
                             text = "نقشه راه رتبه‌ساز کنکور و فرهنگیان",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = colors.onSurface
                         )
                         Text(
                             text = "مسیر زنجیره‌ای از زیرِ منفی صفر تا تراز بالای ۹۵۰۰",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                            color = colors.onSurfaceVariant
                         )
                     }
                 }
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = heroAccent
+                    color = colors.primaryContainer
                 ) {
                     Text(
                         text = "${BidiFormatter.toPersianDigits(progressPct.toString())}٪ طی شده",
@@ -530,7 +511,7 @@ private fun RoadmapHeroProgressCard(
                         fontWeight = FontWeight.Black,
                         maxLines = 1,
                         softWrap = false,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = colors.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -540,10 +521,10 @@ private fun RoadmapHeroProgressCard(
                 progress = { (progressPct / 100f).coerceIn(0f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(9.dp)
+                    .height(8.dp)
                     .clip(RoundedCornerShape(6.dp)),
-                color = heroAccent,
-                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+                color = colors.primary,
+                trackColor = colors.surfaceContainerHigh
             )
 
             Row(
@@ -553,13 +534,13 @@ private fun RoadmapHeroProgressCard(
                 Text(
                     text = "گام‌های فتح‌شده: ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(totalSteps.toString())} ایستگاه",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = colors.onSurfaceVariant
                 )
                 Text(
                     text = if (progressPct >= 80) "🏆 در آستانه رتبه تک‌رقمی!" else if (progressPct >= 40) "🚀 موتور روشن شد، ادامه بده!" else "🌱 قدم اول رو محکم بردار",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = colors.primary
                 )
             }
         }
@@ -717,22 +698,17 @@ private fun RoadmapStepCard(
     onSelectSubject: (String) -> Unit,
     onNavigateLab: () -> Unit
 ) {
-    val stepAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    val stepBrush = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.surface,
-            if (isCompleted) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        )
-    )
+    val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .background(stepBrush, RoundedCornerShape(20.dp))
             .testTag("step_card_${step.id}"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isCompleted) 0.dp else 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = if (isCompleted) colors.surfaceContainerLow else colors.surfaceContainerLowest
+        ),
+        border = BorderStroke(hairline(), colors.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -791,9 +767,7 @@ private fun RoadmapStepCard(
                     modifier = Modifier
                         .size(36.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(stepAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                            ),
+                            MaterialTheme.colorScheme.primaryContainer,
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -801,7 +775,7 @@ private fun RoadmapStepCard(
                     Icon(
                         Icons.Default.MenuBook,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -880,15 +854,8 @@ private fun RoadmapStepCard(
                         onClick = { onOpenLesson(step.targetLessonId) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
-                                RoundedCornerShape(16.dp)
-                            ),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -899,15 +866,8 @@ private fun RoadmapStepCard(
                         onClick = { onSelectSubject(step.subjectId) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
-                                RoundedCornerShape(16.dp)
-                            ),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -1023,19 +983,11 @@ private fun DiagnosticTroubleCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        trouble.badgeColor.copy(alpha = 0.12f)
-                    )
-                ),
-                RoundedCornerShape(20.dp)
-            )
             .testTag("diagnostic_card_${trouble.id}"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1132,6 +1084,8 @@ private fun DiagnosticTroubleCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val diagBtnBg = trouble.badgeColor
+                val diagBtnFg = contrastOn(diagBtnBg)
                 if (trouble.targetLessonId != null) {
                     Button(
                         onClick = { onOpenLesson(trouble.targetLessonId) },
@@ -1139,7 +1093,7 @@ private fun DiagnosticTroubleCard(
                             .weight(1f)
                             .height(48.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = trouble.badgeColor.copy(alpha = 0.85f))
+                        colors = ButtonDefaults.buttonColors(containerColor = diagBtnBg, contentColor = diagBtnFg)
                     ) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -1152,7 +1106,7 @@ private fun DiagnosticTroubleCard(
                             .weight(1f)
                             .height(48.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = trouble.badgeColor.copy(alpha = 0.85f))
+                        colors = ButtonDefaults.buttonColors(containerColor = diagBtnBg, contentColor = diagBtnFg)
                     ) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -1894,9 +1848,10 @@ fun InteractiveRoadmapTreeNavigationCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
