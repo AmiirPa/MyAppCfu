@@ -65,6 +65,7 @@ import com.example.data.adaptive.RoadmapPhaseView
 import com.example.data.adaptive.SmartBlockKind
 import com.example.data.adaptive.SubjectTimeAllocation
 import com.example.data.curriculum.SubjectCatalog
+import com.example.ui.calm.ds.contrastOn
 
 /**
  * بخش ۲: نقشهٔ راه تعاملی ۵ فازی کنکور انسانی و فرهنگیان ۱۴۰۶ (از زیرِ صفر تا روز کنکور)
@@ -238,7 +239,7 @@ private fun RoadmapPhaseTimelineCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = "تکمیل‌شده",
-                        tint = Color.White,
+                        tint = contrastOn(CalmSuccess),
                         modifier = Modifier.size(16.dp)
                     )
                 } else {
@@ -246,7 +247,7 @@ private fun RoadmapPhaseTimelineCard(
                         text = faDigits(phase.phaseIndex),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) Color.White else colors.onSurfaceVariant
+                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) contrastOn(phaseColor) else colors.onSurfaceVariant
                     )
                 }
             }
@@ -364,7 +365,7 @@ private fun RoadmapPhaseTimelineCard(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = phaseColor,
-                        contentColor = Color.White
+                        contentColor = contrastOn(phaseColor)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -458,7 +459,7 @@ private fun RoadmapMilestoneRow(
                             text = faDigits(milestone.stepNumber),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (milestone.isCurrent) Color.White else colors.onSurfaceVariant
+                            color = if (milestone.isCurrent) contrastOn(accent) else colors.onSurfaceVariant
                         )
                     }
                 }

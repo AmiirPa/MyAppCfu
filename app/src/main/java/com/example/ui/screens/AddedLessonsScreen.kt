@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -148,12 +147,7 @@ fun AddedLessonsScreen(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        brush = Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                            )
-                        ),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         shape = RoundedCornerShape(16.dp)
                     )
                     .padding(horizontal = 12.dp, vertical = 4.dp),
@@ -167,13 +161,13 @@ fun AddedLessonsScreen(
                         text = BidiFormatter.toPersianDigits(totalCount.toString()),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
                         text = "درس",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             }
@@ -265,15 +259,6 @@ fun AddedLessonsScreen(
                     val isCollapsed = subjectId in collapsedSubjectIds && query.isBlank()
 
                     item(key = "header-$subjectId") {
-                        val headerBrush = remember(subjectDotColor) {
-                            Brush.horizontalGradient(
-                                listOf(
-                                    subjectDotColor.copy(alpha = 0.20f),
-                                    subjectDotColor.copy(alpha = 0.05f),
-                                    subjectDotColor.copy(alpha = 0.12f)
-                                )
-                            )
-                        }
                         val formattedHeaderTitle = remember(subjectTitle, lessons.size) {
                             BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)")
                         }

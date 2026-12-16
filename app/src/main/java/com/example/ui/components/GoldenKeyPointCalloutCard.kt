@@ -328,8 +328,8 @@ fun GoldenKeyPointCalloutCard(
                             Text(
                                 text = "کلیدواژه حیاتی امتحان نهایی و کنکور",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                                fontSize = 10.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 14.sp
                             )
                         }
 
@@ -414,7 +414,7 @@ fun GoldenKeyPointCalloutCard(
                                     Text(
                                         text = "#$tag",
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = accentColor,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)

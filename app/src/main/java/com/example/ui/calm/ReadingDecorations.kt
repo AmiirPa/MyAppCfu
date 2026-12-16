@@ -25,15 +25,18 @@ import com.example.ui.theme.DiacriticsColorPalette
 
 /*
  * تزئین‌های متن درس (v7):
- *  ۱) متن عربیِ دارای حرکت → قلم Scheherazade New تا فتحه/کسره/ضمه/سکون/تشدید/تنوین درست بنشینند.
+ *  ۱) متن عربیِ دارای حرکت → قلم انتخابی «فونت عبارات عربی» (پیش‌فرض: همان قلم برنامه = فونت گوشی).
  *  ۲) حرکات رنگی (اختیاری) یا «حرکات معمولی» هم‌رنگ متن — تنظیمات › درس و مطالعه.
  *  ۳) زیرخط نکته‌های مهم با رنگ انتخابی کاربر (Compose رنگ زیرخط را پشتیبانی نمی‌کند؛ اینجا خودمان می‌کشیم).
  *  ۴) «نکتهٔ من»: لمس طولانی روی هر بند درس آن را هایلایت و زیرخط می‌کند و برای همیشه ذخیره می‌شود.
  */
 
 object ArabicNaskh {
-    /** تنها قلم عربی برنامه (SIL Scheherazade New، مجوز OFL). */
-    val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    /** قلم عربی پیش‌فرض وقتی فونتی داده نشده: قلم نسخ خود اندروید (حرف و حرکت در یک قلم؛ نه شهرزاد). */
+    val family: FontFamily get() = com.example.ui.calm.reading.SystemArabicFont.family
+
+    /** شهرزاد جدید (SIL Scheherazade New، مجوز OFL)؛ هنوز در برنامه هست و از «فونت عبارات عربی» انتخاب می‌شود. */
+    val scheherazadeNew: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
         FontFamily(
             Font(R.font.scheherazade_new, FontWeight.Normal),
             Font(R.font.scheherazade_new, FontWeight.Bold)
@@ -93,12 +96,14 @@ data class ReadingDecor(
     val arabicScale: Float,
     val underlineColor: Color?,
     val markBackground: Color,
-    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = شهرزاد جدید. */
+    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = فونت گوشی. */
     val arabicFamily: FontFamily? = null,
     /** فونت آیه‌های داخل ﴿﴾؛ null = همان [arabicFamily]. */
     val verseFamily: FontFamily? = null,
     /** اندازهٔ جدای متن عربی نسبت به متن فارسی کنارش. */
-    val arabicTextScale: Float = 1.12f
+    val arabicTextScale: Float = 1.12f,
+    /** «حرکات رنگی» فقط با قلم عربیِ مخصوص (ArabicFontSpec.marksColorSafe)؛ وگرنه حرکات هم‌رنگ متن. */
+    val marksColorSafe: Boolean = false
 )
 
 /** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
@@ -113,10 +118,14 @@ fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) 
             r.end
         )
     }
-    if (decor.coloredHarakat) {
-        for (idx in text.indices) {
-            val c = text[idx]
-            if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
+    // رنگ جدای حرکت فقط داخل تکه‌های عربی و فقط با قلم عربیِ مخصوص؛ با قلم برنامه/گوشی رنگ جدا
+    // حرف و حرکتش را دو تکه می‌کشد و پیوستگی حروف می‌شکند، پس آنجا حرکات هم‌رنگ متن می‌مانند.
+    if (decor.coloredHarakat && decor.marksColorSafe) {
+        for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
+            for (idx in r.start until r.end) {
+                val c = text[idx]
+                if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
+            }
         }
     }
 }

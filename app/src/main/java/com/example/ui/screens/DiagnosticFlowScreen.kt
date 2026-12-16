@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,8 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.adaptive.DiagnosticEngine
@@ -49,8 +48,8 @@ import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.BidiFormatter
-import com.example.ui.theme.resolveDynamicAccent
 import com.example.util.StreakCalculator
 
 /**
@@ -163,33 +162,26 @@ fun DiagnosticFlowScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f)
-                        )
-                    ),
-                    RoundedCornerShape(20.dp)
-                )
-                .padding(16.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant)
         ) {
-            Column {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "تشخیص سطح",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "چند سؤال کوتاه نشان می‌دهد از این مبحث کجا هستی؛ بعد، درس مناسب برای شروع پیشنهاد می‌شود.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -292,22 +284,14 @@ private fun DiagnosticLessonPicker(
     ) {
         items(lessons, key = { it.id }) { lesson ->
             val status = viewModel.adaptiveTopicStatus(lesson)
-            val pickerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.surfaceVariant,
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            )
-                        ),
-                        RoundedCornerShape(16.dp)
-                    )
                     .clickable { onStartDiagnostic(lesson) },
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -318,9 +302,7 @@ private fun DiagnosticLessonPicker(
                         modifier = Modifier
                             .size(36.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(pickerAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                MaterialTheme.colorScheme.primaryContainer,
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -328,7 +310,7 @@ private fun DiagnosticLessonPicker(
                         Icon(
                             Icons.Default.MenuBook,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -425,22 +407,12 @@ private fun DiagnosticResultView(
     val recommendedLesson = androidx.compose.runtime.remember(result.recommendedLessonId, uiState.allLessons) {
         result.recommendedLessonId?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
     }
-    val resultAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                    )
-                ),
-                RoundedCornerShape(20.dp)
-            ),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
@@ -449,7 +421,7 @@ private fun DiagnosticResultView(
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             softWrap = false,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
@@ -458,7 +430,7 @@ private fun DiagnosticResultView(
             fontWeight = FontWeight.Black,
             maxLines = 1,
             softWrap = false,
-            color = resultAccent
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = AdaptiveUiLabels.topicStatusDescription(result.status),
@@ -500,15 +472,8 @@ private fun DiagnosticResultView(
                 onClick = { onOpenLesson(recommendedLesson.id) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(resultAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                        ),
-                        RoundedCornerShape(16.dp)
-                    ),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                    .height(48.dp),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(text = "باز کردن درس", maxLines = 1, softWrap = false)
             }
