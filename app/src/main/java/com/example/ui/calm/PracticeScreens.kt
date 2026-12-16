@@ -137,70 +137,22 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
 
         SectionHeader("انواع تمرین")
 
-        // ── حالت‌های تمرین: شبکهٔ واکنش‌گرا (گوشی کوچک یا فونت درشت: تک‌ستونه، گوشی: دوستونه، تبلت: چهارستونه) ──
-        val practiceCards: List<@Composable (Modifier) -> Unit> = listOf(
-                    {
-                        PracticeGridCard(
-                        title = "آزمون کوتاه",
-                        subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
-                        icon = Icons.Filled.Quiz,
-                        glyph = com.example.ui.calm.art.GlyphKind.QUIZ,
-                        accent = Tone.primary,
-                        onClick = { nav.push(Route.PickSubject(forQuiz = true)) },
-                            modifier = it
-                        )
-                    },
-                    {
-                        PracticeGridCard(
-                        title = "فلش‌کارت",
-                        subtitle = "مرور سریع نکات و رمزها",
-                        icon = Icons.Filled.Style,
-                        glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD,
-                        accent = Tone.secondary,
-                        onClick = { nav.push(Route.PickSubject(forQuiz = false)) },
-                            modifier = it
-                        )
-                    },
-                    {
-                        PracticeGridCard(
-                        title = "کنکور و نهایی",
-                        subtitle = "آرشیو دفترچه سال‌های قبل",
-                        icon = Icons.AutoMirrored.Filled.Assignment,
-                        glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE,
-                        accent = Tone.tertiary,
-                        onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
-                            modifier = it
-                        )
-                    },
-                    {
-                        PracticeGridCard(
-                        title = "سنجش سطح",
-                        subtitle = "تشخیص نقطهٔ شروع دقیق",
-                        icon = Icons.Filled.TrackChanges,
-                        glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC,
-                        accent = Tone.secondary,
-                        onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) },
-                            modifier = it
-                        )
-                    }
-        )
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = ScreenPadding)) {
-            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val cols = when {
-                maxWidth >= 760.dp -> 4
-                maxWidth < 380.dp || fontScale >= 1.3f -> 1
-                else -> 2
+        // declutter: چهار حالت تمرین به‌جای کاشی‌های بلند، یک فهرست آرام (همان چهار در، همان مقصدها)
+        GroupCard {
+            LinkRow("آزمون کوتاه", Icons.Filled.Quiz, Tone.primary, "practice_quiz", subtitle = "۱۰ سؤال تستی با پاسخ تشریحی", glyph = com.example.ui.calm.art.GlyphKind.QUIZ) {
+                nav.push(Route.PickSubject(forQuiz = true))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                practiceCards.chunked(cols).forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        row.forEach { c -> c(Modifier.weight(1f).fillMaxHeight()) }
-                        repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
+            GroupDivider()
+            LinkRow("فلش‌کارت", Icons.Filled.Style, Tone.secondary, "practice_flash", subtitle = "مرور سریع نکات و رمزها", glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD) {
+                nav.push(Route.PickSubject(forQuiz = false))
+            }
+            GroupDivider()
+            LinkRow("کنکور و نهایی", Icons.AutoMirrored.Filled.Assignment, Tone.tertiary, "practice_exam", subtitle = "آرشیو دفترچه سال‌های قبل", glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE) {
+                nav.push(Route.Tool(ToolId.EXAM_ARCHIVE))
+            }
+            GroupDivider()
+            LinkRow("سنجش سطح", Icons.Filled.TrackChanges, Tone.secondary, "practice_diag", subtitle = "تشخیص نقطهٔ شروع دقیق", glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC) {
+                nav.push(Route.Tool(ToolId.DIAGNOSTIC))
             }
         }
 

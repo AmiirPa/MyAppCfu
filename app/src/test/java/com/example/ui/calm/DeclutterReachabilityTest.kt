@@ -11,7 +11,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -127,6 +129,8 @@ class DeclutterReachabilityTest {
         press(nav, "subjects_link_progress", Route.Progress)
         press(nav, "subjects_link_saved", Route.Saved)
         press(nav, "foundations_entry", Route.Foundations)
+        // last row of the long subject list: scroll the list to it first
+        rule.onNodeWithTag("calm_subjects_screen").performScrollToNode(hasTestTag("optional_library_entry"))
         press(nav, "optional_library_entry", Route.OptionalLibrary(null))
     }
 
@@ -220,30 +224,27 @@ class DeclutterReachabilityTest {
     }
 
     /** old callers of selectTab(PLAN): ToolHost PLANNER / DAILY_PLAN / PROGRESS_REPORT now call nav.openPlan() */
-    @Test
-    fun toolHostRedirects_openPlanSegment() {
-        val targets = buildList {
-            add(Route.Tool(ToolId.PLANNER))
-            if (com.example.planner.bridge.PlannerLaunch.available) {
-                add(Route.Tool(ToolId.DAILY_PLAN))
-                add(Route.Tool(ToolId.PROGRESS_REPORT))
-            }
-        }
-        var current by mutableStateOf<Route?>(null)
-        var plan = 0
+    private fun expectPlanRedirect(r: Route.Tool) {
         val nav = CalmNavigator()
-        nav.onPlanSelect = { plan++ }
-        host {
-            val r = current
-            if (r != null) androidx.compose.runtime.key(r.key) { RouteContent(r, vm, state, nav, null, null, {}, {}) }
-        }
-        targets.forEachIndexed { i, r ->
-            nav.clear(); nav.push(r)
-            rule.runOnUiThread { current = r }
-            rule.waitUntil(10_000) { plan == i + 1 }
-        }
-        assertEquals(targets.size, plan)
+        val plan = intArrayOf(0)
+        nav.onPlanSelect = { plan[0]++ }
+        nav.push(r)
+        host { RouteContent(r, vm, state, nav, null, null, {}, {}) }
+        rule.waitUntil(20_000) { plan[0] == 1 }
         com.example.planner.bridge.PlannerLaunch.consumeRoute()
+    }
+
+    @Test
+    fun toolHost_planner_opensPlanSegment() = expectPlanRedirect(Route.Tool(ToolId.PLANNER))
+
+    @Test
+    fun toolHost_dailyPlan_opensPlanSegment() {
+        if (com.example.planner.bridge.PlannerLaunch.available) expectPlanRedirect(Route.Tool(ToolId.DAILY_PLAN))
+    }
+
+    @Test
+    fun toolHost_progressReport_opensPlanSegment() {
+        if (com.example.planner.bridge.PlannerLaunch.available) expectPlanRedirect(Route.Tool(ToolId.PROGRESS_REPORT))
     }
 
     // ── every route (old and new) survives the back-stack string encoding ──
