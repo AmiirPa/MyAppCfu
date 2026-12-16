@@ -953,10 +953,15 @@ val LocalLessonLinker = androidx.compose.runtime.staticCompositionLocalOf<Lesson
 
 /** متن درس: پاراگراف‌ها، گلوله‌ها و گام‌های جدا با فاصله‌گذاری استاندارد؛ فرمول‌های ریاضی و گرامر انگلیسی در کادر چپ‌به‌راست مجزا. */
 @Composable
-fun ReadingText(raw: String, accent0: Color = MaterialTheme.colorScheme.primary, cardBullets: Boolean = false) {
+fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, cardBullets: Boolean = false) {
     // looks-10: «کتاب چاپی» / «مرور سریع» کلمه‌های کلیدی را به رنگ سوم خود ظاهر می‌کشند (نه رنگ درس)
+    val keyAccent = if (LocalLookSkin.current?.keyTerms == true) MaterialTheme.colorScheme.tertiary else accent
+    ReadingTextBody(raw, keyAccent, cardBullets)
+}
+
+@Composable
+private fun ReadingTextBody(raw: String, accent: Color, cardBullets: Boolean) {
     val textSkin = LocalLookSkin.current
-    val accent = if (textSkin?.keyTerms == true) MaterialTheme.colorScheme.tertiary else accent0
     val controller = LocalAppThemeController.current
     val persianDigitsMode = controller.usePersianDigits
     val linker = LocalLessonLinker.current
