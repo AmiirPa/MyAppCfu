@@ -98,9 +98,10 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
         Triple(TodaySegment.MINE, "امروز من", "today_seg_mine"),
         Triple(TodaySegment.PLAN, "برنامه", "today_seg_plan")
     )
+    val flat = flatLook()
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        color = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
         border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
         modifier = Modifier
             .fillMaxWidth()
