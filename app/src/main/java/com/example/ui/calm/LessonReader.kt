@@ -1434,6 +1434,8 @@ private fun IntroSection(
     com.example.ui.learn.MozareTrickCard(lesson.id)
     com.example.ui.learn.SighaOverviewCard(lesson.id)
     com.example.ui.learn.SimpleLayerCard(lesson)
+    val declutterOn = com.example.data.curriculum.LessonDeclutter1406.enabled
+    if (!declutterOn) {
     // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
     CollapsiblePartCard(
         part = LessonPart.NOTE,
@@ -1445,6 +1447,7 @@ private fun IntroSection(
         com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
     }
     Spacer(Modifier.height(6.dp))
+    }
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     // lesson-perf: پیش‌تر روی ترد UI (و با هر تغییر پیشرفت دوباره) PrerequisiteGraphResolver.resolve را صدا می‌زد.
     val prereqs by androidx.compose.runtime.produceState(initialPrereqs, lesson.id, allLessons, progress, prerequisiteLinks) {
@@ -1554,7 +1557,9 @@ private fun IntroSection(
             }
         }
     }
-    if (lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle) {
+    val hasWhy = lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle
+    if (!declutterOn) {
+    if (hasWhy) {
         Spacer(Modifier.height(22.dp))
         CollapsiblePartCard(
             part = LessonPart.TRAP,
@@ -1568,6 +1573,63 @@ private fun IntroSection(
         "هر بخش را که فهمیدی، «متوجه شدم» را بزن.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    } else {
+        // writing-declutter: متن خاص درس ← پیدا با عنوان کوتاه؛ متن عمومی/انگیزشی، راهنمای رنگ‌ها و راهنمای خواندن ← یک «بیشتر»
+        val genericWhy = hasWhy && com.example.data.curriculum.LessonDeclutter1406.whyIsGeneric(lesson.whyStudentsStruggle)
+        if (hasWhy && !genericWhy) {
+            Spacer(Modifier.height(14.dp))
+            LessonPartCard(LessonPart.TRAP, "نکتهٔ این درس", tag = "lesson_why_specific") {
+                ReadingText(lesson.whyStudentsStruggle); NotInBookFor(lesson.whyStudentsStruggle)
+            }
+        }
+        LessonKonkoorQuestionsEntry(lesson.id)
+        Spacer(Modifier.height(16.dp))
+        CollapsiblePartCard(
+            part = LessonPart.NOTE,
+            title = "بیشتر",
+            key = "intro_more_${lesson.id}",
+            tag = "lesson_intro_more"
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (genericWhy) {
+                    IntroPartLabel("چرا این درس برای خیلی‌ها سخت است؟")
+                    Box(Modifier.testTag("lesson_why_generic")) {
+                        Column { ReadingText(lesson.whyStudentsStruggle); NotInBookFor(lesson.whyStudentsStruggle) }
+                    }
+                }
+                IntroPartLabel("راهنمای رنگ‌ها و خط زیر")
+                Box(Modifier.testTag("lesson_legend_card")) {
+                    com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
+                }
+                Text(
+                    "هر بخش را که فهمیدی، «متوجه شدم» را بزن.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                CollapsiblePartCard(
+                    part = LessonPart.NOTE,
+                    title = "راهنمای خواندن درس",
+                    key = "reading_guide_${lesson.id}",
+                    tag = "lesson_reading_guide"
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        com.example.data.curriculum.LessonDeclutter1406.StockDropped.forEach { ReadingText(it, cardBullets = true) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntroPartLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, textDirection = TextDirection.Rtl),
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     )
 }
 
@@ -1585,24 +1647,41 @@ private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color, pageStyle: ReadingStyle? = null) {
     val controller = LocalAppThemeController.current
     // توضیح خودمانی همیشه پیداست؛ «آموزش کامل خط‌به‌خط» در کارت تاشو
-    val (mainText, detailText) = remember(s.step.simpleExplanation) { splitDetailedPart(s.step.simpleExplanation) }
+    val (mainTextRaw, detailText) = remember(s.step.simpleExplanation) { splitDetailedPart(s.step.simpleExplanation) }
+    // writing-declutter: متن کتاب اول، بعد «راه حل»، بعد «تمرینی»؛ داربست تکراری پشت یک «بیشتر» (همان کلمه‌ها)
+    val declutterOn = com.example.data.curriculum.LessonDeclutter1406.enabled
+    val view = remember(lesson.id, s.index, declutterOn) {
+        val raws = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
+            .map { splitDetailedPart(it.simpleExplanation).first }
+        com.example.data.curriculum.LessonDeclutter1406.cachedForLesson(lesson.id, raws).getOrNull(s.index)
+            ?: com.example.data.curriculum.LessonDeclutter1406.step(mainTextRaw)
+    }
+    val mainText = view.core
+    val shownTitle = remember(s.step.title, declutterOn) { com.example.data.curriculum.LessonDeclutter1406.stepTitle(s.step.title) }
     if (pageStyle != null && pageStyle.isPageStyle) {
         // سبک‌های صفحهٔ تازه: فقط چیدمان متن اصلی گام عوض می‌شود؛ «خیلی ساده»، شکل‌ها، رمز حفظ و آموزش کامل همان‌اند.
-        val parsed = remember(s.step.title, mainText) { com.example.ui.calm.pagestyles.StepModelCache.get(s.step.title, mainText) }
+        val parsed = remember(shownTitle, mainText) { com.example.ui.calm.pagestyles.StepModelCache.get(shownTitle, mainText) }
         com.example.ui.calm.pagestyles.PageStepBody(
             style = pageStyle,
             step = parsed,
             stepIndex = s.index,
             stepTotal = s.total,
             lessonTraps = lesson.examTraps,
-            afterHeading = { com.example.ui.learn.SimpleStepNote(lesson, s.index) }
+            afterHeading = { if (!declutterOn) com.example.ui.learn.SimpleStepNote(lesson, s.index) }
         )
+        if (declutterOn) com.example.ui.learn.SimpleStepNote(lesson, s.index)
     } else {
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
-    if (s.step.title.isNotBlank()) { SectionHeading(s.step.title); NotInBookFor(s.step.title) }
-    // «خیلی ساده» همین گام (افزوده؛ متن گام زیرش دست‌نخورده)
-    com.example.ui.learn.SimpleStepNote(lesson, s.index)
-    ReadingText(mainText, accent, cardBullets = true)
+    if (shownTitle.isNotBlank()) { SectionHeading(shownTitle); NotInBookFor(s.step.title) }
+    if (declutterOn) {
+        ReadingText(mainText, accent, cardBullets = true)
+        // «خیلی ساده» همین گام (افزوده) بعد از متن خود گام
+        com.example.ui.learn.SimpleStepNote(lesson, s.index)
+    } else {
+        // «خیلی ساده» همین گام (افزوده؛ متن گام زیرش دست‌نخورده)
+        com.example.ui.learn.SimpleStepNote(lesson, s.index)
+        ReadingText(mainText, accent, cardBullets = true)
+    }
     }
     // «در کتاب نیست» (aistudio-fix) for both the page styles (styles branch) and the classic step layout
     if (pageStyle != null && pageStyle.isPageStyle) NotInBookFor(s.step.title)
@@ -1615,25 +1694,76 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
     LessonFiguresAt(lesson.id, s.index + 1)
     // «مدل‌های شکل آموزشی» ریاضی (figure-models): شکل‌های قابل‌تعویض با عددهای همین گام
     com.example.ui.learn.MathModelsAt(lesson.id, s.index + 1)
-    val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
-    if (controller.showMnemonicsAndMemoryTricks && memoryTrick.isNotBlank()) {
+    if (view.example.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
-        LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
-            ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY))
-            NotInBookFor(memoryTrick)
-        }
+        StepPartLabel(com.example.data.curriculum.LessonDeclutter1406.ExampleHead, lessonPartAccent(LessonPart.EXAMPLE))
+        ReadingText(view.example, lessonPartAccent(LessonPart.EXAMPLE), cardBullets = true)
     }
-    if (detailText.isNotBlank()) {
-        Spacer(Modifier.height(14.dp))
+    if (view.practice.isNotBlank()) {
+        Spacer(Modifier.height(18.dp))
+        StepPartLabel(com.example.data.curriculum.LessonDeclutter1406.PracticeHead, lessonPartAccent(LessonPart.SOLUTION))
+        ReadingText(view.practice, lessonPartAccent(LessonPart.SOLUTION), cardBullets = true)
+    }
+    val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
+    val showTrick = controller.showMnemonicsAndMemoryTricks && memoryTrick.isNotBlank()
+    if (!declutterOn) {
+        if (showTrick) {
+            Spacer(Modifier.height(18.dp))
+            LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
+                ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY))
+                NotInBookFor(memoryTrick)
+            }
+        }
+        if (detailText.isNotBlank()) {
+            Spacer(Modifier.height(14.dp))
+            CollapsiblePartCard(
+                part = LessonPart.NOTE,
+                title = "آموزش کامل و خط‌به‌خط این گام",
+                subtitle = "همهٔ نکته‌های جزئی، برای مرور دقیق",
+                key = "detail_${lesson.id}_${s.index}",
+                tag = "lesson_step_detail"
+            ) { ReadingText(detailText, accent, cardBullets = true) }
+        }
+    } else if (view.more.isNotEmpty() || showTrick || detailText.isNotBlank()) {
+        // یک «بیشتر» برای همهٔ داربست این گام: یک لمس، همه همان‌جا
+        Spacer(Modifier.height(16.dp))
         CollapsiblePartCard(
             part = LessonPart.NOTE,
-            title = "آموزش کامل و خط‌به‌خط این گام",
-            subtitle = "همهٔ نکته‌های جزئی، برای مرور دقیق",
-            key = "detail_${lesson.id}_${s.index}",
-            tag = "lesson_step_detail"
-        ) { ReadingText(detailText, accent, cardBullets = true) }
+            title = "بیشتر",
+            key = "more_${lesson.id}_${s.index}",
+            tag = "lesson_step_more"
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                view.more.forEach { part ->
+                    if (part.heading.isNotBlank()) StepPartLabel(part.heading, accent)
+                    ReadingText(part.body, accent, cardBullets = true)
+                }
+                if (showTrick) {
+                    StepPartLabel("برای اینکه یادت بماند", lessonPartAccent(LessonPart.MEMORY))
+                    Box(Modifier.testTag("lesson_memory_card")) {
+                        Column { ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY)); NotInBookFor(memoryTrick) }
+                    }
+                }
+                if (detailText.isNotBlank()) {
+                    StepPartLabel("آموزش کامل و خط‌به‌خط این گام", accent)
+                    Box(Modifier.testTag("lesson_step_detail")) { ReadingText(detailText, accent, cardBullets = true) }
+                }
+            }
+        }
     }
     if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
+}
+
+/** برچسب کوچک بخش داخل گام («راه حل»، «تمرینی»، سرتیترهای داخل «بیشتر»)؛ ۱۵sp. */
+@Composable
+private fun StepPartLabel(text: String, accent: Color) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, textDirection = TextDirection.Rtl),
+        fontWeight = FontWeight.Bold,
+        color = accent,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+    )
 }
 
 /**
