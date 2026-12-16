@@ -609,7 +609,7 @@ object SimpleLayerData1406_MidArabic {
         diagramTitle = "گام‌های این درس",
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "رجاء یعنی چی؟"), SimpleBox("گام ۲", "نون تاکید یعنی چی؟"), SimpleBox("گام ۳ — متن درس را ترجمه کن", "امید به رحمت خدا"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + آنچه در امتحان نمی‌آید")),
         diagramFlow = true,
-        recall = listOf(SimpleRecall("«رجاء» یعنی چه؟", "", "امید", listOf("امید", "خشم", "شک", "ترس")), SimpleRecall("«رجاء» یعنی چه و پیام درس ۵ چیست؟", "", "رجاء یعنی امید؛ پیام، ناامید نشدن است", listOf()), SimpleRecall("نون تاکید را چطور در جمله پیدا می‌کنیم؟", "", "لَ در اول و نّ در آخر فعل", listOf()), SimpleRecall("«اومودوم وار» یعنی چه؟", "", "امید دارم", listOf()))
+        recall = listOf(SimpleRecall("«رجاء» یعنی چه؟", "", "امید", listOf("امید", "خشم", "شک", "ترس")), SimpleRecall("«رجاء» یعنی چه و پیام درس ۵ چیست؟", "", "رجاء یعنی امید؛ پیام، ناامید نشدن است", listOf()), SimpleRecall("نون تاکید را چطور در جمله پیدا می‌کنیم؟", "", "لَ در اول و نّ در آخر فعل", listOf()))
     )
     private fun l43() = SimpleLessonLayer(
         lessonId = "opt-mid9-practice-16-arabic-08-taxi-dialogue",
