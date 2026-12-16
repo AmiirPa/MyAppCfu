@@ -305,12 +305,17 @@ fun SectionHeader(
             color = if (skin?.kind == SkinKind.PAGE) c.primary else c.onBackground,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            textAlign = if (skin != null) (if (LocalLayoutDirection.current == LayoutDirection.Rtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left) else null,
-            modifier = if (skin?.kind == SkinKind.PAGE) Modifier else Modifier.weight(1f)
+            modifier = when {
+                skin?.kind == SkinKind.PAGE -> Modifier
+                skin != null -> Modifier.weight(1f, fill = false)
+                else -> Modifier.weight(1f)
+            }
         )
         if (skin?.kind == SkinKind.PAGE) {
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f).height(1.dp).background(c.outlineVariant))
+        } else if (skin != null) {
+            Spacer(Modifier.weight(0.001f))
         }
         if (action != null && onAction != null) {
             androidx.compose.material3.TextButton(
