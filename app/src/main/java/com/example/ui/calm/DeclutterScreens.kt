@@ -247,12 +247,13 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
         links.forEach { l ->
             Surface(
                 onClick = l.onClick,
-                shape = RoundedCornerShape(14.dp),
-                color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-                border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+                shape = skinCardShape(RoundedCornerShape(14.dp)),
+                color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
+                border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
+                shadowElevation = if (LocalLookSkin.current?.kind == SkinKind.TILES) 2.dp else 0.dp,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .keypadFocusRing(RoundedCornerShape(14.dp))
+                    .keypadFocusRing(skinCardShape(RoundedCornerShape(14.dp)))
                     .testTag(l.tag)
             ) {
                 Row(Modifier.padding(horizontal = if (narrow) 10.dp else 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

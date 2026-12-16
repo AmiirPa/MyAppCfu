@@ -71,10 +71,10 @@ fun IllustratedSubjectCard(
 
     Surface(
         onClick = onClick,
-        shape = shape,
-        color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f)),
-        shadowElevation = 0.dp,
+        shape = com.example.ui.calm.skinCardShape(shape),
+        color = com.example.ui.calm.skinCardColor(if (dark) c.surfaceContainerLow else c.surfaceContainerLowest),
+        border = com.example.ui.calm.skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f))),
+        shadowElevation = com.example.ui.calm.skinCardShadow(),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
