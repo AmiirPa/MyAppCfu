@@ -737,7 +737,7 @@ object SimpleLayerData1406_MidScience {
         diagramTitle = "گام‌های این درس",
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "اتم‌ها چرا به هم می‌چسبند؟"), SimpleBox("گام ۲ — پیوند یونی", "دادن و گرفتن الکترون"), SimpleBox("گام ۳ — پیوند کووالانسی", "شریک شدن الکترون‌ها"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + جمع‌بندی")),
         diagramFlow = true,
-        recall = listOf(SimpleRecall("کدام ترکیب پیوند یونی دارد؟", "", "نمک خوراکی", listOf("آب", "هیدروژن", "نمک خوراکی", "اکسیژن")), SimpleRecall("نمک خوراکی چه نوع پیوندی دارد و چرا؟", "", "پیوند یونی است", listOf()), SimpleRecall("مولکول آب چه نوع پیوندی دارد و چرا؟", "", "پیوند کووالانسی است", listOf()), SimpleRecall("«آتوم» یعنی چه؟", "", "اتم و «الکترون» یعنی الکترون", listOf()))
+        recall = listOf(SimpleRecall("کدام ترکیب پیوند یونی دارد؟", "", "نمک خوراکی", listOf("آب", "هیدروژن", "نمک خوراکی", "اکسیژن")), SimpleRecall("نمک خوراکی چه نوع پیوندی دارد و چرا؟", "", "پیوند یونی است", listOf()), SimpleRecall("مولکول آب چه نوع پیوندی دارد و چرا؟", "", "پیوند کووالانسی است", listOf()))
     )
     private fun l52() = SimpleLessonLayer(
         lessonId = "mid9-practice-11-science-04-motion",

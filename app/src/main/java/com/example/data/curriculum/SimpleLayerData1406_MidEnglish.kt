@@ -152,7 +152,7 @@ object SimpleLayerData1406_MidEnglish {
         diagramTitle = "گام‌های این درس",
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "معرفی کردن یعنی چی؟"), SimpleBox("گام ۲ — تمرین‌های گفت‌وگو", "بپرس و جواب بده"), SimpleBox("گام ۳", "تمرین‌های الفبا و هجی کردن"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + آنچه در امتحان می‌آید")),
         diagramFlow = true,
-        recall = listOf(SimpleRecall("جواب درست سؤال What's your name? (نام تو چیست؟) کدام است؟", "", "My name is Ali (نام من علی است)", listOf()), SimpleRecall("کسی از تو می‌پرسد: What's your name? (نام تو چیست؟) اگر نام تو علی است، جواب کامل را بگو.", "", "My name is Ali (نام من علی است)", listOf()), SimpleRecall("نام Sara (سارا) را هجی کن.", "", "S-A-R-A", listOf()), SimpleRecall("«اؤزونو تانیتماق» یعنی چه؟", "", "خودت را معرفی کردن", listOf()))
+        recall = listOf(SimpleRecall("جواب درست سؤال What's your name? (نام تو چیست؟) کدام است؟", "", "My name is Ali (نام من علی است)", listOf()), SimpleRecall("کسی از تو می‌پرسد: What's your name? (نام تو چیست؟) اگر نام تو علی است، جواب کامل را بگو.", "", "My name is Ali (نام من علی است)", listOf()), SimpleRecall("نام Sara (سارا) را هجی کن.", "", "S-A-R-A", listOf()))
     )
     private fun l9() = SimpleLessonLayer(
         lessonId = "mid7-practice-15-english04-my-family",
@@ -412,6 +412,6 @@ object SimpleLayerData1406_MidEnglish {
         diagramTitle = "گام‌های این درس",
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "Health and Injuries یعنی چی؟"), SimpleBox("گام ۲", "درد را چطور بگویی؟ I have a headache"), SimpleBox("گام ۳", "توصیه کردن با should و should not"), SimpleBox("گام ۴", "کارگاه دست‌به‌قلم + جمع‌بندی")),
         diagramFlow = true,
-        recall = listOf(SimpleRecall("«سرم درد می‌کند» به انگلیسی چیست؟", "", "I have a headache. (سرم درد می‌کند.)", listOf()), SimpleRecall("به انگلیسی بگو «دنداندرد دارم» و یک توصیه با should بنویس.", "", "I have a toothache. You should see a dentist", listOf()), SimpleRecall("جمله «You should drinks water» درست است یا نه؟ درستش را بنویس.", "", "You should drink water درست است", listOf()), SimpleRecall("«صاغلیق» یعنی چه؟", "", "سلامتی", listOf()))
+        recall = listOf(SimpleRecall("«سرم درد می‌کند» به انگلیسی چیست؟", "", "I have a headache. (سرم درد می‌کند.)", listOf()), SimpleRecall("به انگلیسی بگو «دنداندرد دارم» و یک توصیه با should بنویس.", "", "I have a toothache. You should see a dentist", listOf()), SimpleRecall("جمله «You should drinks water» درست است یا نه؟ درستش را بنویس.", "", "You should drink water درست است", listOf()))
     )
 }
