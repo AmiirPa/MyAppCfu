@@ -368,13 +368,39 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         val hasPrerequisites = prep.hasPrerequisites
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
+        // «ظاهر و چیدمان»: در مدل‌های غیر «آرام» روی صفحهٔ باریک (هانوفر ۳۲۰dp) عنوان بخش در ردیف خودش می‌آید تا دکمه‌ها
+        // آن را تا «..» یا صفر فشرده نکنند. «آرام» (پیش‌فرض) دقیقاً همان ردیف قبلی است.
+        val sectionLabelOwnRow = LocalAppLook.current != AppLook.CALM &&
+            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+        if (sectionLabelOwnRow && !finished && sections.isNotEmpty()) {
+            val part = parts[index]
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = ScreenPadding, end = ScreenPadding, top = 4.dp)
+                    .testTag("lesson_section_label_row"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "${sectionShortLabel(sections[index])} — ${faDigits(index + 1)} از ${faDigits(sections.size)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = lessonPartAccent(part),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = ScreenPadding, end = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (!finished && sections.isNotEmpty()) {
+            if (!finished && sections.isNotEmpty() && !sectionLabelOwnRow) {
                 val part = parts[index]
                 com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
                 Spacer(Modifier.width(8.dp))
