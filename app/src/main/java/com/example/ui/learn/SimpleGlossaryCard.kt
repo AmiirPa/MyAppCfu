@@ -110,8 +110,9 @@ private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
                 tint = muted, modifier = Modifier.size(20.dp))
         }
         FigText(t.meaning, style = gBody.atLeast14(), color = c.onSurface)
-        // منبع: همهٔ متن‌ها عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)؛ کوچک و کم‌رنگ
-        if (t.source.isNotBlank()) {
+        // منبع: همهٔ متن‌ها عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)؛ کوچک و کم‌رنگ.
+        // وقتی کلمه باز است و «کجا به کارش می‌بری؟» همین منبع را می‌گوید، تکرار نمی‌شود (مثل قبل).
+        if (t.source.isNotBlank() && !(open && t.why.contains(t.source))) {
             FigText("منبع: ${t.source}", style = gMuted, color = muted, modifier = Modifier.testTag("simple_glossary_source"))
         }
         if (open) {
