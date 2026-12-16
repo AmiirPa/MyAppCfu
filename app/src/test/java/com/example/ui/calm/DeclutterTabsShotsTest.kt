@@ -97,9 +97,8 @@ class DeclutterTabsShotsTest {
     @Test @Config(qualifiers = "w320dp-h427dp-mdpi") fun me_light_320() = shoot("me_light_320", CalmTab.ME, waitFor = "calm_profile_screen")
     @Test @Config(qualifiers = "w320dp-h427dp-night-mdpi") fun me_dark_320() = shoot("me_dark_320", CalmTab.ME, waitFor = "calm_profile_screen")
 
-    // ── امروز › «برنامه» (old tab «برنامه‌ی امروز») ──
-    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun plan_light_411() = shoot("plan_light_411", CalmTab.TODAY, TodaySegment.PLAN, waitFor = "smart_planner_roadmap_screen")
-    @Test @Config(qualifiers = "w320dp-h427dp-night-mdpi") fun plan_dark_320() = shoot("plan_dark_320", CalmTab.TODAY, TodaySegment.PLAN, waitFor = "smart_planner_roadmap_screen")
+    // امروز › «برنامه» (the planner module) cannot start under Robolectric (MainViewModel needs the real app); it is
+    // opened on emulators by ScreensSweepTest.realAppEveryBottomTab instead.
 
     // ── 320dp, a long first screen: Today scrolled area as a tall image too (to read every card) ──
     @Test @Config(qualifiers = "w320dp-h1400dp-mdpi") fun today_full_320() = shoot("today_full_320", CalmTab.TODAY, waitFor = "today_more_links")
