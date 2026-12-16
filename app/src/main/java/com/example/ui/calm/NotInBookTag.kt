@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -35,20 +33,18 @@ val LocalNotInBookLessonId = compositionLocalOf { "" }
 fun NotInBookTag(modifier: Modifier = Modifier, wholeLesson: Boolean = false) {
     val c = MaterialTheme.colorScheme
     val label = if (wholeLesson) "این درس: ${NotInBook1406.LABEL}" else NotInBook1406.LABEL
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = c.surfaceVariant,
-        contentColor = c.onSurfaceVariant,
-        modifier = modifier
-            .padding(top = 6.dp)
+    // glossary-compact: بی‌پس‌زمینه و بی‌قاب؛ فقط آیکون کوچک + متن کم‌رنگ (کوچکی با رنگ، نه اندازهٔ قلم)
+    val muted = c.onSurfaceVariant.copy(alpha = 0.8f)
+    Row(
+        modifier
+            .padding(top = 4.dp)
             .testTag(if (wholeLesson) "not_in_book_lesson" else "not_in_book_tag")
-            .semantics { contentDescription = label }
+            .semantics(mergeDescendants = true) { contentDescription = label },
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(label, style = MaterialTheme.typography.bodyMedium.atLeast14().copy(fontSize = 14.sp, lineHeight = 20.sp))
-        }
+        Icon(Icons.Outlined.Info, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(label, color = muted, style = MaterialTheme.typography.bodyMedium.atLeast14().copy(fontSize = 14.sp, lineHeight = 20.sp))
     }
 }
 

@@ -1,13 +1,13 @@
 package com.example.ui.learn
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -31,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.SimpleGlossaryEntry
-import com.example.ui.calm.ds.Radius
+import com.example.ui.calm.atLeast14
 
 /*
  * «کلمه‌های تازه» بالای کارت «خیلی ساده»: معنی کامل هر کلمهٔ غیرروزمره‌ای که همان کارت به کار برده.
@@ -61,17 +62,20 @@ internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>, initially
     val c = MaterialTheme.colorScheme
     // کارت‌های پرکلمه: اول ۸ کلمه، بقیه با یک لمس (بی‌انیمیشن) تا متن درس زیر صدها سطر گم نشود
     var showAll by rememberSaveable(entries.size) { mutableStateOf(initiallyAll || entries.size <= FIRST_TERMS + 2) }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
-            .border(2.dp, c.primary.copy(alpha = 0.6f), RoundedCornerShape(Radius.m)).padding(12.dp).testTag("simple_glossary"),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        FigText("کلمه‌های تازه", style = gHead.copy(fontWeight = FontWeight.Bold), color = c.primary)
-        FigText("این کارت از ${entries.size.fa()} کلمهٔ زیر استفاده می‌کند. اول معنی‌شان را بخوان. معنی‌ها عیناً از متن درس‌ها آمده‌اند.", style = gBody, color = c.onSurfaceVariant)
-        (if (showAll) entries else entries.take(FIRST_TERMS)).forEach { GlossaryEntryView(it) }
+    // جمع‌وجور (glossary-compact): بی‌قاب و بی‌پس‌زمینهٔ پررنگ؛ هر کلمه یک ردیف با خط جداکنندهٔ نازک.
+    // کوچکی با وزن، رنگ کم‌رنگ و فاصله است، نه اندازهٔ قلم (هیچ متنی زیر ۱۴sp نیست).
+    Column(Modifier.fillMaxWidth().testTag("simple_glossary")) {
+        FigText("کلمه‌های تازه", style = gHead.atLeast14().copy(fontWeight = FontWeight.Bold), color = c.primary)
+        FigText("معنی کلمه‌هایی که این کارت به کار برده، عیناً از متن درس‌ها.", style = gMuted, color = c.onSurfaceVariant)
+        Spacer(Modifier.height(4.dp))
+        (if (showAll) entries else entries.take(FIRST_TERMS)).forEach {
+            HorizontalDivider(thickness = 1.dp, color = c.outlineVariant.copy(alpha = 0.5f))
+            GlossaryEntryView(it)
+        }
+        HorizontalDivider(thickness = 1.dp, color = c.outlineVariant.copy(alpha = 0.5f))
         if (entries.size > FIRST_TERMS + 2) {
             ToggleRow(
-                if (showAll) "کلمه‌ها را کمتر نشان بده" else "همهٔ ${entries.size.fa()} کلمه را نشان بده (${(entries.size - FIRST_TERMS).fa()} کلمهٔ دیگر)",
+                if (showAll) "کلمه‌ها را کمتر نشان بده" else "همهٔ ${entries.size.fa()} کلمه (${(entries.size - FIRST_TERMS).fa()} کلمهٔ دیگر)",
                 open = showAll, tag = "simple_glossary_more"
             ) { showAll = !showAll }
         }
@@ -79,41 +83,59 @@ internal fun SimpleGlossarySection(entries: List<SimpleGlossaryEntry>, initially
     }
 }
 
+/** متن کم‌رنگ و آرام: ۱۴sp، وزن معمولی. */
+private val gMuted @Composable get() = MaterialTheme.typography.bodyMedium.atLeast14().copy(textDirection = TextDirection.Rtl)
+
+/**
+ * یک کلمه = یک ردیف: کلمه پررنگ، معنی زیرش، «منبع» یک خط خاکستری کوچک (همیشه پیدا).
+ * «کجا به کارش می‌بری؟»، «مثال از درس» و «با این قاطی نکن» پشت یک لمس («بیشتر»)؛ چیزی حذف نمی‌شود.
+ */
 @Composable
 private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
     val c = MaterialTheme.colorScheme
     val t = e.term
+    val muted = c.onSurfaceVariant.copy(alpha = 0.85f)
+    var open by rememberSaveable(t.term) { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.s)).background(c.surface)
-            .border(2.dp, c.outlineVariant, RoundedCornerShape(Radius.s)).padding(10.dp).testTag("simple_glossary_term"),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        Modifier.fillMaxWidth()
+            .clickable(onClickLabel = if (open) "بستن" else "بیشتر") { open = !open }
+            .padding(vertical = 8.dp)
+            .testTag("simple_glossary_term"),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        FigText(t.term, style = gHead.copy(fontWeight = FontWeight.Bold), color = c.onPrimary,
-            modifier = Modifier.clip(RoundedCornerShape(Radius.s)).background(c.primary).padding(horizontal = 10.dp, vertical = 2.dp))
-        LabeledLine("یعنی چه؟", t.meaning)
-        LabeledLine("کجا به کارش می‌بری؟", t.why)
-        val ex = e.example
-        if (ex != null) Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.s)).background(c.secondaryContainer).padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            FigText("مثال از درس:", style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onSecondaryContainer)
-            FigText(ex.word, style = gHead, color = c.onSecondaryContainer, arabic = true)
-            if (ex.note.isNotBlank()) FigText(ex.note, style = gBody, color = c.onSecondaryContainer)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FigText(t.term, style = gBody.atLeast14().copy(fontWeight = FontWeight.Bold), color = c.onSurface, modifier = Modifier.weight(1f))
+            FigText(if (open) "بستن" else "بیشتر", style = gMuted, color = muted)
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null,
+                tint = muted, modifier = Modifier.size(20.dp))
         }
-        if (t.confuse.isNotBlank()) {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.s)).background(c.errorContainer).padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                FigText("با این قاطی نکن:", style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onErrorContainer)
-                FigText(t.confuse, style = gBody, color = c.onErrorContainer)
+        FigText(t.meaning, style = gBody.atLeast14(), color = c.onSurface)
+        // منبع: همهٔ متن‌ها عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)؛ کوچک و کم‌رنگ
+        if (t.source.isNotBlank()) {
+            FigText("منبع: ${t.source}", style = gMuted, color = muted, modifier = Modifier.testTag("simple_glossary_source"))
+        }
+        if (open) {
+            Column(Modifier.padding(top = 4.dp).testTag("simple_glossary_more_detail"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                InlineLine("کجا به کارش می‌بری؟", t.why, muted)
+                val ex = e.example
+                if (ex != null) {
+                    FigText("مثال از درس:", style = gMuted.copy(fontWeight = FontWeight.SemiBold), color = muted)
+                    FigText(ex.word, style = gBody.atLeast14(), color = c.onSurface, arabic = true)
+                    if (ex.note.isNotBlank()) FigText(ex.note, style = gMuted, color = muted)
+                }
+                if (t.confuse.isNotBlank()) InlineLine("با این قاطی نکن:", t.confuse, c.error)
             }
         }
-        // منبع: همهٔ متن‌های بالا عیناً از همین درس برنامه آمده‌اند («از خودت هیچ چیزی ننویس»)
-        if (t.source.isNotBlank() && !t.why.contains(t.source)) {
-            FigText("منبع: ${t.source}", style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
-                color = c.onSurfaceVariant, modifier = Modifier.testTag("simple_glossary_source"))
-        }
+    }
+}
+
+/** برچسب کم‌وزن + متن کم‌رنگ، هر دو ۱۴sp. */
+@Composable
+private fun InlineLine(label: String, text: String, labelColor: androidx.compose.ui.graphics.Color) {
+    val c = MaterialTheme.colorScheme
+    Column {
+        FigText(label, style = gMuted.copy(fontWeight = FontWeight.SemiBold), color = labelColor)
+        FigText(text, style = gMuted, color = c.onSurfaceVariant)
     }
 }
 
@@ -121,25 +143,25 @@ private fun GlossaryEntryView(e: SimpleGlossaryEntry) {
 private fun LabeledLine(label: String, text: String) {
     val c = MaterialTheme.colorScheme
     Column {
-        FigText(label, style = gBody.copy(fontWeight = FontWeight.Bold), color = c.primary)
-        FigText(text, style = gBody, color = c.onSurface)
+        FigText(label, style = gMuted.copy(fontWeight = FontWeight.SemiBold), color = c.primary)
+        FigText(text, style = gMuted, color = c.onSurfaceVariant)
     }
 }
 
 private const val FIRST_TERMS = 8
 
+/** دکمهٔ متنی ساده (بی‌پس‌زمینه)، ناحیهٔ لمس ≥ ۴۸dp. */
 @Composable
 private fun ToggleRow(text: String, open: Boolean, tag: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.s)).background(c.tertiaryContainer)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp).testTag(tag),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FigText(text, style = gBody.copy(fontWeight = FontWeight.Bold), color = c.onTertiaryContainer, modifier = Modifier.weight(1f))
+        FigText(text, style = gMuted.copy(fontWeight = FontWeight.SemiBold), color = c.primary, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(6.dp))
         Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (open) "بستن" else "باز کردن",
-            tint = c.onTertiaryContainer, modifier = Modifier.size(28.dp))
+            tint = c.primary, modifier = Modifier.size(20.dp))
     }
 }
 
