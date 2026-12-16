@@ -145,7 +145,8 @@ class FocusModeTest {
     /** «تمرکز تیره» همیشه با تمرکز است (بی‌نیاز به کلید حالت) و «ادامه» تکهٔ بعد را نشان می‌دهد. */
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun dark_focus_style_always_focuses() {
-        open(ReadingStyle.PAGE_DARK_FOCUS, MOZARE, 3)
+        // writing-declutter: مقدمه یک تکهٔ پیدا بیشتر دارد («نکتهٔ این درس»)؛ یک «بعدی» بیشتر تا همان گام قبلی
+        open(ReadingStyle.PAGE_DARK_FOCUS, MOZARE, if (com.example.data.curriculum.LessonDeclutter1406.enabled) 4 else 3)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("focus_section_on", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("dark_focus_continue").fetchSemanticsNodes().isNotEmpty() }
         val a = capture()
