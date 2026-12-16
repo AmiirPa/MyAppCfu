@@ -1587,6 +1587,8 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         NotInBookFor(s.step.visualDiagramText)
     }
     LessonFiguresAt(lesson.id, s.index + 1)
+    // «مدل‌های شکل آموزشی» ریاضی (figure-models): شکل‌های قابل‌تعویض با عددهای همین گام
+    com.example.ui.learn.MathModelsAt(lesson.id, s.index + 1)
     val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
     if (controller.showMnemonicsAndMemoryTricks && memoryTrick.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
