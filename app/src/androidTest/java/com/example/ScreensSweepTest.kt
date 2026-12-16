@@ -126,15 +126,24 @@ class ScreensSweepTest {
         for (round in 0 until 2) for (t in CalmTab.entries) {
             try {
                 Log.i("ScreenSweep", "opening tab ${t.name} (round $round)")
-                // the bottom bar item is the last node with the tab label (screens may repeat the word above it)
-                d.click(d.byText(t.label).last())
+                // the bottom bar / rail item by its tag («nav_tab_*»). walkLists also walks the tabs pager
+                // (it is a lazy list too) and leaves it on the last tab, so the tab is selected again before
+                // each segment of «امروز».
+                fun openTab() {
+                    val n = d.byTag("nav_tab_${t.name.lowercase()}").firstOrNull() ?: d.byText(t.label).last()
+                    d.click(n)
+                    d.waitUntil(10_000) { d.has("main_tabs_pager") }
+                }
+                openTab()
                 d.walkLists()
                 if (t == CalmTab.TODAY) {
                     // declutter: tab «امروز» has two segments; «برنامه» is the old «برنامه‌ی امروز» tab
-                    d.click(d.byTag("today_seg_plan").first())
-                    d.walkLists()
-                    d.click(d.byTag("today_seg_mine").first())
-                    d.walkLists()
+                    for (seg in listOf("today_seg_plan", "today_seg_mine")) {
+                        openTab()
+                        d.waitUntil(10_000) { d.has(seg) }
+                        d.click(d.byTag(seg).first())
+                        d.walkLists()
+                    }
                 }
                 Log.i("ScreenSweep", "tab ${t.name} ok (round $round)")
             } catch (t2: Throwable) {
