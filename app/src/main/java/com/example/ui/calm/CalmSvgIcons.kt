@@ -1429,19 +1429,32 @@ fun SvgIconBox(
     circular: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.28f)
+    // visual-redesign: «کاشی نرم» دایره، «پررنگ» مربع پُر با آیکون روشن، «صفحهٔ کتاب» فقط آیکون رنگی
+    val skinKind = LocalLookSkin.current?.kind
+    val shape = when {
+        skinKind == SkinKind.TILES -> CircleShape
+        skinKind == SkinKind.BOLD -> RoundedCornerShape(6.dp)
+        circular -> CircleShape
+        else -> RoundedCornerShape(size * 0.28f)
+    }
     val iconTint = readableAccent(tint)
+    val boxColor = when (skinKind) {
+        SkinKind.BOLD -> MaterialTheme.colorScheme.primary
+        SkinKind.PAGE -> androidx.compose.ui.graphics.Color.Transparent
+        SkinKind.TILES -> iconTint.copy(alpha = 0.16f)
+        null -> iconTint.copy(alpha = 0.12f)
+    }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(iconTint.copy(alpha = 0.12f)),
+            .background(boxColor),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = iconTint,
+            tint = if (skinKind == SkinKind.BOLD) MaterialTheme.colorScheme.onPrimary else iconTint,
             modifier = Modifier.size(iconSize)
         )
     }

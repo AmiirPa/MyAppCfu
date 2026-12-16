@@ -343,6 +343,15 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 2.dp),
                 onClick = if (!finished && sections.size > 1) ({ showOutline = true }) else null
             )
+        } else if (LocalLookSkin.current != null) {
+            // visual-redesign: نوار پیشرفت هر ظاهر تازه (همان کار: لمس = فهرست بخش‌ها)
+            SkinProgress(
+                count = sections.size,
+                current = index,
+                finished = finished,
+                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 2.dp),
+                onClick = if (!finished && sections.size > 1) ({ showOutline = true }) else null
+            )
         } else {
         LessonStepTrack(
             parts = parts,
@@ -892,10 +901,14 @@ private fun readingStyle(): androidx.compose.ui.text.TextStyle {
     val controller = LocalAppThemeController.current
     val spacing = rememberReadingModes().lineSpacing
     val base = MaterialTheme.typography.bodyLarge
-    val size = (18f * controller.fontScale * scale).coerceAtLeast(14f)
+    // visual-redesign: ظاهرهای تازه متن درس درشت‌تر و سطرهای بازتر دارند (هرگز زیر ۱۴sp)
+    val skin = LocalLookSkin.current
+    val bodySize = skin?.bodySize ?: 18f
+    val bodyLine = skin?.bodyLine ?: 34f
+    val size = (bodySize * controller.fontScale * scale).coerceAtLeast(14f)
     return base.copy(
         fontSize = size.sp,
-        lineHeight = (34f * controller.fontScale * scale * controller.lineSpacingScale * spacing).coerceAtLeast(size * 1.3f).sp
+        lineHeight = (bodyLine * controller.fontScale * scale * controller.lineSpacingScale * spacing).coerceAtLeast(size * 1.3f).sp
     )
 }
 
@@ -1331,6 +1344,7 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
+    if (LocalLookSkin.current != null) { SkinKicker(text); return }
     // v7 فوق‌گرافیکی: برچسب بخش به شکل کپسول گرادیانی با نشانهٔ متحرک مخصوص همان نوع بخش
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
@@ -1366,9 +1380,10 @@ private fun SubSectionTitle(text: String, kind: com.example.ui.calm.art.GlyphKin
 @Composable
 private fun SectionHeading(text: String) {
     val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
+    val skin = LocalLookSkin.current
     Text(
         formatted,
-        style = MaterialTheme.typography.headlineSmall,
+        style = if (skin != null) MaterialTheme.typography.headlineSmall.copy(fontSize = skin.titleSize.sp, lineHeight = (skin.titleSize * 1.45f).sp) else MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().focusUnit()
@@ -1670,6 +1685,18 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
             afterHeading = { if (!declutterOn) com.example.ui.learn.SimpleStepNote(lesson, s.index) }
         )
         if (declutterOn) com.example.ui.learn.SimpleStepNote(lesson, s.index)
+    } else if (LocalLookSkin.current != null) {
+        // visual-redesign: سرتیتر گام هر ظاهر + متن کتاب روی «صفحهٔ تمیز» (همان متن، همان ترتیب)
+        SkinStepHeader(s.index, s.total, shownTitle)
+        if (shownTitle.isNotBlank()) NotInBookFor(s.step.title)
+        if (declutterOn) {
+            SkinPage { ReadingText(mainText, accent, cardBullets = true) }
+            Spacer(Modifier.height(16.dp))
+            com.example.ui.learn.SimpleStepNote(lesson, s.index)
+        } else {
+            com.example.ui.learn.SimpleStepNote(lesson, s.index)
+            SkinPage { ReadingText(mainText, accent, cardBullets = true) }
+        }
     } else {
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (shownTitle.isNotBlank()) { SectionHeading(shownTitle); NotInBookFor(s.step.title) }
@@ -1694,15 +1721,32 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
     LessonFiguresAt(lesson.id, s.index + 1)
     // «مدل‌های شکل آموزشی» ریاضی (figure-models): شکل‌های قابل‌تعویض با عددهای همین گام
     com.example.ui.learn.MathModelsAt(lesson.id, s.index + 1)
+    val stepSkin = LocalLookSkin.current
     if (view.example.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
+        if (stepSkin != null) {
+            // visual-redesign: «راه حل» = کارت رنگی با آیکون برداری (همان متن)
+            val exCol = skinBlockColor(SkinBlock.BOOK_EXAMPLE)
+            SkinBlockCard(SkinBlock.BOOK_EXAMPLE, com.example.data.curriculum.LessonDeclutter1406.ExampleHead, tag = "skin_example") {
+                ReadingText(view.example, exCol, cardBullets = true)
+            }
+        } else {
         StepPartLabel(com.example.data.curriculum.LessonDeclutter1406.ExampleHead, lessonPartAccent(LessonPart.EXAMPLE))
         ReadingText(view.example, lessonPartAccent(LessonPart.EXAMPLE), cardBullets = true)
+        }
     }
     if (view.practice.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
+        if (stepSkin != null) {
+            // visual-redesign: «تمرینی» = کارت جدا؛ صورت تمرین پیدا، «پاسخ…» پشت «دیدن پاسخ» (همان کلمه‌ها)
+            val prCol = skinBlockColor(SkinBlock.PRACTICE)
+            SkinPracticeBlock(view.practice, com.example.data.curriculum.LessonDeclutter1406.PracticeHead, key = "practice_${lesson.id}_${s.index}") { part ->
+                ReadingText(part, prCol, cardBullets = true)
+            }
+        } else {
         StepPartLabel(com.example.data.curriculum.LessonDeclutter1406.PracticeHead, lessonPartAccent(LessonPart.SOLUTION))
         ReadingText(view.practice, lessonPartAccent(LessonPart.SOLUTION), cardBullets = true)
+        }
     }
     val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
     val showTrick = controller.showMnemonicsAndMemoryTricks && memoryTrick.isNotBlank()
