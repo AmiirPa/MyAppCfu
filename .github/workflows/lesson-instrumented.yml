@@ -152,6 +152,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    # the installed official Release is only a baseline (v58.3-b696 crashes with TransactionTooLargeException, run 49685125414);
+    # only this commit's build decides the run
+    continue-on-error: ${{ matrix.apk != 'this-commit' }}
     strategy:
       fail-fast: false
       matrix:
