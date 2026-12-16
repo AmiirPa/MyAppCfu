@@ -99,6 +99,11 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
         Triple(TodaySegment.PLAN, "برنامه", "today_seg_plan")
     )
     val flat = flatLook()
+    if (LocalLookSkin.current != null && !flat) {
+        // visual-redesign: سوئیچ «امروز من / برنامه» به شکل هر ظاهر تازه (همان دو بخش، همان برچسب‌ها)
+        SkinSegmentSwitch(items, selected, onSelect)
+        return
+    }
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
