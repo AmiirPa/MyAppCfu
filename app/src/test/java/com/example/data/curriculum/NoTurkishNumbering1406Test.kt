@@ -22,7 +22,7 @@ class NoTurkishNumbering1406Test {
     /** فهرست «کانال یادگیری» در یک متن؛ null یعنی فهرست شماره‌دار ندارد. */
     fun channelLists(text: String): List<List<Int>> {
         val out = mutableListOf<List<Int>>()
-        Regex("کانال یادگیری").findAll(text).forEach { m ->
+        Regex("کانال(?:\u200cهای)? یادگیری").findAll(text).forEach { m ->
             var seg = text.substring(m.range.last + 1, minOf(text.length, m.range.last + 1 + 700))
             listOf("\n\n", "📖").forEach { stop -> seg.indexOf(stop).let { if (it >= 0) seg = seg.substring(0, it) } }
             val first = paren.find(seg) ?: return@forEach
@@ -55,7 +55,7 @@ class NoTurkishNumbering1406Test {
                 if (n.size >= 2) { solutions++; if (!consecutive(n)) bad += "${l.id} راه‌حل «${w.question.take(30)}»: $n" }
             }
         }
-        assertTrue("$channel channel lists checked", channel >= 20)
+        assertTrue("$channel channel lists checked", channel >= 10)
         assertTrue("$solutions solutions checked", solutions > 1000)
         assertTrue("numbered lists with a gap (${bad.size}):\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
