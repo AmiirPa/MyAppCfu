@@ -25,4 +25,6 @@ sub('Philosophy2Part1Completion1406.kt', 'memoryTrick = ""',
 sub('ElementaryGrade4PracticeCompletion1406.kt', 'پس جمله نادرست است. به سؤالدا ترسینه یازیلیب».', 'پس جمله نادرست است.')
 sub('FoundationsF3Completion1406.kt', ' ← ترکی مکتب بؤیوکدور یعنی مدرسه بزرگ است\n', '\n')
 sub('NegareshBaseSkillsPart1Completion1406.kt', '\nوقتی به ترکی می‌گویی «گؤزدومو یاز» یعنی «دیده‌ام را بنویس»؛ نوشته عینی دقیقاً همین است: دیده‌ها را بنویس.', '')
+# mid7-social_studies-22: the cut took the closing ')' of the Dehkhoda source note with it; put the ')' back
+sub('MiddleM10Completion1406.kt', 'ریشه قصد، باب افتعال.\\n• ایران باستان', 'ریشه قصد، باب افتعال.)\\n• ایران باستان')
 print('handfix done')
