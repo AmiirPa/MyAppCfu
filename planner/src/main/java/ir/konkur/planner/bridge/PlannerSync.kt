@@ -106,6 +106,28 @@ object PlannerSync {
         scope.launch { runCatching { syncSuspend(app) } }
     }
 
+    @Volatile private var lastHeal = 0L
+
+    /**
+     * Planner repair (Amir 2026-12-10: «برنامه نمی‌سازد، اعلان نمی‌دهد»): every time the app or the planner tab comes to the
+     * front, the plan is rebuilt when missing / stale / empty and every alarm of today and tomorrow is armed again (before,
+     * this ran only once per process start, so a process kept alive for days or One UI's dropped alarms were never repaired).
+     * At most once a minute; cheap when the plan is fresh (ensurePlan returns at once).
+     */
+    fun onAppOpened(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 26 || !PlannerNs.isActivated(ctx)) return
+        val now = System.currentTimeMillis()
+        if (now - lastHeal < 60_000L) return
+        lastHeal = now
+        val app = ctx.applicationContext
+        KonkurApp.start(app)
+        scope.launch {
+            runCatching { KonkurApp.repo.ensurePlan() }
+            runCatching { ir.konkur.planner.notify.Notifications.createChannels(app) }
+            runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(app) }
+        }
+    }
+
     /** blocking variant for worker threads */
     fun syncNow(ctx: Context): Int = runBlocking { runCatching { syncSuspend(ctx.applicationContext) }.getOrDefault(0) }
 
