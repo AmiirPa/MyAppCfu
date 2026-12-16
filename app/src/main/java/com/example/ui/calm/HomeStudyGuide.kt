@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,15 +31,10 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.ui.calm.art.GlyphBadge
 import com.example.ui.calm.art.GlyphKind
+import com.example.ui.calm.ds.Minimal
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
 
-/*
- * خانه: «الان چه بخوانم؟» — سه لایهٔ روشن زیر کارت «درس بعدی»:
- *  ۱) برنامهٔ امروز (همان برنامهٔ تطبیقی موجود، هر مورد با دلیلش)
- *  ۲) پیشرفت هر درس کنکور ۱۴۰۶ (لمس ← صفحهٔ همان درس)
- *  ۳) پیوند «همهٔ دروس» با توضیح نشان‌ها
- */
-
-/** برچسب کوچک «در کنکور ۱۴۰۶ / سوابق تحصیلی: اثر قطعی / فقط امتحان نهایی / آزمون فرهنگیان / اختیاری». */
 @Composable
 fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
@@ -66,7 +61,6 @@ fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
     }
 }
 
-/** همهٔ نشان‌های یک کتاب/درس کنار هم (یک کتاب ممکن است دو نشان داشته باشد). */
 @Composable
 fun StudyBadgePills(badges: List<StudyBadge>, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -74,7 +68,6 @@ fun StudyBadgePills(badges: List<StudyBadge>, modifier: Modifier = Modifier) {
     }
 }
 
-/** کارت «برنامهٔ امروز»: هر مورد = نوع کار (یادگیری/مرور/تست) + درس + دلیل. */
 @Composable
 fun TodayPlanCard(
     items: List<DailyPlanItem>,
@@ -85,6 +78,7 @@ fun TodayPlanCard(
     val shown = remember(items, lessonById) { items.filter { lessonById[it.lessonId] != null }.take(4) }
     if (shown.isEmpty()) return
     val c = MaterialTheme.colorScheme
+    val isDark = c.background.red < 0.5f
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_plan_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("برنامهٔ امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onBackground, modifier = Modifier.weight(1f))
@@ -95,7 +89,13 @@ fun TodayPlanCard(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Surface(shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = RoundedCornerShape(Minimal.card),
+            color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+            border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+            shadowElevation = 0.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Column {
                 shown.forEachIndexed { i, item ->
                     val lesson = lessonById.getValue(item.lessonId)
@@ -133,7 +133,7 @@ fun TodayPlanCard(
                         }
                     }
                     if (i < shown.lastIndex) {
-                        Box(Modifier.fillMaxWidth().padding(start = 62.dp).height(1.dp).background(c.outlineVariant.copy(alpha = 0.4f)))
+                        Box(Modifier.fillMaxWidth().padding(start = 62.dp).height(hairline()).background(c.outlineVariant.copy(alpha = 0.5f)))
                     }
                 }
             }
@@ -141,7 +141,6 @@ fun TodayPlanCard(
     }
 }
 
-/** پیشرفت هر درس کنکور ۱۴۰۶ با حلقهٔ گرادیانی کوچک؛ لمس ← همان درس. */
 @Composable
 fun KonkoorSubjectsProgress(
     summaries: List<SubjectSummary>,
@@ -153,7 +152,7 @@ fun KonkoorSubjectsProgress(
     val konkoor = remember(summaries, sort) { summaries.filter { countsInKonkoor1406(it.meta.id) }.sortedForList(sort) }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
-    val showArt = com.example.ui.calm.art.illustrationsOn()
+    val isDark = c.background.red < 0.5f
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_subject_progress")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -164,7 +163,13 @@ fun KonkoorSubjectsProgress(
         }
         SubjectSortBar(hPad = 0.dp)
         Spacer(Modifier.height(8.dp))
-        Surface(shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = RoundedCornerShape(Minimal.card),
+            color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+            border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+            shadowElevation = 0.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 konkoor.forEach { s ->
                     val accent = readableAccent(s.meta.color)
@@ -175,19 +180,12 @@ fun KonkoorSubjectsProgress(
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (showArt) {
-                            // v8: جلد ایستای نمایندهٔ همان درس (هم‌خانواده با فهرست دروس)
-                            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                                com.example.ui.calm.art.SubjectCoverObject(s.meta.id, width = 25.dp, corner = 4.dp)
-                            }
-                        } else {
-                            SubjectSvgBadge(subjectId = s.meta.id, size = 34.dp, iconSize = 18.dp)
-                        }
+                        SubjectSvgBadge(subjectId = s.meta.id, size = 34.dp, iconSize = 18.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.meta.shortTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onSurface)
                             Spacer(Modifier.height(4.dp))
-                            ThinProgress(s.fraction, height = 5.dp, barColor = accent)
+                            ThinProgress(s.fraction, height = 4.dp, barColor = accent)
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
@@ -196,7 +194,7 @@ fun KonkoorSubjectsProgress(
                             color = c.onSurfaceVariant
                         )
                         Spacer(Modifier.width(8.dp))
-                        com.example.ui.calm.art.MiniProgressRing(s.fraction, accent, Modifier.size(28.dp))
+                        com.example.ui.calm.art.MiniProgressRing(s.fraction, accent, Modifier.size(26.dp))
                     }
                 }
             }
@@ -204,5 +202,4 @@ fun KonkoorSubjectsProgress(
     }
 }
 
-/** زیرعنوان بخش «آرشیو / مطالب اضافه» با تعداد. */
 fun archiveCaption(count: Int): String = "${faDigits(count)} درس · $ARCHIVE_SECTION_SUBTITLE"

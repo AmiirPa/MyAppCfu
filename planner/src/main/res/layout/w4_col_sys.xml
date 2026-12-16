@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_col_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:orientation="vertical" android:gravity="center_horizontal" android:paddingStart="3dp" android:paddingEnd="3dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/c_track" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/w4_col_track" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/c_fill" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/w4_col_clip" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <TextView android:id="@+id/c_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:gravity="center" android:singleLine="true" android:textSize="10.5sp" android:fontFamily="sans-serif" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/c_label_img" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</LinearLayout>

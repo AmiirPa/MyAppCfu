@@ -32,7 +32,7 @@ object Fonts {
         val key = "$family/$weight/${if (family == "custom") customPath else ""}"
         cache[key]?.let { return it }
         pathOf(family)?.let { p ->
-            val base = fromFile(p) ?: return get(ctx, "vazirmatn", weight)
+            val base = fromFile(p) ?: return get(ctx, "system", weight)
             val tf = if (weight >= 2) Typeface.create(base, Typeface.BOLD) else base
             cache[key] = tf; return tf
         }
@@ -69,7 +69,7 @@ object Fonts {
         val tf = if (res == -1) (if (weight >= 2) Typeface.DEFAULT_BOLD else Typeface.DEFAULT) else if (res == 0) {
             val p = customPath
             val base = runCatching { if (p != null && File(p).exists()) Typeface.createFromFile(p) else null }.getOrNull()
-            if (base == null) get(ctx, "vazirmatn", weight) else if (weight >= 2) Typeface.create(base, Typeface.BOLD) else base
+            if (base == null) get(ctx, "system", weight) else if (weight >= 2) Typeface.create(base, Typeface.BOLD) else base
         } else runCatching {
             val base = ctx.resources.getFont(res)
             // variable fonts (Noto Naskh / Nastaliq) and single-weight fonts: synthesize the weight
@@ -80,6 +80,17 @@ object Fonts {
         return tf
     }
     fun clear() { cache.clear(); metricsCache.clear() }
+
+    /** v58.3: the app font as a Typeface (the phone font by default; the host's font choice is synced into appFont) */
+    fun app(ctx: Context, weight: Int): Typeface {
+        val a = runCatching { ir.konkur.planner.data.FocusState.app(ctx) }.getOrNull()
+        val fam = when {
+            a == null -> "system"
+            a.customFontPath != null -> { customPath = a.customFontPath; "custom" }
+            else -> a.appFont
+        }
+        return runCatching { get(ctx, fam, weight) }.getOrDefault(if (weight >= 2) Typeface.DEFAULT_BOLD else Typeface.DEFAULT)
+    }
 
     /** v13: Persian text must shape with the Persian locale (OpenType locl → Persian ک / ی / digits); verse text uses ar */
     val FA: java.util.Locale = java.util.Locale("fa", "IR")
