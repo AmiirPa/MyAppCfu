@@ -1437,7 +1437,8 @@ fun SvgIconBox(
         circular -> CircleShape
         else -> RoundedCornerShape(size * 0.28f)
     }
-    val iconTint = readableAccent(tint)
+    // looks-10 «بی‌حواس‌پرتی»: آیکون‌ها بی‌رنگ (رنگ متن فرعی)
+    val iconTint = if (LocalLookSkin.current?.icons == false) MaterialTheme.colorScheme.onSurfaceVariant else readableAccent(tint)
     val boxColor = when (skinKind) {
         SkinKind.BOLD -> MaterialTheme.colorScheme.primary
         SkinKind.PAGE -> androidx.compose.ui.graphics.Color.Transparent

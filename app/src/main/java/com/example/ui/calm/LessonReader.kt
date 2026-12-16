@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -277,7 +278,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val readingMode = if (pickedMode == ReadingStyle.BOOK && (!wideScreen || keypadOn)) ReadingStyle.VERTICAL else pickedMode
     val modes = rememberReadingModes()
     // تمرکز (جمله‌به‌جمله) حالت است نه سبک: با هر سبک و در همهٔ بخش‌ها؛ «تمرکز تیره» همیشه با تمرکز.
-    val focusOn = modes.focus || readingMode == ReadingStyle.PAGE_DARK_FOCUS
+    // looks-10: ظاهر «تمرکز» تمرکز را همیشه روشن دارد
+    val focusOn = modes.focus || readingMode == ReadingStyle.PAGE_DARK_FOCUS || LocalLookSkin.current?.focus == true
     val readerFocus = remember(lesson.id) { ReaderFocus() }
     androidx.compose.runtime.SideEffect { readerFocus.enabled = focusOn }
 
@@ -951,14 +953,20 @@ val LocalLessonLinker = androidx.compose.runtime.staticCompositionLocalOf<Lesson
 
 /** متن درس: پاراگراف‌ها، گلوله‌ها و گام‌های جدا با فاصله‌گذاری استاندارد؛ فرمول‌های ریاضی و گرامر انگلیسی در کادر چپ‌به‌راست مجزا. */
 @Composable
-fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, cardBullets: Boolean = false) {
+fun ReadingText(raw: String, accent0: Color = MaterialTheme.colorScheme.primary, cardBullets: Boolean = false) {
+    // looks-10: «کتاب چاپی» / «مرور سریع» کلمه‌های کلیدی را به رنگ سوم خود ظاهر می‌کشند (نه رنگ درس)
+    val textSkin = LocalLookSkin.current
+    val accent = if (textSkin?.keyTerms == true) MaterialTheme.colorScheme.tertiary else accent0
     val controller = LocalAppThemeController.current
     val persianDigitsMode = controller.usePersianDigits
     val linker = LocalLessonLinker.current
     // lesson-perf: بلوک‌بندی متن (Regex، Bidi، ریاضی) با کش سراسری؛ بخش‌های درس در پس‌زمینه از پیش ساخته می‌شوند.
     val blocks = remember(raw, persianDigitsMode, linker?.titles) { readingBlocksCached(raw, persianDigitsMode, linker?.titles) }
     val style = readingStyle()
-    val onSurface = MaterialTheme.colorScheme.onSurface
+    // looks-10 «مرور سریع»: متن عادی رنگ فرعی (AA) تا عنوان‌ها، کلمه‌های کلیدی و راه حل جلو بیایند
+    val onSurface = if (textSkin?.mutedBody == true) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    // looks-10 «ستون باریک»: بیشینهٔ طول سطر به حرف (پهنای تقریبی هر حرف فارسی ≈ ۰٫۴۵ اندازهٔ قلم)، ستون در وسط
+    val columnMax = textSkin?.columnChars?.takeIf { it > 0 }?.let { (it * style.fontSize.value * 0.45f).dp }
     val paragraphSpacing = controller.textVerticalSpacingDp.coerceAtLeast(10f).dp
     val textAlign = when (controller.textAlignmentPreset) {
         com.example.ui.theme.TextAlignmentPreset.RIGHT -> TextAlign.Right
@@ -975,7 +983,10 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     val inFocusHost = LocalFocusSection.current != null
-    Column(verticalArrangement = Arrangement.spacedBy(paragraphSpacing)) {
+    Column(
+        modifier = if (columnMax != null) Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = columnMax).fillMaxWidth().testTag("skin_narrow_column") else Modifier,
+        verticalArrangement = Arrangement.spacedBy(paragraphSpacing)
+    ) {
         blocks.forEach { block ->
             // «تمرکز»: هر بلوک (سطر، فرمول، جدول) یک تکه؛ بیرون از خوانندهٔ درس بی‌اثر
             FocusBlockBox(inFocusHost) {

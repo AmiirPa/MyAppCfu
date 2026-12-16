@@ -56,7 +56,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
             // visual-redesign: سه ظاهر تازه
             arrayOf(AppLook.PAGE, AppNavMode.TABS),
             arrayOf(AppLook.TILES, AppNavMode.HOME_LIST),
-            arrayOf(AppLook.BOLD, AppNavMode.TABS)
+            arrayOf(AppLook.BOLD, AppNavMode.TABS),
+            // looks-10: ظاهرهای مطالعه‌محور با رفتار ویژه (بی‌آیکون/بی‌کارت، همیشه تیره، تمرکز، تست‌زنی، AAA)
+            arrayOf(AppLook.PLAIN, AppNavMode.TABS),
+            arrayOf(AppLook.NIGHT_DIM, AppNavMode.HOME_LIST),
+            arrayOf(AppLook.FOCUS, AppNavMode.TABS),
+            arrayOf(AppLook.QUIZ, AppNavMode.HOME_LIST),
+            arrayOf(AppLook.HIGH_CONTRAST, AppNavMode.TABS)
         )
     }
 
