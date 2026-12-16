@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_timer_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <Chronometer android:id="@+id/t_chrono" android:fontFamily="@font/vazirmatn_fd_bold" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:textSize="34sp" android:singleLine="true" android:layoutDirection="ltr" android:textDirection="ltr" android:includeFontPadding="false" />
+    <Chronometer android:id="@+id/t_chrono_lat" android:visibility="gone" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:textSize="34sp" android:singleLine="true" android:layoutDirection="ltr" android:textDirection="ltr" android:includeFontPadding="false" />
+</FrameLayout>

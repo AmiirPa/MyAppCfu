@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v58.3: «فونت گوشی» twin of w4_nsmall_vaz.xml (the phone font; the Persian-digit Chronometer font is kept) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/n_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:layoutDirection="rtl" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layoutDirection="rtl">
+        <TextView android:id="@+id/n_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:singleLine="true" android:ellipsize="end" android:textSize="14sp" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" android:fontFamily="sans-serif" android:textStyle="bold" android:includeFontPadding="false" android:gravity="right|center_vertical" android:textDirection="rtl" android:textAlignment="gravity" android:layoutDirection="rtl" />
+    <ImageView android:id="@+id/n_title_img" android:layoutDirection="rtl" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+        <Chronometer android:fontFamily="@font/vazirmatn_fd_bold" android:id="@+id/n_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="14sp" android:singleLine="true" android:layoutDirection="ltr"
+            android:textDirection="ltr" android:visibility="gone" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" /><Chronometer android:visibility="gone" android:fontFamily="sans-serif" android:textStyle="bold" android:id="@+id/n_chrono_lat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="14sp" android:singleLine="true" android:layoutDirection="ltr"
+            android:textDirection="ltr"  android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" /><TextView android:visibility="gone" android:fontFamily="sans-serif" android:textStyle="bold" android:id="@+id/n_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="14sp" android:singleLine="true" android:layoutDirection="ltr"
+            android:textDirection="ltr"  android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+    </LinearLayout>
+    <TextView android:id="@+id/n_body" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:singleLine="true" android:ellipsize="end" android:textSize="12.5sp" android:textAppearance="@android:style/TextAppearance.Material.Notification" android:fontFamily="sans-serif" android:includeFontPadding="false" android:gravity="right|center_vertical" android:textDirection="rtl" android:textAlignment="gravity" android:layoutDirection="rtl" />
+    <ImageView android:id="@+id/n_body_img" android:layoutDirection="rtl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/n_prog_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl" android:layout_marginTop="5dp">
+        <ProgressBar android:id="@+id/n_prog" style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:max="1000" android:progress="0" />
+        <TextView android:id="@+id/n_prog_txt" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:singleLine="true" android:textSize="11.5sp" android:textAppearance="@android:style/TextAppearance.Material.Notification.Info" android:fontFamily="sans-serif" android:includeFontPadding="false" android:gravity="right|center_vertical" android:textDirection="rtl" android:textAlignment="gravity" android:layoutDirection="rtl" />
+    </LinearLayout>
+</LinearLayout>
