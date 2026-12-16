@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.calm.atLeast14
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -192,7 +193,7 @@ private fun LessonFigureCardFigureBody(figure: LessonFigure, modifier: Modifier 
                 Text(figure.caption, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             }
             if (figure.source.isNotBlank()) {
-                Text("منبع: ${figure.source}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant.copy(alpha = 0.8f))
+                Text("منبع: ${figure.source}", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = cs.onSurfaceVariant.copy(alpha = 0.8f))
             }
         }
     }

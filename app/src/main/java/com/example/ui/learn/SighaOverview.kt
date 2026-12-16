@@ -1,5 +1,6 @@
 package com.example.ui.learn
 
+import com.example.ui.calm.atLeast14
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -215,7 +216,7 @@ internal fun SighaOverviewBody(initial: SighaTense) {
             GroupHeader(g)
             rows.forEach { SighaRowView(it, table) }
         }
-        FigText("منبع: درس‌های همین برنامه", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = c.onSurfaceVariant,
+        FigText("منبع: درس‌های همین برنامه", style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant.copy(alpha = 0.8f),
             modifier = Modifier.testTag("sigha_overview_src"))
     }
 }

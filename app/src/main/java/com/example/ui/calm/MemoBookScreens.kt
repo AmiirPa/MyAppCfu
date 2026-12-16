@@ -528,7 +528,7 @@ private fun AnswerBlock(e: MemoEntry, accent: Color) {
         }
         e.figure?.let { MemoFigureView(it) }
         if (e.ref.isNotBlank()) {
-            Text("منبع: " + e.ref, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant.copy(alpha = 0.85f))
+            Text("منبع: " + e.ref, style = MaterialTheme.typography.bodyMedium.atLeast14(), color = cs.onSurfaceVariant.copy(alpha = 0.8f))
         }
     }
 }
