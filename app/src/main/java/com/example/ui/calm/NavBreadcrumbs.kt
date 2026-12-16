@@ -58,6 +58,6 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
 
 /** حلقه‌های استاندارد مسیر یک درس/کتاب/فصل. */
 fun subjectCrumbs(nav: CalmNavigator, subjectId: String, subjectTitle: String): List<Crumb> = listOf(
-    Crumb("دروس") { nav.goToSubjectsRoot() },
+    Crumb("درس‌ها") { nav.goToSubjectsRoot() },
     Crumb(subjectTitle) { nav.goTo(Route.Subject(subjectId)) }
 )

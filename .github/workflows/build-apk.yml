@@ -125,9 +125,14 @@ jobs:
       - name: Resolve Gradle plugins and dependencies (with retry)
         run: |
           chmod +x gradlew
-          for i in 1 2 3; do
-            ./gradlew help --no-daemon -q && exit 0
-            echo "Gradle resolution attempt $i failed, retrying in 20s..."; sleep 20
+          # a cold Gradle cache (new cache key) resolves every plugin from scratch; the plugin portal / Maven
+          # mirrors sometimes answer "not found" or 429 for a minute (main run 49840520336 failed 3 tries in 1 min)
+          # retries pass --refresh-dependencies so a cached "not found" from the failed try is not reused
+          REFRESH=""
+          for i in 1 2 3 4 5; do
+            ./gradlew help --no-daemon -q $REFRESH && exit 0
+            REFRESH="--refresh-dependencies"
+            echo "Gradle resolution attempt $i failed, retrying in $((i*30))s..."; sleep $((i*30))
           done
           exit 1
 
@@ -147,6 +152,15 @@ jobs:
             echo "::warning::This APK is signed with the fallback debug key (not the upload key). It is a test build, not an official release; use the 'official_release' workflow_dispatch input for a release."
           fi
           cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-b${BUILD_NUMBER}.apk"
+
+      - name: Upload lesson gaps dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-gaps-dump
+          path: app/build/reports/lesson-gaps/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload memorization coverage report
         if: always()

@@ -70,12 +70,12 @@ data class MindLayout(
 )
 
 object MindMapLayout {
-    const val MIN_FONT_SP = 11.5f
+    const val MIN_FONT_SP = 14f
 
     fun maxFontSp(kind: MindNodeKind): Float = when (kind) {
-        MindNodeKind.ROOT -> 16f
-        MindNodeKind.BRANCH -> 14.5f
-        MindNodeKind.LEAF -> 13.5f
+        MindNodeKind.ROOT -> 17f
+        MindNodeKind.BRANCH -> 15.5f
+        MindNodeKind.LEAF -> 14.5f
     }
 
     /** بیشینهٔ سطرهای «ترجیحی» پیش از کوچک کردن قلم (بعد از کمینه، سطرها نامحدودند). */
