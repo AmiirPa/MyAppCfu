@@ -208,6 +208,9 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
+    // «ظاهر و چیدمان»: مدل ظاهر کل برنامه (پیش‌فرض «آرام» = همان ظاهر قبلی)
+    AppLookState.init(context)
+    val appLook = AppLookState.look
     val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
         val base = if (dynamicEnabled) {
             (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
@@ -215,7 +218,12 @@ fun CalmTheme(content: @Composable () -> Unit) {
         } else {
             calmPalette.scheme(dark)
         }
-        if (amoled) base.amoledBlack() else base.toMinimalModern(dark, dynamicEnabled)
+        when {
+            amoled -> base.amoledBlack()
+            // رنگ‌های زمینه‌دار (کرم، سبز ملایم، آبی ملایم) زمینهٔ خودشان را نگه می‌دارند
+            calmPalette.keepsBackground && !dynamicEnabled -> base
+            else -> base.toMinimalModern(dark, dynamicEnabled)
+        }
     }
 
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
@@ -236,10 +244,15 @@ fun CalmTheme(content: @Composable () -> Unit) {
         )
     }
     val baseDensity = LocalDensity.current
-    val responsiveDensity = remember(baseDensity) {
-        Density(
-            density = baseDensity.density,
-            fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.6f)
+    val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+    val responsiveDensity = remember(baseDensity, appLook, screenWidthDp) {
+        lookDensity(
+            Density(
+                density = baseDensity.density,
+                fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.6f)
+            ),
+            appLook,
+            screenWidthDp
         )
     }
     val arabicFontStore = com.example.ui.calm.reading.rememberArabicFontStore()
@@ -249,6 +262,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
+        LocalAppLook provides appLook,
         com.example.ui.calm.ds.LocalMinimalModern provides true,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         LocalDensity provides responsiveDensity,

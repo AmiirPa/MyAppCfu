@@ -24,10 +24,12 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
@@ -35,9 +37,40 @@ import org.robolectric.annotation.Config
  * from the 4 tabs (امروز · درس‌ها · تمرین · من). Each case names the OLD door and walks the NEW one: it renders the new
  * host screen, presses the new control and checks the route that opens (or the callback that switches to امروز › برنامه).
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h3000dp-xhdpi")
-class DeclutterReachabilityTest {
+class DeclutterReachabilityTest(private val look: AppLook, private val navMode: AppNavMode) {
+
+    /*
+     * «ظاهر و چیدمان»: همهٔ این درها زیر هر مدل ظاهر (آرام، فشرده، کارت بزرگ، فقط متن) و هر دو چیدمان
+     * (تب‌های پایین / یک فهرست خانه) باز می‌شوند. هیچ مدلی چیزی را حذف یا پنهان نمی‌کند.
+     */
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
+        fun models(): List<Array<Any>> = listOf(
+            arrayOf(AppLook.CALM, AppNavMode.TABS),
+            arrayOf(AppLook.COMPACT, AppNavMode.HOME_LIST),
+            arrayOf(AppLook.LARGE, AppNavMode.TABS),
+            arrayOf(AppLook.TEXT_ONLY, AppNavMode.HOME_LIST)
+        )
+    }
+
+    private val appCtx: android.content.Context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun applyModel() {
+        AppLookState.updateLook(appCtx, look)
+        AppLookState.updateNavMode(appCtx, navMode)
+    }
+
+    @After
+    fun resetModel() {
+        AppLookState.updateLook(appCtx, AppLook.CALM)
+        AppLookState.updateNavMode(appCtx, AppNavMode.TABS)
+    }
+
+    private val homeList get() = navMode == AppNavMode.HOME_LIST
 
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -73,8 +106,66 @@ class DeclutterReachabilityTest {
         assertEquals("door $tag", expected.key, nav.stack.lastOrNull()?.key)
     }
 
+    /** مثل برنامهٔ واقعی: در «یک فهرست خانه» صفحهٔ تب داخل قاب «خانه» و با فهرست بخش‌ها روی «امروز». */
     private fun tabPage(tab: CalmTab, nav: CalmNavigator, segment: Int = TodaySegment.MINE, onSegment: (Int) -> Unit = {}) =
-        host { CalmTabPage(tab, vm, state, nav, null, segment, onSegment) }
+        host {
+            androidx.compose.runtime.CompositionLocalProvider(LocalHomeSections provides (if (homeList) { t: CalmTab -> nav.selectTab(t) } else null)) {
+                HomeListFrame(tab, enabled = homeList, onHome = { nav.selectTab(CalmTab.TODAY) }) {
+                    CalmTabPage(tab, vm, state, nav, null, segment, onSegment)
+                }
+            }
+        }
+
+    // ── «ظاهر و چیدمان»: هر چهار بخش از چیدمان فعلی در دسترس است ──
+    @Test
+    fun everySectionReachable_inThisLayout() {
+        val picked = mutableListOf<CalmTab>()
+        if (homeList) {
+            val nav = CalmNavigator().also { it.onTabSelect = { t -> picked += t } }
+            tabPage(CalmTab.TODAY, nav)
+            listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
+                val tag = "home_section_${t.name.lowercase()}"
+                waitTag(tag)
+                rule.onNodeWithTag(tag, useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
+                rule.waitForIdle()
+                assertEquals(t, picked.lastOrNull())
+            }
+            // امروز › «برنامه» هم همان‌جاست
+            assertTrue(exists("today_seg_plan"))
+        } else {
+            host { CalmBottomBar(selected = CalmTab.TODAY) { t -> picked += t } }
+            CalmTab.entries.forEach { t ->
+                val tag = "nav_tab_${t.name.lowercase()}"
+                waitTag(tag)
+                rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
+                rule.waitForIdle()
+            }
+            assertEquals(listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME), picked.filter { it != CalmTab.TODAY })
+        }
+    }
+
+    @Test
+    fun homeList_everySectionHasHomeButton() {
+        if (!homeList) return
+        val picked = mutableListOf<CalmTab>()
+        val nav = CalmNavigator().also { it.onTabSelect = { x -> picked += x } }
+        var current by mutableStateOf(CalmTab.SUBJECTS)
+        host {
+            HomeListFrame(current, enabled = true, onHome = { nav.selectTab(CalmTab.TODAY) }) {
+                CalmTabPage(current, vm, state, nav, null, TodaySegment.MINE) {}
+            }
+        }
+        listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
+            rule.runOnUiThread { current = t }
+            rule.waitForIdle()
+            val tag = "home_back_${t.name.lowercase()}"
+            waitTag(tag)
+            picked.clear()
+            rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
+            rule.waitForIdle()
+            assertEquals("home from $t", CalmTab.TODAY, picked.lastOrNull())
+        }
+    }
 
     // ── tabs ──
     @Test

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
@@ -80,48 +81,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     ) {
         item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
 
-        // ───────── ظاهر ─────────
+        // ───────── ظاهر و چیدمان (مدل کل برنامه + رنگ + حالت نمایش + چیدمان، با پیش‌نمایش زنده) ─────────
         item(key = "appearance") {
-            SettingsGroup("ظاهر") {
-                SettingLabel("حالت نمایش")
-                val modeIndex = when {
-                    controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
-                    controller.themeMode == AppThemeMode.DARK -> 2
-                    controller.themeMode == AppThemeMode.LIGHT -> 1
-                    else -> 0
-                }
-                Segmented(
-                    options = listOf("خودکار", "روشن", "تیره", "مشکی"),
-                    selected = modeIndex,
-                    tagPrefix = "theme_mode"
-                ) { i ->
-                    when (i) {
-                        0 -> { controller.updateThemeMode(AppThemeMode.SYSTEM); ui.updateAmoled(false) }
-                        1 -> { controller.updateThemeMode(AppThemeMode.LIGHT); ui.updateAmoled(false) }
-                        2 -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(false) }
-                        else -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(true) }
-                    }
-                }
-                SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
-                SettingDivider()
-                SettingLabel("رنگ‌ها")
-                PaletteRow(
-                    selected = prefs.palette,
-                    enabled = !(controller.useDynamicColor && dynamicSupported),
-                    onSelect = { p ->
-                        if (controller.useDynamicColor) controller.updateDynamicColor(false)
-                        prefs.updatePalette(p)
-                    }
-                )
-                if (dynamicSupported) {
-                    SettingDivider()
-                    SwitchRow(
-                        title = "رنگ پویا (Material You)",
-                        subtitle = "رنگ‌ها از تصویر زمینهٔ گوشی",
-                        checked = controller.useDynamicColor,
-                        tag = "switch_dynamic_color"
-                    ) { controller.updateDynamicColor(it) }
-                }
+            SettingsGroup("ظاهر و چیدمان") {
+                LookAndLayoutChooser(dynamicSupported = dynamicSupported)
             }
         }
 
@@ -416,40 +379,243 @@ private fun SliderRow(
     }
 }
 
+/**
+ * «ظاهر و چیدمان»: هر انتخاب بی‌درنگ روی کل برنامه (و همین صفحه) اعمال و ذخیره می‌شود؛ پیش‌نمایش بالا همان را نشان
+ * می‌دهد. پیش‌فرض‌ها: «آرام»، رنگ مریمی، «خودکار»، «تب‌های پایین» = همان ظاهر قبلی. هیچ گزینه‌ای چیزی را حذف یا پنهان نمی‌کند.
+ */
 @Composable
-private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmPalette) -> Unit) {
+private fun LookAndLayoutChooser(dynamicSupported: Boolean) {
+    val controller = LocalAppThemeController.current
+    val ui = rememberUiPrefs()
+    val prefs = LocalCalmPrefs.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    AppLookState.init(ctx)
+    var previewLesson by rememberSaveable { mutableStateOf(false) }
+
+    Segmented(listOf("امروز", "صفحهٔ درس"), if (previewLesson) 1 else 0, "look_preview_tab") { previewLesson = it == 1 }
+    Spacer(Modifier.height(Space.s))
+    LookPreview(showLesson = previewLesson)
+    SettingHint("هر انتخاب همین حالا روی همهٔ صفحه‌ها اعمال می‌شود و پس از بستن برنامه هم می‌ماند. چیزی حذف یا پنهان نمی‌شود.")
+
+    SettingDivider()
+    SettingLabel("مدل ظاهر")
+    AppLook.entries.forEach { look ->
+        ChoiceRow(
+            title = look.title + if (look == AppLook.CALM) " (پیش‌فرض)" else "",
+            subtitle = look.subtitle,
+            selected = AppLookState.look == look,
+            tag = "look_${look.name.lowercase()}"
+        ) { AppLookState.updateLook(ctx, look) }
+    }
+
+    SettingDivider()
+    SettingLabel("رنگ")
+    val dynamicOn = controller.useDynamicColor && dynamicSupported
+    val nightOn = controller.themeMode == AppThemeMode.DARK
+    ColorGrid(
+        selected = prefs.palette,
+        paletteEnabled = !dynamicOn,
+        nightSelected = nightOn,
+        onSelect = { p ->
+            if (controller.useDynamicColor) controller.updateDynamicColor(false)
+            prefs.updatePalette(p)
+        },
+        onNight = {
+            controller.updateThemeMode(AppThemeMode.DARK)
+            ui.updateAmoled(false)
+        }
+    )
+    SettingHint("«شب» زمینهٔ تیره است با همان رنگ انتخاب‌شده؛ برای برگشت، «روشن» یا «خودکار» را در «حالت نمایش» بزن.")
+    Spacer(Modifier.height(Space.s))
+    SettingLabel("حالت نمایش")
+    val modeIndex = when {
+        controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
+        controller.themeMode == AppThemeMode.DARK -> 2
+        controller.themeMode == AppThemeMode.LIGHT -> 1
+        else -> 0
+    }
+    Segmented(
+        options = listOf("خودکار", "روشن", "تیره", "مشکی"),
+        selected = modeIndex,
+        tagPrefix = "theme_mode"
+    ) { i ->
+        when (i) {
+            0 -> { controller.updateThemeMode(AppThemeMode.SYSTEM); ui.updateAmoled(false) }
+            1 -> { controller.updateThemeMode(AppThemeMode.LIGHT); ui.updateAmoled(false) }
+            2 -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(false) }
+            else -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(true) }
+        }
+    }
+    SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
+    if (dynamicSupported) {
+        SwitchRow(
+            title = "رنگ پویا (Material You)",
+            subtitle = "رنگ‌ها از تصویر زمینهٔ گوشی",
+            checked = controller.useDynamicColor,
+            tag = "switch_dynamic_color"
+        ) { controller.updateDynamicColor(it) }
+    }
+
+    SettingDivider()
+    SettingLabel("چیدمان")
+    AppNavMode.entries.forEach { m ->
+        ChoiceRow(
+            title = m.title + if (m == AppNavMode.TABS) " (پیش‌فرض)" else "",
+            subtitle = m.subtitle,
+            selected = AppLookState.navMode == m,
+            tag = "nav_mode_${m.name.lowercase()}"
+        ) { AppLookState.updateNavMode(ctx, m) }
+    }
+
+    SettingDivider()
+    LessonStyleRow()
+}
+
+@Composable
+private fun ChoiceRow(title: String, subtitle: String, selected: Boolean, tag: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        CalmPalette.entries.forEach { p ->
-            val sel = enabled && p == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Radius.s))
-                    .clickable(role = Role.RadioButton) { onSelect(p) }
-                    .padding(vertical = Space.s)
-                    .testTag("palette_${p.name.lowercase()}")
-            ) {
-                Box(
-                    Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(p.swatch.copy(alpha = if (enabled) 1f else 0.45f))
-                        .then(if (sel) Modifier.border(BorderStroke(2.5.dp, c.surface), CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (sel) Icon(Icons.Filled.Check, null, tint = contrastOn(p.swatch), modifier = Modifier.size(18.dp))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(Radius.s))
+            .clickable(role = Role.RadioButton) { onClick() }
+            .background(if (selected) c.primary.copy(alpha = 0.10f) else Color.Transparent)
+            .semantics { contentDescription = title + "، " + subtitle + if (selected) "، انتخاب‌شده" else "" }
+            .padding(horizontal = Space.xs, vertical = Space.xs)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(Space.s))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.atLeast14(),
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (selected) c.primary else c.onSurface
+            )
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.onSurfaceVariant)
+        }
+    }
+}
+
+/** رنگ‌ها: همان CalmPalette (پنج رنگ قبلی + کاغذی کرم، سفید، سبز ملایم، آبی ملایم) و «شب»؛ سه‌تایی در هر ردیف تا روی ۳۲۰dp جا شود. */
+@Composable
+private fun ColorGrid(
+    selected: CalmPalette,
+    paletteEnabled: Boolean,
+    nightSelected: Boolean,
+    onSelect: (CalmPalette) -> Unit,
+    onNight: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    data class Opt(val key: String, val title: String, val swatch: Color, val ring: Color, val sel: Boolean, val enabled: Boolean, val onClick: () -> Unit)
+    val opts = CalmPalette.entries.map { p ->
+        Opt(
+            key = p.name.lowercase(),
+            title = p.title + if (p == CalmPalette.SAGE) " (پیش‌فرض)" else "",
+            swatch = p.swatch,
+            ring = p.scheme(false).background,
+            sel = paletteEnabled && p == selected,
+            enabled = paletteEnabled,
+            onClick = { onSelect(p) }
+        )
+    } + Opt("night", "شب", Color(0xFF15181B), Color(0xFF2B2F33), nightSelected, true, onNight)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        opts.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                row.forEach { o ->
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 72.dp)
+                            .clip(RoundedCornerShape(Radius.s))
+                            .clickable(role = Role.RadioButton) { o.onClick() }
+                            .background(if (o.sel) c.primary.copy(alpha = 0.10f) else Color.Transparent)
+                            .semantics { contentDescription = o.title + if (o.sel) "، انتخاب‌شده" else "" }
+                            .padding(vertical = Space.s, horizontal = Space.xxs)
+                            .testTag("palette_${o.key}")
+                    ) {
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(o.ring)
+                                .border(BorderStroke(1.dp, c.outline.copy(alpha = 0.7f)), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                Modifier.size(22.dp).clip(CircleShape).background(o.swatch.copy(alpha = if (o.enabled) 1f else 0.45f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (o.sel) Icon(Icons.Filled.Check, null, tint = contrastOn(o.swatch), modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(Space.xs))
+                        Text(
+                            o.title,
+                            style = MaterialTheme.typography.bodyMedium.atLeast14(),
+                            fontWeight = if (o.sel) FontWeight.Bold else FontWeight.Normal,
+                            color = if (o.sel) c.onSurface else c.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                    }
                 }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    p.title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (sel) c.onSurface else c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
+
+/** «سبک صفحهٔ درس»: همان سبک خواندن موجود (همان برگهٔ انتخاب)؛ این‌جا فقط یک در به آن است. */
+@Composable
+private fun LessonStyleRow() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val current = rememberReadingStyle()
+    var open by rememberSaveable { mutableStateOf(false) }
+    ChoiceRowLink(
+        title = "سبک صفحهٔ درس",
+        value = current.label,
+        tag = "look_reading_style"
+    ) { open = true }
+    if (open) {
+        com.example.ui.calm.pagestyles.ReadingStyleChooserSheet(
+            current = current,
+            onPick = { s -> ReadingStyleState.update(ctx, s); open = false },
+            onDismiss = { open = false },
+            preview = null,
+            forAllLessons = null,
+            onForAllLessons = {}
+        )
+    }
+}
+
+@Composable
+private fun ChoiceRowLink(title: String, value: String, tag: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(Radius.s))
+            .clickable(role = Role.Button) { onClick() }
+            .padding(horizontal = Space.xs, vertical = Space.xs)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.atLeast14(), fontWeight = FontWeight.SemiBold, color = c.onSurface)
+            Text(value, style = MaterialTheme.typography.bodyMedium.atLeast14(), color = c.primary)
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = c.onSurfaceVariant,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+

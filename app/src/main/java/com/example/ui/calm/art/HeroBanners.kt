@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import com.example.ui.calm.focusUnit
+import com.example.ui.calm.flatDivider
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -150,10 +151,14 @@ fun MinimalHeroSurface(
 ) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
-    val shape = RoundedCornerShape(Minimal.hero)
+    // «ظاهر و چیدمان» › «فقط متن»: بی زمینه و بی قاب، فقط خط نازک زیرش
+    val flat = com.example.ui.calm.flatLook()
+    val shape = if (flat) RoundedCornerShape(4.dp) else RoundedCornerShape(Minimal.hero)
+    val divider = c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
     val base = modifier
         .fillMaxWidth()
         .let { if (tag != null) it.testTag(tag) else it }
+        .let { if (flat) it.flatDivider(divider) else it }
     val clickableMod = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
         base
@@ -166,8 +171,8 @@ fun MinimalHeroSurface(
     Surface(
         modifier = clickableMod.heightIn(min = minHeight),
         shape = shape,
-        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        color = if (flat) androidx.compose.ui.graphics.Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = if (flat) null else BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
         shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
