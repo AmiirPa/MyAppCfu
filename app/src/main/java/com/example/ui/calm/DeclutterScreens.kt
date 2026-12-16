@@ -228,6 +228,8 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
     )
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
+    // صفحهٔ باریک (هانوفر ۳۲۰dp): بی آیکون تا هر سه در یک ردیف جا شوند
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
     Row(
         Modifier
             .fillMaxWidth()
@@ -247,9 +249,11 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
                     .keypadFocusRing(RoundedCornerShape(14.dp))
                     .testTag(l.tag)
             ) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(l.icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
+                Row(Modifier.padding(horizontal = if (narrow) 10.dp else 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!narrow) {
+                        Icon(l.icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Text(l.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 1)
                 }
             }
@@ -267,6 +271,7 @@ fun LinkRow(
     tint: Color,
     tag: String,
     subtitle: String? = null,
+    glyph: com.example.ui.calm.art.GlyphKind? = null,
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
@@ -280,7 +285,9 @@ fun LinkRow(
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SvgIconBox(icon = icon, tint = tint, size = 38.dp, iconSize = 20.dp)
+        // همان تصویرک قبلی (GlyphTile) وقتی هست؛ وگرنه آیکون برداری
+        if (glyph != null) com.example.ui.calm.art.GlyphTile(glyph, tint, size = 44.dp)
+        else SvgIconBox(icon = icon, tint = tint, size = 38.dp, iconSize = 20.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)

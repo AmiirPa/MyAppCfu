@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -298,18 +299,29 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = fal
 @Composable
 fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        stats.forEach { (value, label) ->
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(c.surfaceContainer)
-                    .border(hairline(), c.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-            ) {
-                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 3)
-                Text(label, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // declutter: برچسب‌ها ۱۴sp و دوخطی (نه بریده با «…»)؛ روی صفحهٔ باریک (مثل ۳۲۰dp) دو ستون در دو ردیف
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val perItem = (maxWidth - 8.dp * (stats.size - 1).coerceAtLeast(0)) / stats.size.coerceAtLeast(1)
+        val columns = if (stats.size > 2 && perItem < 76.dp) 2 else stats.size.coerceAtLeast(1)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            stats.chunked(columns).forEach { rowStats ->
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowStats.forEach { (value, label) ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(c.surfaceContainer)
+                                .border(hairline(), c.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 8.dp, vertical = 10.dp)
+                        ) {
+                            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 3)
+                            Text(label, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    repeat(columns - rowStats.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
