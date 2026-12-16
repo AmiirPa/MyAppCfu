@@ -264,6 +264,9 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     }
 }
 
+/** How many already-left screens keep their saved state (scroll position, open section) besides the back stack. */
+private const val KEEP_LEFT_SCREEN_STATES = 40
+
 /** کلید صفحه: همهٔ تب‌ها یک صفحه‌اند («tabs») و جابه‌جایی بینشان را HorizontalPager انجام می‌دهد. */
 private data class ScreenKey(val route: Route?, val depth: Int) {
     val key: String get() = route?.key ?: "tabs"
@@ -298,6 +301,23 @@ private fun CalmAppRootBody(
     val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
     val scope = rememberCoroutineScope()
     val saveableHolder = rememberSaveableStateHolder()
+    // crash-fix (release sweep, API 27, run 49674883738): the holder kept the saved state of EVERY screen ever shown, and that
+    // state is restored after process death, so it only grew. After ~320 lessons the activity's saved state passed Binder's
+    // limit (~530 KB parcel) and Android killed the app with TransactionTooLargeException as soon as it went to the
+    // background (Home, another app, screen off). Screens on the back stack keep their state; of the screens already left,
+    // the [KEEP_LEFT_SCREEN_STATES] most recent keep theirs too (reopening a recent lesson still returns to where it was);
+    // only older ones are dropped.
+    val screenStateKeys = rememberSaveable(
+        saver = listSaver<ArrayList<String>, String>(save = { ArrayList(it) }, restore = { ArrayList(it) })
+    ) { ArrayList<String>() }
+    LaunchedEffect(nav, saveableHolder) {
+        snapshotFlow { nav.stack.mapIndexed { i, r -> r.key + "#" + (i + 1) } }.collect { live ->
+            val liveSet = live.toHashSet()
+            val left = screenStateKeys.filter { it !in liveSet }
+            val drop = left.size - KEEP_LEFT_SCREEN_STATES
+            if (drop > 0) left.take(drop).forEach { k -> saveableHolder.removeState(k); screenStateKeys.remove(k) }
+        }
+    }
 
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
     val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
@@ -608,7 +628,12 @@ private fun CalmAppRootBody(
                                     }
                                 }
                             } else {
-                                saveableHolder.SaveableStateProvider(route.key + "#" + s.depth) {
+                                val screenStateKey = route.key + "#" + s.depth
+                                androidx.compose.runtime.SideEffect {
+                                    // most recently shown last (see screenStateKeys)
+                                    if (screenStateKeys.lastOrNull() != screenStateKey) { screenStateKeys.remove(screenStateKey); screenStateKeys.add(screenStateKey) }
+                                }
+                                saveableHolder.SaveableStateProvider(screenStateKey) {
                                     RouteContent(
                                         route = route,
                                         viewModel = viewModel,
