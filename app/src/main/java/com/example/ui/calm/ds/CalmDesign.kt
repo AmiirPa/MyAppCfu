@@ -80,7 +80,15 @@ enum class CalmPalette(val title: String, val swatch: Color) {
     OCEAN("آبی آرام", Color(0xFF285F8A)),
     LAVENDER("نیلی ملایم", Color(0xFF56519E)),
     SAND("شنی گرم", Color(0xFF8C5A32)),
-    ROSE("گلبهی", Color(0xFF964A5B));
+    ROSE("گلبهی", Color(0xFF964A5B)),
+    // ── «ظاهر و چیدمان» (۱۴۰۵/۰۹/۲۵): رنگ‌های افزوده؛ پنج رنگ بالا و پیش‌فرض (مریمی) دست‌نخورده ──
+    CREAM("کاغذی کرم", Color(0xFF7A5A2E)),
+    WHITE("سفید", Color(0xFF3A5A78)),
+    MINT("سبز ملایم", Color(0xFF2F6B4F)),
+    SKY("آبی ملایم", Color(0xFF2F5F8F));
+
+    /** زمینهٔ رنگی خودش را نگه می‌دارد (روشن‌سازی «مینیمال مدرن» رویش اعمال نمی‌شود). */
+    val keepsBackground: Boolean get() = this == CREAM || this == MINT || this == SKY
 
     fun scheme(dark: Boolean): ColorScheme = if (dark) darkScheme() else lightScheme()
 
@@ -115,6 +123,30 @@ enum class CalmPalette(val title: String, val swatch: Color) {
             tertiary = 0xFF4D6F5B, tertiaryContainer = 0xFFDFEEE4,
             bg = 0xFFFAF8F8, tint = 0xFF914758
         )
+        CREAM -> light(
+            primary = 0xFF6F5126, primaryContainer = 0xFFF0E1C6, onPrimaryContainer = 0xFF2B1C07,
+            secondary = 0xFF56664F, secondaryContainer = 0xFFE5E9D8,
+            tertiary = 0xFF43647C, tertiaryContainer = 0xFFDCE6EE,
+            bg = 0xFFF6EFDF, tint = 0xFF7A5A2E
+        )
+        WHITE -> light(
+            primary = 0xFF34536F, primaryContainer = 0xFFE1E9F1, onPrimaryContainer = 0xFF0F2233,
+            secondary = 0xFF56626C, secondaryContainer = 0xFFE7EAEE,
+            tertiary = 0xFF85563A, tertiaryContainer = 0xFFF3E4D8,
+            bg = 0xFFFFFFFF, tint = 0xFF3A5A78
+        )
+        MINT -> light(
+            primary = 0xFF2A6449, primaryContainer = 0xFFD5ECDD, onPrimaryContainer = 0xFF0C2A1B,
+            secondary = 0xFF4A655D, secondaryContainer = 0xFFDBE9E3,
+            tertiary = 0xFF865D36, tertiaryContainer = 0xFFF1E3D2,
+            bg = 0xFFF0F6F1, tint = 0xFF2F6B4F
+        )
+        SKY -> light(
+            primary = 0xFF2B5885, primaryContainer = 0xFFD9E7F5, onPrimaryContainer = 0xFF0D2338,
+            secondary = 0xFF4B6473, secondaryContainer = 0xFFDEE8F0,
+            tertiary = 0xFF875B3D, tertiaryContainer = 0xFFF2E2D5,
+            bg = 0xFFEEF4FA, tint = 0xFF2F5F8F
+        )
     }
 
     private fun darkScheme(): ColorScheme = when (this) {
@@ -147,6 +179,30 @@ enum class CalmPalette(val title: String, val swatch: Color) {
             secondary = 0xFFCEBED3, secondaryContainer = 0xFF413747,
             tertiary = 0xFFA7CCB3, tertiaryContainer = 0xFF2B4333,
             bg = 0xFF151112, tint = 0xFFEBAAB8
+        )
+        CREAM -> dark(
+            primary = 0xFFE2C08F, onPrimary = 0xFF33230C, primaryContainer = 0xFF4A3719,
+            secondary = 0xFFBACBB2, secondaryContainer = 0xFF344030,
+            tertiary = 0xFFA6C3D8, tertiaryContainer = 0xFF2A3F4E,
+            bg = 0xFF16130E, tint = 0xFFE2C08F
+        )
+        WHITE -> dark(
+            primary = 0xFFA9C4DE, onPrimary = 0xFF0E2236, primaryContainer = 0xFF263D53,
+            secondary = 0xFFBCC6CF, secondaryContainer = 0xFF333C45,
+            tertiary = 0xFFE2BC9C, tertiaryContainer = 0xFF473424,
+            bg = 0xFF121416, tint = 0xFFA9C4DE
+        )
+        MINT -> dark(
+            primary = 0xFF92D2AE, onPrimary = 0xFF0A2A1A, primaryContainer = 0xFF1E4433,
+            secondary = 0xFFA9C9BE, secondaryContainer = 0xFF2A403A,
+            tertiary = 0xFFDFB98C, tertiaryContainer = 0xFF46341F,
+            bg = 0xFF0F1411, tint = 0xFF92D2AE
+        )
+        SKY -> dark(
+            primary = 0xFF9BC3EA, onPrimary = 0xFF0A243D, primaryContainer = 0xFF1F3D5B,
+            secondary = 0xFFAFC4D4, secondaryContainer = 0xFF2C3D4B,
+            tertiary = 0xFFE0BB94, tertiaryContainer = 0xFF473422,
+            bg = 0xFF0F1318, tint = 0xFF9BC3EA
         )
     }
 

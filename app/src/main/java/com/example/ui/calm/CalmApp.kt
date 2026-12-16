@@ -369,6 +369,8 @@ private fun CalmAppRootBody(
         }
     }
 
+    // «ظاهر و چیدمان» › چیدمان: تب‌های پایین (پیش‌فرض) یا «یک فهرست خانه» (بی نوار پایین؛ همهٔ درها سر جایشان)
+    val homeList = AppLookState.navMode == AppNavMode.HOME_LIST
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
     val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
 
@@ -510,7 +512,7 @@ private fun CalmAppRootBody(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (!useNavigationRail) {
+                if (!useNavigationRail && !homeList) {
                     AnimatedVisibility(
                         visible = !immersive,
                         enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(240)),
@@ -528,7 +530,7 @@ private fun CalmAppRootBody(
                     .consumeWindowInsets(padding)
                     .imePadding()
             ) {
-                if (useNavigationRail && !immersive) {
+                if (useNavigationRail && !immersive && !homeList) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface,
                         windowInsets = WindowInsets(0, 0, 0, 0),
@@ -657,6 +659,7 @@ private fun CalmAppRootBody(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
                                         beyondViewportPageCount = 1,
+                                        userScrollEnabled = !homeList,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .testTag("main_tabs_pager")
@@ -669,17 +672,25 @@ private fun CalmAppRootBody(
                                             }
                                         }
                                         androidx.compose.runtime.CompositionLocalProvider(
-                                            com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled)
+                                            com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled),
+                                            LocalHomeSections provides (if (homeList) selectTab else null)
                                         ) {
-                                            CalmTabPage(
+                                            HomeListFrame(
                                                 tab = CalmTab.entries[page],
-                                                viewModel = viewModel,
-                                                uiState = uiState,
-                                                nav = nav,
-                                                currentUserId = currentUserId,
-                                                todaySegment = todaySegment,
-                                                onTodaySegment = { todaySegment = it }
-                                            )
+                                                enabled = homeList,
+                                                onHome = { selectTab(CalmTab.TODAY) },
+                                                isCurrent = CalmTab.entries[page] == selectedTab
+                                            ) {
+                                                CalmTabPage(
+                                                    tab = CalmTab.entries[page],
+                                                    viewModel = viewModel,
+                                                    uiState = uiState,
+                                                    nav = nav,
+                                                    currentUserId = currentUserId,
+                                                    todaySegment = todaySegment,
+                                                    onTodaySegment = { todaySegment = it }
+                                                )
+                                            }
                                         }
                                     }
                                 }

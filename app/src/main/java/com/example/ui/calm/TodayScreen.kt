@@ -157,6 +157,7 @@ fun TodayScreen(
         )
     }
 
+    val homeSections = LocalHomeSections.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val twoColumns = maxWidth >= 680.dp
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -166,6 +167,8 @@ fun TodayScreen(
             contentPadding = PaddingValues(bottom = Space.xxxl)
         ) {
             item(key = "hdr", contentType = "hdr") { header() }
+            // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
+            homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
             if (twoColumns) {
                 item(key = "cols", contentType = "cols") {
                     Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {

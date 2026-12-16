@@ -68,6 +68,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -96,8 +97,12 @@ import com.example.ui.theme.rememberUiPrefs
 
 val ScreenPadding = 20.dp
 
+/** فاصلهٔ درونی کارت‌ها: «آرام» و «فقط متن» همان تنظیم قبلی؛ «فشرده» کمتر و «کارت بزرگ» بیشتر («ظاهر و چیدمان»). */
 @Composable
-fun densityFactor(): Float = rememberUiPrefs().density.factor
+fun densityFactor(): Float {
+    val look = LocalAppLook.current
+    return if (look == AppLook.CALM || look == AppLook.TEXT_ONLY) rememberUiPrefs().density.factor else look.cardPadding
+}
 
 @Composable
 fun transitionsEnabled(): Boolean =
@@ -191,7 +196,8 @@ fun CalmCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
-    val shape = RoundedCornerShape(Minimal.card)
+    val flat = flatLook()
+    val shape = if (flat) RoundedCornerShape(4.dp) else RoundedCornerShape(Minimal.card)
     val haptic = rememberHaptic()
 
     val base = modifier.fillMaxWidth()
@@ -215,18 +221,31 @@ fun CalmCard(
         else -> BorderStroke(hairline(), colors.outlineVariant.copy(alpha = if (isDark) 0.65f else 0.75f))
     }
 
+    // «فقط متن»: بی زمینه و بی قاب؛ فقط یک خط نازک زیر هر بخش (قاب رنگی معنادار accentBorder می‌ماند)
+    val divider = colors.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
     Surface(
-        modifier = interactiveModifier,
+        modifier = if (flat) interactiveModifier.flatDivider(divider) else interactiveModifier,
         shape = shape,
         color = when {
+            flat -> Color.Transparent
             tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.52f)
             isDark -> colors.surfaceContainerLow
             else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
-        border = border
+        border = if (flat && accentBorder == null) null else border
     ) {
         Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
+    }
+}
+
+/** «فقط متن»: خط جداکنندهٔ نازک زیر یک بخش بی‌قاب. */
+@Composable
+fun Modifier.flatDivider(color: Color): Modifier {
+    val w = hairline()
+    return this.drawBehind {
+        val y = size.height - w.toPx() / 2f
+        drawLine(color, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = w.toPx().coerceAtLeast(1f))
     }
 }
 
@@ -320,7 +339,7 @@ fun GroupRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 58.dp)
+            .heightIn(min = if (LocalAppLook.current == AppLook.LARGE) 64.dp else 58.dp)
             .clickable { haptic(); onClick() }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
