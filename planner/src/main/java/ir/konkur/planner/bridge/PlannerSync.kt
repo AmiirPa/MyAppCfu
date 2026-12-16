@@ -120,8 +120,12 @@ object PlannerSync {
         if (now - lastHeal < 60_000L) return
         lastHeal = now
         val app = ctx.applicationContext
+        val coldStart = !KonkurApp.isStarted()
         KonkurApp.start(app)
         scope.launch {
+            // perf: on a cold start the warm-up thread already runs ensurePlan + rescheduleAll; the repair waits until the
+            // first screens are drawn instead of competing with them for the CPU (it then usually finds nothing to do).
+            if (coldStart) kotlinx.coroutines.delay(4_000)
             runCatching { KonkurApp.repo.ensurePlan() }
             runCatching { ir.konkur.planner.notify.Notifications.createChannels(app) }
             runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(app) }
