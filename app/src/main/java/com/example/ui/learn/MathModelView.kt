@@ -100,7 +100,7 @@ private fun MathModelCardBody(figure: MathModelFigure, initialIndex: Int, modifi
                 fontWeight = FontWeight.Bold
             )
             Text(
-                figure.title,
+                remember(figure.title) { com.example.ui.components.BidiFormatter.formatMixedPersianText(figure.title) },
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                 color = cs.onSurface,
                 fontWeight = FontWeight.Bold
@@ -114,11 +114,8 @@ private fun MathModelCardBody(figure: MathModelFigure, initialIndex: Int, modifi
                         val on = i == selected
                         val shape = RoundedCornerShape(50)
                         Text(
-                            m.label,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontSize = 15.sp,
-                                textDirection = if (hasLetters(m.label)) TextDirection.Content else TextDirection.Ltr
-                            ),
+                            com.example.ui.components.BidiFormatter.formatMixedPersianText(m.label),
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
                             color = if (on) cs.onPrimary else cs.onSurface,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier
@@ -192,7 +189,12 @@ private fun groupLayout(m: MathModel.EqualGroups, w: Float): IntArray {
     while (bead > 9) {
         val plateW = c * bead * 1.35f + 14f
         val per = ((w + 8f) / (plateW + 8f)).toInt()
-        if (per >= min(m.groups, 3)) return intArrayOf(c, r, per.coerceAtMost(m.groups).coerceAtLeast(1), bead)
+        if (per >= min(m.groups, 3)) {
+            val fit = per.coerceAtMost(m.groups).coerceAtLeast(1)
+            val rows = ceil(m.groups / fit.toDouble()).toInt()
+            // ردیف‌های هم‌اندازه (۴ ظرف: ۲ + ۲، نه ۳ + ۱)
+            return intArrayOf(c, r, ceil(m.groups / rows.toDouble()).toInt(), bead)
+        }
         bead--
     }
     return intArrayOf(c, r, max(1, min(m.groups, 2)), 9)
@@ -215,7 +217,7 @@ private fun heightFor(m: MathModel, wDp: Dp): Dp {
             val rows = ceil(m.total / 10.0).toInt()
             rows * s * 1.3f + 8f + LABEL_H + 8f
         }
-        is MathModel.NumberLine -> 150f
+        is MathModel.NumberLine -> 128f
         is MathModel.ArrayGrid -> {
             val s = min(30f, (w - 60f) / m.cols)
             LABEL_H + m.rows * s + (if (m.extra > 0) s + 12f + LABEL_H else 0f) + 12f
@@ -249,7 +251,7 @@ private fun heightFor(m: MathModel, wDp: Dp): Dp {
             val u = baseTenUnit(m, w)
             m.numbers.size * (10f * u + LABEL_H + 14f) + 4f
         }
-        is MathModel.PlaceChart -> LABEL_H + 3 * 22f + 16f + 40f + 16f
+        is MathModel.PlaceChart -> LABEL_H + 6f + (3 * 22f + 12f) + 44f + 8f + LABEL_H + 10f
         is MathModel.Grid100 -> min(w - 16f, 240f) + LABEL_H + 16f
         is MathModel.Tape -> LABEL_H + 44f + LABEL_H + 16f
     }
@@ -287,11 +289,11 @@ private class MmDraw(
             color = color,
             textDirection = if (hasLetters(t)) TextDirection.Rtl else TextDirection.Ltr
         )
-        val r = tm.measure(t, st)
+        val r = tm.measure(com.example.ui.calm.faDigits(t), st)
         s.drawText(r, topLeft = Offset(center.x - r.size.width / 2f, center.y - r.size.height / 2f))
     }
 
-    fun textWidth(t: String): Float = tm.measure(t, base.copy(textDirection = TextDirection.Ltr)).size.width.toFloat()
+    fun textWidth(t: String): Float = tm.measure(com.example.ui.calm.faDigits(t), base.copy(textDirection = TextDirection.Ltr)).size.width.toFloat()
 
     fun cross(c: Offset, r: Float, color: Color) {
         s.drawLine(color, Offset(c.x - r, c.y - r), Offset(c.x + r, c.y + r), dp(2.5f), StrokeCap.Round)
@@ -369,7 +371,7 @@ private class MmDraw(
         }
         // پرش‌ها
         val stops = m.stops
-        val arcTop = dp(40f)
+        val arcTop = dp(30f)
         m.jumps.forEachIndexed { i, j ->
             val x1 = x(stops[i]); val x2 = x(stops[i + 1])
             val color = if (j > 0) k.a else k.b
@@ -581,38 +583,42 @@ private class MmDraw(
         text(m.result.text, Offset(W / 2f, top + rectH + dp(LABEL_H) / 2f + dp(6f)), strong = true)
     }
 
+    /** بلوک‌ها مثل نوشتن عدد: از چپ صدتایی، بعد ده‌تایی، سمت راست یکی (همان ترتیب درس). */
     fun baseTen(m: MathModel.BaseTen) {
         val u = dp(baseTenUnit(m, s.size.width / s.density))
         val rowH = 10f * u + dp(LABEL_H) + dp(14f)
         m.numbers.forEachIndexed { i, n ->
             val top = i * rowH + dp(4f)
-            var x = W - dp(4f)
+            val total = n.hundreds * 11 * u + n.tens * 1.6f * u + 0.6f * u + ceil(n.ones / 5.0).toFloat() * 1.6f * u
+            val x0 = ((W - total) / 2f).coerceAtLeast(dp(4f))
+            var x = x0
             repeat(n.hundreds) {
-                val l = x - 10 * u
-                s.drawRect(k.a.copy(alpha = 0.85f), Offset(l, top), Size(10 * u, 10 * u))
+                s.drawRect(k.a.copy(alpha = 0.85f), Offset(x, top), Size(10 * u, 10 * u))
                 for (g in 0..10) {
-                    s.drawLine(k.paper, Offset(l + g * u, top), Offset(l + g * u, top + 10 * u), dp(0.8f))
-                    s.drawLine(k.paper, Offset(l, top + g * u), Offset(l + 10 * u, top + g * u), dp(0.8f))
+                    s.drawLine(k.paper, Offset(x + g * u, top), Offset(x + g * u, top + 10 * u), dp(0.8f))
+                    s.drawLine(k.paper, Offset(x, top + g * u), Offset(x + 10 * u, top + g * u), dp(0.8f))
                 }
-                s.drawRect(k.ink, Offset(l, top), Size(10 * u, 10 * u), style = Stroke(dp(1.4f)))
-                x = l - u
+                s.drawRect(k.ink, Offset(x, top), Size(10 * u, 10 * u), style = Stroke(dp(1.4f)))
+                x += 11 * u
             }
             repeat(n.tens) {
-                val l = x - u
-                s.drawRect(k.b.copy(alpha = 0.9f), Offset(l, top), Size(u, 10 * u))
-                for (g in 1 until 10) s.drawLine(k.paper, Offset(l, top + g * u), Offset(l + u, top + g * u), dp(0.8f))
-                s.drawRect(k.ink, Offset(l, top), Size(u, 10 * u), style = Stroke(dp(1.2f)))
-                x = l - u * 0.6f
+                s.drawRect(k.b.copy(alpha = 0.9f), Offset(x, top), Size(u, 10 * u))
+                for (g in 1 until 10) s.drawLine(k.paper, Offset(x, top + g * u), Offset(x + u, top + g * u), dp(0.8f))
+                s.drawRect(k.ink, Offset(x, top), Size(u, 10 * u), style = Stroke(dp(1.2f)))
+                x += u * 1.6f
             }
-            x -= u * 0.6f
+            x += u * 0.6f
             for (o in 0 until n.ones) {
                 val col = o / 5; val r = o % 5
-                val l = x - (col + 1) * u * 1.6f
+                val l = x + col * u * 1.6f
                 val t = top + 10 * u - (r + 1) * u * 1.6f + u * 0.6f
                 s.drawRect(k.c, Offset(l, t), Size(u, u))
                 s.drawRect(k.ink, Offset(l, t), Size(u, u), style = Stroke(dp(1f)))
             }
-            text(n.caption, Offset(W / 2f, top + 10 * u + dp(8f) + dp(LABEL_H) / 2f), strong = true)
+            val right = x + ceil(n.ones / 5.0).toFloat() * u * 1.6f
+            val tw = textWidth(n.caption)
+            val cx = ((x0 + right) / 2f).coerceIn(tw / 2f + dp(2f), W - tw / 2f - dp(2f))
+            text(n.caption, Offset(cx, top + 10 * u + dp(8f) + dp(LABEL_H) / 2f), strong = true)
         }
     }
 
@@ -637,7 +643,7 @@ private class MmDraw(
             s.drawLine(k.faint, Offset(l, bodyTop + bodyH), Offset(l + colW, bodyTop + bodyH), dp(1.2f))
             text(mmFa(n), Offset(l + colW / 2f, bodyTop + bodyH + dp(22f)), strong = true)
         }
-        text(mmFa(m.number.value), Offset(W / 2f, bodyTop + bodyH + dp(44f) + dp(LABEL_H) / 2f + dp(4f)), strong = true)
+        text(mmFa(m.number.value), Offset(W / 2f, bodyTop + bodyH + dp(44f) + dp(8f) + dp(LABEL_H) / 2f), strong = true)
     }
 
     fun grid100(m: MathModel.Grid100) {
