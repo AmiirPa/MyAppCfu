@@ -36,9 +36,21 @@ class AppLookTest {
         assertEquals(CalmPalette.SAGE, CalmPalette.fromName(null))
         // پنج رنگ قبلی سر جایشان و به همان ترتیب
         assertEquals(listOf("SAGE", "OCEAN", "LAVENDER", "SAND", "ROSE"), CalmPalette.entries.take(5).map { it.name })
-        assertEquals(listOf("CALM", "COMPACT", "LARGE", "TEXT_ONLY", "PAGE", "TILES", "BOLD"), AppLook.entries.map { it.name })
-        // visual-redesign: ظاهرهای قبلی پوسته ندارند (همان کشیدن قبلی)، سه ظاهر تازه دارند
-        assertEquals(listOf(false, false, false, false, true, true, true), AppLook.entries.map { it.skin != null })
+        // looks-10: هفت ظاهر قبلی سر جایشان و به همان ترتیب، ده ظاهر مطالعه‌محور بعد از آن‌ها
+        assertEquals(
+            listOf("CALM", "COMPACT", "LARGE", "TEXT_ONLY", "PAGE", "TILES", "BOLD",
+                "PRINT", "SEPIA", "NIGHT_DIM", "LARGE_READ", "NARROW", "FOCUS", "REVIEW", "QUIZ", "PLAIN", "HIGH_CONTRAST"),
+            AppLook.entries.map { it.name }
+        )
+        // visual-redesign: ظاهرهای قبلی پوسته ندارند (همان کشیدن قبلی)، سه ظاهر تازه و ده ظاهر looks-10 دارند
+        assertEquals(List(4) { false } + List(13) { true }, AppLook.entries.map { it.skin != null })
+        // ده ظاهر تازه واقعاً متفاوت‌اند: هیچ دو ظاهری رنگ یکسان ندارند و ترکیب (سرتیتر، قاب، نوار، کمک خواندن) تکراری نیست
+        val skins = AppLook.entries.mapNotNull { it.skin }
+        assertEquals(skins.size, skins.map { it.palette }.distinct().size)
+        assertEquals(
+            skins.size,
+            skins.map { listOf(it.header, it.frame, it.bar, it.focus, it.mutedBody, it.flat, it.columnChars, it.emphasize, it.bodySize) }.distinct().size
+        )
     }
 
     @Test
@@ -156,6 +168,54 @@ class AppLookTest {
                 assertTrue("$name onSecondaryContainer/secondaryContainer", contrast(s.onSecondaryContainer, s.secondaryContainer) >= 4.5)
             }
         }
+    }
+
+    /** looks-10: «کنتراست بالا AAA»: همهٔ جفت‌های متن/رویه دست‌کم ۷ به ۱، روشن و تیره. */
+    @Test
+    fun highContrastMeetsAAA() {
+        val skin = AppLook.HIGH_CONTRAST.skin!!
+        for (dark in listOf(false, true)) {
+            val s = skin.scheme(dark)
+            val name = "HIGH_CONTRAST/${if (dark) "dark" else "light"}"
+            for (surface in listOf(s.background, s.surface, s.surfaceContainerLowest, s.surfaceContainerLow, s.surfaceContainer, s.surfaceContainerHigh, s.surfaceContainerHighest)) {
+                for (fg in listOf(s.onSurface, s.onSurfaceVariant, s.primary, s.secondary, s.tertiary, s.error)) {
+                    assertTrue("$name ${contrast(fg, surface)}", contrast(fg, surface) >= 7.0)
+                }
+            }
+            for ((fg, bg) in listOf(s.onPrimary to s.primary, s.onSecondary to s.secondary, s.onTertiary to s.tertiary,
+                    s.onPrimaryContainer to s.primaryContainer, s.onSecondaryContainer to s.secondaryContainer,
+                    s.onTertiaryContainer to s.tertiaryContainer, s.onError to s.error)) {
+                assertTrue("$name on-colour ${contrast(fg, bg)}", contrast(fg, bg) >= 7.0)
+            }
+        }
+    }
+
+    /** looks-10: هر ظاهر کار مطالعه‌ای خودش را دارد و متن درس هیچ‌جا زیر ۱۴sp نیست. */
+    @Test
+    fun studyLooksHaveTheirOwnJob() {
+        fun s(l: AppLook) = l.skin!!
+        assertTrue(s(AppLook.FOCUS).focus)
+        assertTrue(s(AppLook.NIGHT_DIM).alwaysDark)
+        // «شب کم‌نور»: زمینه خاکستری تیره نه سیاه خالص، متن سفید ملایم نه سفید خالص (روشن و تیره هر دو تیره‌اند)
+        for (dark in listOf(false, true)) {
+            val sc = s(AppLook.NIGHT_DIM).scheme(dark)
+            assertTrue(sc.background.luminance() in 0.005f..0.05f)
+            assertTrue(sc.onSurface != Color.White && sc.onSurface.luminance() in 0.6f..0.9f)
+        }
+        assertTrue(s(AppLook.LARGE_READ).bodySize in 21f..22f)
+        assertTrue(s(AppLook.LARGE_READ).bodyLine / s(AppLook.LARGE_READ).bodySize >= 1.85f)
+        assertTrue(s(AppLook.NARROW).columnChars in 55..65)
+        assertTrue(s(AppLook.REVIEW).mutedBody && s(AppLook.REVIEW).keyTerms && SkinBlock.BOOK_EXAMPLE in s(AppLook.REVIEW).emphasize)
+        assertTrue(SkinBlock.PRACTICE in s(AppLook.QUIZ).emphasize)
+        assertTrue(s(AppLook.QUIZ).bodySize < s(AppLook.PAGE).bodySize)
+        assertTrue(!s(AppLook.PLAIN).icons && s(AppLook.PLAIN).flat && s(AppLook.PLAIN).cardBorder.value == 0f)
+        assertTrue(s(AppLook.PRINT).keyTerms)
+        // «کتاب چاپی»: بی رنگ؛ فقط رنگ سوم (کلمه‌های کلیدی) رنگی است
+        val pr = s(AppLook.PRINT).scheme(false)
+        fun sat(c: Color): Float { val hsv = FloatArray(3); android.graphics.Color.RGBToHSV((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), hsv); return hsv[1] }
+        for (c in listOf(pr.background, pr.onSurface, pr.onSurfaceVariant, pr.primary, pr.secondary, pr.outline)) assertTrue(sat(c) < 0.05f)
+        assertTrue(sat(pr.tertiary) > 0.5f)
+        for (l in AppLook.entries) l.skin?.let { assertTrue("$l body ${it.bodySize}", it.bodySize >= 14f && it.titleSize >= 14f) }
     }
 
     /** visual-redesign: «پاسخ…» در تمرینی از خط خودش جدا می‌شود و هیچ کلمه‌ای گم نمی‌شود. */

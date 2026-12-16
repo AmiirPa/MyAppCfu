@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import com.example.ui.calm.skin
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -199,7 +200,9 @@ class MainActivity : ComponentActivity() {
             }
 
             val systemDark = isSystemInDarkTheme()
-            val isDark = themeController.resolveIsDarkTheme(systemDark)
+            // looks-10: «شب کم‌نور» همیشه تیره است؛ آیکون‌های نوار وضعیت روشن بمانند
+            val isDark = themeController.resolveIsDarkTheme(systemDark) ||
+                com.example.ui.calm.AppLookState.look.skin?.alwaysDark == true
             DisposableEffect(isDark) {
                 val statusBarStyle = if (isDark) {
                     SystemBarStyle.dark(AndroidColor.TRANSPARENT)

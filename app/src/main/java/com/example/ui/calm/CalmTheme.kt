@@ -267,6 +267,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
         LocalCalmPrefs provides prefs,
         LocalAppLook provides appLook,
         LocalLookSkin provides lookSkin,
+        // looks-10 «شب کم‌نور»: همیشه تیره، پس متن درس رنگ‌های حالت تیره را می‌گیرد
+        com.example.ui.calm.LocalReaderDark provides (if (lookSkin?.alwaysDark == true) true else com.example.ui.calm.LocalReaderDark.current),
         com.example.ui.calm.ds.LocalMinimalModern provides true,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         LocalDensity provides responsiveDensity,
