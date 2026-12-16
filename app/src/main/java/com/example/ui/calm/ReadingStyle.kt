@@ -566,7 +566,7 @@ fun SyncedSwipePager(
         val target = index.coerceIn(0, (count - 1).coerceAtLeast(0))
         if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) {
             if (reduceMotion) pagerState.scrollToPage(target)
-            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(260))
+            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(com.example.ui.calm.ds.CompactUi.ms(260)))
         }
     }
     HorizontalPager(
@@ -602,7 +602,7 @@ fun SyncedVerticalPager(
         val target = index.coerceIn(0, (count - 1).coerceAtLeast(0))
         if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) {
             if (reduceMotion) pagerState.scrollToPage(target)
-            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(260))
+            else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(com.example.ui.calm.ds.CompactUi.ms(260)))
         }
     }
     VerticalPager(

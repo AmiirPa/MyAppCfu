@@ -65,6 +65,10 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val tabs = CalmTab.entries
+    // «حالت گوشی دکمه‌ای (هانوفر)»: در ۲۴۰dp پنج برچسب کنار هم جا نمی‌شوند؛ فقط تب انتخاب‌شده برچسب دارد و جای بیشتری
+    // می‌گیرد (بدون بریده شدن متن)، نوار کوتاه‌تر است. رنگ، آیکون و نشانگر کپسولی همان.
+    val compact = com.example.ui.keypad.LocalKeypadActive.current
+    val labelMode = if (compact && prefs.navLabelMode == NavLabelMode.ALWAYS) NavLabelMode.SELECTED else prefs.navLabelMode
 
     Surface(
         color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
@@ -82,17 +86,24 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 72.dp)
-                    .padding(horizontal = 8.dp),
+                    .height(
+                        when {
+                            labelMode == NavLabelMode.NEVER -> if (compact) 48.dp else 58.dp
+                            compact -> 56.dp
+                            else -> 72.dp
+                        }
+                    )
+                    .padding(horizontal = if (compact) 2.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { t ->
                     CleanNavItem(
                         tab = t,
                         selected = t == selected,
-                        labelMode = prefs.navLabelMode,
+                        labelMode = labelMode,
                         onClick = { onSelect(t) },
-                        modifier = Modifier.weight(1f)
+                        compact = compact,
+                        modifier = Modifier.weight(if (compact && t == selected && labelMode != NavLabelMode.NEVER) 2.2f else 1f)
                     )
                 }
             }
@@ -106,7 +117,8 @@ private fun CleanNavItem(
     selected: Boolean,
     labelMode: NavLabelMode,
     onClick: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    compact: Boolean = false
 ) {
     val c = MaterialTheme.colorScheme
     val anim = transitionsEnabled()
@@ -142,8 +154,8 @@ private fun CleanNavItem(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(58.dp)
-                .height(30.dp)
+                .width(if (compact) 40.dp else 58.dp)
+                .height(if (compact) 26.dp else 30.dp)
                 .clip(CircleShape)
                 .background(pillColor)
         ) {
@@ -151,7 +163,7 @@ private fun CleanNavItem(
                 imageVector = if (selected) tab.selectedIcon else tab.icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(if (compact) 20.dp else 22.dp)
             )
         }
         val showLabel = when (labelMode) {
@@ -165,10 +177,10 @@ private fun CleanNavItem(
             exit = fadeOut(tween(100))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
                 Text(
                     text = tab.label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,

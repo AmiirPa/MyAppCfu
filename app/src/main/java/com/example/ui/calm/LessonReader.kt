@@ -741,12 +741,16 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     }
                 }
             } else {
-            val reduceMotion = com.example.ui.calm.art.reduceMotion()
+            val reduceMotion = com.example.ui.calm.art.reduceMotionUser()
+            // «حالت هانوفر»: گذار گام فقط یک محو شدن کوتاه (۱۲۰ms، بدون لغزش) تا روی Mali-T720 روان بماند
+            val lightStep = com.example.ui.keypad.LocalKeypadActive.current
             AnimatedContent(
                 targetState = if (finished) -1 else index,
                 transitionSpec = {
                     if (reduceMotion) {
                         fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    } else if (lightStep) {
+                        fadeIn(tween(120)) togetherWith fadeOut(tween(80))
                     } else {
                         val forward = targetState == -1 || targetState > initialState
                         if (forward) {
@@ -1097,6 +1101,7 @@ private class LruCache<K : Any, V : Any>(private val max: Int) {
     }
     @Synchronized fun get(key: K): V? = map[key]
     @Synchronized fun put(key: K, value: V) { map[key] = value }
+    @Synchronized fun clear() { map.clear() }
 }
 
 private data class BlocksKey(val raw: String, val persianDigits: Boolean, val titles: IdentityRef)
@@ -1114,6 +1119,12 @@ private data class StyledKey(
 
 private val blocksCache = LruCache<BlocksKey, List<ReadingBlock>>(384)
 private val styledCache = LruCache<StyledKey, AnnotatedString>(2048)
+
+/** حافظهٔ کم (onTrimMemory): کش‌های متن خواننده دوباره از متن ساخته می‌شوند. */
+internal fun trimLessonReaderCaches() {
+    blocksCache.clear()
+    styledCache.clear()
+}
 
 private fun readingBlocksCached(raw: String, persianDigitsMode: Boolean, titles: Map<String, String>?): List<ReadingBlock> {
     val key = BlocksKey(raw, persianDigitsMode, IdentityRef(titles))

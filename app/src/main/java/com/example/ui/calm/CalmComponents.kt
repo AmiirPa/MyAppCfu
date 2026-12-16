@@ -94,14 +94,15 @@ import com.example.ui.theme.rememberUiPrefs
  * - تمرکز کامل روی تایپوگرافی خوانای فارسی، سلسله‌مراتب واضح و فضای تنفس مناسب.
  */
 
-val ScreenPadding = 20.dp
+val ScreenPadding: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(20.dp, 10.dp)
 
 @Composable
 fun densityFactor(): Float = rememberUiPrefs().density.factor
 
 @Composable
 fun transitionsEnabled(): Boolean =
-    rememberUiPrefs().transitionMotion && !com.example.ui.calm.art.reduceMotion()
+    // گذارهای کوتاه (رنگ تب، محو شدن) در «حالت هانوفر» هم می‌مانند؛ فقط «کاهش حرکت» کاربر/سیستم خاموششان می‌کند
+    rememberUiPrefs().transitionMotion && !com.example.ui.calm.art.reduceMotionUser()
 
 @Composable
 fun rememberHaptic(): () -> Unit {
@@ -234,12 +235,13 @@ fun CalmCard(
 fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier = this
 
 object Gap {
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 24.dp
-    val between = 12.dp
+    // «حالت گوشی دکمه‌ای (هانوفر)»: همان فاصله‌ها، جمع‌وجور برای صفحهٔ ۲۴۰dp
+    val xs: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(4.dp, 3.dp)
+    val s: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(8.dp, 6.dp)
+    val m: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(12.dp, 8.dp)
+    val l: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(16.dp, 10.dp)
+    val xl: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(24.dp, 14.dp)
+    val between: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(12.dp, 8.dp)
 }
 
 @Composable
@@ -253,7 +255,7 @@ fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = 22.dp, bottom = 8.dp),
+            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = com.example.ui.calm.ds.CompactUi.pick(22.dp, 12.dp), bottom = com.example.ui.calm.ds.CompactUi.pick(8.dp, 5.dp)),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -670,7 +672,7 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = com.example.ui.calm.ds.CompactUi.pick(22.dp, 12.dp), bottom = com.example.ui.calm.ds.CompactUi.pick(8.dp, 5.dp)),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground
