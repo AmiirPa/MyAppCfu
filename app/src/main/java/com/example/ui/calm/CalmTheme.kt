@@ -211,7 +211,10 @@ fun CalmTheme(content: @Composable () -> Unit) {
     // «ظاهر و چیدمان»: مدل ظاهر کل برنامه (پیش‌فرض «آرام» = همان ظاهر قبلی)
     AppLookState.init(context)
     val appLook = AppLookState.look
-    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
+    val lookSkin = appLook.skin
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, lookSkin) {
+        // visual-redesign: ظاهرهای تازه رنگ‌های خودشان را دارند (انتخاب «رنگ» برای ظاهرهای قبلی می‌ماند)
+        if (lookSkin != null) return@remember lookSkin.scheme(dark).let { if (amoled) it.amoledBlack() else it }
         val base = if (dynamicEnabled) {
             (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
             else androidx.compose.material3.dynamicLightColorScheme(context)).copy(surfaceTint = Color.Transparent)
@@ -263,6 +266,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
         LocalAppLook provides appLook,
+        LocalLookSkin provides lookSkin,
         com.example.ui.calm.ds.LocalMinimalModern provides true,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         LocalDensity provides responsiveDensity,

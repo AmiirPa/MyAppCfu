@@ -52,7 +52,11 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
             arrayOf(AppLook.CALM, AppNavMode.TABS),
             arrayOf(AppLook.COMPACT, AppNavMode.HOME_LIST),
             arrayOf(AppLook.LARGE, AppNavMode.TABS),
-            arrayOf(AppLook.TEXT_ONLY, AppNavMode.HOME_LIST)
+            arrayOf(AppLook.TEXT_ONLY, AppNavMode.HOME_LIST),
+            // visual-redesign: سه ظاهر تازه
+            arrayOf(AppLook.PAGE, AppNavMode.TABS),
+            arrayOf(AppLook.TILES, AppNavMode.HOME_LIST),
+            arrayOf(AppLook.BOLD, AppNavMode.TABS)
         )
     }
 

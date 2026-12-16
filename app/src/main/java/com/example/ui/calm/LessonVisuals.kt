@@ -178,6 +178,11 @@ fun LessonPartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // visual-redesign: در ظاهرهای تازه هر نوع بخش کارت با هویت خودش دارد (همان محتوا)
+    if (LocalLookSkin.current != null) {
+        SkinBlockCard(skinBlockFor(part), title, modifier, subtitle = subtitle, tag = tag, content = content)
+        return
+    }
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
@@ -215,6 +220,11 @@ fun CollapsiblePartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // visual-redesign: «بیشتر» و بخش‌های تاشو = یک سطر باریک جمع‌شده
+    if (LocalLookSkin.current != null) {
+        SkinFoldRow(skinBlockFor(part), title, modifier, subtitle = subtitle, key = key, initiallyExpanded = initiallyExpanded, tag = tag, content = content)
+        return
+    }
     var open by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
     val reduce = com.example.ui.calm.art.reduceMotion()
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "partChevron")
@@ -425,10 +435,14 @@ private fun LessonDiagramCardFigureBody(rawText: String, modifier: Modifier = Mo
     val flow = remember(rawText) { runCatching { parseFlowDiagram(rawText) }.getOrNull() }
     if (flow == null) {
         LessonPartCard(LessonPart.DIAGRAM, "نمودار این گام", modifier = modifier, tag = "lesson_diagram_card") {
-            com.example.ui.components.SmartDiagramAndFormulaBlock(rawText = rawText, accentColor = accent)
+            // visual-redesign: در ظاهرهای تازه نمودار قاب و سرتیتر دوم خودش را نمی‌کشد (یک قاب، نه سه قاب تودرتو)
+            androidx.compose.runtime.CompositionLocalProvider(LocalBareDiagram provides (LocalLookSkin.current != null)) {
+                com.example.ui.components.SmartDiagramAndFormulaBlock(rawText = rawText, accentColor = accent)
+            }
         }
         return
     }
+    val flowSkin = LocalLookSkin.current
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
     LessonPartCard(
@@ -447,9 +461,10 @@ private fun LessonDiagramCardFigureBody(rawText: String, modifier: Modifier = Mo
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             if (isResult) accent.copy(alpha = if (dark) 0.20f else 0.10f)
+                            else if (flowSkin != null) Color.Transparent
                             else c.surface.copy(alpha = if (dark) 0.55f else 0.85f)
                         )
-                        .padding(10.dp)
+                        .padding(if (flowSkin != null && !isResult) 2.dp else 10.dp)
                 ) {
                     if (line.label != null) {
                         Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = 0.16f)) {

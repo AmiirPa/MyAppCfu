@@ -175,6 +175,25 @@ fun SimpleStepNote(lesson: ZeroLesson, stepIndex: Int, modifier: Modifier = Modi
     val ideas = remember(lesson.id, stepIndex) { SimpleLayer1406.forLesson(lesson.id)?.ideasForStep(stepIndex).orEmpty() }
     if (ideas.isEmpty()) return
     val c = MaterialTheme.colorScheme
+    if (com.example.ui.calm.LocalLookSkin.current != null) {
+        // visual-redesign: «خیلی ساده» = بلوک با هویت خودش (همان متن و مثال‌ها)
+        ProvideFigureFont {
+            com.example.ui.calm.SkinBlockCard(
+                com.example.ui.calm.SkinBlock.SIMPLE,
+                "خیلی ساده",
+                modifier = modifier.focusUnit().padding(bottom = 14.dp),
+                tag = "simple_step_note"
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ideas.forEach { idea ->
+                        FigText(idea.text, style = bodyBig, color = c.onSurface)
+                        ExampleLine(idea.example)
+                    }
+                }
+            }
+        }
+        return
+    }
     ProvideFigureFont {
         Column(
             modifier.fillMaxWidth().focusUnit().padding(bottom = 14.dp).clip(RoundedCornerShape(Radius.m)).background(c.surfaceContainerLow)
