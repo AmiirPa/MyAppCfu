@@ -25,7 +25,7 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * رندر تایپوگرافی دقیق فارسی برای ویجت صفحهٔ اصلی با فونت‌های استاندارد داخل برنامه
+ * رندر تایپوگرافی دقیق فارسی برای ویجت صفحهٔ اصلی با قلم برنامه (پیش‌فرض فونت گوشی) یا قلم انتخابی ویجت
  * در مقیاس دقیق ۱:۱ و تراز واقعی راست‌به‌چپ (RTL)، بدون هیچ کشیدگی افقی یا عمودی.
  */
 object WidgetTextRenderer {
@@ -33,6 +33,18 @@ object WidgetTextRenderer {
     enum class Weight { REGULAR, MEDIUM, BOLD }
 
     fun loadTypeface(context: Context, font: WidgetFontChoice, weight: Weight): Typeface {
+        val w = when (weight) {
+            Weight.REGULAR -> com.example.ui.theme.AppFontTypeface.Weight.REGULAR
+            Weight.MEDIUM -> com.example.ui.theme.AppFontTypeface.Weight.MEDIUM
+            Weight.BOLD -> com.example.ui.theme.AppFontTypeface.Weight.BOLD
+        }
+        when (font) {
+            // همان قلم برنامه (پیش‌فرض: فونت گوشی؛ یا فونت واردشده/آماده‌ای که کاربر برای برنامه انتخاب کرده)
+            WidgetFontChoice.FOLLOW_APP -> return runCatching { com.example.ui.theme.AppFontTypeface.get(context, w) }
+                .getOrDefault(com.example.ui.theme.AppFontTypeface.system(w))
+            WidgetFontChoice.SYSTEM -> return com.example.ui.theme.AppFontTypeface.system(w)
+            else -> Unit
+        }
         @FontRes val resId = when (weight) {
             Weight.REGULAR -> font.regularRes
             Weight.MEDIUM -> font.mediumRes

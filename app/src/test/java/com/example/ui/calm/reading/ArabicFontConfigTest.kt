@@ -12,7 +12,7 @@ class ArabicFontConfigTest {
     @Test
     fun defaults_when_nothing_saved() {
         val c = ArabicFontConfig.load(MapKeyValueStore())
-        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, c.choice)
+        assertEquals(ArabicFontChoice.FOLLOW_APP, c.choice)  // v58.3: default = the app font (phone font by default)
         assertEquals(ArabicFontConfig.DEFAULT_SCALE, c.textScale, 0.0001f)
         assertFalse(c.quranFontForVerses)
     }
