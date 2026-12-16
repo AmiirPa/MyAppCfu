@@ -26,7 +26,7 @@ import java.io.File
 
 /**
  * writing-declutter: تصویر قبل/بعد در یک اجرا (LessonDeclutter1406.enabled خاموش = قبل، روشن = بعد).
- * تصویر: app/build/math-shots/declutter_<before|after>_*.png (آرتیفکت math-shots).
+ * تصویر: app/build/math-shots/wdecl_<before|after>_*.png (آرتیفکت math-shots).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,7 +68,7 @@ class WritingDeclutterShotsTest {
             }
             System.getProperty("user.dir")?.let { File(it, "build/math-shots") }?.let { dir ->
                 dir.mkdirs()
-                File(dir, "declutter_${if (after) "after" else "before"}_$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File(dir, "wdecl_${if (after) "after" else "before"}_$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         } finally {
             com.example.data.curriculum.LessonDeclutter1406.enabled = true
