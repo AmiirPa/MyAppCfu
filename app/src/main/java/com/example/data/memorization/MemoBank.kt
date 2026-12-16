@@ -72,6 +72,8 @@ object MemoBank {
             MemoPsychology1406,
             MemoDini1406,
             MemoEnglish1406,
+            // ── دروس اختصاصی امتحان نهایی و منابع دانشگاه فرهنگیان ──
+            MemoFinalAndFarhangian1406,
             // ── اول تا نهم (cfu-memo-paye): خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
             MemoPaye7Math,
             MemoPaye8Math,

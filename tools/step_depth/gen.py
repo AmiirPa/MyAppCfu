@@ -57,13 +57,24 @@ L = ['package com.example.data.curriculum', '',
      '    const val MARKER = "نکته کنکوری (الگوی پرتکرار)"', '',
      f'    const val DEPTH_STEP_COUNT = {n}', '',
      '    internal val depth: Map<String, Map<String, String>> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
-     '        mapOf(']
-for lid, items in out.items():
-    L.append(f'            {kq(lid)} to mapOf(')
-    for t, txt in items:
-        L.append(f'                {kq(t)} to {kq(txt)},')
-    L.append('            ),')
-L += ['        )', '    }', '',
+     f'        LinkedHashMap<String, Map<String, String>>({len(out)}).apply {{']
+entries = list(out.items())
+CHUNK = 25
+num_chunks = (len(entries) + CHUNK - 1) // CHUNK
+for ci in range(num_chunks):
+    L.append(f'            addChunk{ci}(this)')
+L += ['        }', '    }', '']
+for ci in range(num_chunks):
+    chunk_entries = entries[ci * CHUNK : (ci + 1) * CHUNK]
+    L.append(f'    private fun addChunk{ci}(out: HashMap<String, Map<String, String>>) {{')
+    for lid, items in chunk_entries:
+        L.append(f'        LinkedHashMap<String, String>({len(items)}).let {{ m ->')
+        for t, txt in items:
+            L.append(f'            m[{kq(t)}] = {kq(txt)}')
+        L.append(f'            out[{kq(lid)}] = m')
+        L.append('        }')
+    L += ['    }', '']
+L += [
       '    /** کلید مقایسهٔ عنوان: کاتالوگ ممکن است ي/ك/ى عربیِ عنوان را به ی/ک فارسی برگرداند؛ مقایسه به آن حساس نیست. */',
       '    fun titleKey(title: String): String = title.trim().replace(\'ي\', \'ی\').replace(\'ى\', \'ی\').replace(\'ك\', \'ک\')',
       '',

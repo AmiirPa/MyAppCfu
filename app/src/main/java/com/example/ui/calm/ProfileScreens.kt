@@ -105,7 +105,6 @@ fun ProfileScreen(
             minHeight = 150.dp,
             tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-            art = { m -> com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = m) },
             footer = {
                 com.example.ui.calm.art.HeroStats(
                     listOf(
@@ -138,6 +137,26 @@ fun ProfileScreen(
                 onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
                 modifier = Modifier.testTag("profile_progress_tile")
             )
+        }
+
+        // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
+        SectionHeader("راهنما")
+        GroupCard {
+            GroupRow(
+                title = "مشاوره و روش مطالعه",
+                subtitle = "راهنمای مطالعه و مدیریت آزمون",
+                icon = Icons.Filled.Psychology,
+                tint = Tone.tertiary,
+                onClick = { nav.push(Route.Tool(ToolId.COUNSELING)) },
+                modifier = Modifier.testTag("profile_counseling_tile")
+            )
+        }
+
+        // declutter: «سطح شروع» از پایین صفحهٔ امروز به این‌جا آمد (همان تنظیم)
+        SectionHeader("سطح شروع")
+        Box(Modifier.testTag("profile_start_level")) {
+            val calmPrefs = LocalCalmPrefs.current
+            StartLevelChip(level = calmPrefs.startLevel, onChange = { calmPrefs.updateStartLevel(it) })
         }
 
         SectionHeader("برنامه")
@@ -178,7 +197,7 @@ fun SavedLessonsScreen(
         }
         if (saved.isEmpty()) {
             item {
-                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.", art = { m -> com.example.ui.calm.art.BookmarkHeartArt(m) })
+                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.")
             }
         } else {
             items(saved, key = { it.id }) { lesson ->

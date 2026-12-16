@@ -564,7 +564,11 @@ fun QuizOption(
         Spacer(Modifier.width(Space.m))
         Text(
             text = text,
-            style = Type.small(),
+            // عدد تنها (۵، ۱۱) راست‌به‌چپ و همهٔ گزینه‌ها راست‌چین
+            style = Type.small().copy(
+                textDirection = if (com.example.ui.components.MathDisplay.isLtrParagraph(text)) TextDirection.Ltr else TextDirection.Rtl,
+                textAlign = TextAlign.Right
+            ),
             color = t.ink,
             maxLines = 4,
             overflow = TextOverflow.Ellipsis,

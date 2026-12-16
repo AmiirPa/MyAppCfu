@@ -1,0 +1,405 @@
+lesson	field	file	text
+econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	Book1406Econ10.kt	لمس‌شدنی = کالا؛ کار = خدمت.
+econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	Book1406Econ10.kt	فروش کل فقط درآمد است، هنوز هزینه کم نشده.
+econ-z01-pool-bazar-sood	WorkedExample.commonTrapAlert	Book1406Econ10.kt	کمیابی فقط پول نیست؛ زمان هم کمیاب است.
+econ-z02-darsad-sood-maliyat	ZeroLesson.title	Book1406Econ10.kt	پایه از صفر مطلق ۲: حساب اقتصاد از صفر — درصد، تخفیف، مالیات و بهره
+econ-z02-darsad-sood-maliyat	ZeroLesson.subtitle	Book1406Econ10.kt	محاسبه‌های عددی اقتصاد بدون ترس: درصد گرفتن، درصد سود و زیان، مالیات بر درآمد و ارزش افزوده، و سود بانکی در مثال‌های روزمره
+econ-z02-darsad-sood-maliyat	ZeroLesson.whyStudentsStruggle	Book1406Econ10.kt	بیشتر تست‌های محاسباتی اقتصاد دهم به درصد، مالیات و سود بانکی برمی‌گردند؛ وقتی پایهٔ درصدی کند باشد، ساده‌ترین مسئلهٔ کتاب زمان‌بر و پراشتباه می‌شود.
+econ-z02-darsad-sood-maliyat	ZeroStep.title	Book1406Econ10.kt	درصد در اقتصاد یعنی چه؟
+econ-z02-darsad-sood-maliyat	ZeroStep.simpleExplanation	Book1406Econ10.kt	• «درصد» (٪) یعنی سهم از هر ۱۰۰ واحد؛ ۱۰٪ یعنی ۱۰ تا از هر ۱۰۰ تا (= ۰٫۱)، و ۲۵٪ یعنی یک‌چهارم.\n• برای گرفتنِ p درصد از یک مبلغ، مبلغ را در p ضرب کن و بر ۱۰۰ تقسیم کن؛ مثلاً ۲۰٪ از ۵۰۰ هزار تومان = ۵۰۰ × ۲۰ ÷ ۱۰۰ = ۱۰۰ هزار تومان.\n• ترفند سریع: ۱۰٪ هر عدد یعنی یک صفرِ انتهایش را بردار (۱۰٪ از ۳۰۰ هزار = ۳۰ هزار)؛ ۲۰٪ دو برابر آن است.
+econ-z02-darsad-sood-maliyat	ZeroStep.visualDiagramText	Book1406Econ10.kt	p٪ از X = X × p ÷ ۱۰۰
+econ-z02-darsad-sood-maliyat	ZeroStep.memoryTrick	Book1406Econ10.kt	۱۰٪ را پیدا کن، بقیه از روی همان ساخته می‌شود.
+econ-z02-darsad-sood-maliyat	ZeroStep.simpleExplanation	Book1406Econ10.kt	• تخفیف یعنی کم کردن درصدی از قیمت: کفش ۸۰۰ هزار تومانی با ۲۵٪ تخفیف یعنی ۲۰۰ هزار کم می‌شود ← ۶۰۰ هزار تومان.\n• افزایش قیمت یعنی اضافه کردن درصدی به قیمت: کرایهٔ ۴۰۰ هزار با ۱۵٪ افزایش = ۴۰۰ + ۶۰ = ۴۶۰ هزار تومان.\n• درصد سود = (سود ÷ هزینه) × ۱۰۰؛ اگر کالایی را ۲۰۰ بخری و ۲۵۰ بفروشی، سود ۵۰ است و درصد سود: (۵۰ ÷ ۲۰۰) × ۱۰۰ = ۲۵٪.
+econ-z02-darsad-sood-maliyat	ZeroStep.title	Book1406Econ10.kt	مالیات چیست و چگونه حساب می‌شود؟
+econ-z02-darsad-sood-maliyat	ZeroStep.simpleExplanation	Book1406Econ10.kt	• مالیات پولی است که شهروندان و بنگاه‌ها طبق قانون به دولت می‌دهند تا هزینهٔ مدرسه، جاده، امنیت و درمان تأمین شود.\n• مالیات بر درآمد: درصدی از درآمد یا حقوق است؛ گاهی دولت تا یک سقف معین را معاف می‌کند (مالیات صفر) و فقط از مازاد آن یا طبق پله‌ها درصد می‌گیرد.\n• مالیات بر ارزش افزوده: درصدی روی قیمت برخی کالاها و خدمات که هنگام خرید به فاکتور اضافه می‌شود (مثلاً ۱۰٪ روی ۱۰۰ هزار = ۱۰ هزار؛ پرداختی کل ۱۱۰ هزار؛ ۱۰٪ نرخ مثال کتاب اقتصاد دهم است).
+econ-z02-darsad-sood-maliyat	ZeroStep.title	Book1406Econ10.kt	سود بانکی (بهره) و پس‌انداز
+econ-z02-darsad-sood-maliyat	ZeroStep.simpleExplanation	Book1406Econ10.kt	• وقتی پولی را در سپردهٔ مدت‌دار بانک می‌گذاری، بانک از آن در تولید و تجارت استفاده می‌کند و سالانه درصدی سود به تو می‌دهد.\n• سود سالانهٔ ساده = اصل پول × نرخ سود سالانه. مثلاً ۶۰ میلیون با نرخ ۲۰٪ سالانه = ۱۲ میلیون تومان در سال (ماهی ۱ میلیون).\n• حواست باشد اگر تورم ۲۵٪ باشد و سود بانک ۲۰٪، عدد پولت زیاد شده ولی قدرت خرید واقعی‌ات کم شده است.
+econ-z02-darsad-sood-maliyat	ZeroStep.memoryTrick	Book1406Econ10.kt	ماهی چند می‌شود؟ سود یک‌ساله را بر ۱۲ تقسیم کن.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	فروشنده‌ای پیراهنی را ۳۰۰ هزار تومان می‌خرد و با ۲۰٪ سود می‌فروشد. قیمت فروش؟
+econ-z02-darsad-sood-maliyat	WorkedExample.commonTrapAlert	Book1406Econ10.kt	سود را روی قیمت خرید حساب کن، نه قیمت فروش.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	کالایی از ۵۰۰ هزار به ۶۵۰ هزار تومان گران شد. چند درصد افزایش داشته؟
+econ-z02-darsad-sood-maliyat	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) مقدار افزایش = ۶۵۰ − ۵۰۰ = ۱۵۰ هزار.\n۲) ۱۵۰ ÷ ۵۰۰ = ۰٫۳۰.\n۳) ۰٫۳۰ × ۱۰۰ = ۳۰٪ افزایش.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	حقوق ماهانهٔ کارمندی ۲۰ میلیون تومان است؛ تا ۱۲ میلیون معاف است و مازاد آن ۱۰٪ مالیات دارد. مالیات و دریافتی خالص؟
+econ-z02-darsad-sood-maliyat	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) بخش مشمول مالیات = ۲۰ − ۱۲ = ۸ میلیون.\n۲) مالیات = ۱۰٪ × ۸ = ۸۰۰ هزار تومان.\n۳) دریافتی خالص = ۲۰ − ۰٫۸ = ۱۹ میلیون و ۲۰۰ هزار تومان.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	فاکتور رستورانی ۴۰۰ هزار تومان است و ۱۰٪ مالیات بر ارزش افزوده دارد (نرخ مثال کتاب اقتصاد دهم). جمع فاکتور؟
+econ-z02-darsad-sood-maliyat	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) مالیات = ۴۰۰ × ۱۰ ÷ ۱۰۰ = ۴۰ هزار تومان.\n۲) جمع پرداختی = ۴۰۰ + ۴۰ = ۴۴۰ هزار تومان.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	۴۰ میلیون تومان را با سود سالانهٔ ۱۵٪ در بانک گذاشته‌ای. سود شش‌ماهه؟
+econ-z02-darsad-sood-maliyat	WorkedExample.commonTrapAlert	Book1406Econ10.kt	اگر مدت کمتر از یک سال باشد، به نسبت زمان حساب کن.
+econ-z02-darsad-sood-maliyat	WorkedExample.question	Book1406Econ10.kt	تفاوت ۱۰٪ تخفیف روی ۱ میلیون با دو تخفیف پیاپی ۵٪ چیست؟
+econ-z02-darsad-sood-maliyat	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) یک تخفیف ۱۰٪: ۱٬۰۰۰ × ۰٫۹۰ = ۹۰۰ هزار.\n۲) دو تخفیف ۵٪: بار اول ۱٬۰۰۰ × ۰٫۹۵ = ۹۵۰؛ بار دوم ۹۵۰ × ۰٫۹۵ = ۹۰۲٫۵ هزار.\n۳) تخفیف‌ها با هم جمع نمی‌شوند و اولی به‌صرفه‌تر است.
+econ-z02-darsad-sood-maliyat	keyPoints[3]	Book1406Econ10.kt	سود بانکی ساده و تقسیم سالانه بر ماه
+econ-z02-darsad-sood-maliyat	examTraps[2]	Book1406Econ10.kt	جمع زدن درصد دو تخفیف پیاپی
+econ-z02-darsad-sood-maliyat	GlossaryItem.meaning	Book1406Econ10.kt	نسبتی با مخرج ۱۰۰ برای سنجش سهم یا تغییر
+econ-z02-darsad-sood-maliyat	GlossaryItem.meaning	Book1406Econ10.kt	سهم قانونی دولت از درآمد افراد یا شرکت‌ها
+econ-z02-darsad-sood-maliyat	GlossaryItem.meaning	Book1406Econ10.kt	مقدار درآمدی که مالیاتی به آن تعلق نمی‌گیرد
+econ-z02-darsad-sood-maliyat	GlossaryItem.meaning	Book1406Econ10.kt	درصدی که هنگام خرید به قیمت کالا یا خدمت اضافه می‌شود
+econ-z02-darsad-sood-maliyat	GlossaryItem.term	Book1406Econ10.kt	بهره / سود بانکی
+econ-z02-darsad-sood-maliyat	GlossaryItem.meaning	Book1406Econ10.kt	عایدی سپرده‌گذار از به‌کارافتادن پولش در بانک
+econ-z03-nemoodar-budje-arze-taghaza	ZeroLesson.subtitle	Book1406Econ10.kt	خواندن جدول و نمودار دو متغیره، مرز امکانات تولید، قید بودجهٔ خانوار، رفتار خریدار (تقاضا) و فروشنده (عرضه) و قیمت تعادلی
+econ-z03-nemoodar-budje-arze-taghaza	ZeroLesson.whyStudentsStruggle	Book1406Econ10.kt	از درس ۳ تا ۵ اقتصاد دهم پر از جدول و نمودار است (خط بودجه، مرز امکانات تولید، منحنی عرضه و تقاضا). اگر محور افقی و عمودی و جهت حرکت روی خط روشن نباشد، تست‌های نموداری سخت می‌شوند.
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.simpleExplanation	Book1406Econ10.kt	• هر جدول اقتصادی دو ستون اصلی دارد: یکی مقدارِ اولی (مثلاً قیمت) و دیگری مقدارِ دومی (مثلاً تعداد خرید).\n• در نمودار، خط افقی (x) یک متغیر و خط عمودی (y) متغیر دیگر را نشان می‌دهد؛ هر نقطه روی نمودار یعنی یک جفت عددِ جدول.\n• اگر با زیاد شدنِ x، مقدار y هم زیاد شود، خط رو به بالا می‌رود (رابطهٔ مستقیم)؛ اگر با زیاد شدن x مقدار y کم شود، خط رو به پایین می‌رود (رابطهٔ معکوس).
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.simpleExplanation	Book1406Econ10.kt	• وقتی ۱۰۰ هزار تومان داری و ساندویچ ۵۰ هزار و آبمیوه ۲۵ هزار تومان است، کل خریدهای ممکن یک خطِ رو به پایین می‌سازد («خط بودجه»): هر ساندویچ بیشتر = ۲ آبمیوه کمتر.\n• در سطح کارخانه یا کشور هم منابع محدود است؛ اگر همهٔ زمین و کارگر صرف گندم و پارچه شود، خطی به نام «مرز امکانات تولید» حداکثر ترکیب‌های ممکن را نشان می‌دهد.\n• نقطهٔ روی خط = بیشترین استفاده از منابع (کارایی)؛ نقطهٔ زیر خط = منابع هدر رفته یا بیکاری است؛ نقطهٔ بالای خط = با امکانات فعلی دست‌نیافتنی است.
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.visualDiagramText	Book1406Econ10.kt	روی خط: کارایی | داخل خط: بیکاری منابع | بیرون خط: فعلاً ناممکن
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.simpleExplanation	Book1406Econ10.kt	• تقاضا یعنی خواستِ همراه با توان پرداختِ خریدار در هر قیمت: وقتی قیمت سیب بالا برود، خریدار کمتر می‌خرد (خط تقاضا شیب منفی/رو به پایین دارد).\n• عرضه یعنی مقداری که تولیدکننده در هر قیمت حاضر است بفروشد: وقتی قیمت سیب بالا برود، فروشنده انگیزه دارد بیشتر تولید و عرضه کند (خط عرضه شیب مثبت/رو به بالا دارد).\n• یادت نرود: حرکت روی خط فقط با تغییر خودِ قیمت کالا رخ می‌دهد؛ تغییر سلیقه یا هزینهٔ تولید کل خط را جابه‌جا می‌کند.
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.visualDiagramText	Book1406Econ10.kt	تقاضا (خریدار): قیمت ↑ ⇒ مقدار ↓ | عرضه (فروشنده): قیمت ↑ ⇒ مقدار ↑
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.memoryTrick	Book1406Econ10.kt	خریدار دنبال ارزانی است، فروشنده دنبال گرانی.
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.simpleExplanation	Book1406Econ10.kt	• جایی که مقدار تقاضای خریداران با مقدار عرضهٔ فروشندگان برابر شود، «تعادل بازار» است و قیمتش را «قیمت تعادلی» می‌نامیم.\n• اگر قیمت از تعادل بالاتر برود، فروشندگان زیاد می‌آورند ولی خریداران کم می‌خرند ← «مازاد عرضه» (کالا روی دست فروشنده می‌ماند و قیمت افت می‌کند).\n• اگر قیمت از تعادل پایین‌تر بماند، خریداران صف می‌کشند ولی فروشنده کم می‌آورد ← «کمبود یا مازاد تقاضا».
+econ-z03-nemoodar-budje-arze-taghaza	ZeroStep.visualDiagramText	Book1406Econ10.kt	قیمت > تعادل ⇒ مازاد عرضه | قیمت = تعادل ⇒ تعادل | قیمت < تعادل ⇒ کمبود
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.question	Book1406Econ10.kt	با ۲۰۰ هزار تومان، دفتر ۵۰ هزار و خودکار ۲۵ هزار است. اگر ۲ دفتر بخری چند خودکار می‌توانی بخری؟
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) خرج دفتر: ۲ × ۵۰ = ۱۰۰ هزار.\n۲) باقی‌مانده: ۲۰۰ − ۱۰۰ = ۱۰۰ هزار.\n۳) تعداد خودکار: ۱۰۰ ÷ ۲۵ = ۴ خودکار.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.question	Book1406Econ10.kt	در کارگاهی خط مرز امکانات تولید حداکثر ۱۰۰ میز یا ۲۰۰ صندلی است. تولید ۴۰ میز و ۱۰۰ صندلی کجاست؟
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) معادلِ ۴۰ میز کاهش، ۸۰ صندلی است (نسبت ۱ به ۲)؛ پس با ۴۰ میز تا ۱۲۰ صندلی جا هست.\n۲) ۱۰۰ صندلی کمتر از ۱۲۰ است ← داخل منحنی (زیر مرز).\n۳) یعنی بخشی از منابع بدون استفاده مانده است.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.commonTrapAlert	Book1406Econ10.kt	نقاط داخل مرز نشان‌دهندهٔ بهره‌نبردن کامل از منابع‌اند.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.question	Book1406Econ10.kt	در قیمت ۳۰ هزار، فروشنده ۵۰ کیلو و خریدار ۲۰ کیلو می‌خواهد. وضعیت بازار چیست؟
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) عرضه (۵۰) > تقاضا (۲۰).\n۲) مازاد عرضه به اندازهٔ ۵۰ − ۲۰ = ۳۰ کیلو.\n۳) فشار بازار به سمت پایین آمدن قیمت است.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.question	Book1406Econ10.kt	در قیمت ۱۰ هزار، عرضه ۱۵ و تقاضا ۴۵ واحد است. چه رخ می‌دهد؟
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) تقاضا (۴۵) > عرضه (۱۵).\n۲) کمبود (مازاد تقاضا) به اندازهٔ ۳۰ واحد.\n۳) خریداران برای کالا رقابت می‌کنند و قیمت به سمت بالا کشیده می‌شود.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) شرط تعادل: عرضه = تقاضا.\n۲) در قیمت ۳۰ هزار هر دو ۲۵ هستند.\n۳) پس قیمت تعادلی ۳۰ هزار و مقدار تعادلی ۲۵ واحد است.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.question	Book1406Econ10.kt	چرا هزینهٔ کارمندانی که صرفاً اضافه در کارخانه بیکارند باعث کاهش تولید روی مرز امکانات می‌شود؟
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) هرچه منابع بیشتر در عمل به کار گرفته شوند، به مرز نزدیک‌تر می‌شویم.\n۲) بیکاری نیروی کار یا ماشین‌آلات تولید را به زیر مرز (داخل منحنی) می‌برد.
+econ-z03-nemoodar-budje-arze-taghaza	WorkedExample.commonTrapAlert	Book1406Econ10.kt	رشد امکانات، خودِ منحنی را به بیرون می‌برد، نه به داخل.
+econ-z03-nemoodar-budje-arze-taghaza	MiniCheckQuestion.question	Book1406Econ10.kt	«پایه — تألیفی» در بازار نان، قیمت تعادلی ۲۰ هزار است؛ اگر قیمت به ۲۵ هزار برسد و عرضه بیش از تقاضا شود، چه رخ می‌دهد؟
+econ-z03-nemoodar-budje-arze-taghaza	MiniCheck.options[0]	Book1406Econ10.kt	تعادل فوری بدون تغییر قیمت
+econ-z03-nemoodar-budje-arze-taghaza	keyPoints[0]	Book1406Econ10.kt	شیب مثبت در عرضه، شیب منفی در تقاضا و خط بودجه
+econ-z03-nemoodar-budje-arze-taghaza	keyPoints[3]	Book1406Econ10.kt	قیمت بالای تعادل = مازاد عرضه؛ زیر تعادل = کمبود
+econ-z03-nemoodar-budje-arze-taghaza	examTraps[2]	Book1406Econ10.kt	فراموش کردن اینکه تغییر قیمت کالا خط تقاضا را جابه‌جا نمی‌کند بلکه روی همان خط حرکت می‌دهد
+econ-z03-nemoodar-budje-arze-taghaza	GlossaryItem.meaning	Book1406Econ10.kt	ترکیب‌هایی از دو کالا که تمام پول مصرف‌کننده صرف آن می‌شود
+econ-z03-nemoodar-budje-arze-taghaza	GlossaryItem.meaning	Book1406Econ10.kt	خواستِ همراه با توانایی پرداخت خریدار در قیمت‌های مختلف
+econ-z03-nemoodar-budje-arze-taghaza	GlossaryItem.meaning	Book1406Econ10.kt	مقدار کالایی که تولیدکننده حاضر به فروش در قیمت‌های مختلف است
+econ-z04-tavarom-dahak-tolid	ZeroLesson.title	Book1406Econ10.kt	پایه از صفر مطلق ۴: کلان از صفر — تولید کل، تورم، بیکاری، دهک و تجارت
+econ-z04-tavarom-dahak-tolid	ZeroLesson.subtitle	Book1406Econ10.kt	سنجش تولید یک کشور، کالای نهایی در برابر واسطه‌ای، تورم و قدرت خرید، بیکار در برابر غیرفعال، دهک‌های درآمدی و صادرات و واردات
+econ-z04-tavarom-dahak-tolid	ZeroLesson.whyStudentsStruggle	Book1406Econ10.kt	نیمهٔ دوم کتاب اقتصاد دهم (درس ۶ تا ۱۱) وارد مفاهیم کلان می‌شود: تولید ناخالص داخلی، تورم، نرخ بیکاری، دهک‌ها و مزیت نسبی. بدون فهم سادهٔ این پنج واژه، فرمول‌های درس ۸، ۹ و ۱۱ پیچیده به نظر می‌رسند.
+econ-z04-tavarom-dahak-tolid	ZeroStep.simpleExplanation	Book1406Econ10.kt	• برای اندازه گرفتن کارِ اقتصادی یک کشور در یک سال، ارزش پولی همهٔ کالاها و خدمات نهایی تولیدشده را جمع می‌زنند (تولید ناخالص داخلی یا GDP).\n• چرا فقط «نهایی»؟ اگر گندم را نانوا بخرد و نان بپزد، پول نان خودش پول آرد و گندم را هم در دل دارد؛ اگر هم گندم و هم نان را بشماری، یک چیز دو بار حساب می‌شود.\n• پس آرد برای نانوایی «کالای واسطه‌ای» است و نانی که دست مشتری می‌رسد «کالای نهایی».
+econ-z04-tavarom-dahak-tolid	ZeroStep.visualDiagramText	Book1406Econ10.kt	فقط کالای نهایی شمرده می‌شود تا دوباره شمردن رخ ندهد
+econ-z04-tavarom-dahak-tolid	ZeroStep.memoryTrick	Book1406Econ10.kt	پخته‌شده دست مشتری = نهایی؛ مواد وسط راه = واسطه‌ای.
+econ-z04-tavarom-dahak-tolid	ZeroStep.title	Book1406Econ10.kt	تورم و فرق مبلغ اسمی با قدرت خرید
+econ-z04-tavarom-dahak-tolid	ZeroStep.simpleExplanation	Book1406Econ10.kt	• تورم یعنی بالا رفتنِ همه‌جانبه و مداومِ سطح عمومی قیمت‌ها، نه گران شدن یک کالا در یک هفته.\n• وقتی تورم ۲۵٪ است و حقوق تو ۲۰٪ زیاد می‌شود، پول نقدت بیشتر شده ولی در عمل ۴٪ کمتر می‌توانی خرید کنی (۱٫۲۰ ÷ ۱٫۲۵ = ۰٫۹۶؛ قدرت خرید پایین آمده).\n• به تولید با قیمت‌های همان سال «اسمی» و با قیمت‌های ثابت یک سال پایه «واقعی» می‌گویند تا اثر تورم جدا شود.
+econ-z04-tavarom-dahak-tolid	ZeroStep.memoryTrick	Book1406Econ10.kt	پول بیشتر ولی سبد خرید کوچک‌تر = تورم از رشد حقوق جلو افتاده.
+econ-z04-tavarom-dahak-tolid	ZeroStep.simpleExplanation	Book1406Econ10.kt	• نه هر کس کار نمی‌کند «بیکار» است! دانش‌آموز یا بازنشسته‌ای که دنبال کار نمی‌گردد «غیرفعال» است؛ کسی بیکار شمرده می‌شود که در سن کار باشد، بخواهد کار کند و دنبال کار بگردد ولی کار نداشته باشد.\n• نرخ بیکاری = (تعداد بیکاران ÷ جمعیت فعال) × ۱۰۰؛ جمعیت فعال = شاغلان + بیکاران.\n• دهک درآمدی: کل خانوارهای کشور را از فقیرترین تا ثروتمندترین در ۱۰ دستهٔ ۱۰ درصدی مساوی می‌چینند؛ دهک ۱ فقیرترین ۱۰٪ و دهک ۱۰ ثروتمندترین ۱۰٪ جامعه است.
+econ-z04-tavarom-dahak-tolid	ZeroStep.memoryTrick	Book1406Econ10.kt	دهک ۱ پایین‌ترین، دهک ۱۰ بالاترین درآمد.
+econ-z04-tavarom-dahak-tolid	ZeroStep.simpleExplanation	Book1406Econ10.kt	• صادرات: فروش کالا و خدمات تولید داخل به کشورهای دیگر و آوردن ارز به کشور.\n• واردات: خرید کالا و خدمات از کشورهای دیگر.\n• اگر صادرات یک کشور از وارداتش بیشتر باشد، تراز تجاری مثبت است؛ وابستگی به فروش تنها یک مادهٔ خام (مثل نفت خام) اقتصاد را در برابر تحریم و نوسان قیمت شکننده می‌کند.
+econ-z04-tavarom-dahak-tolid	WorkedExample.question	Book1406Econ10.kt	کشاورزی ۱۰۰ میلیون گندم می‌فروشد به آسیاب؛ آسیاب ۱۵۰ میلیون آرد می‌دهد به نانوا؛ نانوا ۳۰۰ میلیون نان به مردم می‌فروشد. سهم این زنجیره در تولید کل؟
+econ-z04-tavarom-dahak-tolid	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) گندم و آرد در جریان تولید مصرف شده‌اند (واسطه‌ای).\n۲) کالای نهایی فقط نان است ← ۳۰۰ میلیون تومان.\n۳) مجموع ۳۰۰ + ۱۵۰ + ۱۰۰ اشتباهِ شمارش تکراری است.
+econ-z04-tavarom-dahak-tolid	WorkedExample.commonTrapAlert	Book1406Econ10.kt	فقط آخرین حلقه (نان به مصرف‌کننده) را بردار.
+econ-z04-tavarom-dahak-tolid	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) دانشجویان و افراد غیرجویای کار «غیرفعال»اند.\n۲) جمعیت فعال = ۵۴۰ + ۶۰ = ۶۰۰ هزار نفر.\n۳) نرخ بیکاری = (۶۰ ÷ ۶۰۰) × ۱۰۰ = ۱۰٪.
+econ-z04-tavarom-dahak-tolid	WorkedExample.commonTrapAlert	Book1406Econ10.kt	هرگز بر کل ۱ میلیون تقسیم نکن؛ فقط جمعیت فعال مخرج است.
+econ-z04-tavarom-dahak-tolid	WorkedExample.question	Book1406Econ10.kt	تولید یک کارخانه ۲ سال پیاپی ۱٬۰۰۰ دفتر بوده؛ قیمت هر دفتر از ۲۰ به ۳۰ هزار تومان رفته. آیا تولید واقعی رشد کرده؟
+econ-z04-tavarom-dahak-tolid	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) ارزش اسمی از ۲۰ به ۳۰ میلیون بالا رفته.\n۲) اما تعداد دفتر هنوز همان ۱٬۰۰۰ عدد است.\n۳) با قیمت سال اول (واقعی) هیچ رشدی نبوده و افزایش فقط ناشی از تورم قیمت بوده است.
+econ-z04-tavarom-dahak-tolid	WorkedExample.question	Book1406Econ10.kt	کدام تورم است: الف) گران شدن هندوانه در شب یلدا ب) بالا رفتن میانگین قیمت اکثر کالاها در طول دو سال؟
+econ-z04-tavarom-dahak-tolid	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) گرانی یک کالا در یک مناسبت مقطعی است.\n۲) تورم یعنی افزایش مداوم و عمومی سطح قیمت‌ها ← «ب».
+econ-z04-tavarom-dahak-tolid	WorkedExample.commonTrapAlert	Book1406Econ10.kt	تورم همگانی و پیوسته است، نه موردی.
+econ-z04-tavarom-dahak-tolid	WorkedExample.question	Book1406Econ10.kt	صادرات کشوری ۵۰ میلیارد و وارداتش ۴۲ میلیارد دلار است. تراز تجاری؟
+econ-z04-tavarom-dahak-tolid	WorkedExample.stepByStepSolution	Book1406Econ10.kt	۱) ۵۰ − ۴۲ = +۸ میلیارد دلار.\n۲) صادرات بیشتر از واردات ← مازاد تراز تجاری.
+econ-z04-tavarom-dahak-tolid	MiniCheckQuestion.question	Book1406Econ10.kt	«پایه — تألیفی» در شهری ۴۵ هزار شاغل، ۵ هزار جویای کار و ۳۰ هزار دانشجو و بازنشسته هست. نرخ بیکاری کدام است؟
+econ-z04-tavarom-dahak-tolid	MiniCheckQuestion.explanation	Book1406Econ10.kt	دانشجویان و بازنشستگان که جویای کار نیستند جزو جمعیت فعال شمرده نمی‌شوند؛ جمعیت فعال = ۴۵ + ۵ = ۵۰ هزار، و نرخ بیکاری = ۵ ÷ ۵۰ = ۱۰٪.
+econ-z04-tavarom-dahak-tolid	keyPoints[3]	Book1406Econ10.kt	دهک‌ها درآمد را در ده بستهٔ ۱۰ درصدی مرتب می‌کنند
+econ-z04-tavarom-dahak-tolid	examTraps[1]	Book1406Econ10.kt	وارد کردن دانشجویان و بازنشستگان در مخرج نرخ بیکاری
+econ-z04-tavarom-dahak-tolid	GlossaryItem.term	Book1406Econ10.kt	دهک درآمدی
+econ-z04-tavarom-dahak-tolid	GlossaryItem.meaning	Book1406Econ10.kt	هر یک از ده گروه ۱۰ درصدی خانوارها که بر اساس درآمد چیده شده‌اند
+logic-z01-vazheh-mana-mafhoom	ZeroStep.memoryTrick	Book1406Logic10.kt	مفهوم = نقشه در ذهن؛ مصداق = ساختمان واقعی.
+logic-z01-vazheh-mana-mafhoom	ZeroStep.memoryTrick	Book1406Logic10.kt	«یکی از …ها» می‌خورد = کلی؛ فقط یکی = جزئی.
+logic-z02-tarif-chist	ZeroStep.visualDiagramText	Book1406Logic10.kt	مفهومِ مبهم ← تعریف ← مرزِ روشن با غیرخودی‌ها
+logic-z02-tarif-chist	ZeroStep.memoryTrick	Book1406Logic10.kt	تعریف خوب مثل حصار باغ است: خودی تو، غریبه بیرون.
+logic-z02-tarif-chist	ZeroStep.memoryTrick	Book1406Logic10.kt	ابتدا چتر مشترک (جنس)، بعد خط جداکننده (فصل).
+logic-z02-tarif-chist	ZeroStep.visualDiagramText	Book1406Logic10.kt	جامع (همهٔ خودی‌ها) + مانع (بی‌غریبه) = تعریف درست
+logic-z02-tarif-chist	goldenFormulas[0]	Book1406Logic10.kt	تعریف دقیق (حدّ تام) = خانواده (جنس قریب) + ویژگی جداکننده (فصل قریب)
+logic-z02-tarif-chist	goldenFormulas[2]	Book1406Logic10.kt	پرهیز از دور و واژه‌های مبهم‌تر از مُعَرَّف
+logic-z03-jomleh-gozareh	ZeroStep.memoryTrick	Book1406Logic10.kt	هر جا بپرسی «راست یا دروغ؟» معنی داشت، گزاره است.
+logic-z03-jomleh-gozareh	ZeroStep.visualDiagramText	Book1406Logic10.kt	گزاره ← یا صادق (با واقعیت جور) | یا کاذب (ناجور)
+logic-z03-jomleh-gozareh	ZeroStep.memoryTrick	Book1406Logic10.kt	موضوع = صاحبِ خبر؛ محمول = خودِ حکم.
+logic-z03-jomleh-gozareh	ZeroStep.visualDiagramText	Book1406Logic10.kt	کلی: هر/هیچ | جزئی: بعضی — مثبت: است | منفی: نیست
+logic-z03-jomleh-gozareh	goldenFormulas[2]	Book1406Logic10.kt	کمیت: کلی (هر/هیچ) یا جزئی (بعضی) | کیفیت: ایجابی (است) یا سلبی (نیست)
+logic-z04-dalil-estedlal	ZeroStep.visualDiagramText	Book1406Logic10.kt	دلیلِ واقعی ≠ حمله به شخص یا فشارِ جمع
+logic-z04-dalil-estedlal	ZeroStep.memoryTrick	Book1406Logic10.kt	روی «خودِ دلیل» دست بگذار، نه روی گوینده یا تعداد طرفدارها.
+logic-z04-dalil-estedlal	goldenFormulas[0]	Book1406Logic10.kt	نشانهٔ مقدمه: چون، زیرا | نشانهٔ نتیجه: پس، بنابراین
+logic-z05-vazhehaye-falsafe	ZeroStep.visualDiagramText	Book1406Logic10.kt	علم: «اجزا و چگونگی؟» | فلسفه: «چرایی و هستیِ بنیادین؟»
+logic-z05-vazhehaye-falsafe	ZeroStep.memoryTrick	Book1406Logic10.kt	ذهن = درون اندیشه؛ عین = جهان بیرون.
+logic-z05-vazhehaye-falsafe	ZeroStep.visualDiagramText	Book1406Logic10.kt	واجب (حتماً هست) | ممکن (تساویِ هست و نیست) | ممتنع (محال)
+logic-z05-vazhehaye-falsafe	ZeroStep.memoryTrick	Book1406Logic10.kt	چهار ابزار معرفت: «حس، عقل، قلب، وحی».
+logic-z05-vazhehaye-falsafe	goldenFormulas[0]	Book1406Logic10.kt	هستی (وجود) = بودن | چیستی (ماهیت) = پاسخِ «چیست؟»
+logic-z05-vazhehaye-falsafe	goldenFormulas[1]	Book1406Logic10.kt	جهات سه‌گانه: واجب (ضروری)، ممکن (قابل بودن و نبودن)، ممتنع (محال)
+math1-z01-shomaresh-arzesh-makani	ZeroStep.memoryTrick	Book1406Math1.kt	فقط ۱۰ رقم (۰ تا ۹) داریم، ولی بی‌نهایت عدد می‌سازیم.
+math1-z03-zarb-taghsim	ZeroStep.visualDiagramText	Book1406Math1.kt	شمارنده‌های ۱۲ ≤ ۱۲ | مضرب‌های ۱۲ ≥ ۱۲
+math1-z05-tartib-amaliat	ZeroStep.memoryTrick	Book1406Math1.kt	ضرب همیشه از جمع قوی‌تر است مگر پرانتز جلویش را بگیرد.
+math1-r1-adad-kasr-darsad	ZeroStep.memoryTrick	Book1406Math1.kt	مخرج مثل نامِ واحد است؛ فقط با مخرج مساوی جمع کن.
+math1-z07-ashar	ZeroStep.memoryTrick	Book1406Math1.kt	صفرِ سمت راستِ اعشار، فقط ظاهر را عوض می‌کند، نه ارزش را.
+math1-z07-ashar	ZeroStep.memoryTrick	Book1406Math1.kt	چهار کسر طلایی کنکور: نیم (۰٫۵)، ربع (۰٫۲۵)، پنجم (۰٫۲)، هشتم (۰٫۱۲۵).
+math1-z07-ashar	ZeroStep.visualDiagramText	Book1406Math1.kt	×۱۰ → ممیز به راست | ÷۱۰ → ممیز به چپ
+math1-z07-ashar	goldenFormulas[1]	Book1406Math1.kt	ضرب در ۱۰ⁿ ← حرکت ممیز به راست به اندازهٔ n خانه
+math1-z07-ashar	goldenFormulas[2]	Book1406Math1.kt	تقسیم بر ۱۰ⁿ ← حرکت ممیز به چپ به اندازهٔ n خانه
+math1-z08-darsad-nesbat	ZeroStep.memoryTrick	Book1406Math1.kt	«جزء بر کل × ۱۰۰» فرمول طلایی هر درصدگیری است.
+math1-r2-alamat-tavan-radikal	ZeroStep.visualDiagramText	Book1406Math1.kt	(−a)² = +a² | −a² = −(a²)
+math1-r3-jabr-ettehad-tajzie	ZeroStep.memoryTrick	Book1406Math1.kt	موقع عددگذاری به جای متغیر منفی، حتماً دور عدد پرانتز بگذار.
+math1-r4-moadele1-mokhtasat-majmooe	ZeroStep.visualDiagramText	Book1406Math1.kt	× ک.م.م مخرج‌ها ← حذف تمام کسرهای معادله
+math1-r4-moadele1-mokhtasat-majmooe	ZeroStep.memoryTrick	Book1406Math1.kt	واژه‌های «است / می‌شود / برابر» یعنی علامت «=».
+math1-r4-moadele1-mokhtasat-majmooe	goldenFormulas[0]	Book1406Math1.kt	معادلهٔ خطی استاندارد: ax + b = ۰ (a ≠ ۰) ⇒ x = −b/a
+math1-r4-moadele1-mokhtasat-majmooe	goldenFormulas[2]	Book1406Math1.kt	در حل معادله: اول باز کردن پرانتز و رفع مخرج، بعد جداسازی مجهول و معلوم
+math1-z12-mokhtasat-majmooe	ZeroStep.memoryTrick	Book1406Math1.kt	∪ شبیه کاسه است (همه را جمع می‌کند)؛ ∩ فقط مشترک‌ها را برمی‌دارد.
+math1-z12-mokhtasat-majmooe	ZeroStep.visualDiagramText	Book1406Math1.kt	[ ] شاملِ سر و ته | ( ) بدون سر و ته
+math1-z12-mokhtasat-majmooe	goldenFormulas[0]	Book1406Math1.kt	تساوی زوج مرتب: (a , b) = (c , d) ⇔ a = c و b = d
+phil-z01-chisti-falsafe-az-sefr	ZeroLesson.title	Book1406Phil1.kt	پایه از صفر مطلق ۱: فلسفه یعنی چه؟ از پرسش ساده تا ریشه و شاخه‌های اندیشه
+phil-z01-chisti-falsafe-az-sefr	ZeroLesson.subtitle	Book1406Phil1.kt	پرسش روزمره در برابر پرسش بنیادی، چرا همهٔ علوم با «موضوع» و «روش» شناخته می‌شوند، چرا فلسفه با آزمایشگاه حل نمی‌شود و معنای ریشه و فلسفهٔ مضاف
+phil-z01-chisti-falsafe-az-sefr	ZeroLesson.whyStudentsStruggle	Book1406Phil1.kt	دانش‌آموز تا صفحهٔ اول فلسفه ۱ را باز می‌کند با واژه‌هایی مثل «پرسش بنیادی»، «فطرت ثانی»، «وجودشناسی» و «فلسفهٔ مضاف» روبه‌رو می‌شود. این درسِ صفر بدون هیچ پیش‌فرضی همهٔ آن‌ها را با مثال‌های ساده می‌سازد.
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• پرسش معمولی به زندگی روزمره برمی‌گردد: «فردا چه بپوشم؟» یا «چطور به مدرسه بروم؟»\n• پرسش علمی دربارهٔ ویژگی یک گروه خاص از چیزهاست: «آب در چند درجه می‌جوشد؟» یا «چرا آهن زنگ می‌زند؟» که در آزمایشگاه سنجیده می‌شود.\n• پرسش فلسفی بنیادِ همه چیز را می‌پرسد: «آیا هر رخدادی حتماً علتی دارد؟» یا «اصلاً حقیقت قابل شناختن است؟» یا «عدالت یعنی چه؟»
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.visualDiagramText	Book1406Phil1.kt	پرسش روزمره (کار روز) | پرسش علمی (یک چیز خاص با آزمایش) | پرسش فلسفی (اصل هستی و زندگی با دلیل عقلی)
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	اگر با میکروسکوپ و ترازو حل نشد و دربارهٔ اصل هستی بود، فلسفی است.
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.title	Book1406Phil1.kt	ترازوی دو دانش: موضوع و روش
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• هر دانشی دو شناسنامه دارد: ۱) «موضوع» (دربارهٔ چه چیز بحث می‌کند؟)، ۲) «روش» (چطور جواب را پیدا می‌کند؟).\n• فیزیک و شیمی دربارهٔ بخش خاصی از طبیعت‌اند (موضوع جزئی) و از «تجربه و آزمایش» کمک می‌گیرند (روش حسی).\n• فلسفه دربارهٔ اصل وجود و احکام همه‌جایی آن است (مثل بودن و علیت) و روش آن مانند ریاضی، «استدلال عقلی» است.
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.visualDiagramText	Book1406Phil1.kt	دانش = موضوع (چه چیز؟) + روش (چگونه؟) | فلسفه: موضوع عام هستی + روش عقلی
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	روش فلسفه مثل ریاضی عقلی است، ولی موضوعش هستی است نه عدد.
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• وقتی فقط به غذا، خواب و کارهای روزانه فکر می‌کنیم در «فطرت اول» مانده‌ایم؛ وقتی پرسش‌های عمیقِ چرا و چطورِ هستی و هدف زندگی برایمان مهم شود، وارد «فطرت ثانی» شده‌ایم.\n• واژهٔ «فلسفه» یعنی «دوستداری دانایی» (فیلو + سوفیا)؛ ابتدا به دوستدار دانش گفته می‌شد، بعد به هر دانشی، و سرانجام به همین دانش خاصِ بررسی بنیادی هستی.
+phil-z01-chisti-falsafe-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• ریشهٔ فلسفه دو بخش اصلی دارد: «هستی‌شناسی» (بحث از اصل وجود و قانون‌های عام آن) و «معرفت‌شناسی» (بحث از اینکه آیا انسان می‌تواند بشناسد و با چه ابزاری).\n• وقتی همین نگاه فلسفی را به یک رشتهٔ دیگر ببریم، «فلسفهٔ مضاف» ساخته می‌شود: مثلاً فلسفهٔ تاریخ، فلسفهٔ اخلاق، فلسفهٔ هنر یا فلسفهٔ علوم اجتماعی.
+phil-z01-chisti-falsafe-az-sefr	goldenFormulas[0]	Book1406Phil1.kt	هر دانش = موضوع (دربارهٔ چه؟) + روش (از چه راهی؟)
+phil-z01-chisti-falsafe-az-sefr	goldenFormulas[3]	Book1406Phil1.kt	فلسفهٔ مضاف = کاربرد نگاه بنیادی فلسفه در یک دانش خاص
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	کدام پرسش فلسفی است: «چرا گیاه برای رشد نور می‌خواهد؟» یا «آیا هر تغییری در جهان به علتی نیاز دارد؟»
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) پرسش اول دربارهٔ یک موجود خاص (گیاه) است و با آزمایش زیست‌شناسی پاسخ داده می‌شود.\n۲) پرسش دوم قانونی عام دربارهٔ کل هستی می‌پرسد ← فلسفی.
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	چرا فلسفه در روش خود شبیه ریاضی است ولی در موضوع از آن جداست؟
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) ریاضی و فلسفه هر دو بدون آزمایشگاه و با استدلال ذهنی نتیجه می‌گیرند ← هم‌روش‌اند.\n۲) ریاضی دربارهٔ عدد و شکل است ولی فلسفه دربارهٔ اصل وجود و احکام عمومی هستی ← موضوع متفاوت.
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	«آیا حواس پنج‌گانه خطا می‌کنند و پس از آن‌ها به چه ابزاری اعتماد کنیم؟» به کدام بخش ریشه مربوط است؟
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	پرسش «معیار خوب و بد در رفتار انسان چیست؟» شاخه است یا ریشه؟
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) دربارهٔ حوزهٔ مشخصِ رفتار و ارزش اخلاقی است.\n۲) این بحث در «فلسفهٔ اخلاق» (فلسفهٔ مضاف) طرح می‌شود ← شاخه.
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	کسی با خواندن اخبار روزانه وقت می‌گذراند ولی هیچ‌وقت از خود نمی‌پرسد «هدف زندگی و جایگاه انسان در هستی چیست؟». این وضعیت چه نام دارد؟
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) مشغول بودن صرف به کارهای عادی بدون ورود به پرسش بنیادی، توقف در «فطرت اول» است.\n۲) حرکت به سوی پرسش‌های بنیادی ورود به فطرت ثانی است.
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.question	Book1406Phil1.kt	آیا انباشتن اطلاعات تاریخی از قول فیلسوفان گذشته یعنی «تفکر فلسفی»؟
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) نه؛ حفظ کردن نظر دیگران بدون اندیشیدن و سنجش دلیل، تنها نقل شنیده‌هاست.\n۲) تفکر فلسفی یعنی خودت مسئله را بفهمی و با استدلال دلیل‌ها را بسنجی.
+phil-z01-chisti-falsafe-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	تاریخ فلسفه حفظ تاریخ است، تفکر فلسفی تمرین عقل است.
+phil-z01-chisti-falsafe-az-sefr	MiniCheckQuestion.question	Book1406Phil1.kt	«پایه — تألیفی» پرسشِ «آیا قانون علیت در تمام جهان هستی برقرار است؟» به کدام بخش تعلق دارد؟
+phil-z01-chisti-falsafe-az-sefr	MiniCheckQuestion.explanation	Book1406Phil1.kt	بررسی قوانین عام و فراگیر حاکم بر کل هستی مثل علیت موضوع هستی‌شناسی است که جزو بخش اصلی و ریشه‌ای فلسفه است.
+phil-z01-chisti-falsafe-az-sefr	keyPoints[0]	Book1406Phil1.kt	پرسش بنیادی با مثال و استدلال پاسخ داده می‌شود نه با ابزار آزمایشگاهی
+phil-z01-chisti-falsafe-az-sefr	examTraps[2]	Book1406Phil1.kt	یکی دانستن تفکر فلسفی با حفظ تاریخ نظر فیلسوفان
+phil-z01-chisti-falsafe-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	سؤالی دربارهٔ اصل هستی، انسان و معنای زندگی که با آزمایشگاه حل نمی‌شود
+phil-z01-chisti-falsafe-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	بخش ریشه‌ای فلسفه دربارهٔ امکان، منابع و مرز شناخت انسان
+phil-z01-chisti-falsafe-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	ورود از دغدغه‌های روزمره به پرسش‌های بنیادی و فلسفی
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroLesson.subtitle	Book1406Phil1.kt	«پایه — تألیفی»: فرق «هست» و «چیست» با مثال ققنوس و سیب، ذهن در برابر واقعیت بیرونی، علت و معلول و ممکن و واجب برای فلسفه ۲
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroLesson.whyStudentsStruggle	Book1406Phil1.kt	بیشتر دانش‌آموزان در فلسفه ۲ (دوازدهم) سرِ درس‌های ۱ تا ۶ گیج می‌شوند چون فرق «وجود و ماهیت»، «ذهن و عین» و «ممکن، واجب و ممتنع» را از صفر تمرین نکرده‌اند.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.title	Book1406Phil1.kt	فرقِ «هست؟» (وجود) با «چیست؟» (ماهیت)
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• وقتی به چیزی نگاه می‌کنی دو سؤال جدا می‌توانی بپرسی: ۱) «این چیز چیست؟» (مثلاً درخت، انسان، مثلث) که جوابش «چیستی» یا «ماهیت» است؛ ۲) «آیا اصلاً در بیرون وجود دارد؟» که جوابش «هستی» یا «وجود» است.\n• مثال معروف: تو دقیقاً می‌دانی «سیمرغ یا ققنوس چیست» (پرندهٔ افسانه‌ایِ آتشین = ماهیت در ذهن هست) ولی می‌دانی در بیرون واقعاً «نیست» (وجود بیرونی ندارد).\n• پس ماهیت و وجود یکی نیستند: گاهی چیستیِ چیزی را می‌شناسیم بی‌آنکه وجود خارجی داشته باشد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• تصویر و مفهومی که توی سر توست «وجود ذهنی» دارد، مثل فکرِ یک آتش بزرگ در ذهنت (که البته سرت را نمی‌سوزاند!).\n• خودِ آتشِ داخل بخاری در جهان بیرون «وجود عینی (خارجی)» دارد و اثر خارجی (گرما و سوزاندن) می‌گذارد.\n• «مادی» یعنی چیزی که اندازه، شکل و تغییر زمانی دارد (مثل سنگ، درخت، بدن). «مجرد» یعنی چیزی که از جنس ماده و حجم نیست (مثل روح و عقل در دیدگاه فیلسوفان).
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.visualDiagramText	Book1406Phil1.kt	ذهن (تصور بدون اثر خارجی) ↔ عین (واقعیت بیرونی و اثرگذار)
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	آتشِ توی ذهن نمی‌سوزاند؛ آتشِ توی عین می‌سوزاند.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• «ممتنع (محال)» یعنی چیزی که بودنش به تناقض می‌رسد و اصلاً نمی‌تواند باشد، مثل «دایرهٔ چهارضلعی».\n• «ممکن‌الوجود» یعنی نه بودنش حتمی است و نه نبودنش: همین الآن هم می‌توانست باشد هم می‌توانست نباشد (مثل یک میز یا درخت یا خودِ ما). چون هیچ طرفی برایش حتمی نیست، برای بودنش به چیز دیگری (علت) نیاز دارد.\n• «واجب‌الوجود» یعنی وجودی که بودنش از خودش و ضروری است و نبودنش محال است.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.visualDiagramText	Book1406Phil1.kt	واجب (حتماً هست و بی‌نیاز) | ممکن (برای بودن علت می‌خواهد) | ممتنع (بودنش محال است)
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	ممکن یعنی دو کفهٔ ترازویش برابر است تا علت سنگینی ندهد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• «علت» چیزی است که به موجودِ دیگر هستی می‌بخشد و «معلول» آن چیز وابسته است؛ مثل حرکت قلم در دست نویسنده (تا دست نیاید، قلم خودش نمی‌نویسد).\n• اگر هر معلولی به علت قبلش وابسته باشد و همین‌طور تا بی‌نهایت به عقب برود بی‌آنکه به یک آغاز مستقلِ بی‌نیاز (واجب‌الوجود) برسد («تسلسل بی‌پایان»)، اصلاً هیچ‌کدام به وجود نمی‌آیند؛ درست مثل زنجیر لامپ‌هایی که هیچ‌کدام به برق وصل نباشند.
+phil-z02-hasti-mahiyat-ellat-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	بدون وصل بودن به یک منبع اصلی، زنجیر بی‌نهایت روشن نمی‌شود.
+phil-z02-hasti-mahiyat-ellat-az-sefr	goldenFormulas[0]	Book1406Phil1.kt	وجود (هست؟) ≠ ماهیت (چیست؟)
+phil-z02-hasti-mahiyat-ellat-az-sefr	goldenFormulas[1]	Book1406Phil1.kt	اثر واقعی در جهان بیرون نشانِ وجود عینی است نه وجود ذهنی
+phil-z02-hasti-mahiyat-ellat-az-sefr	goldenFormulas[3]	Book1406Phil1.kt	زنجیرهٔ معلول‌ها باید به واجب‌الوجود برسد وگرنه تسلسلِ محال می‌شود
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.question	Book1406Phil1.kt	مفهوم «اسب بال‌دار» را کامل تصویر می‌کنیم، ولی در جنگل پیدایش نمی‌کنیم. این مثال فرق چه دو مفهومی را نشان می‌دهد؟
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) تصویر و تعریفِ «اسب بال‌دار» یعنی ماهیت آن در ذهن ما هست.\n۲) پیدا نشدن در جهان بیرون یعنی وجود عینی ندارد.\n۳) پس وجود و ماهیت دو چیز جدا هستند.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	تصور ذهنی دلیل بر بودنِ عینی نیست.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.question	Book1406Phil1.kt	چرا فکر کردن به «خورشید» چشم را نمی‌زند ولی نگاه کردن به «خورشید» چشم را می‌آزارد؟
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) خورشیدِ توی فکر ما وجود ذهنی است و آثار فیزیکی جسم ندارد.\n۲) خورشیدِ بیرون وجود عینی (خارجی) است که گرما و نور خارجی دارد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	آثار واقعی در وجود عینی رخ می‌دهد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) مثلثِ پنج‌ضلعی متناقض است ← ممتنع (محال).\n۲) بارانِ فردا می‌تواند بیاید یا نیاید ← ممکن.\n۳) ۲+۲=۴ گزاره‌ای ضروری است.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	محال با خودش تناقض دارد، نه اینکه فقط انجامش سخت باشد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.question	Book1406Phil1.kt	چرا شیشهٔ پنجره تا سنگی به آن نخورد یا فشاری نیاید خودبه‌خود نمی‌شکند؟
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) شکستنِ شیشه یک پدیدهٔ ممکن است (نیازمند سبب است).\n۲) بدون علتِ کافی، ممکن به وجود نمی‌آید.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.question	Book1406Phil1.kt	در جملهٔ «هر جا گرمای آتش باشد، دست گرم می‌شود»، اگر هیچ آتش و منبعی نباشد چه؟
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) گرما بدون علت به وجود نمی‌آید.\n۲) وجود سلسله‌ای از پدیده‌های وابسته هم بی‌آنکه سرِ رشته‌اش به موجودِ مستقل و بی‌نیاز وصل باشد، بی‌حاصل می‌ماند.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.question	Book1406Phil1.kt	یک فرق ساده بین «مجرد» و «مادی» از دید فلسفه بگو.
+phil-z02-hasti-mahiyat-ellat-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) امر مادی دارای جرم، ابعاد، بخش‌پذیری و تغییر زمانی در مکان است.\n۲) امر مجرد مکان و ابعاد جسمی ندارد، مثل روح و مفاهیم کلی عقلی.
+phil-z02-hasti-mahiyat-ellat-az-sefr	MiniCheckQuestion.question	Book1406Phil1.kt	«پایه — تألیفی» چرا «تصور کوه طلا» به معنای وجود داشتن آن در طبیعت نیست؟
+phil-z02-hasti-mahiyat-ellat-az-sefr	MiniCheck.options[0]	Book1406Phil1.kt	چون تصویر در ذهن فقط ماهیت و وجود ذهنی است و نشان‌دهندهٔ وجود عینی در بیرون نیست
+phil-z02-hasti-mahiyat-ellat-az-sefr	MiniCheck.options[3]	Book1406Phil1.kt	چون فقط موجودات واجب در ذهن می‌آیند
+phil-z02-hasti-mahiyat-ellat-az-sefr	MiniCheckQuestion.explanation	Book1406Phil1.kt	وجود و ماهیت متمایزند؛ ذهن می‌تواند ماهیت چیزی را تصور کند در حالی که آن چیز در عین (جهان بیرون) وجود نداشته باشد.
+phil-z02-hasti-mahiyat-ellat-az-sefr	keyPoints[0]	Book1406Phil1.kt	وجود (هست؟) از ماهیت (چیست؟) جداست
+phil-z02-hasti-mahiyat-ellat-az-sefr	keyPoints[1]	Book1406Phil1.kt	آثار خارجی مربوط به وجود عینی است نه ذهنی
+phil-z02-hasti-mahiyat-ellat-az-sefr	examTraps[0]	Book1406Phil1.kt	تصور کردن یک مفهوم را مساوی با وجود بیرونی آن گرفتن
+phil-z02-hasti-mahiyat-ellat-az-sefr	examTraps[1]	Book1406Phil1.kt	محال عقلی را با چیزهای خیلی کمیاب یا عجیب یکی دانستن
+phil-z02-hasti-mahiyat-ellat-az-sefr	examTraps[2]	Book1406Phil1.kt	گمان اینکه وجود در خارج همان مفهوم ذهنی است
+phil-z02-hasti-mahiyat-ellat-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	بودن در ذهن بدون اثر خارجی / بودن در واقعیت بیرون با آثار واقعی
+phil-z02-hasti-mahiyat-ellat-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	پدیدآورندهٔ وابستگی / آنچه هستی‌اش از علت گرفته شده است
+phil-z03-marefat-nafs-az-sefr	ZeroLesson.title	Book1406Phil1.kt	پایه از صفر مطلق ۳: ابزارهای شناخت، انسان، روح و اختیار از صفر
+phil-z03-marefat-nafs-az-sefr	ZeroLesson.subtitle	Book1406Phil1.kt	«پایه — تألیفی»: حس و عقل و شهود، چرا شکاکیت مطلق خودش را رد می‌کند، روح و بدن، اختیار در برابر جبر، و زیبایی و اخلاق در فلسفه
+phil-z03-marefat-nafs-az-sefr	ZeroLesson.whyStudentsStruggle	Book1406Phil1.kt	نیمهٔ دوم فلسفه ۱ (درس‌های ۶ تا ۱۱) دربارهٔ امکان شناخت، تاریخ معرفت، انسان، روح و اخلاق است. این درس همهٔ کلیدواژه‌ها را پیش از ورود به فلسفهٔ ۱ و ۲ با مثال روزمره روشن می‌کند.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• «حس» دروازهٔ شناخت دنیای مادی است (چشم، گوش، لامسه)، اما گاهی خطا می‌کند (مثلاً قاشق در لیوان آب کج به نظر می‌رسد) و به چیزهای غیرمادی نمی‌رسد.\n• «عقل» خطای حس را اصلاح می‌کند، مفاهیم کلی می‌سازد و با دلیل حکم قطعی می‌دهد (مثل مجموع زوایای مثلث یا قانون علیت).\n• «شهود و دریافت درونی (قلب)» یعنی یافتن بی‌واسطهٔ درونِ خودمان (مثل درک شادی، ترس یا خودآگاهی درونی) و در مراحل عالی، دریافت عارفانه؛ «وحی» هم پیام مستقیم الهی به پیامبران است.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.visualDiagramText	Book1406Phil1.kt	حس (ظاهر اشیا) + عقل (داور و استدلال) + شهود درونی (یافت مستقیم)
+phil-z03-marefat-nafs-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	حس خطا را می‌بیند، عقل دلیل می‌آورد و اصلاحش می‌کند.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.title	Book1406Phil1.kt	تردید و نسبی‌گرایی چرا خودویرانگرند؟
+phil-z03-marefat-nafs-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• گاهی بعضی‌ها می‌گویند «هیچ‌چیز در جهان قطعی نیست و اصلاً نمی‌شود به حقیقت رسید» (شکاکیت مطلق).\n• پاسخ سادهٔ فلسفی به آن: همین ادعای تو خودش یک حکم قطعی است! اگر هیچ‌چیز را نمی‌شود دانست، تو از کجا می‌دانی که هیچ‌چیز را نمی‌شود دانست؟\n• همچنین «نسبی‌گرایی» می‌گوید حقیقت بسته به سلیقهٔ هر کس فرق دارد؛ اما دو حرفِ «پایتخت ایران تهران است» و «تهران نیست» نمی‌توانند هر دو هم‌زمان راست باشند.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• انسان فقط پوست و استخوان و جسمِ قابل‌تغییر نیست؛ هر روز سلول‌های بدنت عوض می‌شوند ولی «منِ» درونی تو همان است که خاطرات ده‌سال پیش را یادش است.\n• بسیاری از فیلسوفان (مثل افلاطون، دکارت، ابن‌سینا و ملاصدرا) همین حقیقتِ ثابت و خودآگاه را «نفس» یا «روح مجرد» می‌دانند؛ یعنی چیزی که مکان و وزن جسم را ندارد و با نابود شدن بدن هم از بین نمی‌رود.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	بدن لباس و ابزار است، خودِ «من» همان روح است.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.simpleExplanation	Book1406Phil1.kt	• اگر انسان هیچ اختیاری نداشت و همه‌کارش مثل افتادن سنگ با اجبار بود («جبر مطلق»)، تشویق کردن نیکوکار و مجازات خطاکار بی‌معنا می‌شد.\n• انسان با اندیشه و اراده راهش را انتخاب می‌کند؛ به همین دلیل «اخلاق» و «مسئولیت» شکل می‌گیرد و کارِ خوب از روی انتخاب ارزش دارد.
+phil-z03-marefat-nafs-az-sefr	ZeroStep.memoryTrick	Book1406Phil1.kt	بدون اختیار، خوب و بد اخلاقی معنا ندارد.
+phil-z03-marefat-nafs-az-sefr	goldenFormulas[0]	Book1406Phil1.kt	ابزارهای اصلی شناخت: حس (امور جزئی مادی)، عقل (امور کلی و عقلی)، شهود درونی
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	وقتی نی را در لیوان آب می‌بینیم شکسته به نظر می‌آید، اما با دست و استدلال می‌فهمیم سالم است. این مثال چه چیزی را نشان می‌دهد؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) حواس ظاهرِ جزئی را می‌گیرند ولی ممکن است خطای دید داشته باشند.\n۲) عقل با تحلیل و آزمایش نشان می‌دهد خطا از شکست نور است نه خودِ نی.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	دانش‌آموزی می‌گوید: «من از این به بعد مطمئن‌ام که هیچ حقیقتِ مطمئنی در دنیا وجود ندارد!» اشکال منطقی این جمله چیست؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) او با قطعیت تمام ادعا می‌کند «هیچ قطعیتی نیست».\n۲) اگر ادعایش درست باشد، خودش دست‌کم یک حکم قطعی گفته و حرف خودش را نقض کرده است.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	شکاکِ مطلق با همین یک جمله گیر می‌افتد.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	چرا با اینکه تمام بافت‌های بدن طی سال‌ها تازه می‌شوند، تو هنوز خودت را همان آدم شش‌سالگی می‌دانی؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) جسم پیوسته عوض می‌شود، اما «منِ» آگاهِ ما همان است و خاطره‌ها را پیوند می‌دهد.\n۲) فیلسوفان این هویت پایدار را دلیل غیرمادی بودن روح (نفس) می‌دانند.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	ثباتِ «منِ» خودآگاه نشان می‌دهد فقط جسم نیستیم.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	آیا وجود دشواری‌ها و سختی‌های زندگی یعنی انسان کاملاً مجبور است و اختیاری ندارد؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) شرایط محیط محدودیت‌هایی می‌آورد اما توان انتخاب و تصمیم را از بین نمی‌برد.\n۲) دو نفر در شرایط مشابه دو تصمیم متفاوت می‌گیرند، پس اختیار واقعی است.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	چرا تحسین انسان شجاع و سرزنش دروغگو نشان می‌دهد مردم «اختیار» را پذیرفته‌اند؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) هیچ‌کس صندلی را بابت افتادن سرزنش یا تحسین نمی‌کند چون اختیار ندارد.\n۲) تحسین و سرزنش وقتی معنادار است که فرد توانسته باشد کار دیگر را انتخاب کند.
+phil-z03-marefat-nafs-az-sefr	WorkedExample.question	Book1406Phil1.kt	درک شادی یا غمِ درونِ خودمان در لحظه، بیشتر با میکروسکوپ و تلسکوپ است یا دریافتِ مستقیمِ درونی؟
+phil-z03-marefat-nafs-az-sefr	WorkedExample.stepByStepSolution	Book1406Phil1.kt	۱) احساسات درونی با چشم بیرونی دیده نمی‌شوند.\n۲) خود فرد آن‌ها را بی‌واسطه در درون خود می‌یابد ← علم حضوری و دریافت درونی (شهود قلبی).
+phil-z03-marefat-nafs-az-sefr	WorkedExample.commonTrapAlert	Book1406Phil1.kt	شناخت خود در درون نیاز به واسطهٔ حسی ندارد.
+phil-z03-marefat-nafs-az-sefr	MiniCheck.options[0]	Book1406Phil1.kt	اینکه خودِ گوینده همین جمله را به‌عنوان یک شناخت قطعی بیان کرده و خودش را نقض می‌کند
+phil-z03-marefat-nafs-az-sefr	MiniCheck.options[1]	Book1406Phil1.kt	اینکه حواس ما همیشه اشتباه می‌کنند
+phil-z03-marefat-nafs-az-sefr	MiniCheck.options[2]	Book1406Phil1.kt	اینکه علم تجربی هنوز کامل نشده است
+phil-z03-marefat-nafs-az-sefr	MiniCheckQuestion.explanation	Book1406Phil1.kt	اگر ادعای شکاک درست باشد، باید دست‌کم همین ادعا شناخت درست باشد؛ بنابراین ادعای ناتوانی مطلق در شناخت خودمتناقض است.
+phil-z03-marefat-nafs-az-sefr	keyPoints[0]	Book1406Phil1.kt	حس برای جزئیات مادی است و خطاهایش را عقل اصلاح می‌کند
+phil-z03-marefat-nafs-az-sefr	keyPoints[1]	Book1406Phil1.kt	شکاکیت و نسبی‌گرایی مطلق دچار خودتناقضی‌اند
+phil-z03-marefat-nafs-az-sefr	examTraps[0]	Book1406Phil1.kt	بی‌اعتبار دانستن کاملِ حس به خاطر چند خطای دید
+phil-z03-marefat-nafs-az-sefr	examTraps[1]	Book1406Phil1.kt	یکی گرفتن علم حضوری (درونی) با شناخت حسی از بیرون
+phil-z03-marefat-nafs-az-sefr	examTraps[2]	Book1406Phil1.kt	تصور اینکه اختیار یعنی بی‌تأثیر بودن از همهٔ شرایط محیطی
+phil-z03-marefat-nafs-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	ادعای اینکه هیچ حقیقتی قابل شناخت قطعی نیست
+phil-z03-marefat-nafs-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	باور به اینکه درستی و نادرستی در هر چیز فقط بسته به نظر هر فرد تغییر می‌کند
+phil-z03-marefat-nafs-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	یافت بی‌واسطهٔ حالات درونی خود بدون نیاز به تصویر حسی
+phil-z03-marefat-nafs-az-sefr	GlossaryItem.meaning	Book1406Phil1.kt	حقیقت غیرمادی و پایدار انسان که منشأ آگاهی و اراده است
+psych-z01-vazhehaye-paye	ZeroStep.memoryTrick	Book1406Psych11.kt	محرک مثل زنگ در است؛ پاسخ مثل باز کردن در.
+psych-z01-vazhehaye-paye	ZeroStep.memoryTrick	Book1406Psych11.kt	فرضیه پاسخِ قابل‌امتحان است، نه هر حدس بی‌دلیل.
+psych-z01-vazhehaye-paye	goldenFormulas[1]	Book1406Psych11.kt	زنجیرهٔ پایه: محرک ← گیرندهٔ حسی ← پردازش ذهن ← پاسخ
+psych-z01-vazhehaye-paye	goldenFormulas[2]	Book1406Psych11.kt	فرضیه = پیش‌بینی قابل‌سنجش میان دو یا چند متغیر
+psych-z01-vazhehaye-paye	WorkedExample.commonTrapAlert	Book1406Psych11.kt	محرک از محیط می‌آید، پاسخ کارِ فرد است.
+psych-z01-vazhehaye-paye	WorkedExample.commonTrapAlert	Book1406Psych11.kt	هر عاملی که دست‌کم دو حالت یا مقدار دارد، متغیر است.
+psych-z02-pazhuhesh-motaghayer	ZeroLesson.title	Book1406Psych11.kt	پایه از صفر مطلق ۲: روش پژوهش، متغیرها، رشد و وراثت و محیط از صفر
+psych-z02-pazhuhesh-motaghayer	ZeroLesson.subtitle	Book1406Psych11.kt	«پایه — تألیفی»: توصیف در برابر تبیین، متغیر مستقل و وابسته، گروه آزمایش و گواه، تعریف عملیاتی، و سهم وراثت، رسش و یادگیری در رشد
+psych-z02-pazhuhesh-motaghayer	ZeroLesson.whyStudentsStruggle	Book1406Psych11.kt	درس‌های ۱ و ۲ روان‌شناسی پر از واژه‌های پژوهش (توصیف، تبیین، تعریف عملیاتی، تکرارپذیری) و مفاهیم رشد (رسش، وراثت، محیط) است. تا تفاوت علت (مستقل) و نتیجه (وابسته) و تفاوت رسش با یادگیری را با مثال واقعی نبینی، تست‌ها شبیه هم به نظر می‌رسند.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.title	Book1406Psych11.kt	توصیف (چیست؟) در برابر تبیین (چرا؟)
+psych-z02-pazhuhesh-motaghayer	ZeroStep.simpleExplanation	Book1406Psych11.kt	• در علم، اول پدیده را «توصیف» می‌کنیم یعنی دقیق می‌گوییم چه اتفاقی افتاده است (مثل: دانش‌آموزان شب‌امتحانی نمرهٔ کمتری می‌گیرند).\n• بعد «تبیین» می‌کنیم یعنی علتش را روشن می‌سازیم (چرا؟ چون خستگی و مرور نکردن باعث اختلال در رمزگردانی حافظه می‌شود).\n• با داشتن تبیین درست، می‌توانیم آینده را «پیش‌بینی» و رفتار را «کنترل» و بهتر کنیم.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.visualDiagramText	Book1406Psych11.kt	توصیف: چه هست؟ ← تبیین: چرا؟ ← پیش‌بینی ← کنترل
+psych-z02-pazhuhesh-motaghayer	ZeroStep.memoryTrick	Book1406Psych11.kt	توصیف عکس می‌گیرد، تبیین دلیل می‌آورد.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.simpleExplanation	Book1406Psych11.kt	• فرض کن می‌خواهی ببینی «نور کم» سرعت خواندن را کم می‌کند یا نه. چیزی که تو تغییر می‌دهی (نور اتاق) «متغیر مستقل» (علت) است و چیزی که نتیجه‌اش را اندازه می‌گیری (سرعت خواندن) «متغیر وابسته» (اثر) است.\n• گروهی که شرایط تازه (نور کم) را می‌گیرد «گروه آزمایش» و گروهی که برای مقایسه در حالت عادی می‌ماند «گروه گواه (کنترل)» است.\n• «تعریف عملیاتی» یعنی دقیق بگویی متغیر را با چه شاخصی اندازه گرفتی؛ مثلاً به جای «هوش»، بگویی «نمره در آزمون سازگاری» یا به جای «تلاش»، بگویی «تعداد ساعت مطالعهٔ مفید در هفته».
+psych-z02-pazhuhesh-motaghayer	ZeroStep.simpleExplanation	Book1406Psych11.kt	• «مشاهده»: نگاه کردن دقیق و ثبت رفتار بدون دستکاری، مثلاً دیدن بازی کودکان در حیاط.\n• «پرسش‌نامه»: برگه‌ای با سؤال‌های از پیش آماده که گروه زیادی به‌سرعت پر می‌کنند.\n• «مصاحبه»: گفت‌وگوی زنده که پرسش بعدی بر پایهٔ پاسخ قبلی تنظیم می‌شود.\n• «آزمون»: ابزار سنجش دقیق (مثل آزمون هوش یا اضطراب) که تفسیر آن فقط کار متخصص است.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.visualDiagramText	Book1406Psych11.kt	مشاهده (دیدن) | پرسش‌نامه (کاغذ آماده) | مصاحبه (گفت‌وگوی زنده) | آزمون (سنجش تخصصی)
+psych-z02-pazhuhesh-motaghayer	ZeroStep.memoryTrick	Book1406Psych11.kt	در مصاحبه پرسش بعدی را از دل جواب قبلی می‌پرسی.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.simpleExplanation	Book1406Psych11.kt	• «رشد» تغییرات منظم و پیوستهٔ انسان از تشکیل نطفه تا پایان زندگی است.\n• «وراثت» صفاتی است که از والدین با کروموزوم‌ها می‌آید؛ «رسش (پختگی)» آمادگی زیستی بدن با گذشت زمان است، مثلاً بدون تمرین خاص کودک حدود ۱۵ ماهگی راه می‌افتد و یا بلوغ در نوجوانی رخ می‌دهد.\n• «محیط و یادگیری» چیزهایی است که بیرون از بدن اثر می‌گذارند، مثل کتاب خواندن یا آموزش مدرسه که دایرهٔ واژگان کودک را بالا می‌برد.
+psych-z02-pazhuhesh-motaghayer	ZeroStep.memoryTrick	Book1406Psych11.kt	رسش با ساعت بدن می‌رسد؛ یادگیری با تمرین و محیط.
+psych-z02-pazhuhesh-motaghayer	goldenFormulas[2]	Book1406Psych11.kt	تعریف عملیاتی = تبدیل مفهوم کلی به عدد و روش اندازه‌گیری دقیق
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	پژوهشگری می‌خواهد اثر موسیقی آرام بر کاهش اضطراب امتحان را بسنجد. متغیر مستقل و وابسته چیست؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) چیزی که پژوهشگر کم‌وزیاد یا اجرا می‌کند: پخش موسیقی آرام ← متغیر مستقل.\n۲) چیزی که پس از آن اندازه گرفته می‌شود: نمرهٔ اضطراب امتحان ← متغیر وابسته.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.commonTrapAlert	Book1406Psych11.kt	همیشه بپرس چه چیزی بر چه چیزی اثر می‌گذارد؟ اولی مستقل است.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	«کاهش خواب شبانه موجب کاهش دقت در حل مسائل ریاضی می‌شود.» توصیف است یا تبیین؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) رابطهٔ علت و معلولی («موجب می‌شود») آورده است.\n۲) چراییِ کاهش دقت را توضیح می‌دهد ← تبیین.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.commonTrapAlert	Book1406Psych11.kt	جمله‌هایی با «باعث/موجب/چون» معمولاً تبیین‌اند.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	کدام تعریف عملیاتی برای «تمرکز در مطالعه» دقیق است: الف) حواس‌جمع بودن ب) تعداد صفحات مطالعه‌شده بدون وقفه‌های بالای دو دقیقه در یک ساعت؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) الف کلی و مبهم است؛ دو نفر برداشت متفاوت دارند.\n۲) ب قابل اندازه‌گیری و شمارش است ← تعریف عملیاتی.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.commonTrapAlert	Book1406Psych11.kt	تعریف عملیاتی باید ابزار و واحد سنجش داشته باشد.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	دو کودک هم‌سن داریم؛ یکی راه رفتن را از ۱۴ ماهگی شروع می‌کند و دیگری با کمک تمرین زبان انگلیسی یاد می‌گیرد. کدام رسش و کدام یادگیری است؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) راه افتادن در حدود ۱۴ تا ۱۵ ماهگی به آمادگی زیستی عضلات و عصب‌ها وابسته است ← رسش.\n۲) یادگیری زبان انگلیسی نتیجهٔ محیط و تمرین است ← یادگیری.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.commonTrapAlert	Book1406Psych11.kt	کارهایی که تقریباً همهٔ کودکان سالم در سن معینی بدون آموزش رسمی انجام می‌دهند بیشتر رسش‌اند.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	اگر بخواهیم نظر دو هزار دانش‌آموز سراسر شهر را در دو روز دربارهٔ ساعت مدرسه بپرسیم، کدام ابزار مناسب‌تر است؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) مصاحبه برای دو هزار نفر در دو روز عملی نیست.\n۲) پرسش‌نامهٔ آماده جمع‌آوری اطلاعات از جمعیت زیاد را سریع و یکسان انجام می‌دهد.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.commonTrapAlert	Book1406Psych11.kt	پرسش‌نامه برای نمونهٔ بزرگ و یکدست سریع‌تر است.
+psych-z02-pazhuhesh-motaghayer	WorkedExample.question	Book1406Psych11.kt	چرا دوقلوهای همسان که در دو محیط متفاوت بزرگ شوند باز در قد بسیار شبیه‌اند ولی در دایرهٔ لغات فرق دارند؟
+psych-z02-pazhuhesh-motaghayer	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) قد بیشتر تابع وراثت است.\n۲) دایرهٔ لغات و مهارت زبان به محیط و یادگیری وابسته است.
+psych-z02-pazhuhesh-motaghayer	MiniCheckQuestion.question	Book1406Psych11.kt	«پایه — تألیفی» در پژوهشِ «بررسی تأثیر زمان مطالعهٔ روزانه بر تراز آزمون آزمایشی»، متغیر وابسته کدام است؟
+psych-z02-pazhuhesh-motaghayer	MiniCheck.options[1]	Book1406Psych11.kt	تراز آزمون آزمایشی
+psych-z02-pazhuhesh-motaghayer	MiniCheckQuestion.explanation	Book1406Psych11.kt	ساعت مطالعه عاملی است که تغییر داده می‌شود (متغیر مستقل)، و تراز آزمون نتیجه‌ای است که اثر را روی آن اندازه می‌گیریم (متغیر وابسته).
+psych-z02-pazhuhesh-motaghayer	keyPoints[3]	Book1406Psych11.kt	رسش آمادگی زیستی است و یادگیری اثر تمرین و محیط
+psych-z02-pazhuhesh-motaghayer	examTraps[1]	Book1406Psych11.kt	سپردن اجرای آزمون روان‌شناختی به افراد غیرمتخصص
+psych-z02-pazhuhesh-motaghayer	examTraps[2]	Book1406Psych11.kt	همهٔ تغییرهای رشد را فقط حاصل محیط یا فقط وراثت دانستن
+psych-z02-pazhuhesh-motaghayer	GlossaryItem.meaning	Book1406Psych11.kt	پاسخ یا نتیجه‌ای که پس از تغییر عامل مستقل اندازه گرفته می‌شود
+psych-z02-pazhuhesh-motaghayer	GlossaryItem.term	Book1406Psych11.kt	رسش
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroLesson.title	Book1406Psych11.kt	پایه از صفر مطلق ۳: نقشهٔ کامل ذهن از صفر — حواس، ادراک، حافظه، تفکر و هیجان
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroLesson.whyStudentsStruggle	Book1406Psych11.kt	درس‌های ۳ تا ۸ کتاب پر از زنجیرهٔ اصطلاحات است (احساس، توجه، ادراک، سه نوع حافظه، تفکر، هیجان و ناکامی). وقتی نقشهٔ کلی این زنجیره را از صفر ببینی، جزییات هر شش درس سر جای خودشان می‌نشینند.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.simpleExplanation	Book1406Psych11.kt	• «احساس» اولین برخوردِ خام است: چشم نور قرمز یا گوش موج صدا را می‌گیرد، ولی هنوز نام و معنای آن را نمی‌داند.\n• «توجه» مثل چراغ‌قوه است: از میان صدها صدا و تصویر، ذهن فقط یک چیز را انتخاب و برجسته می‌کند.\n• «ادراک» یعنی معنا دادن به پیام حسی: می‌فهمی این نور قرمز، چراغ راهنمای ایست است! پردازش ادراکی به ظاهر حسی (رنگ و شکل) تکیه دارد؛ پردازش مفهومی به معنا و کاربرد.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.memoryTrick	Book1406Psych11.kt	احساس دریافتِ خام است؛ ادراک فهمیدنِ آن است.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.simpleExplanation	Book1406Psych11.kt	• اطلاعات پس از توجه از سه کار می‌گذرند: ۱) رمزگردانی (تبدیل به کد قابل‌ثبت در ذهن)، ۲) ذخیره‌سازی (نگه‌داشتن)، ۳) بازیابی (دوباره بیرون آوردن سر جلسهٔ امتحان).\n• سه مخزن حافظه: حسی (کمتر از یکی‌دو ثانیه)، کوتاه‌مدت یا کاری (حدود نیم دقیقه و گنجایش محدود) و بلندمدت (ذخیرهٔ پایدار با معنا و مرور).\n• بیشتر فراموشی‌ها به خاطر رمزگردانی سطحی (طوطی‌وار خواندن) یا تداخل مطالب است، نه پاک شدنِ کامل.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.visualDiagramText	Book1406Psych11.kt	رمزگردانی (ثبت) ← ذخیره‌سازی (نگهداری) ← بازیابی (یادآوری)
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.memoryTrick	Book1406Psych11.kt	اگر موقع خواندن معنا ندادی، سر جلسه بازیابی قفل می‌شود.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.simpleExplanation	Book1406Psych11.kt	• «تفکر» بالاتر از حافظه است: با اطلاعات ذخیره‌شده کار می‌کنیم تا گره باز کنیم.\n• در «حل مسئله» از وضعیت فعلی به هدف مشخصی می‌رسی که راهش فوری معلوم نیست (مثل حل معمای ریاضی).\n• در «تصمیم‌گیری» میان چند گزینهٔ حاضر یکی را برمی‌گزینی (مثل انتخاب رشته)؛ عجله، ترس زیاد یا خطای شناختی می‌تواند تصمیم را خراب کند.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	ZeroStep.simpleExplanation	Book1406Psych11.kt	• «نگرش» حالت پایدارتری از احساس، باور و آمادگی برای عمل است؛ مثلاً «مطالعهٔ روزانه مفید است (شناخت)، از آن خوشم می‌آید (احساس)، برنامه‌ریزی می‌کنم (عمل)».\n• «ناکامی» وقتی رخ می‌دهد که مانعی جلوی رسیدن به هدف را بگیرد و معمولاً «فشار روانی» (استرس) ایجاد می‌کند.\n• مقابلهٔ درست با استرس، حل مسئلهٔ فعال و نگاه واقع‌بینانه است، نه انکار یا فرار از موضوع.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	goldenFormulas[0]	Book1406Psych11.kt	روند شناختی: احساس ← توجه ← ادراک ← حافظه ← تفکر
+psych-z03-ehsas-edrak-hafezeh-tafakkor	goldenFormulas[1]	Book1406Psych11.kt	فرآیند حافظه: رمزگردانی (ورود) ← ذخیره‌سازی (نگهداری) ← بازیابی (خروج)
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	در خیابان صدایی می‌شنوی (گام اول)، به سمتش برمی‌گردی (گام دوم) و می‌فهمی بوق ماشین اورژانس است (گام سوم). نام هر گام؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) رسیدن صدا به گوش ← احساس.\n۲) تمرکز کردن روی آن صدا میان شلوغی ← توجه.\n۳) تشخیص معنای صدا ← ادراک.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.commonTrapAlert	Book1406Psych11.kt	بدون توجه، بسیاری از صداها به ادراک نمی‌رسند.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	دانش‌آموزی یک صفحه را ده بار بی‌معنا از رو می‌خواند ولی فردا یادش نیست؛ دیگری خلاصه می‌نویسد و مثال می‌زند و یادش می‌ماند. فرق کجاست؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) دومی رمزگردانی عمیق و معنایی انجام داده است.\n۲) اولی فقط تکرارِ سطحی (طوطی‌وار) داشته که در حافظهٔ بلندمدت پایدار نمی‌ماند.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.commonTrapAlert	Book1406Psych11.kt	کدگذاری با معنا و مثال کلید ورود به حافظهٔ بلندمدت است.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	«دایره» و «حلقهٔ گمشده»: کدام یک مثلثِ «چطور خودکار خراب را درست کنم؟» و کدام «از بین دو رشتهٔ تاریخ و حقوق کدام را انتخاب کنم؟» است؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) درست کردن خودکار: وضعیت فعلی خراب ← هدف سالم ← پیدا کردن راه ← حل مسئله.\n۲) انتخاب بین دو گزینهٔ موجود ← تصمیم‌گیری.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	«می‌دانم ورزش برای قلب خوب است (الف)، از دویدن در پارک لذت می‌برم (ب)، و کفش ورزشی می‌خرم تا فردا بدوم (ج).» هر جزء چیست؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) الف باور است ← جزء شناختی نگرش.\n۲) ب حس خوشایند است ← جزء عاطفی نگرش.\n۳) ج آمادگی برای انجام کار است ← جزء رفتاری نگرش.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	دوستی در کنکور قبول نمی‌شود و می‌گوید «تقصیر خودکار من بود، اصلاً کنکور مهم نیست». این کدام نوع واکنش است و روش درست کدام؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) این توجیه و انکار موقت برای کم کردن ناراحتی است (مسئله را حل نمی‌کند).\n۲) مقابلهٔ مسئله‌مدار: بررسی دلیل کم آوردن زمان یا ضعف یک درس و برنامه‌ریزی تازه.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.commonTrapAlert	Book1406Psych11.kt	مقابلهٔ کارآمد روی رفع علت مشکل کار می‌کند.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.question	Book1406Psych11.kt	چرا پس از حفظ کردن سریع ۴۰ لغت در یک ساعت، لغت‌های اول با لغت‌های آخر قاطی می‌شوند؟
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.stepByStepSolution	Book1406Psych11.kt	۱) انباشته شدن اطلاعات مشابه در زمان کوتاه «تداخل» می‌سازد.\n۲) فاصله‌گذاری و دسته‌بندی معنایی جلوی تداخل را می‌گیرد.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	WorkedExample.commonTrapAlert	Book1406Psych11.kt	خواندنِ بافاصله از خواندنِ فشردهٔ یک‌جای بدون وقفه بهتر است.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	MiniCheckQuestion.explanation	Book1406Psych11.kt	احساس دریافتِ خام محرک از گیرنده‌هاست، اما ادراک مرحله‌ای است که ذهن به آن پیام حسی معنا و تفسیر می‌دهد.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	keyPoints[0]	Book1406Psych11.kt	احساس پیام خام، توجه انتخاب و ادراک معنادادن است
+psych-z03-ehsas-edrak-hafezeh-tafakkor	examTraps[0]	Book1406Psych11.kt	یکی گرفتن احساس خام با ادراک معنایی
+psych-z03-ehsas-edrak-hafezeh-tafakkor	examTraps[1]	Book1406Psych11.kt	دانستن رمزگردانی به معنای فقط تکرار طوطی‌وار
+psych-z03-ehsas-edrak-hafezeh-tafakkor	GlossaryItem.meaning	Book1406Psych11.kt	دریافت خام محرک توسط حواس / معنادادن ذهن به پیام حسی
+psych-z03-ehsas-edrak-hafezeh-tafakkor	GlossaryItem.meaning	Book1406Psych11.kt	انتخاب و تمرکز ذهن روی بخشی از اطلاعات
+psych-z03-ehsas-edrak-hafezeh-tafakkor	GlossaryItem.meaning	Book1406Psych11.kt	آماده‌سازی و ثبت اطلاعات برای ماندن در حافظه
+psych-z03-ehsas-edrak-hafezeh-tafakkor	GlossaryItem.meaning	Book1406Psych11.kt	آمادگی ذهنی شامل باور، احساس و رفتار نسبت به یک موضوع
+dini1-00-paye-02-vazheha	ZeroStep.memoryTrick	Dini0Paye1406.kt	هر کلمه = یک تصویر ساده: وحی = پیام‌رسانی، حدیث = سخنِ معصوم.
+dini1-00-paye-03-osul-din	ZeroStep.visualDiagramText	Dini0Paye1406.kt	اصول دین (۵ باور اصلی با دلیل) ⟵ فروع دین (کارهای عملی روزانه)
+dini1-00-paye-04-ensan	ZeroStep.memoryTrick	Dini0Paye1406.kt	عقل راهنماست، اختیار فرمان، فطرت قطب‌نمای درونی.
+dini1-00-paye-05-raveshe-khandan	ZeroStep.memoryTrick	Dini0Paye1406.kt	ترجمه کلمه را می‌گوید؛ پیام هدفِ آیه را.
+en1406-00-paye-01-alphabet	ZeroStep.memoryTrick	English0Paye1406.kt	سه دقیقه پیش از خواب: ۵ صدادار + ۱۰ کلمه + قاعدهٔ c.
+en1406-00-paye-02-phonics	ZeroStep.visualDiagramText	English0Paye1406.kt	صداهای کوتاه + e ساکت ⟵ ترکیب‌ها (sh, ch, th) ⟵ خواندن روان
+en1406-00-paye-02-phonics	ZeroStep.memoryTrick	English0Paye1406.kt	در انگلیسی حرف‌ها را تکی نمی‌خوانیم؛ بخش‌بخش و با صدا به هم می‌چسبانیم.
+en1406-00-paye-03-grammar-terms	ZeroStep.memoryTrick	English0Paye1406.kt	اول نقش کلمه را بشناس، بعد سراغ زمان و گرامر برو.
+en1406-00-paye-04-pronouns-be	ZeroStep.memoryTrick	English0Paye1406.kt	همیشه اول بپرس فاعل کیست (تکی یا جمع؟)، بعد شکل درست to be را بگذار.
+en1406-00-paye-05-have-articles-plural	ZeroStep.memoryTrick	English0Paye1406.kt	به صدای اول کلمه گوش بده نه فقط املا: an برای صدای صدادار است.
+en1406-00-paye-06-simple-present	ZeroStep.memoryTrick	English0Paye1406.kt	s سوم شخص و کمکی does هیچ‌وقت در یک جمله با هم نمی‌نشینند.
+en1406-00-paye-06-simple-present	ZeroStep.memoryTrick	English0Paye1406.kt	قید تکرار مثل «چسب پیش از فعل» است، ولی بعد از am/is/are می‌آید.
+en1406-00-paye-07-simple-past	ZeroStep.memoryTrick	English0Paye1406.kt	هر وقت did وارد جمله شد، فعل دیگر ed یا شکل گذشته نمی‌گیرد.
+en1406-00-paye-08-questions	ZeroStep.memoryTrick	English0Paye1406.kt	در سؤال انگلیسی جای فاعل و فعل کمکی برعکس می‌شود.
+en1406-00-paye-08-questions	ZeroStep.memoryTrick	English0Paye1406.kt	who آدم، where جا، when زمان، why دلیل، what چیز.
+en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	عدد و رنگ ⟵ زمان و فصل ⟵ خانواده و خانه ⟵ ۳۰ فعل روزمره
+en1406-00-paye-09-basic-vocab	ZeroStep.memoryTrick	English0Paye1406.kt	کلمه را با مثال کوتاه یا تصویر ذهنی حفظ کن، نه فهرست خشک.
+en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	۱–۱۰ اصلی ⟸ first/second/third (ترتیبی) | رنگ‌های پایه
+en1406-00-paye-09-basic-vocab	ZeroStep.memoryTrick	English0Paye1406.kt	وسایل اطرافت را در خانه و کلاس با نام انگلیسی صدا بزن.
+en1406-00-paye-09-basic-vocab	ZeroStep.visualDiagramText	English0Paye1406.kt	کارهای روزانه (go, read, write, study) + جمله‌های آمادهٔ کلاس
+geo0-01	ZeroStep.memoryTrick	GeographyZero1406.kt	هر جا پای «رابطهٔ انسان و محیط» در مکان معینی در میان است، جغرافیاست.
+geo0-02	ZeroStep.visualDiagramText	GeographyZero1406.kt	زمینِ سه‌بعدی ──(کوچک‌سازی با مقیاس ثابت)──▶ نقشه روی صفحه
+geo0-02	ZeroStep.memoryTrick	GeographyZero1406.kt	نقشه دید از بالا و کوچک‌شدهٔ دقیق زمین است.
+geo0-03	ZeroStep.visualDiagramText	GeographyZero1406.kt	استوا (۰°) ──(مدارهای موازی)──▶ قطب شمال (۹۰°N) و قطب جنوب (۹۰°S)
+geo0-03	ZeroStep.memoryTrick	GeographyZero1406.kt	مدارها افقی و موازی استوایند و از ۰ تا ۹۰ درجه بالا و پایین می‌روند.
+geo0-04	ZeroStep.visualDiagramText	GeographyZero1406.kt	هوا (لحظه‌ای و زودگذر) | آب‌وهوا (میانگین چندین‌ساله و درازمدت)
+geo0-04	ZeroStep.visualDiagramText	GeographyZero1406.kt	ستون (بارش ماهانه) + خط (روند دما) ← اقلیم‌نما
+geo0-04	ZeroStep.memoryTrick	GeographyZero1406.kt	پیش از خواندن ستون یا خط، همیشه واحدِ دو محور نمودار را چک کن.
+geo0-05	ZeroStep.visualDiagramText	GeographyZero1406.kt	مبدأ (جای ترک‌شده) ──(مهاجرت)──▶ مقصد (جای تازه)
+geo0-05	ZeroStep.memoryTrick	GeographyZero1406.kt	«مبدأ» آغاز سفر و «مقصد» پایانِ رسیدن است.
+geo0-05	ZeroStep.memoryTrick	GeographyZero1406.kt	اگر کالای فیزیکی تولید نمی‌کند و سرویس می‌دهد (معلم، بانک، حمل‌ونقل) = خدمات.
+hist0-01	ZeroStep.memoryTrick	HistoryZero1406.kt	در پرسش‌های علمی، «تاریخ» یا خودِ گذشته است یا علم تاریخ؛ تاریخ تقویمی فرق دارد.
+hist0-01	ZeroStep.visualDiagramText	HistoryZero1406.kt	آثار مادی در خاک ← باستان‌شناسی | خاطرهٔ شاهدان زنده ← تاریخ شفاهی
+hist0-01	ZeroStep.memoryTrick	HistoryZero1406.kt	نقد در تاریخ یعنی «اعتبارسنجی و راستی‌آزمایی»، نه فقط ایراد گرفتن.
+hist0-02	ZeroStep.visualDiagramText	HistoryZero1406.kt	… ← ۲ ق.م ← ۱ ق.م | ۱ م → ۲ م → … (بدون سال صفر)
+hist0-02	ZeroStep.memoryTrick	HistoryZero1406.kt	در خط زمان مورخان سال صفر نداریم؛ مستقیم از ۱ ق.م می‌پریم روی ۱ م.
+hist0-03	ZeroStep.visualDiagramText	HistoryZero1406.kt	هجرت (۶۲۲ م) | پایه: ماه (~۳۵۴ روز = ۱۱ روز کوتاه‌تر) ← چرخش ماه‌ها در فصل‌ها
+hist0-04	ZeroStep.visualDiagramText	HistoryZero1406.kt	پادشاه (فرمانروای ارثی) ← سلسله (خاندان شاهان) ← پایتخت (شهرِ مرکز حکومت)
+hist0-04	ZeroStep.visualDiagramText	HistoryZero1406.kt	فرمانروا ← وزیر (دستیار ارشد) ← دیوان‌ها (اداره‌ها) ← گردآوری مالیات
+hist0-04	ZeroStep.memoryTrick	HistoryZero1406.kt	عهدنامه بین دو کشور است؛ امتیاز حق بهره‌برداری ویژه به شرکت/بیگانه.
+hist0-05	ZeroStep.memoryTrick	HistoryZero1406.kt	«انقلاب» در انقلاب صنعتی یعنی دگرگونی سریع تولید، نه شورش خیابانی.
+hist0-05	ZeroStep.visualDiagramText	HistoryZero1406.kt	استبداد (شاهِ بی‌قانون) ◀─── نقطهٔ مقابل ───▶ مشروطه (شاهِ مشروط به قانون و مجلس)
+hist0-05	ZeroStep.memoryTrick	HistoryZero1406.kt	مشروطه یعنی قدرت شاه «شرط‌دار و محدود به قانون» شد.
+econ-z02-darsad-sood-maliyat	prereq	PhiloMathBookIndex1406.kt	درصد مالیات و سود با کسر از ۱۰۰ ساخته می‌شود.
+econ-z03-nemoodar-budje-arze-taghaza	prereq	PhiloMathBookIndex1406.kt	سهم و محاسبهٔ مبالغ مالیاتی را از پایهٔ ۲ لازم داری.
+econ-z03-nemoodar-budje-arze-taghaza	prereq	PhiloMathBookIndex1406.kt	خواندن دو محور جدول و نمودار از مختصات پایه می‌آید.
+econ-z04-tavarom-dahak-tolid	prereq	PhiloMathBookIndex1406.kt	موازنهٔ جدول عرضه و تقاضا پایهٔ فهم تورم است.
+eco-new-04-marz-emkanat-tolid	prereq	PhiloMathBookIndex1406.kt	«نمودار و خط تولید» را از صفر این‌جا ببین.
+eco-new-08-rokud-bikari-faqr	prereq	PhiloMathBookIndex1406.kt	«تولید، فقر و دهک‌ها» را از صفر این‌جا ببین.
+phil-z01-chisti-falsafe-az-sefr	prereq	PhiloMathBookIndex1406.kt	واژه‌های پایهٔ ذهن، عین و حقیقت را اول ببین.
+phil-z02-hasti-mahiyat-ellat-az-sefr	prereq	PhiloMathBookIndex1406.kt	پرسش بنیادی فلسفه را از پایهٔ ۱ لازم داری.
+phil-z03-marefat-nafs-az-sefr	prereq	PhiloMathBookIndex1406.kt	شناخت و علت‌جویی از پایهٔ ۲ ادامه پیدا می‌کند.
+phil1-02-rishe-va-shakheha	prereq	PhiloMathBookIndex1406.kt	«هستی و شاخه‌ها» را از صفر این‌جا ببین.
+psych-z02-pazhuhesh-motaghayer	prereq	PhiloMathBookIndex1406.kt	واژه‌های رفتار، شناخت و محرک را از پایهٔ ۱ لازم داری.
+psych-z03-ehsas-edrak-hafezeh-tafakkor	prereq	PhiloMathBookIndex1406.kt	متغیر، فرضیه و روش پژوهش از پایهٔ ۲ پیش‌نیاز است.
+soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	جامعه‌شناسی = بررسیِ علمی زندگی جمعی انسان‌ها (نه حدس شخصی).
+soc0-01	ZeroStep.visualDiagramText	SociologyZero1406.kt	آگاهی + اراده ← کنش | حرکت بی‌اراده (ضربان قلب، پلک ناخودآگاه) ← کنش نیست
+soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	اگر اراده و آگاهی نباشد، حرکت صرفاً واکنش بدنی است، نه کنش.
+soc0-01	ZeroStep.memoryTrick	SociologyZero1406.kt	انتخابِ کنش دست ماست، ولی همهٔ پیامدهایش نه.
+soc0-02	ZeroStep.memoryTrick	SociologyZero1406.kt	هر گاه «دیگران» (حاضر یا غایب) در تصمیم تو اثر گذاشتند، کنش اجتماعی است.
+soc0-02	ZeroStep.memoryTrick	SociologyZero1406.kt	کنش اجتماعی خشت اول است؛ نهادها و پدیده‌ها ساختمان‌اند.
+soc0-02	ZeroStep.visualDiagramText	SociologyZero1406.kt	گروه (ارتباط + حس «ما») ← جایگاه ← نقش (انتظارهای رفتاری)
+soc0-02	goldenFormulas[2]	SociologyZero1406.kt	نقش = رفتارهای مورد انتظار از فرد در یک جایگاه اجتماعی
+soc0-03	ZeroStep.memoryTrick	SociologyZero1406.kt	چتر بزرگ = فرهنگ عمومی؛ خانه‌های کوچک زیر چتر = خرده‌فرهنگ‌ها.
+soc0-03	ZeroStep.memoryTrick	SociologyZero1406.kt	نهاد = سازمانِ چهارلایهٔ فرهنگ برای پاسخ به یک نیاز ثابت جامعه.
+soc0-04	ZeroStep.memoryTrick	SociologyZero1406.kt	هویت = شناسنامهٔ واقعیِ رفتار و تعلقات ما در پاسخ به «من کیستم؟».
+soc0-04	ZeroStep.visualDiagramText	SociologyZero1406.kt	فردی (شخصی: صبور، باهوش) + اجتماعی (عضویت در جمع: ایرانی، دانش‌آموز)
+soc0-04	ZeroStep.memoryTrick	SociologyZero1406.kt	اگر از جمع و گروه می‌آید = اجتماعی؛ اگر درونی و شخصی است = فردی.
+soc0-05	ZeroStep.visualDiagramText	SociologyZero1406.kt	مشروعیت (بر پایهٔ معیار حق/قانون) + مقبولیت (پذیرش مردم) = استقرار پایدار قدرت
+soc0-05	ZeroStep.memoryTrick	SociologyZero1406.kt	تفاوت خنثی است؛ وقتی ثروت و قدرت و منزلت نامساوی شود، نابرابری و قشربندی می‌سازد.
+soc0-05	goldenFormulas[0]	SociologyZero1406.kt	سه رویکرد علم اجتماعی: تبیینی (علت و آمار) | تفسیری (معنا و فهم) | انتقادی (داوری و تغییر)
+soc0-05	goldenFormulas[1]	SociologyZero1406.kt	مقبولیت (پذیرش مردمی) ≠ مشروعیت (حقانیت بر پایهٔ معیار)
