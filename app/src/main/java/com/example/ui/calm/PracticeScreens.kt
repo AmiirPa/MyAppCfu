@@ -74,6 +74,16 @@ import kotlin.random.Random
 fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, asPage: Boolean = false) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
+    // declutter: «حفظ‌کردنی‌ها» (قبلاً کاشی تب ابزارها و کارت پایین «امروز») حالا در تب «تمرین» است.
+    // درس بعدیِ مسیر همان محاسبهٔ صفحهٔ «حفظ‌کردنی‌ها» است (همان کلید حافظه، بیرون از ترد UI).
+    val memoPrefs = LocalCalmPrefs.current
+    val memoLessons = uiState.allLessons
+    val memoLessonById = androidx.compose.runtime.remember(memoLessons) {
+        if (FlashcardAndQuizBank.isGlobalCatalog(memoLessons)) FlashcardAndQuizBank.lessonsById else memoLessons.associateBy { it.id }
+    }
+    val memoNext = rememberComputedOffMain("memo_hub_next", memoPrefs.startStage, memoLessons, memoLessonById, uiState.lessonProgressMap) {
+        buildPathState(memoPrefs.startStage, memoLessons, memoLessonById, uiState.lessonProgressMap).nextLesson
+    }
 
     androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -193,6 +203,9 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                 }
             }
         }
+
+        Spacer(Modifier.height(12.dp))
+        MemorizablesQuickCard(nextLesson = memoNext, nav = nav)
     }
         }
     }

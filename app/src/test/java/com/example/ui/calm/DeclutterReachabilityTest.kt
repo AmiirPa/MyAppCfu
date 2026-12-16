@@ -1,0 +1,263 @@
+package com.example.ui.calm
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.ui.KonkoorUiState
+import com.example.ui.KonkoorViewModel
+import com.example.ui.theme.MyApplicationTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * declutter: every entry point of the old 5-tab layout (امروز · برنامه‌ی امروز · دروس · ابزارها · من) is still reachable
+ * from the 4 tabs (امروز · درس‌ها · تمرین · من). Each case names the OLD door and walks the NEW one: it renders the new
+ * host screen, presses the new control and checks the route that opens (or the callback that switches to امروز › برنامه).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h3000dp-xhdpi")
+class DeclutterReachabilityTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val vm by lazy { KonkoorViewModel(null, null) }
+    private val state by lazy {
+        KonkoorUiState(
+            allLessons = FlashcardAndQuizBank.allLessons,
+            allFlashcards = FlashcardAndQuizBank.flashcards,
+            allQuizQuestions = FlashcardAndQuizBank.quizQuestions
+        )
+    }
+
+    private fun host(content: @Composable () -> Unit) {
+        rule.setContent {
+            MyApplicationTheme { CalmTheme { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() } } }
+        }
+        rule.waitForIdle()
+    }
+
+    private fun waitTag(tag: String, timeout: Long = 60_000) {
+        rule.waitUntil(timeout) { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun exists(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** press [tag] and expect [expected] on top of the back stack */
+    private fun press(nav: CalmNavigator, tag: String, expected: Route) {
+        waitTag(tag)
+        nav.clear()
+        rule.onNodeWithTag(tag, useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
+        rule.waitForIdle()
+        assertEquals("door $tag", expected.key, nav.stack.lastOrNull()?.key)
+    }
+
+    private fun tabPage(tab: CalmTab, nav: CalmNavigator, segment: Int = TodaySegment.MINE, onSegment: (Int) -> Unit = {}) =
+        host { CalmTabPage(tab, vm, state, nav, null, segment, onSegment) }
+
+    // ── tabs ──
+    @Test
+    fun fourTabsInOrder() {
+        assertEquals(listOf("امروز", "درس‌ها", "تمرین", "من"), CalmTab.entries.map { it.label })
+    }
+
+    // ── old tab «ابزارها» → «تمرین» ──
+    @Test
+    fun oldTools_practiceAndMemorize_areInPracticeTab() {
+        val nav = CalmNavigator()
+        tabPage(CalmTab.PRACTICE, nav)
+        waitTag("practice_hero") // old tile «تمرین و آزمون» (Route.Practice) = the tab itself
+        assertTrue(exists("practice_review_button"))
+        press(nav, "today_memorizables_card", Route.Memorize(null)) // old tile «حفظ‌کردنی‌ها» + old Today card
+    }
+
+    @Test
+    fun routePractice_stillOpens() {
+        val nav = CalmNavigator()
+        host { RouteContent(Route.Practice, vm, state, nav, null, null, {}, {}) }
+        waitTag("practice_hero")
+    }
+
+    // ── old tab «ابزارها» › «برنامه‌ریزی و مسیر» → امروز › «مسیر و نقشهٔ راه» ──
+    @Test
+    fun oldTools_roadmapAndPaths_areInTodayPaths() {
+        val nav = CalmNavigator()
+        tabPage(CalmTab.TODAY, nav)
+        press(nav, "today_paths_link", Route.Paths)
+        press(nav, "today_header_progress_ring", Route.Tool(ToolId.PATH_100)) // old Today ring, unchanged
+    }
+
+    @Test
+    fun pathsScreen_hasEveryOldPlanningDoor() {
+        val nav = CalmNavigator()
+        host { RouteContent(Route.Paths, vm, state, nav, null, null, {}, {}) }
+        press(nav, "paths_roadmap", Route.Tool(ToolId.ROADMAP))
+        press(nav, "paths_path100", Route.Tool(ToolId.PATH_100))
+        press(nav, "paths_staged", Route.Tool(ToolId.STAGED_PATH))
+        if (!com.example.planner.bridge.PlannerLaunch.available) {
+            press(nav, "paths_daily", Route.Tool(ToolId.DAILY_PLAN)) // old «کارهای روزانه و تقویم» (below Android 8 only)
+        }
+    }
+
+    // ── old tab «ابزارها» › «منابع و ابزارهای درسی» → درس‌ها › «کتابخانه» ──
+    @Test
+    fun oldTools_resources_areInSubjectsLibrary() {
+        val nav = CalmNavigator()
+        tabPage(CalmTab.SUBJECTS, nav)
+        press(nav, "subjects_link_library", Route.Resources)
+        press(nav, "subjects_link_progress", Route.Progress)
+        press(nav, "subjects_link_saved", Route.Saved)
+        press(nav, "foundations_entry", Route.Foundations)
+        press(nav, "optional_library_entry", Route.OptionalLibrary(null))
+    }
+
+    @Test
+    fun library_keepsEveryResourceDoor() {
+        val nav = CalmNavigator()
+        host { RouteContent(Route.Resources, vm, state, nav, null, null, {}, {}) }
+        press(nav, "res_mnemonic_lab", Route.Tool(ToolId.LABS, "0"))
+        press(nav, "res_jargon", Route.Tool(ToolId.JARGON, "all"))
+        press(nav, "res_library", Route.Tool(ToolId.LIBRARY))
+        press(nav, "res_all_lessons", Route.Tool(ToolId.ALL_LESSONS))
+        press(nav, "res_staged_path", Route.Tool(ToolId.STAGED_PATH))
+        press(nav, "res_labs", Route.Tool(ToolId.LABS))
+        press(nav, "res_lexicon", Route.Tool(ToolId.LEXICON))
+        press(nav, "res_history", Route.Tool(ToolId.HISTORY_VAULT))
+    }
+
+    // ── old tab «ابزارها» › «مشاوره و روش مطالعه» → من › «راهنما»; old Today «سطح شروع» → من ──
+    @Test
+    fun oldTools_counseling_andStartLevel_areInMe() {
+        val nav = CalmNavigator()
+        tabPage(CalmTab.ME, nav)
+        press(nav, "profile_counseling_tile", Route.Tool(ToolId.COUNSELING))
+        press(nav, "profile_saved_tile", Route.Saved)
+        press(nav, "profile_progress_tile", Route.Tool(ToolId.PROGRESS_REPORT))
+        press(nav, "profile_settings_tile", Route.Tool(ToolId.ADVANCED_SETTINGS))
+        waitTag("profile_start_level")
+        assertTrue(exists("start_level_from_zero"))
+        assertTrue(exists("start_level_knows_basics"))
+    }
+
+    // ── old Today cards: summary stays, lists move to درس‌ها › پیشرفت ──
+    @Test
+    fun today_keepsSummary_andOneAllLink() {
+        val nav = CalmNavigator()
+        tabPage(CalmTab.TODAY, nav)
+        waitTag("today_hero")
+        waitTag("today_week_card")
+        waitTag("today_next_lesson_card")
+        assertTrue("per-subject list must not be on Today", !exists("today_subject_progress"))
+        assertTrue("insights must not be on Today", !exists("today_insights"))
+        assertTrue("memorize card moved to تمرین", !exists("today_memorizables_card"))
+        press(nav, "today_all_link", Route.Progress)
+    }
+
+    @Test
+    fun progressScreen_hasOldTodayLists() {
+        val nav = CalmNavigator()
+        host { RouteContent(Route.Progress, vm, state, nav, null, null, {}, {}) }
+        waitTag("today_subject_progress")
+        waitTag("today_insights")
+    }
+
+    // ── old tab «برنامه‌ی امروز» → امروز › «برنامه» ──
+    @Test
+    fun oldPlanTab_isTodayPlanSegment() {
+        val nav = CalmNavigator()
+        // the switch only reports the choice here (the planner itself is drawn in DeclutterTabsShotsTest)
+        var seg = TodaySegment.MINE
+        host { TodayTabScreen(vm, state, nav, TodaySegment.MINE) { seg = it } }
+        waitTag("today_segment_switch")
+        rule.onNodeWithTag("today_seg_plan", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals(TodaySegment.PLAN, seg)
+    }
+
+    @Test
+    fun konkurTodayCard_opensPlanSegment_noTabJump() {
+        var opened = 0
+        host { KonkurTodayCard(emptyList(), onOpenLesson = {}, onOpenPlan = { opened++ }) }
+        rule.onNodeWithTag("konkur_today_open", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun navigatorOpenPlan_usesPlanHandler() {
+        val nav = CalmNavigator()
+        var plan = 0
+        var tab: CalmTab? = null
+        nav.onPlanSelect = { plan++ }
+        nav.onTabSelect = { tab = it }
+        nav.openPlan()
+        assertEquals(1, plan)
+        assertEquals(null, tab)
+        // without a plan handler it still lands on امروز
+        val bare = CalmNavigator()
+        bare.onTabSelect = { tab = it }
+        bare.openPlan()
+        assertEquals(CalmTab.TODAY, tab)
+    }
+
+    /** old callers of selectTab(PLAN): ToolHost PLANNER / DAILY_PLAN / PROGRESS_REPORT now call nav.openPlan() */
+    @Test
+    fun toolHostRedirects_openPlanSegment() {
+        val targets = buildList {
+            add(Route.Tool(ToolId.PLANNER))
+            if (com.example.planner.bridge.PlannerLaunch.available) {
+                add(Route.Tool(ToolId.DAILY_PLAN))
+                add(Route.Tool(ToolId.PROGRESS_REPORT))
+            }
+        }
+        var current by mutableStateOf<Route?>(null)
+        var plan = 0
+        val nav = CalmNavigator()
+        nav.onPlanSelect = { plan++ }
+        host {
+            val r = current
+            if (r != null) androidx.compose.runtime.key(r.key) { RouteContent(r, vm, state, nav, null, null, {}, {}) }
+        }
+        targets.forEachIndexed { i, r ->
+            nav.clear(); nav.push(r)
+            rule.runOnUiThread { current = r }
+            rule.waitUntil(10_000) { plan == i + 1 }
+        }
+        assertEquals(targets.size, plan)
+        com.example.planner.bridge.PlannerLaunch.consumeRoute()
+    }
+
+    // ── every route (old and new) survives the back-stack string encoding ──
+    @Test
+    fun everyRouteEncodesAndDecodes() {
+        val routes = buildList {
+            add(Route.Subject("math")); add(Route.Chapter("math", "c1")); add(Route.Book("math", "G10")); add(Route.Lesson("x"))
+            add(Route.Review); add(Route.Flashcards(null)); add(Route.Flashcards("math")); add(Route.Quiz(null)); add(Route.Quiz("arabic"))
+            add(Route.PickSubject(true)); add(Route.PickSubject(false)); add(Route.Saved); add(Route.Practice); add(Route.Resources)
+            add(Route.SubjectTools("math")); add(Route.Memorize(null)); add(Route.Memorize("math")); add(Route.LessonMemorize("x"))
+            add(Route.MemoBook(null)); add(Route.MemoBook("math")); add(Route.Foundations); add(Route.OptionalLibrary(null))
+            add(Route.OptionalLibrary("s")); add(Route.Progress); add(Route.Paths)
+            ToolId.entries.forEach { add(Route.Tool(it)); add(Route.Tool(it, "a")) }
+        }
+        routes.forEach { r -> assertEquals(r, Route.decode(Route.encode(r))) }
+    }
+}

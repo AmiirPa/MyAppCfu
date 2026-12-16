@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -197,6 +198,18 @@ fun SmartPlannerAndRoadmapScreen(
             Spacer(Modifier.height(8.dp))
             PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
             Spacer(Modifier.height(8.dp))
+            // declutter: فهرست درس‌ها و پیشرفت هر درس در تب «درس‌ها» است؛ این بخش فقط نمای وضعیت برنامه‌ریز را دارد
+            if (selectedSection == KONKUR_LESSONS) {
+                GroupCard(Modifier.padding(bottom = 8.dp)) {
+                    LinkRow(
+                        title = "همهٔ درس‌ها و پیشرفت در «درس‌ها»",
+                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                        tint = colors.primary,
+                        tag = "planner_lessons_to_subjects",
+                        onClick = { nav.goToSubjectsRoot() }
+                    )
+                }
+            }
             ir.konkur.planner.ui.KonkurPlannerSection(
                 modifier = Modifier
                     .weight(1f)
@@ -711,7 +724,7 @@ private fun PlannerSectionSwitcher(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (konkur) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                .horizontalScroll(rememberScrollState())
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -722,8 +735,8 @@ private fun PlannerSectionSwitcher(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isSelected) colors.primary else Color.Transparent,
                     modifier = Modifier
-                        .then(if (konkur) Modifier.widthIn(min = 92.dp) else Modifier.weight(1f))
-                        .height(44.dp)
+                        .widthIn(min = 92.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("planner_tab_$idx")
                 ) {
                     Row(
@@ -740,7 +753,7 @@ private fun PlannerSectionSwitcher(
                         Spacer(Modifier.width(5.dp))
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
                             maxLines = 1,

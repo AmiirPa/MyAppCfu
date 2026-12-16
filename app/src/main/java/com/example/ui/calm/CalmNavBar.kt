@@ -49,9 +49,8 @@ import com.example.ui.theme.rememberUiPrefs
 
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
-    CalmTab.PLAN -> NavGlyph.PLAN
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
-    CalmTab.TOOLS -> NavGlyph.TOOLS
+    CalmTab.PRACTICE -> NavGlyph.PRACTICE
     CalmTab.ME -> NavGlyph.ME
 }
 
@@ -168,7 +167,8 @@ private fun CleanNavItem(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = tab.label,
-                    style = MaterialTheme.typography.labelMedium,
+                    // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,
