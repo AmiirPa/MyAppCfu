@@ -149,6 +149,8 @@ private fun CleanNavItem(
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
     val skinKind = LocalLookSkin.current?.kind
+    // looks-10 «بی‌حواس‌پرتی»: نوار پایین فقط با نوشته (بی آیکون)، تب فعلی پررنگ با خط زیر
+    val textOnly = LocalLookSkin.current?.icons == false
     // visual-redesign: صفحهٔ کتاب = بی‌کپسول (فقط رنگ و خط زیر)؛ کاشی نرم / پررنگ = کپسول/مربع پُر رنگ اصلی
     val pillColor by animateColorAsState(
         targetValue = when {
@@ -186,7 +188,7 @@ private fun CleanNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
+        if (!textOnly) Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .width(58.dp)
@@ -207,7 +209,7 @@ private fun CleanNavItem(
                 modifier = Modifier.size(22.dp)
             )
         }
-        val showLabel = when (labelMode) {
+        val showLabel = textOnly || when (labelMode) {
             NavLabelMode.ALWAYS -> true
             NavLabelMode.SELECTED -> selected
             NavLabelMode.NEVER -> false
@@ -226,7 +228,11 @@ private fun CleanNavItem(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,
-                    softWrap = false
+                    softWrap = false,
+                    modifier = if (textOnly && selected) Modifier.drawBehind {
+                        val t = 2.dp.toPx()
+                        drawRect(c.onSurface, androidx.compose.ui.geometry.Offset(0f, size.height - t), androidx.compose.ui.geometry.Size(size.width, t))
+                    } else Modifier
                 )
             }
         }
