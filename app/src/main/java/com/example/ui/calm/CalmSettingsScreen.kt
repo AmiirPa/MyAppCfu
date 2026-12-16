@@ -271,7 +271,8 @@ private fun SettingLabel(text: String) {
 private fun SettingHint(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
+        // «ظاهر و چیدمان»: هیچ متنی زیر ۱۴sp
+        style = MaterialTheme.typography.bodySmall.atLeast14(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = Space.s, bottom = Space.xs)
     )
@@ -321,7 +322,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                         ) {
                             Text(
                                 label,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.atLeast14(),
                                 fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                 color = if (sel) c.onSecondaryContainer else c.onSurfaceVariant,
                                 maxLines = 1,
