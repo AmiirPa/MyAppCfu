@@ -554,10 +554,10 @@ private fun BookShelfCard(
     val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.card)
     Surface(
         onClick = onClick,
-        shape = shape,
-        color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(com.example.ui.calm.ds.hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f)),
-        shadowElevation = 0.dp,
+        shape = skinCardShape(shape),
+        color = skinCardColor(if (dark) c.surfaceContainerLow else c.surfaceContainerLowest),
+        border = skinCardBorder(BorderStroke(com.example.ui.calm.ds.hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f))),
+        shadowElevation = skinCardShadow(),
         modifier = modifier.width(156.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {

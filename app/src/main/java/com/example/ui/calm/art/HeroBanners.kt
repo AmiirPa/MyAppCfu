@@ -153,7 +153,13 @@ fun MinimalHeroSurface(
     val isDark = c.background.red < 0.5f
     // «ظاهر و چیدمان» › «فقط متن»: بی زمینه و بی قاب، فقط خط نازک زیرش
     val flat = com.example.ui.calm.flatLook()
-    val shape = if (flat) RoundedCornerShape(4.dp) else RoundedCornerShape(Minimal.hero)
+    val heroSkin = com.example.ui.calm.LocalLookSkin.current
+    val shape = when {
+        flat -> RoundedCornerShape(4.dp)
+        heroSkin?.kind == com.example.ui.calm.SkinKind.TILES -> RoundedCornerShape(28.dp)
+        heroSkin != null -> RoundedCornerShape(6.dp)
+        else -> RoundedCornerShape(Minimal.hero)
+    }
     val divider = c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
     val base = modifier
         .fillMaxWidth()
@@ -168,8 +174,7 @@ fun MinimalHeroSurface(
     } else {
         base.clip(shape)
     }
-    val skin = com.example.ui.calm.LocalLookSkin.current
-    if (skin != null && !flat) {
+    if (heroSkin != null && !flat) {
         com.example.ui.calm.SkinHeroSurface(clickableMod.heightIn(min = minHeight), contentPadding, content)
         return
     }

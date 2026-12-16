@@ -520,10 +520,10 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
     val isDark = c.background.red < 0.5f
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(Minimal.card),
-        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
-        shadowElevation = 0.dp,
+        shape = skinCardShape(RoundedCornerShape(Minimal.card)),
+        color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
+        border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
+        shadowElevation = skinCardShadow(),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

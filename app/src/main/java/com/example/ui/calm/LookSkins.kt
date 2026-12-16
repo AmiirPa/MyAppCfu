@@ -586,7 +586,7 @@ fun SkinFoldRow(
             drawRect(c.outlineVariant, Offset(0f, y1), Size(size.width, 1.dp.toPx()))
             drawRect(c.outlineVariant, Offset(0f, y2), Size(size.width, 1.dp.toPx()))
         }
-        SkinKind.TILES -> Modifier.clip(shape).background(c.surfaceContainer)
+        SkinKind.TILES -> Modifier.clip(shape).background(c.surfaceContainerLowest)
         SkinKind.BOLD -> Modifier.clip(shape).border(2.dp, c.outline, shape)
     }
     Column(
@@ -890,3 +890,27 @@ fun SkinSegmentSwitch(items: List<Triple<Int, String, String>>, selected: Int, o
         }
     }
 }
+
+/* ───────────── کارت‌های عمومی (درس‌ها، میان‌برها، کارت‌های درس) ───────────── */
+
+/** شکل کارت در ظاهر فعلی ([default] برای ظاهرهای قبلی). */
+@Composable
+fun skinCardShape(default: Shape): Shape = LocalLookSkin.current?.cardShape ?: default
+
+/** قاب کارت در ظاهر فعلی: صفحهٔ کتاب خط نازک کاغذی، کاشی نرم بی‌قاب، پررنگ قاب ۲dp. */
+@Composable
+fun skinCardBorder(default: androidx.compose.foundation.BorderStroke?): androidx.compose.foundation.BorderStroke? {
+    val skin = LocalLookSkin.current ?: return default
+    val c = MaterialTheme.colorScheme
+    return when (skin.kind) {
+        SkinKind.TILES -> null
+        SkinKind.BOLD -> androidx.compose.foundation.BorderStroke(2.dp, c.outline)
+        SkinKind.PAGE -> androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant)
+    }
+}
+
+@Composable
+fun skinCardColor(default: Color): Color = if (LocalLookSkin.current != null) MaterialTheme.colorScheme.surfaceContainerLowest else default
+
+@Composable
+fun skinCardShadow(): Dp = LocalLookSkin.current?.cardShadow ?: 0.dp

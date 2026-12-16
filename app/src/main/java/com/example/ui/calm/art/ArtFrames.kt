@@ -137,6 +137,11 @@ fun ExpandableArtEntry(
     tag: String? = null,
     content: @Composable () -> Unit
 ) {
+    // visual-redesign: در ظاهرهای تازه همان سطر باریک تاشو (محتوا فقط پس از لمس ساخته می‌شود)
+    if (com.example.ui.calm.LocalLookSkin.current != null) {
+        com.example.ui.calm.SkinFoldRow(com.example.ui.calm.SkinBlock.DIAGRAM, title, modifier, subtitle = subtitle, key = key, tag = tag) { content() }
+        return
+    }
     var open by rememberSaveable(key) { mutableStateOf(false) }
     val reduce = reduceMotion()
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(200), label = "artEntryChevron")
