@@ -58,6 +58,9 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorViewModel
 
 /*
+ * declutter: تب «ابزارها» دیگر نیست (۴ تب). ToolsHubScreen فقط برای سازگاری مانده؛ درهای آن:
+ *   تمرین و آزمون، حفظ‌کردنی‌ها → تب «تمرین» · نقشهٔ راه، مسیر ۱ تا ۱۰۰، کارهای روزانه (زیر ۸) → امروز › «مسیر و نقشهٔ راه» (Route.Paths)
+ *   منابع و ابزارهای درسی → درس‌ها › «کتابخانه» (Route.Resources) · مشاوره و روش مطالعه → من › «راهنما».
  * تب «ابزارها» نسخهٔ ۶
  * -------------------
  * - «تمرین و آزمون» (تب سابق) اینجا آمده و صفحهٔ کاملش با Route.Practice باز می‌شود.
@@ -186,8 +189,9 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
     )
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("study_resources_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
+            // declutter: در «درس‌ها › کتابخانه» (قبلاً «منابع و ابزارهای درسی» در تب ابزارها)
             com.example.ui.calm.art.IllustratedHero(
-                title = "منابع و ابزارهای درسی",
+                title = "کتابخانه",
                 subtitle = "کتاب‌ها، آزمایشگاه‌ها، واژه‌نامه و تاریخ؛ مشترک بین همهٔ دروس",
                 accent = MaterialTheme.colorScheme.secondary,
                 onBack = { nav.pop() },

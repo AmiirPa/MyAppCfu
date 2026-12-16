@@ -62,8 +62,18 @@ import java.util.Calendar
 
 private val EMPTY_TODAY_PATH = PathState(emptyList(), null, null, 0, 0)
 
+/**
+ * «امروز من» (declutter): فقط خلاصه — برنامهٔ امروز، درس بعدی، پیوستگی — و یک پیوند «همه».
+ * فهرست پیشرفت هر درس و «نمای پیشرفت» → درس‌ها › پیشرفت (Route.Progress)؛ «حفظ‌کردنی‌ها» → تب «تمرین»؛
+ * «سطح شروع» → «من». دکمهٔ «همه‌ی برنامه» دیگر تب عوض نمی‌کند: بخش «برنامه» همین تب را باز می‌کند ([onOpenPlan]).
+ */
 @Composable
-fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+fun TodayScreen(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    onOpenPlan: () -> Unit = { nav.openPlan() }
+) {
     val prefs = LocalCalmPrefs.current
     val controller = LocalAppThemeController.current
     val focusMinutes by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
@@ -97,17 +107,6 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val header: @Composable () -> Unit = {
         TodayHeader(daysLeft = daysLeft, fraction = path.fraction, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
     }
-    val levelChip: @Composable () -> Unit = {
-        Column(Modifier.padding(top = Space.l)) {
-            Text(
-                "سطح شروع",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Space.screen)
-            )
-            StartLevelChip(level = prefs.startLevel, onChange = { prefs.updateStartLevel(it) })
-        }
-    }
     val next: @Composable () -> Unit = {
         when {
             all.isEmpty() || today == null -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
@@ -138,10 +137,6 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val mozareReview: @Composable () -> Unit = {
         com.example.ui.learn.MozareReviewTodayCard(onOpen = { nav.openLesson(com.example.ui.learn.MozareTrick.HOME_LESSON) })
     }
-    val subjectSummaries = remember(uiState.subjects, all, progress) { buildSubjectSummaries(uiState.subjects, all, progress) }
-    val memoQuick: @Composable () -> Unit = {
-        MemorizablesQuickCard(nextLesson = pick?.lesson, nav = nav)
-    }
     val planItems = remember(plan) { plan?.items.orEmpty() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val konkurActive = remember { com.example.planner.bridge.PlannerLaunch.available && ir.konkur.planner.bridge.PlannerToday.isActive(ctx) }
@@ -149,23 +144,10 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         if (konkurActive) value = ir.konkur.planner.bridge.PlannerToday.sessions(ctx)
     }.value
     val todayPlan: @Composable () -> Unit = {
-        if (konkurActive) KonkurTodayCard(konkurSessions, onOpenLesson = { id -> nav.openLesson(id) }, onOpenPlan = { nav.selectTab(CalmTab.PLAN) })
+        if (konkurActive) KonkurTodayCard(konkurSessions, onOpenLesson = { id -> nav.openLesson(id) }, onOpenPlan = onOpenPlan, maxRows = 3)
         else TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
     }
-    val subjectProgress: @Composable () -> Unit = {
-        KonkoorSubjectsProgress(
-            subjectSummaries,
-            onOpenSubject = { id -> nav.push(Route.Subject(id)) },
-            onAllSubjects = { nav.goToSubjectsRoot() }
-        )
-    }
-    val insights: @Composable () -> Unit = {
-        StudyInsightsCard(
-            summaries = subjectSummaries,
-            studyDays = uiState.completedStudyDays,
-            today = remember { StreakCalculator.todayEpochDay() }
-        )
-    }
+    val more: @Composable () -> Unit = { TodayMoreLinks(nav) }
     val week: @Composable () -> Unit = {
         WeekCard(
             days = uiState.completedStudyDays,
@@ -195,10 +177,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
                             week()
-                            subjectProgress()
-                            memoQuick()
-                            insights()
-                            levelChip()
+                            more()
                         }
                     }
                 }
@@ -208,10 +187,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
                 item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
-                item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(2)) { subjectProgress() } }
-                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(3)) { memoQuick() } }
-                item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
-                item(key = "level", contentType = "level") { Box(Modifier.staggerIn(3)) { levelChip() } }
+                item(key = "more", contentType = "more") { Column(Modifier.staggerIn(3)) { more() } }
             }
         }
     }
@@ -284,7 +260,7 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
 }
 
 @Composable
-private fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) {
+internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.xs),
@@ -297,14 +273,14 @@ private fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) {
                 onClick = { onChange(l) },
                 shape = RoundedCornerShape(Radius.s),
                 color = if (selected) c.primaryContainer else c.surfaceContainerHigh,
-                modifier = Modifier.heightIn(min = 36.dp).testTag("start_level_${l.name.lowercase()}")
+                modifier = Modifier.heightIn(min = 48.dp).testTag("start_level_${l.name.lowercase()}")
             ) {
                 Text(
                     text = if (l == StartLevel.FROM_ZERO) "شروع از صفر" else "پایه‌ها را بلدم",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.onPrimaryContainer else c.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Space.m, vertical = Space.s)
+                    modifier = Modifier.padding(horizontal = Space.m, vertical = Space.m)
                 )
             }
         }

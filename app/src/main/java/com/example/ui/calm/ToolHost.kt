@@ -50,8 +50,8 @@ fun ToolHost(
         when (t) {
             AppTab.HOME -> onSelectTab(CalmTab.TODAY)
             AppTab.LESSONS -> onSelectTab(CalmTab.SUBJECTS)
-            AppTab.PRACTICE -> nav.push(Route.Practice)
-            AppTab.PLANNER -> onSelectTab(CalmTab.PLAN)
+            AppTab.PRACTICE -> onSelectTab(CalmTab.PRACTICE)
+            AppTab.PLANNER -> nav.openPlan()
             AppTab.SETTINGS -> nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             AppTab.ROADMAP -> nav.push(Route.Tool(ToolId.ROADMAP))
             AppTab.LAB -> nav.push(Route.Tool(ToolId.LABS))
@@ -59,12 +59,12 @@ fun ToolHost(
         }
     }
 
-    // یک برنامه‌ریز: صفحه‌ی ابزار «برنامه‌ریز هوشمند» و «کارهای روزانه» تکرار تب «برنامه‌ی امروز» بودند. هر جای قدیمی که هنوز
-    // آن‌ها را باز کند، به همان تب می‌رود (زیر اندروید ۸ که برنامه‌ریز کنکور نیست، فهرست کارهای روزانه می‌ماند).
+    // یک برنامه‌ریز: صفحه‌ی ابزار «برنامه‌ریز هوشمند» و «کارهای روزانه» تکرار امروز › «برنامه» بودند. هر جای قدیمی که هنوز
+    // آن‌ها را باز کند، به همان بخش می‌رود (زیر اندروید ۸ که برنامه‌ریز کنکور نیست، فهرست کارهای روزانه می‌ماند).
     if (route.tool == ToolId.PLANNER || (route.tool == ToolId.DAILY_PLAN && com.example.planner.bridge.PlannerLaunch.available)) {
         androidx.compose.runtime.LaunchedEffect(route) {
             nav.pop()
-            onSelectTab(CalmTab.PLAN)
+            nav.openPlan()
         }
         return
     }
@@ -73,7 +73,7 @@ fun ToolHost(
         androidx.compose.runtime.LaunchedEffect(route) {
             nav.pop()
             com.example.planner.bridge.PlannerLaunch.openRoute("report_week")
-            onSelectTab(CalmTab.PLAN)
+            nav.openPlan()
         }
         return
     }

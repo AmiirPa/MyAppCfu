@@ -33,7 +33,7 @@ import ir.konkur.planner.bridge.PlannerToday
  * برنامه‌ی امروز (متصل به ماژول برنامه‌ریز کنکور).
  */
 @Composable
-fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String) -> Unit, onOpenPlan: () -> Unit) {
+fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String) -> Unit, onOpenPlan: () -> Unit, maxRows: Int = 6) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
     Surface(
@@ -60,8 +60,8 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
                 sessions == null -> Text("در حال خواندن برنامه…", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 sessions.isEmpty() -> Text("امروز جلسه‌ای در برنامه نیست.", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    sessions.take(6).forEach { s -> SessionRow(s, onOpenLesson) }
-                    if (sessions.size > 6) Text("و ${kpFa(sessions.size - 6)} جلسه‌ی دیگر", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    sessions.take(maxRows).forEach { s -> SessionRow(s, onOpenLesson) }
+                    if (sessions.size > maxRows) Text("و ${kpFa(sessions.size - maxRows)} جلسه‌ی دیگر", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             TextButton(onClick = onOpenPlan, modifier = Modifier.align(Alignment.End).testTag("konkur_today_open")) { Text("همه‌ی برنامه") }

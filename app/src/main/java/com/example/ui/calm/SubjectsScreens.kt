@@ -132,7 +132,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     ) {
         item {
             ScreenTitle(
-                title = "دروس",
+                title = "درس‌ها",
                 subtitle = "دبستان تا دوازدهم و پایه از صفر · کنکور ۱۴۰۶ و نهایی"
             )
         }
@@ -147,6 +147,9 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     .testTag("subjects_search_input")
             )
         }
+
+        // declutter: میان‌برهای «پیشرفت» (قبلاً کارت‌های امروز)، «کتابخانه» (منابع، قبلاً در ابزارها)، «نشان‌شده‌ها»
+        if (cleanQuery.isEmpty()) item(key = "subjects_quick_links") { SubjectsQuickLinks(nav) }
 
         // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
         item(key = "subject_sort") { SubjectSortBar() }
@@ -434,7 +437,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     }
                 }
             )
-            Breadcrumbs(listOf(Crumb("دروس") { nav.goToSubjectsRoot() }, Crumb(meta.shortTitle, null)))
+            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb(meta.shortTitle, null)))
         }
         if (lessons.size > 8) {
             item(key = "search", contentType = "search") {
