@@ -299,6 +299,15 @@ class CalmPrefs(context: Context) {
 }
 
 /**
+ * the saved calm palette, read without a [CalmPrefs] (Konkur planner bridge: widgets and notification cards take the app's
+ * colours). Same prefs file and key as [CalmPrefs.palette].
+ */
+fun storedCalmPalette(context: Context): com.example.ui.calm.ds.CalmPalette =
+    com.example.ui.calm.ds.CalmPalette.fromName(
+        context.applicationContext.getSharedPreferences("calm_ui_prefs", Context.MODE_PRIVATE).getString("calm_palette_v7", null)
+    )
+
+/**
  * v7: فقط یک مسیر — متوسطه دوم (دهم تا دوازدهم انسانی)، کنکور ۱۴۰۶ و فرهنگیان.
  * مقدارهای قدیمی ذخیره‌شده (ELEMENTARY/MIDDLE) هنگام خواندن به HIGH برمی‌گردند.
  */

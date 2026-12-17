@@ -341,7 +341,7 @@ private fun HorizontalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, min
 @Composable
 private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onLog: (BlockEntity) -> Unit) {
     val ld = LocalDate.ofEpochDay(anyDay)
-    val sat = anyDay - Fa.WEEK.indexOf(ld.dayOfWeek)
+    val sat = ir.konkur.planner.data.WeekStart.startOf(anyDay)   // the host's «شروع هفته»
     var weekStart by remember(sat) { mutableLongStateOf(sat) }
     val blocks by vm.blocksRange(weekStart, weekStart + 6).collectAsStateWithLifecycle(emptyList())
     val byDay = blocks.groupBy { it.epochDay }
@@ -359,7 +359,7 @@ private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onL
             for (i in 0..6) {
                 val d = weekStart + i
                 Column(Modifier.weight(1f).clickable { onDay(d) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Fa.weekdayShort(LocalDate.ofEpochDay(d).dayOfWeek), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurface)
                     Text(Fa.durationShort(byDay[d].orEmpty().sumOf { it.minutes }), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

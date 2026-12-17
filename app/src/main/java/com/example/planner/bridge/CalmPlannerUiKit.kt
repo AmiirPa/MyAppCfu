@@ -1,0 +1,132 @@
+package com.example.planner.bridge
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import ir.konkur.planner.bridge.PlannerUiKit
+
+/**
+ * The app's own design system («آرام» / مینیمال مدرن: CalmCard, BackHeader, SectionAccentTick, PrimaryAction,
+ * SecondaryAction, StatusPill, ThinProgress, EmptyStateView, GemTile, SubjectSvgBadge) handed to the Konkur planner, so
+ * every planner screen is drawn with exactly the components of the rest of the app (same cards, corners, borders, press
+ * feedback, header and back button, buttons, section titles, pills, progress bars, empty states, icon tiles and subject
+ * badges). Every token (minimal-modern on/off, density, corner style, haptics, reduce motion) is read by those
+ * components themselves, so a change in «ظاهر» reaches the planner at once.
+ */
+object CalmPlannerUiKit : PlannerUiKit {
+
+    @Composable
+    override fun Card(modifier: Modifier, onClick: (() -> Unit)?, tonal: Boolean, padding: Dp, content: @Composable ColumnScope.() -> Unit) {
+        val c = MaterialTheme.colorScheme
+        com.example.ui.calm.CalmCard(
+            modifier = modifier,
+            onClick = onClick,
+            tonal = tonal,
+            contentPadding = PaddingValues(padding)
+        ) {
+            val scope = this
+            // the planner's card content reads LocalContentColor (its old tinted cards were white-on-accent)
+            CompositionLocalProvider(LocalContentColor provides if (tonal) c.onPrimaryContainer else c.onSurface) { scope.content() }
+        }
+    }
+
+    @Composable
+    override fun Header(title: String, subtitle: String?, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit) {
+        if (onBack != null) {
+            com.example.ui.calm.BackHeader(title = title, subtitle = subtitle, onBack = onBack, trailing = { Row(verticalAlignment = Alignment.CenterVertically) { actions() } })
+        } else {
+            com.example.ui.calm.ScreenTitle(title = title, subtitle = subtitle, trailing = { Row(verticalAlignment = Alignment.CenterVertically) { actions() } })
+        }
+    }
+
+    @Composable
+    override fun SectionTitle(title: String, modifier: Modifier, action: (@Composable () -> Unit)?) {
+        // the app's SectionHeader look (accent tick + bold title; minimal-modern: a small accent title), without its own
+        // screen padding — planner screens already pad their content
+        val c = MaterialTheme.colorScheme
+        val minimal = com.example.ui.calm.ds.minimalModern()
+        Row(modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!minimal) {
+                com.example.ui.calm.SectionAccentTick()
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(
+                text = title,
+                style = if (minimal) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold,
+                color = if (minimal) c.primary else c.onBackground,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (action != null) action()
+        }
+    }
+
+    @Composable
+    override fun PrimaryButton(text: String, modifier: Modifier, icon: ImageVector?, enabled: Boolean, onClick: () -> Unit) =
+        com.example.ui.calm.PrimaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+
+    @Composable
+    override fun SecondaryButton(text: String, modifier: Modifier, icon: ImageVector?, enabled: Boolean, onClick: () -> Unit) =
+        com.example.ui.calm.SecondaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+
+    @Composable
+    override fun Pill(text: String, color: Color, modifier: Modifier) =
+        com.example.ui.calm.StatusPill(text = text, color = color, modifier = modifier)
+
+    @Composable
+    override fun Progress(fraction: Float, modifier: Modifier, color: Color, height: Dp) =
+        com.example.ui.calm.ThinProgress(
+            fraction = fraction, modifier = modifier, height = height,
+            barColor = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
+        )
+
+    @Composable
+    override fun Empty(icon: ImageVector, title: String?, text: String, modifier: Modifier) {
+        Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            com.example.ui.calm.EmptyStateView(message = if (title.isNullOrBlank()) text else "$title\n$text")
+        }
+    }
+
+    @Composable
+    override fun IconTile(icon: ImageVector, color: Color, size: Dp) {
+        val accent = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
+        com.example.ui.calm.GemTile(accent = accent, size = size, shape = RoundedCornerShape(size * 0.32f)) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.53f))
+        }
+    }
+
+    @Composable
+    override fun SubjectBadge(hostSubjectId: String, size: Dp, modifier: Modifier) =
+        com.example.ui.calm.SubjectSvgBadge(subjectId = hostSubjectId, size = size, iconSize = size * 0.55f, modifier = modifier)
+
+    override fun subjectIcon(hostSubjectId: String): ImageVector? =
+        runCatching { com.example.ui.calm.CalmSvgIcons.forSubject(hostSubjectId) }.getOrNull()
+
+    @Composable
+    override fun reduceMotion(): Boolean = !com.example.ui.calm.transitionsEnabled()
+}

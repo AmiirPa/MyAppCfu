@@ -86,13 +86,27 @@ interface PlannerHost {
      * planner's widgets and notification cards look like the rest of the app instead of a separate app; null = unknown
      */
     fun appearance(context: Context): HostAppearance? = null
+
+    /**
+     * the host's colour (ARGB) of subject [hostSubjectId] — the colour its lesson lists use — so a subject has ONE colour
+     * across the app (planner rows, week table, widgets); null = unknown. The student's own planner colour still wins.
+     */
+    fun subjectColor(context: Context, hostSubjectId: String): Int? = null
 }
 
 /**
  * the host's look: [dark] true / false = the host forces dark / light, null = it follows the phone; [font] = the planner
- * font id of the host's Persian font («vazirmatn», «estedad», «shabnam» …), null = none the planner has
+ * font id of the host's Persian font («vazirmatn», «estedad», «shabnam» …, or «file:/…» for a font file such as the host's
+ * «نون» or a font the student imported), null = none the planner has.
+ * [accent] / [accent2] = the host's colour theme (ARGB of its primary / tertiary) for widgets and notification cards, null =
+ * unknown; [dynamicColor] = the host uses the phone's wallpaper colours (Android 12+).
+ * [weekStart] = the host's «شروع هفته» (0 شنبه, 1 یکشنبه, 2 دوشنبه); [persianDigits] = the host's «اعداد فارسی».
  */
-data class HostAppearance(val dark: Boolean?, val font: String?)
+data class HostAppearance(
+    val dark: Boolean?, val font: String?,
+    val accent: Int? = null, val accent2: Int? = null, val dynamicColor: Boolean = false,
+    val weekStart: Int = 0, val persianDigits: Boolean = true
+)
 
 /** one unfinished to-do task of the host: [id] is stable (used so a task is moved only once) */
 data class HostManualTask(val id: String, val title: String, val minutes: Int, val hostSubjectId: String, val note: String?)

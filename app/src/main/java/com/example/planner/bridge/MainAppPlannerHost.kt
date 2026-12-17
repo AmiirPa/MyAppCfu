@@ -2,6 +2,7 @@ package com.example.planner.bridge
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.graphics.toArgb
 import com.example.MainActivity
 import com.example.data.adaptive.AdaptiveEngine
 import com.example.data.adaptive.ReviewScheduler
@@ -216,22 +217,44 @@ class MainAppPlannerHost : PlannerHost {
         context.applicationContext.getSharedPreferences("study_widget_prefs", Context.MODE_PRIVATE).all.keys.any { it.startsWith("mode_") }
     }.getOrDefault(false)
 
-    /** the app's «ظاهر» settings for the planner's widgets / notification cards (one look across the app) */
+    /**
+     * the app's «ظاهر» settings for the planner (one look across the app): light / dark, the Persian font (the planner's own
+     * copy of Vazirmatn / Estedad / Shabnam; «نون» and an imported font as a font FILE the planner's widgets and
+     * notification cards draw with), the colour palette or wallpaper colours, «اعداد فارسی» and «شروع هفته».
+     */
     override fun appearance(context: Context): ir.konkur.planner.bridge.HostAppearance? = runCatching {
-        val dark = when (com.example.ui.theme.AppThemeController.storedThemeMode(context)) {
+        val app = context.applicationContext
+        val dark = when (com.example.ui.theme.AppThemeController.storedThemeMode(app)) {
             com.example.ui.theme.AppThemeMode.LIGHT -> false
             com.example.ui.theme.AppThemeMode.DARK -> true
             com.example.ui.theme.AppThemeMode.SYSTEM -> null
         }
-        // planner font ids of the app's built-in fonts; «نون» and an imported font have no planner twin (planner default)
-        val font = when (com.example.ui.theme.AppThemeController.storedFontPreset(context)) {
+        val font = when (com.example.ui.theme.AppThemeController.storedFontPreset(app)) {
             com.example.ui.theme.BuiltInFontPreset.VAZIRMATN -> "vazirmatn"
             com.example.ui.theme.BuiltInFontPreset.ESTEDAD -> "estedad"
             com.example.ui.theme.BuiltInFontPreset.SHABNAM -> "shabnam"
-            com.example.ui.theme.BuiltInFontPreset.NOON, null -> null
+            com.example.ui.theme.BuiltInFontPreset.NOON -> PlannerHostFonts.noonFile(app)?.let { "file:$it" }
+            // an imported font: its file (app-private storage, readable by the widget provider in this process)
+            null -> com.example.ui.theme.AppThemeController.storedCustomFontPath(app)
+                ?.takeIf { java.io.File(it).exists() }?.let { "file:$it" }
         }
-        ir.konkur.planner.bridge.HostAppearance(dark, font)
+        val palette = com.example.ui.calm.storedCalmPalette(app)
+        val scheme = palette.scheme(false)
+        ir.konkur.planner.bridge.HostAppearance(
+            dark = dark, font = font,
+            accent = scheme.primary.toArgbInt(), accent2 = scheme.tertiary.toArgbInt(),
+            dynamicColor = com.example.ui.theme.AppThemeController.storedDynamicColor(app),
+            weekStart = com.example.ui.theme.AppThemeController.storedWeekStartDay(app),
+            persianDigits = com.example.ui.theme.AppThemeController.storedPersianDigits(app)
+        )
     }.getOrNull()
+
+    /** the colour the app's lesson lists give subject [hostSubjectId] (SubjectCatalog), so one subject has one colour */
+    override fun subjectColor(context: Context, hostSubjectId: String): Int? = runCatching {
+        SubjectCatalog.subjects.firstOrNull { it.id == hostSubjectId }?.color?.toArgbInt()
+    }.getOrNull()
+
+    private fun androidx.compose.ui.graphics.Color.toArgbInt(): Int = toArgb()
 
     private fun fa(n: Int): String = n.toString().map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
 
@@ -280,4 +303,24 @@ internal object PlannerLessonNumbers {
     private fun norm(s: String) = s.replace('ي', 'ی').replace('ك', 'ک').replace("\u200c", " ").replace(Regex("\\s+"), " ").trim()
 
     private fun digits(s: String): Int? = s.map { c -> if (c in '۰'..'۹') '0' + (c - '۰') else c }.joinToString("").toIntOrNull()
+}
+
+/** the app's «نون» font as a file the planner's bitmap renderers (widgets, notification cards) can load */
+internal object PlannerHostFonts {
+    @Volatile private var noon: String? = null
+
+    /** copies res/font/noon.ttf once into app-private storage; null when it cannot */
+    fun noonFile(context: Context): String? {
+        noon?.let { if (java.io.File(it).exists()) return it }
+        return runCatching {
+            val dir = java.io.File(context.filesDir, "planner_host_fonts").apply { mkdirs() }
+            val f = java.io.File(dir, "noon.ttf")
+            if (!f.exists() || f.length() == 0L) {
+                val tmp = java.io.File(dir, "noon.ttf.tmp")
+                context.resources.openRawResource(com.example.R.font.noon).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
+            }
+            f.absolutePath.also { noon = it }
+        }.getOrNull()
+    }
 }
