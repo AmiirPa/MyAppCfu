@@ -244,6 +244,11 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
         }
 
         if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
+            item(key = "zero_academy_showcase") {
+                com.example.ui.zeroacademy.ZeroAcademyShowcaseCard(
+                    onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
+                )
+            }
             item(key = "sec_zero_hdr") {
                 SectionHeader("۱) مسیر پایه از صفر مطلق (${faDigits(zeroTotal)} گام)")
             }

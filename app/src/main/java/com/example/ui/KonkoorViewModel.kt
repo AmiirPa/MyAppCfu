@@ -38,12 +38,14 @@ import com.example.data.firebase.CloudWriteOutbox
 import com.example.data.firebase.PendingCloudWrite
 import com.example.data.firebase.CloudSyncTransition
 import com.example.data.firebase.KonkoorCloudRepository
+import com.example.data.firebase.LessonProgressWrite
 import com.example.data.firebase.resolveCloudSyncTransition
 import com.example.data.focus.FocusSessionLogic
 import com.example.data.focus.FocusSessionStore
 import com.example.data.local.LocalKonkoorStore
 import com.example.ui.components.BidiFormatter
 import com.example.util.StreakCalculator
+import com.google.firebase.firestore.DocumentSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,6 +66,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -92,6 +95,8 @@ data class KonkoorUiState(
     val flashcardProgressMap: Map<String, CloudFlashcardProgress> = emptyMap(),
     val studyTasks: List<CloudStudyTask> = emptyList(),
     val examResults: List<CloudExamResult> = emptyList(),
+    val hasMoreStudyTasks: Boolean = false,
+    val hasMoreExamResults: Boolean = false,
     val selectedSubjectId: String = "all",
     val activeLessonId: String? = null,
     val activeTab: AppTab = AppTab.HOME,
@@ -170,6 +175,35 @@ class KonkoorViewModel(
      * sign-in retries the (server-side idempotent) seed instead of assuming it ran. */
     private var lastSeededUserId: String? = null
 
+    // Pagination state for large collections & bounded live listeners
+    private val _extraLessonProgress = MutableStateFlow<List<CloudLessonProgress>>(emptyList())
+    private val _extraFlashcardProgress = MutableStateFlow<List<CloudFlashcardProgress>>(emptyList())
+    private val _extraStudyTasks = MutableStateFlow<List<CloudStudyTask>>(emptyList())
+    private val _extraExamResults = MutableStateFlow<List<CloudExamResult>>(emptyList())
+    private val _hasMoreStudyTasks = MutableStateFlow(false)
+    private val _hasMoreExamResults = MutableStateFlow(false)
+    private var studyTasksCursor: DocumentSnapshot? = null
+    private var examResultsCursor: DocumentSnapshot? = null
+    private var studyTasksPagedUser: String? = null
+    private var examResultsPagedUser: String? = null
+    private var lessonsBackfilledForUser: String? = null
+    private var flashcardsBackfilledForUser: String? = null
+
+    private fun resetPaginationState() {
+        _extraLessonProgress.value = emptyList()
+        _extraFlashcardProgress.value = emptyList()
+        _extraStudyTasks.value = emptyList()
+        _extraExamResults.value = emptyList()
+        _hasMoreStudyTasks.value = false
+        _hasMoreExamResults.value = false
+        studyTasksCursor = null
+        examResultsCursor = null
+        studyTasksPagedUser = null
+        examResultsPagedUser = null
+        lessonsBackfilledForUser = null
+        flashcardsBackfilledForUser = null
+    }
+
     /**
      * Called by MainActivity on every Firebase auth-state emission (including the first
      * one, which is a no-op when it matches the constructor snapshot). START/SWITCH
@@ -200,10 +234,12 @@ class KonkoorViewModel(
             CloudSyncTransition.STOP -> {
                 _cloudSession.value = null
                 lastSeededUserId = null
+                resetPaginationState()
             }
             CloudSyncTransition.START, CloudSyncTransition.SWITCH -> {
                 val uid = userId?.takeIf { it.isNotBlank() } ?: return
                 val repo = repository ?: return
+                resetPaginationState()
                 val session = CloudSession(repo, uid)
                 _cloudSession.value = session
                 seedCloudRoadmapIfNeeded(session)
@@ -216,7 +252,7 @@ class KonkoorViewModel(
         if (lastSeededUserId == session.userId) return
         lastSeededUserId = session.userId
         viewModelScope.launch {
-            runCatching { session.repository.seedInitialCloudRoadmapIfNeeded() }
+            session.repository.seedInitialCloudRoadmapIfNeeded()
                 .onFailure { Log.w(TAG, "Seeding cloud roadmap failed", it) }
         }
     }
@@ -249,7 +285,7 @@ class KonkoorViewModel(
     /** Number of cloud writes still waiting in the outbox (0 when there is no outbox). */
     val pendingCloudWrites: StateFlow<Int> = cloudOutbox?.size ?: MutableStateFlow(0).asStateFlow()
 
-    /** Replays the current account's queued writes in order; stops at the first transient failure. */
+    /** Replays the current account's queued writes in order; batches consecutive SAVE_LESSON ops. */
     private fun flushCloudOutbox() {
         val session = _cloudSession.value ?: return
         val outbox = cloudOutbox ?: return
@@ -257,8 +293,34 @@ class KonkoorViewModel(
             cloudFlushMutex.withLock {
                 // Never replay one account's writes while Firebase is signed in as another.
                 if (session.repository.currentUserIdOrNull() != session.userId) return@withLock
-                for (op in outbox.pending(session.userId)) {
+                val pending = outbox.pending(session.userId)
+                var index = 0
+                while (index < pending.size) {
                     if (_cloudSession.value?.userId != session.userId) return@withLock
+                    val op = pending[index]
+                    if (op.kind == CloudWriteKind.SAVE_LESSON) {
+                        val lessonBatch = pending.subList(index, pending.size)
+                            .takeWhile { it.kind == CloudWriteKind.SAVE_LESSON }
+                        if (lessonBatch.size > 1) {
+                            val entries = lessonBatch.map { item ->
+                                LessonProgressWrite(
+                                    lessonId = item.lessonId,
+                                    subjectId = item.subjectId,
+                                    isCompleted = item.isCompleted,
+                                    isBookmarked = item.isBookmarked,
+                                    userNote = item.userNote,
+                                    masteryPercent = item.masteryPercent,
+                                    knownExists = uiState.value.lessonProgressMap[item.lessonId]?.createdAt != null
+                                )
+                            }
+                            val batchRes = session.repository.batchSaveLessonProgress(entries)
+                            if (batchRes.isSuccess) {
+                                lessonBatch.forEach { outbox.markSucceeded(it.id) }
+                                index += lessonBatch.size
+                                continue
+                            }
+                        }
+                    }
                     val result = executeCloudWrite(session.repository, op)
                     if (result.isSuccess) {
                         outbox.markSucceeded(op.id)
@@ -271,6 +333,7 @@ class KonkoorViewModel(
                             return@withLock
                         }
                     }
+                    index++
                 }
             }
         }
@@ -287,13 +350,21 @@ class KonkoorViewModel(
     private suspend fun executeCloudWrite(repo: KonkoorCloudRepository, op: PendingCloudWrite): Result<Any> =
         try {
             when (op.kind) {
-                CloudWriteKind.SAVE_LESSON -> repo.saveLessonProgress(
-                    lessonId = op.lessonId, subjectId = op.subjectId, isCompleted = op.isCompleted,
-                    isBookmarked = op.isBookmarked, userNote = op.userNote, masteryPercent = op.masteryPercent
-                )
-                CloudWriteKind.UPDATE_FLASHCARD -> repo.updateFlashcardBox(
-                    cardId = op.cardId, subjectId = op.subjectId, newBox = op.newBox, currentReviews = op.currentReviews
-                )
+                CloudWriteKind.SAVE_LESSON -> {
+                    val knownExists = uiState.value.lessonProgressMap[op.lessonId]?.createdAt != null
+                    repo.saveLessonProgress(
+                        lessonId = op.lessonId, subjectId = op.subjectId, isCompleted = op.isCompleted,
+                        isBookmarked = op.isBookmarked, userNote = op.userNote, masteryPercent = op.masteryPercent,
+                        knownExists = if (knownExists) true else null
+                    )
+                }
+                CloudWriteKind.UPDATE_FLASHCARD -> {
+                    val knownExists = uiState.value.flashcardProgressMap[op.cardId]?.createdAt != null
+                    repo.updateFlashcardBox(
+                        cardId = op.cardId, subjectId = op.subjectId, newBox = op.newBox, currentReviews = op.currentReviews,
+                        knownExists = if (knownExists) true else null
+                    )
+                }
                 CloudWriteKind.CREATE_TASK -> repo.createStudyTask(
                     title = op.title, subjectId = op.subjectId, stageTag = op.stageTag,
                     durationMinutes = op.durationMinutes, taskId = op.docId
@@ -308,7 +379,6 @@ class KonkoorViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // e.g. requireUserId() throws when the user signed out mid-write.
             Result.failure(e)
         }
 
@@ -760,19 +830,96 @@ class KonkoorViewModel(
         _cloudSession.value?.let { seedCloudRoadmapIfNeeded(it) }
     }
 
-    // Each flow below re-selects its source on every session change (flatMapLatest):
-    // a new session subscribes to that user's Firestore collections, and leaving a
-    // session cancels the previous subscription, so no listener for a signed-out (or
-    // previous) user keeps running. While there is no session the local store is used.
+    // Each flow below observes a bounded page via observe*Page (limit + server orderBy)
+    // and merges any cursor-paginated older pages loaded on demand (or one-time background
+    // backfill for lesson/flashcard totals on fresh sign-in), keeping listeners light.
+    private fun prefetchOlderLessonsIfNeeded(session: CloudSession, firstCursor: DocumentSnapshot?) {
+        if (firstCursor == null || lessonsBackfilledForUser == session.userId) return
+        lessonsBackfilledForUser = session.userId
+        viewModelScope.launch {
+            var cursor: DocumentSnapshot? = firstCursor
+            val collected = ArrayList<CloudLessonProgress>()
+            while (cursor != null && _cloudSession.value?.userId == session.userId) {
+                val res = session.repository.fetchLessonProgressPage(session.userId, cursor, pageSize = 100L)
+                val page = res.getOrNull() ?: break
+                collected.addAll(page.items)
+                cursor = if (page.hasMore) page.lastCursor else null
+            }
+            if (_cloudSession.value?.userId == session.userId && collected.isNotEmpty()) {
+                _extraLessonProgress.value = collected
+            }
+        }
+    }
+
+    private fun prefetchOlderFlashcardsIfNeeded(session: CloudSession, firstCursor: DocumentSnapshot?) {
+        if (firstCursor == null || flashcardsBackfilledForUser == session.userId) return
+        flashcardsBackfilledForUser = session.userId
+        viewModelScope.launch {
+            var cursor: DocumentSnapshot? = firstCursor
+            val collected = ArrayList<CloudFlashcardProgress>()
+            while (cursor != null && _cloudSession.value?.userId == session.userId) {
+                val res = session.repository.fetchFlashcardsPage(session.userId, cursor, pageSize = 100L)
+                val page = res.getOrNull() ?: break
+                collected.addAll(page.items)
+                cursor = if (page.hasMore) page.lastCursor else null
+            }
+            if (_cloudSession.value?.userId == session.userId && collected.isNotEmpty()) {
+                _extraFlashcardProgress.value = collected
+            }
+        }
+    }
+
+    fun loadMoreStudyTasks() {
+        val session = _cloudSession.value ?: return
+        val cursor = studyTasksCursor ?: return
+        viewModelScope.launch {
+            val page = session.repository.fetchStudyTasksPage(session.userId, cursor).getOrNull() ?: return@launch
+            if (_cloudSession.value?.userId != session.userId) return@launch
+            val existingIds = _extraStudyTasks.value.map { it.id }.toSet()
+            _extraStudyTasks.value = _extraStudyTasks.value + page.items.filterNot { it.id in existingIds }
+            studyTasksCursor = page.lastCursor
+            studyTasksPagedUser = session.userId
+            _hasMoreStudyTasks.value = page.hasMore
+        }
+    }
+
+    fun loadMoreExamResults() {
+        val session = _cloudSession.value ?: return
+        val cursor = examResultsCursor ?: return
+        viewModelScope.launch {
+            val page = session.repository.fetchExamResultsPage(session.userId, cursor).getOrNull() ?: return@launch
+            if (_cloudSession.value?.userId != session.userId) return@launch
+            val existingIds = _extraExamResults.value.map { it.id }.toSet()
+            _extraExamResults.value = _extraExamResults.value + page.items.filterNot { it.id in existingIds }
+            examResultsCursor = page.lastCursor
+            examResultsPagedUser = session.userId
+            _hasMoreExamResults.value = page.hasMore
+        }
+    }
+
     private val lessonProgressFlow: Flow<List<CloudLessonProgress>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
-                session.repository.observeLessonProgress(session.userId)
-                    .onStart { emit(localStore?.lessonProgress?.value ?: emptyList()) }
-                    .catch { e ->
-                        Log.w(TAG, "Error observing lesson_progress", e)
-                        emit(localStore?.lessonProgress?.value ?: emptyList())
+                combine(
+                    session.repository.observeLessonProgressPage(session.userId)
+                        .onEach { page ->
+                            if (page.hasMore) prefetchOlderLessonsIfNeeded(session, page.lastCursor)
+                        }
+                        .map { it.items }
+                        .onStart { emit(localStore?.lessonProgress?.value ?: emptyList()) }
+                        .catch { e ->
+                            if (e is CancellationException) throw e
+                            Log.w(TAG, "Error observing lesson_progress", e)
+                            emit(localStore?.lessonProgress?.value ?: emptyList())
+                        },
+                    _extraLessonProgress
+                ) { live, extra ->
+                    if (extra.isEmpty()) live
+                    else {
+                        val liveIds = live.map { it.lessonId }.toHashSet()
+                        live + extra.filterNot { it.lessonId in liveIds }
                     }
+                }
             } else {
                 localStore?.lessonProgress ?: flowOf(emptyList())
             }
@@ -781,12 +928,26 @@ class KonkoorViewModel(
     private val flashcardProgressFlow: Flow<List<CloudFlashcardProgress>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
-                session.repository.observeFlashcardProgress(session.userId)
-                    .onStart { emit(localStore?.flashcardProgress?.value ?: emptyList()) }
-                    .catch { e ->
-                        Log.w(TAG, "Error observing flashcards", e)
-                        emit(localStore?.flashcardProgress?.value ?: emptyList())
+                combine(
+                    session.repository.observeFlashcardProgressPage(session.userId)
+                        .onEach { page ->
+                            if (page.hasMore) prefetchOlderFlashcardsIfNeeded(session, page.lastCursor)
+                        }
+                        .map { it.items }
+                        .onStart { emit(localStore?.flashcardProgress?.value ?: emptyList()) }
+                        .catch { e ->
+                            if (e is CancellationException) throw e
+                            Log.w(TAG, "Error observing flashcards", e)
+                            emit(localStore?.flashcardProgress?.value ?: emptyList())
+                        },
+                    _extraFlashcardProgress
+                ) { live, extra ->
+                    if (extra.isEmpty()) live
+                    else {
+                        val liveIds = live.map { it.cardId }.toHashSet()
+                        live + extra.filterNot { it.cardId in liveIds }
                     }
+                }
             } else {
                 localStore?.flashcardProgress ?: flowOf(emptyList())
             }
@@ -795,12 +956,29 @@ class KonkoorViewModel(
     private val studyTasksFlow: Flow<List<CloudStudyTask>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
-                session.repository.observeStudyTasks(session.userId)
-                    .onStart { emit(localStore?.studyTasks?.value ?: emptyList()) }
-                    .catch { e ->
-                        Log.w(TAG, "Error observing study_tasks", e)
-                        emit(localStore?.studyTasks?.value ?: emptyList())
+                combine(
+                    session.repository.observeStudyTasksPage(session.userId)
+                        .onEach { page ->
+                            if (studyTasksPagedUser != session.userId) {
+                                studyTasksCursor = page.lastCursor
+                                _hasMoreStudyTasks.value = page.hasMore
+                            }
+                        }
+                        .map { it.items }
+                        .onStart { emit(localStore?.studyTasks?.value ?: emptyList()) }
+                        .catch { e ->
+                            if (e is CancellationException) throw e
+                            Log.w(TAG, "Error observing study_tasks", e)
+                            emit(localStore?.studyTasks?.value ?: emptyList())
+                        },
+                    _extraStudyTasks
+                ) { live, extra ->
+                    if (extra.isEmpty()) live
+                    else {
+                        val liveIds = live.map { it.id }.toHashSet()
+                        live + extra.filterNot { it.id in liveIds }
                     }
+                }
             } else {
                 localStore?.studyTasks ?: flowOf(emptyList())
             }
@@ -809,12 +987,29 @@ class KonkoorViewModel(
     private val examResultsFlow: Flow<List<CloudExamResult>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
-                session.repository.observeExamResults(session.userId)
-                    .onStart { emit(localStore?.examResults?.value ?: emptyList()) }
-                    .catch { e ->
-                        Log.w(TAG, "Error observing exam_results", e)
-                        emit(localStore?.examResults?.value ?: emptyList())
+                combine(
+                    session.repository.observeExamResultsPage(session.userId)
+                        .onEach { page ->
+                            if (examResultsPagedUser != session.userId) {
+                                examResultsCursor = page.lastCursor
+                                _hasMoreExamResults.value = page.hasMore
+                            }
+                        }
+                        .map { it.items }
+                        .onStart { emit(localStore?.examResults?.value ?: emptyList()) }
+                        .catch { e ->
+                            if (e is CancellationException) throw e
+                            Log.w(TAG, "Error observing exam_results", e)
+                            emit(localStore?.examResults?.value ?: emptyList())
+                        },
+                    _extraExamResults
+                ) { live, extra ->
+                    if (extra.isEmpty()) live
+                    else {
+                        val liveIds = live.map { it.id }.toHashSet()
+                        live + extra.filterNot { it.id in liveIds }
                     }
+                }
             } else {
                 localStore?.examResults ?: flowOf(emptyList())
             }
@@ -880,14 +1075,6 @@ class KonkoorViewModel(
         }
         .flowOn(Dispatchers.Default)
 
-    private data class UiSettingsState(
-        val selectedSubject: String,
-        val activeLesson: String?,
-        val tab: AppTab,
-        val msg: String?,
-        val roadmapSteps: Set<String>
-    )
-
     private data class BaseUiSettings(
         val sub: String,
         val lesson: String?,
@@ -906,10 +1093,22 @@ class KonkoorViewModel(
 
     private val uiSettingsFlow = combine(
         baseUiSettingsFlow,
-        _completedRoadmapSteps
-    ) { base, steps ->
-        UiSettingsState(base.sub, base.lesson, base.tab, base.msg, steps)
+        _completedRoadmapSteps,
+        _hasMoreStudyTasks,
+        _hasMoreExamResults
+    ) { base, steps, moreTasks, moreExams ->
+        UiSettingsAndPagination(base.sub, base.lesson, base.tab, base.msg, steps, moreTasks, moreExams)
     }
+
+    private data class UiSettingsAndPagination(
+        val selectedSubject: String,
+        val activeLesson: String?,
+        val tab: AppTab,
+        val msg: String?,
+        val roadmapSteps: Set<String>,
+        val hasMoreStudyTasks: Boolean,
+        val hasMoreExamResults: Boolean
+    )
 
     val uiState: StateFlow<KonkoorUiState> = combine(
         processedDataFlow,
@@ -923,6 +1122,8 @@ class KonkoorViewModel(
             flashcardProgressMap = data.flashcardProgressMap,
             studyTasks = data.studyTasks,
             examResults = data.examResults,
+            hasMoreStudyTasks = settings.hasMoreStudyTasks,
+            hasMoreExamResults = settings.hasMoreExamResults,
             selectedSubjectId = settings.selectedSubject,
             activeLessonId = settings.activeLesson,
             activeTab = settings.tab,
@@ -1156,7 +1357,20 @@ class KonkoorViewModel(
     fun deleteStudyTask(taskId: String) {
         if (taskId.isBlank()) return
         localStore?.deleteStudyTask(taskId)
+        _extraStudyTasks.value = _extraStudyTasks.value.filterNot { it.id == taskId }
         launchCloudWrite(PendingCloudWrite(kind = CloudWriteKind.DELETE_TASK, docId = taskId))
+    }
+
+    fun clearCompletedStudyTasks() {
+        val completedIds = uiState.value.studyTasks.filter { it.isCompleted && it.id.isNotBlank() }.map { it.id }
+        if (completedIds.isEmpty()) return
+        localStore?.deleteCompletedStudyTasks()
+        _extraStudyTasks.value = _extraStudyTasks.value.filterNot { it.isCompleted }
+        val session = _cloudSession.value ?: return
+        viewModelScope.launch {
+            session.repository.batchDeleteStudyTasks(completedIds)
+                .onFailure { Log.w(TAG, "Batch delete completed study tasks failed", it) }
+        }
     }
 
     fun submitExamResult(subjectId: String, subjectTitle: String, correctCount: Int, totalCount: Int) {

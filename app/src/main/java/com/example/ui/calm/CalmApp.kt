@@ -182,6 +182,10 @@ sealed interface Route {
     data object Progress : Route { override val key get() = "progress" }
     /** «مسیر و نقشهٔ راه»: نقشهٔ راه ۱۴۰۶، مسیر ۱ تا ۱۰۰، مسیر مرحله‌ای (قبلاً در تب «ابزارها»). */
     data object Paths : Route { override val key get() = "paths" }
+    /** آکادمی صفرِ مطلق برای ۵ درس پایه (ریاضی، علوم و فنون، عروض و قافیه، عربی، زبان انگلیسی). */
+    data class ZeroAcademy(val initialTrackId: String? = null) : Route {
+        override val key get() = "zeroacademy/$initialTrackId"
+    }
 
     companion object {
         private const val SEP = "\u001F"
@@ -213,6 +217,7 @@ sealed interface Route {
             is MemoBook -> listOf("memobook", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             Progress -> "progress"
             Paths -> "paths"
+            is ZeroAcademy -> listOf("zeroacademy", route.initialTrackId ?: NULL_TOKEN).joinToString(SEP)
         }
 
         fun decode(raw: String): Route? {
@@ -251,6 +256,7 @@ sealed interface Route {
                 "memobook" -> MemoBook(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "progress" -> Progress
                 "paths" -> Paths
+                "zeroacademy" -> ZeroAcademy(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 else -> null
             }
         }
@@ -778,6 +784,10 @@ internal fun RouteContent(
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
         is Route.Progress -> SubjectsProgressScreen(uiState, nav)
         is Route.Paths -> PathsScreen(nav)
+        is Route.ZeroAcademy -> com.example.ui.zeroacademy.ZeroAcademyScreen(
+            initialTrackId = route.initialTrackId,
+            nav = nav
+        )
     }
 }
 

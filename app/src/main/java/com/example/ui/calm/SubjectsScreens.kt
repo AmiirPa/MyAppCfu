@@ -164,6 +164,11 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             item(key = "foundations_entry") {
                 FoundationsEntryCard(uiState, onClick = { nav.push(Route.Foundations) })
             }
+            item(key = "zero_academy_entry") {
+                com.example.ui.zeroacademy.ZeroAcademyShowcaseCard(
+                    onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
+                )
+            }
         }
 
         // v7-ui: ردیف تراشه‌های گروه حذف شد (تکرار همان سرگروه‌های پایین فهرست و بریده‌شدن لبهٔ صفحه).
@@ -469,6 +474,12 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 subjectId = subjectId,
                 lessons = lessons,
                 nav = nav
+            )
+        }
+        item(key = "subject_zero_academy", contentType = "zero_academy_banner") {
+            com.example.ui.zeroacademy.SubjectZeroAcademyBanner(
+                subjectId = subjectId,
+                onOpenTrack = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
             )
         }
         // ── ۱) پایه از صفر ──

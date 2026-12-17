@@ -164,7 +164,8 @@ fun PracticeLeitnerAndQuizScreen(
     onSubmitExamResult: (String, String, Int, Int) -> Unit,
     /** داده هر سؤال آزمون (برای موتور تطبیقی)؛ null یعنی فقط نتیجه تجمیعی ثبت می‌شود. */
     onSubmitExamAttempt: ((ExamAttempt) -> Unit)? = null,
-    initialModeIndex: Int = 2
+    initialModeIndex: Int = 2,
+    onLoadMoreExams: () -> Unit = {}
 ) {
     var modeIndex by remember(initialModeIndex) { mutableIntStateOf(initialModeIndex) }
     val practiceModes = listOf(
@@ -245,7 +246,8 @@ fun PracticeLeitnerAndQuizScreen(
                 1 -> KonkoorQuizEngineView(
                     uiState = uiState,
                     onSubmitExamResult = onSubmitExamResult,
-                    onSubmitExamAttempt = onSubmitExamAttempt
+                    onSubmitExamAttempt = onSubmitExamAttempt,
+                    onLoadMoreExams = onLoadMoreExams
                 )
                 else -> LeitnerDeckView(uiState = uiState, onAnswerFlashcard = onAnswerFlashcard)
             }
@@ -509,7 +511,8 @@ private fun LeitnerDeckView(
 private fun KonkoorQuizEngineView(
     uiState: KonkoorUiState,
     onSubmitExamResult: (String, String, Int, Int) -> Unit,
-    onSubmitExamAttempt: ((ExamAttempt) -> Unit)? = null
+    onSubmitExamAttempt: ((ExamAttempt) -> Unit)? = null,
+    onLoadMoreExams: () -> Unit = {}
 ) {
     var selectedSubjectFilter by remember { mutableStateOf("all") }
     // پاسخ‌های واقعی هر سؤال (برای ساخت ExamAttempt در پایان آزمون)؛
@@ -784,6 +787,20 @@ private fun KonkoorQuizEngineView(
                     }
                 }
             }
+            if (uiState.hasMoreExamResults) {
+                item(key = "load_more_exam_results") {
+                    OutlinedButton(
+                        onClick = onLoadMoreExams,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("load_more_exam_results_button"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("نمایش کارنامه‌های بیشتر", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
         }
     }
 }
@@ -797,7 +814,9 @@ fun StudyPlannerAndFarhangianScreen(
     onOpenLesson: (String) -> Unit = {},
     onSaveLessonState: (com.example.data.curriculum.ZeroLesson, Boolean, Boolean, String, Int) -> Unit = { _, _, _, _, _ -> },
     viewModel: KonkoorViewModel? = null,
-    initialTab: Int = 0
+    initialTab: Int = 0,
+    onLoadMoreTasks: () -> Unit = {},
+    onClearCompletedTasks: () -> Unit = {}
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var plannerTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) } // 0: برنامه امروز و کارها, 1: تقویم هوشمند
@@ -1025,13 +1044,30 @@ fun StudyPlannerAndFarhangianScreen(
                         }
 
                         item(key = "manual_tasks_section_header") {
-                            Text(
-                                text = "کارهای شخصی امروز",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = PlannerText,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "کارهای شخصی امروز",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PlannerText
+                                )
+                                if (uiState.studyTasks.any { it.isCompleted }) {
+                                    TextButton(
+                                        onClick = onClearCompletedTasks,
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("clear_completed_tasks_button")
+                                    ) {
+                                        Text("پاک‌سازی انجام‌شده‌ها", fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
                         }
 
                         if (uiState.studyTasks.isEmpty()) {
@@ -1124,6 +1160,20 @@ fun StudyPlannerAndFarhangianScreen(
                                                 tint = PlannerMuted
                                             )
                                         }
+                                    }
+                                }
+                            }
+                            if (uiState.hasMoreStudyTasks) {
+                                item(key = "load_more_study_tasks") {
+                                    OutlinedButton(
+                                        onClick = onLoadMoreTasks,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .testTag("load_more_study_tasks_button"),
+                                        shape = RoundedCornerShape(14.dp)
+                                    ) {
+                                        Text("نمایش کارهای بیشتر", fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
