@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -401,7 +402,9 @@ fun SmartPlannerAndRoadmapScreen(
                         onAddClick = { showAddTaskDialog = true },
                         onToggleTask = { viewModel.toggleStudyTask(it) },
                         onDeleteTask = { viewModel.deleteStudyTask(it) },
-                        onOpenCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) }
+                        onOpenCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) },
+                        onLoadMoreTasks = { viewModel.loadMoreStudyTasks() },
+                        onClearCompletedTasks = { viewModel.clearCompletedStudyTasks() }
                     )
                 }
             }
@@ -1166,9 +1169,12 @@ private fun PersonalTasksCompactSection(
     onAddClick: () -> Unit,
     onToggleTask: (com.example.data.firebase.CloudStudyTask) -> Unit,
     onDeleteTask: (String) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onLoadMoreTasks: () -> Unit = {},
+    onClearCompletedTasks: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
+    val hasCompletedTasks = uiState.studyTasks.any { it.isCompleted }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1186,7 +1192,10 @@ private fun PersonalTasksCompactSection(
                 fontWeight = FontWeight.ExtraBold,
                 color = colors.onBackground
             )
-            TextButton(onClick = onOpenCalendar) {
+            TextButton(
+                onClick = onOpenCalendar,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Text("تقویم شمسی و پومودورو", fontWeight = FontWeight.Bold)
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -1248,6 +1257,35 @@ private fun PersonalTasksCompactSection(
                                 contentDescription = "حذف کار",
                                 tint = colors.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+            if (hasCompletedTasks || uiState.hasMoreStudyTasks) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (uiState.hasMoreStudyTasks) {
+                        OutlinedButton(
+                            onClick = onLoadMoreTasks,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("planner_load_more_tasks_button")
+                        ) {
+                            Text("نمایش کارهای بیشتر", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    if (hasCompletedTasks) {
+                        TextButton(
+                            onClick = onClearCompletedTasks,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("planner_clear_completed_tasks_button")
+                        ) {
+                            Text("پاک‌سازی انجام‌شده‌ها", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
