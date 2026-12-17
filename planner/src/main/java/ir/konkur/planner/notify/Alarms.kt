@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -59,7 +60,16 @@ object AlarmScheduler {
      * (wake / bed, widgets, ongoing card, blocker windows) is guarded, so no exception in one of them can leave the day
      * without alarms; the previous alarms are cancelled only AFTER the new set is armed (and only those not re-armed).
      */
-    suspend fun rescheduleAll(ctx: Context) {
+    // perf: the arming does ~20 AlarmManager binder calls + DB/prefs reads; callers launch it from viewModelScope / UI
+    // scopes (Main), so it used to block the UI thread (~30 ms on planner open). It now always runs on IO, one at a
+    // time (two overlapping runs would race on the saved «codes» set).
+    private val rescheduleLock = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun rescheduleAll(ctx: Context) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        rescheduleLock.withLock { rescheduleAllNow(ctx) }
+    }
+
+    private suspend fun rescheduleAllNow(ctx: Context) {
         val repo = KonkurApp.repo
         val prefs = repo.prefs.appNow()
         val am = ctx.getSystemService(AlarmManager::class.java)
