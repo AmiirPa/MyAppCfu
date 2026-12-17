@@ -961,26 +961,29 @@ PY
 # Sampling method traces of this run's APK (after the measured rounds, so they never skew the numbers): cold start and
 # the first entry of each tab. screens/perf/trace_*.trace (ART sampling format; open in Android Studio / dmtracedump).
 perf_traces() {
-  local d=/sdcard/Android/data/$PKG/files xs xt xm xp
+  # adb root (google_apis = userdebug) so the release APK can be profiled and the trace written to /data/local/tmp
+  local d=/data/local/tmp xs xt xm xp log="$PERF_DIR/trace_log.txt"
   PERF_PASS=trace
-  adb shell mkdir -p $d > /dev/null 2>&1 || true
+  { adb root; sleep 3; timeout 60 "$ADB_BIN" wait-for-device; adb shell setenforce 0; adb shell chmod 777 $d; } >> "$log" 2>&1 || true
   adb shell am force-stop $PKG; sleep 3
-  adb shell am start -W --start-profiler $d/start.trace --sampling 1000 -n $PKG/com.example.MainActivity > /dev/null 2>&1 || true
+  adb shell am start -W --start-profiler $d/start.trace --sampling 1000 -n $PKG/com.example.MainActivity >> "$log" 2>&1 || true
   sleep 8
-  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
-  adb pull $d/start.trace "$PERF_DIR/trace_start.trace" > /dev/null 2>&1 || echo "start trace not written" >> "$PERF_DIR/nav.txt"
+  adb shell am profile stop $PKG >> "$log" 2>&1 || true; sleep 4
+  adb pull $d/start.trace "$PERF_DIR/trace_start.trace" >> "$log" 2>&1 || true
   launch; sleep 3
   xs=$(nav_xy "درس‌ها"); xt=$(nav_xy "تمرین"); xm=$(nav_xy "من")
-  adb shell am profile start --sampling 1000 $PKG $d/tabs.trace > /dev/null 2>&1 || true
+  adb shell am profile start --sampling 1000 $PKG $d/tabs.trace >> "$log" 2>&1 || true
   tap_xy "$xs"; sleep 3; tap_xy "$xt"; sleep 3; tap_xy "$xm"; sleep 3
-  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
-  adb pull $d/tabs.trace "$PERF_DIR/trace_tabs.trace" > /dev/null 2>&1 || echo "tabs trace not written" >> "$PERF_DIR/nav.txt"
+  adb shell am profile stop $PKG >> "$log" 2>&1 || true; sleep 4
+  adb pull $d/tabs.trace "$PERF_DIR/trace_tabs.trace" >> "$log" 2>&1 || true
   launch; sleep 3
   xp=$(nav_xy "برنامه" top)
-  adb shell am profile start --sampling 1000 $PKG $d/planner.trace > /dev/null 2>&1 || true
+  adb shell am profile start --sampling 1000 $PKG $d/planner.trace >> "$log" 2>&1 || true
   tap_xy "$xp"; sleep 5
-  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
-  adb pull $d/planner.trace "$PERF_DIR/trace_planner.trace" > /dev/null 2>&1 || echo "planner trace not written" >> "$PERF_DIR/nav.txt"
+  adb shell am profile stop $PKG >> "$log" 2>&1 || true; sleep 4
+  adb pull $d/planner.trace "$PERF_DIR/trace_planner.trace" >> "$log" 2>&1 || true
+  shot "P_trace_planner" 1
+  adb shell ls -la $d >> "$log" 2>&1 || true
   return 0
 }
 perf_measure() {
@@ -994,7 +997,7 @@ perf_measure() {
     [ "$have_main" = 1 ] && perf_one main "$MAIN_APK" "$r"
     perf_one branch "$APK" "$r"
   done
-  perf_traces
+  [ "${PERF_ONLY:-0}" = 1 ] && perf_traces  # diagnosis only in perf-only runs (adb root)
   perf_table
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$PERF_DIR/perf_table.md" ]; then
     { echo "### Perf (same emulator): main = latest release, branch = this run"; cat "$PERF_DIR/perf_table.md"; } >> "$GITHUB_STEP_SUMMARY"
