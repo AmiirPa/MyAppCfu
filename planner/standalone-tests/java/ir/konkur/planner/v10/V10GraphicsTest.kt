@@ -82,7 +82,7 @@ class V10GraphicsTest {
             root.dispatchTouchEvent(MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, x, y, 0))
             settle(6)
         }
-        for ((i, id) in listOf(3 to "month", 2 to "week", 1 to "day", 0 to "list")) {
+        for ((i, id) in listOf(3 to "month", 2 to "week", 1 to "pager", 0 to "list")) {
             tap(i)
             val stored = runBlocking { Prefs(app).appNow().planView }
             println("MODE tap $i → stored $stored")

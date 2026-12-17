@@ -222,12 +222,16 @@ fun BlockCardContent(
 }
 
 @Composable
-fun BreakChip(minutes: Int) {
+fun BreakChip(minutes: Int, from: Int? = null) {
     if (minutes <= 0) return
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+    // MyAppCfu «ردیفی»: with [from] the break is its own row with its exact time («استراحت ۱۰ دقیقه · ۱۶:۴۵ تا ۱۶:۵۵»)
+    val row = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+    Row(if (from == null) row else row.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = if (from == null) Arrangement.Center else Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Coffee, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(6.dp))
-        Text("استراحت ${Fa.duration(minutes)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("استراحت ${Fa.duration(minutes)}" + (if (from != null) " · ${Fa.range(from, from + minutes)}" else ""),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
