@@ -341,6 +341,10 @@ class Planner(private val data: StudyData, private val sectionsApplied: Boolean 
         // breaks need room: at most ~85–90% of the wall time is focus
         val wall = windows.sumOf { it.minutes }
         budget = min(budget, (wall * focus).toInt()).coerceAtLeast(0)
+        // MyAppCfu «مدل برنامه»: «سبک» plans ≈ 70% of the minutes; every style leaves its own breaks room in the windows ([PlanStyle.focus])
+        val style = PlanStyle.of(input.settings.planStyle)
+        if (style.load < 1.0) budget = (budget * style.load).toInt()
+        style.focus?.let { f -> budget = min(budget, (wall * f).toInt()) }
         return DayInfo(day, budget, windows, hol, off, phase)
     }
 
@@ -406,7 +410,10 @@ class Planner(private val data: StudyData, private val sectionsApplied: Boolean 
     /** v13.1: with [PlanSettings.fitAll] the FitAll solver (scaled durations, every lesson in every pass) runs [planOnce] */
     fun plan(input: PlanInput): PlanResult = delegate(input)?.plan(input) ?: (if (input.settings.fitAll) FitAll.plan(this, input) else planOnce(input)).let { r0 ->
         // MyAppCfu 2026-12-11: sessions start on whole 5 minutes inside the study windows ([TimeGrid]; «۱۶:۱۱ تا ۱۶:۴۵» → «۱۶:۱۵ تا ۱۶:۴۹»)
-        val r = runCatching { TimeGrid.snap(r0) { day -> dayInfo(day, input).windows } }.getOrDefault(r0)
+        val r1 = runCatching { TimeGrid.snap(r0) { day -> dayInfo(day, input).windows } }.getOrDefault(r0)
+        // MyAppCfu «مدل برنامه»: each study window in the chosen style's session / break rhythm ([PlanStyles]; «خودکار» = as laid out)
+        val style = PlanStyle.of(input.settings.planStyle)
+        val r = if (style == PlanStyle.AUTO) r1 else runCatching { PlanStyles.apply(r1, style) { day -> dayInfo(day, input).windows } }.getOrDefault(r1)
         // v15.2: the plain coverage numbers (first read, short reviews, passes 2..4, the lessons that do not fit) ride on the stats
         runCatching { r.copy(stats = r.stats.copy(syllabus = Coverage.of(r, input, data))) }.getOrDefault(r)
     }
@@ -540,7 +547,8 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
     }
     private fun blockRule(sid: String?): BlockRule {
         val r = std.block(if (sid == null) avgLevel() else level(sid))
-        val custom = sid?.let { profile.blockMinutesBySubject[it] } ?: profile.sessionMinutes.takeIf { it > 0 }
+        // MyAppCfu «مدل برنامه»: a chosen style lays blocks of its session length (pomodoro two sessions), so they split into whole sessions
+        val custom = sid?.let { profile.blockMinutesBySubject[it] } ?: PlanStyle.of(settings.planStyle).engineBlock ?: profile.sessionMinutes.takeIf { it > 0 }
         val b0 = (custom ?: r.block).coerceIn(settings.minBlockMinutes.coerceAtLeast(40), 90)
         // v5: short blocks in the first weeks of the level (25–35 for شدیداً ضعیف), level block range afterwards
         val b = dayBlock?.let { rg -> b0.coerceIn(rg.first, rg.last) } ?: b0
