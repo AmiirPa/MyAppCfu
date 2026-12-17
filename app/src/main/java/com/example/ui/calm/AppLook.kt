@@ -72,7 +72,7 @@ enum class AppLook(val title: String, val subtitle: String) {
 }
 
 enum class AppNavMode(val title: String, val subtitle: String) {
-    TABS("تب‌های پایین", "چهار تب امروز، درس‌ها، تمرین و من پایین صفحه"),
+    TABS("تب‌های پایین", "پنج تب امروز، برنامه‌ریز، درس‌ها، تمرین و من پایین صفحه"),
     HOME_LIST("یک فهرست خانه", "بی نوار پایین؛ «امروز» فهرست بخش‌ها را دارد و هر بخش دکمهٔ «خانه»");
 
     companion object {

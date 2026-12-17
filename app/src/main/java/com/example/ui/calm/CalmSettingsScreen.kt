@@ -46,6 +46,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -540,13 +541,22 @@ private fun LookAndLayoutChooser(dynamicSupported: Boolean) {
 
     SettingDivider()
     SettingLabel("مدل ظاهر")
-    AppLook.entries.forEach { look ->
+    // clean-ui: شش مدل اصلی (و مدل فعلی کاربر اگر جزو آن‌ها نیست) پیدا؛ بقیهٔ مدل‌ها پشت «بیشتر» (هیچ مدلی حذف نشده).
+    // مدل فعلی همان لحظهٔ باز شدن صفحه حساب می‌شود تا با انتخاب از «بیشتر» فهرست زیر انگشت جابه‌جا نشود.
+    val pinnedLook = remember { AppLookState.look }
+    val shownLooks = remember(pinnedLook) { AppLook.entries.filter { it in MAIN_LOOKS || it == pinnedLook } }
+    val lookRow: @Composable (AppLook) -> Unit = { look ->
         ChoiceRow(
             title = look.title + if (look == AppLook.CALM) " (پیش‌فرض)" else "",
             subtitle = look.subtitle,
             selected = AppLookState.look == look,
             tag = "look_${look.name.lowercase()}"
         ) { AppLookState.updateLook(ctx, look) }
+    }
+    shownLooks.forEach { lookRow(it) }
+    // (داخل کارت تنظیمات: بی حاشیهٔ کناری اضافه)
+    MoreFold("look_more_fold", inset = 0.dp) {
+        AppLook.entries.filter { it !in shownLooks }.forEach { lookRow(it) }
     }
 
     SettingDivider()
@@ -608,6 +618,9 @@ private fun LookAndLayoutChooser(dynamicSupported: Boolean) {
         ) { AppLookState.updateNavMode(ctx, m) }
     }
 }
+
+/** clean-ui: مدل‌های ظاهر که در «ظاهر و چیدمان» همیشه پیدا هستند (به همین ترتیب فهرست اصلی). */
+internal val MAIN_LOOKS = setOf(AppLook.CALM, AppLook.PRINT, AppLook.SEPIA, AppLook.NIGHT_DIM, AppLook.LARGE_READ, AppLook.HIGH_CONTRAST)
 
 @Composable
 private fun ChoiceRow(title: String, subtitle: String, selected: Boolean, tag: String, onClick: () -> Unit) {

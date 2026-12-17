@@ -107,7 +107,7 @@ class VisualRedesignShotsTest {
     private fun TabApp(vm: KonkoorViewModel, st: KonkoorUiState, nav: CalmNavigator, tab: CalmTab) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                CalmTabPage(tab, vm, st, nav, null, TodaySegment.MINE) {}
+                CalmTabPage(tab, vm, st, nav, null)
             }
             CalmBottomBar(selected = tab) {}
         }

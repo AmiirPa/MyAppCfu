@@ -95,24 +95,17 @@ fun ProfileScreen(
             subtitle = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیره روی دستگاه"
         )
 
-        CalmCard(
-            modifier = Modifier
-                .padding(horizontal = ScreenPadding, vertical = 6.dp)
-                .testTag("profile_hero"),
-            contentPadding = PaddingValues(16.dp)
-        ) {
-            com.example.ui.calm.art.HeroStats(
-                listOf(
-                    faDigits(uiState.completedLessonsCount) to "درس",
-                    faDigits(streak) to "روز پیوسته",
-                    faDigits(uiState.examResultsTotalCount) to "آزمون",
-                    faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
-                )
+        // clean-ui: پیدا = یک گروه «تنظیمات، نشان‌شده‌ها، پیشرفت». پشت «بیشتر»: آمار، راهنما و مشاوره (هیچ کدام حذف نشده).
+        GroupCard(Modifier.padding(top = 8.dp)) {
+            GroupRow(
+                title = "تنظیمات",
+                subtitle = "ظاهر، متن، سطح شروع، مطالعه و حساب",
+                icon = Icons.Filled.Settings,
+                tint = colors.onSurfaceVariant,
+                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
+                modifier = Modifier.testTag("profile_settings_tile")
             )
-        }
-
-        SectionHeader("پیشرفت و ذخیره‌ها")
-        GroupCard {
+            GroupDivider()
             GroupRow(
                 title = "نشان‌شده‌ها",
                 subtitle = "درس‌هایی که ذخیره کرده‌ای",
@@ -142,34 +135,40 @@ fun ProfileScreen(
             )
         }
 
-        // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
-        SectionHeader("راهنما")
-        GroupCard {
-            AppZeroGuideGroupRow(
-                onClick = { nav.push(Route.AppGuide) },
-                modifier = Modifier.testTag("profile_app_guide_tile")
-            )
-            GroupDivider()
-            GroupRow(
-                title = "مشاوره و روش مطالعه",
-                subtitle = "راهنمای مطالعه و مدیریت آزمون",
-                icon = Icons.Filled.Psychology,
-                tint = Tone.tertiary,
-                onClick = { nav.push(Route.Tool(ToolId.COUNSELING)) },
-                modifier = Modifier.testTag("profile_counseling_tile")
-            )
-        }
+        MoreFold("profile_more_fold", Modifier.padding(top = 6.dp)) {
+            CalmCard(
+                modifier = Modifier
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    .testTag("profile_hero"),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                com.example.ui.calm.art.HeroStats(
+                    listOf(
+                        faDigits(uiState.completedLessonsCount) to "درس",
+                        faDigits(streak) to "روز پیوسته",
+                        faDigits(uiState.examResultsTotalCount) to "آزمون",
+                        faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
+                    )
+                )
+            }
 
-        SectionHeader("برنامه")
-        GroupCard {
-            GroupRow(
-                title = "تنظیمات",
-                subtitle = "ظاهر، متن، سطح شروع، مطالعه و حساب",
-                icon = Icons.Filled.Settings,
-                tint = colors.onSurfaceVariant,
-                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
-                modifier = Modifier.testTag("profile_settings_tile")
-            )
+            // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
+            SectionHeader("راهنما")
+            GroupCard {
+                AppZeroGuideGroupRow(
+                    onClick = { nav.push(Route.AppGuide) },
+                    modifier = Modifier.testTag("profile_app_guide_tile")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = "مشاوره و روش مطالعه",
+                    subtitle = "راهنمای مطالعه و مدیریت آزمون",
+                    icon = Icons.Filled.Psychology,
+                    tint = Tone.tertiary,
+                    onClick = { nav.push(Route.Tool(ToolId.COUNSELING)) },
+                    modifier = Modifier.testTag("profile_counseling_tile")
+                )
+            }
         }
     }
         }

@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,9 +76,10 @@ import java.util.Calendar
 private val EMPTY_TODAY_PATH = PathState(emptyList(), null, null, 0, 0)
 
 /**
- * «امروز من» (declutter): فقط خلاصه — برنامهٔ امروز، درس بعدی، پیوستگی — و یک پیوند «همه».
+ * «امروز» (clean-ui): پیدا = درس بعدی + جلسه‌های امروز برنامه‌ریز («همه‌ی برنامه» → تب «برنامه‌ریز»)؛ اگر کارت برنامه
+ * نیست، یک پیوند به تب «برنامه‌ریز». پشت «بیشتر»: شمارش معکوس، مرور مضارع، پایهٔ لازم، هفتهٔ من و پیوندها (هیچ کدام حذف نشده).
  * فهرست پیشرفت هر درس و «نمای پیشرفت» → درس‌ها › پیشرفت (Route.Progress)؛ «حفظ‌کردنی‌ها» → تب «تمرین»؛
- * «سطح شروع» → «من». دکمهٔ «همه‌ی برنامه» دیگر تب عوض نمی‌کند: بخش «برنامه» همین تب را باز می‌کند ([onOpenPlan]).
+ * «سطح شروع» → «من». «همه‌ی برنامه» تب «برنامه‌ریز» را باز می‌کند ([onOpenPlan]).
  */
 @Composable
 fun TodayScreen(
@@ -301,6 +303,22 @@ fun TodayScreen(
         )
     }
     val homeSections = LocalHomeSections.current
+    val hasPlanCard = konkurActive || planItems.isNotEmpty()
+    // clean-ui: اگر کارت برنامهٔ امروز نیست، فقط یک پیوند به تب «برنامه‌ریز»
+    val planLink: @Composable () -> Unit = {
+        GroupCard {
+            LinkRow(
+                title = "برنامه‌ریز",
+                icon = CalmTab.PLANNER.icon,
+                tint = Tone.primary,
+                tag = "today_planner_link",
+                onClick = onOpenPlan
+            )
+        }
+    }
+    // clean-ui: چیزهای اضافه (شمارش معکوس، مرور مضارع، پایهٔ لازم، هفتهٔ من، پیوندها) پشت یک «بیشتر»؛ هیچ کدام حذف نشده
+    var moreOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val moreRow: @Composable () -> Unit = { MoreFoldRow("today_more_fold", moreOpen, onToggle = { moreOpen = !moreOpen }) }
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     val twoColumns = availWidthDp >= 680
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -308,9 +326,8 @@ fun TodayScreen(
         state = listState,
         modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
         verticalArrangement = Arrangement.spacedBy(Space.stack),
-        contentPadding = PaddingValues(top = Space.xs, bottom = Space.xxxl)
+        contentPadding = PaddingValues(top = Space.s, bottom = Space.xxxl)
     ) {
-        item(key = "hdr", contentType = "hdr") { header() }
         // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
         homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
         if (twoColumns) {
@@ -322,23 +339,34 @@ fun TodayScreen(
                 ) {
                     Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
                         next()
-                        todayPlan()
-                        mozareReview()
-                        foundation()
+                        if (hasPlanCard) todayPlan() else planLink()
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
-                        week()
-                        more()
+                        moreRow()
+                        if (moreOpen) {
+                            Column(Modifier.testTag("today_more_fold_content"), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
+                                header()
+                                mozareReview()
+                                foundation()
+                                week()
+                                more()
+                            }
+                        }
                     }
                 }
             }
         } else {
             item(key = "next", contentType = "next") { next() }
-            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { todayPlan() }
-            item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
-            if (foundationHint != null) item(key = "foundation", contentType = "foundation") { foundation() }
-            item(key = "week", contentType = "week") { week() }
-            item(key = "more", contentType = "more") { more() }
+            if (hasPlanCard) item(key = "plan", contentType = "plan") { todayPlan() }
+            else item(key = "plan_link", contentType = "plan_link") { planLink() }
+            item(key = "more_fold", contentType = "more_fold") { moreRow() }
+            if (moreOpen) {
+                item(key = "hdr", contentType = "hdr") { Box(Modifier.testTag("today_more_fold_content")) { header() } }
+                item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
+                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { foundation() }
+                item(key = "week", contentType = "week") { week() }
+                item(key = "more", contentType = "more") { more() }
+            }
         }
     }
 }

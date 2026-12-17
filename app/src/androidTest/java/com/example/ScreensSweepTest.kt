@@ -128,7 +128,7 @@ class ScreensSweepTest {
                 Log.i("ScreenSweep", "opening tab ${t.name} (round $round)")
                 // the bottom bar / rail item by its tag («nav_tab_*»). walkLists also walks the tabs pager
                 // (it is a lazy list too) and leaves it on the last tab, so the tab is selected again before
-                // each segment of «امروز».
+                // its «بیشتر» fold is opened.
                 fun openTab() {
                     val n = d.byTag("nav_tab_${t.name.lowercase()}").firstOrNull() ?: d.byText(t.label).last()
                     d.click(n)
@@ -136,12 +136,19 @@ class ScreensSweepTest {
                 }
                 openTab()
                 d.walkLists()
-                if (t == CalmTab.TODAY) {
-                    // declutter: tab «امروز» has two segments; «برنامه» is the old «برنامه‌ی امروز» tab
-                    for (seg in listOf("today_seg_plan", "today_seg_mine")) {
-                        openTab()
-                        d.waitUntil(10_000) { d.has(seg) }
-                        d.click(d.byTag(seg).first())
+                // clean-ui: «برنامه‌ریز» is its own tab (walked like the others); the «بیشتر» folds of امروز / تمرین / من
+                // are opened too, so the folded cards are drawn and walked as well
+                val fold = when (t) {
+                    CalmTab.TODAY -> "today_more_fold"
+                    CalmTab.PRACTICE -> "practice_more_fold"
+                    CalmTab.ME -> "profile_more_fold"
+                    else -> null
+                }
+                if (fold != null) {
+                    openTab()
+                    // (a fold row below the first screen of a small emulator is left to walkLists above)
+                    if (runCatching { d.waitUntil(10_000) { d.has(fold) } }.isSuccess) {
+                        d.click(d.byTag(fold).first())
                         d.walkLists()
                     }
                 }

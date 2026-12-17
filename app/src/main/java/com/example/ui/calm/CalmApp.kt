@@ -47,11 +47,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.GridView
@@ -96,26 +98,27 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /**
- * چهار تب اصلی (declutter): امروز / درس‌ها / تمرین / من.
- * - «امروز» دو بخش دارد: «امروز من» (خلاصه) و «برنامه» (برنامه‌ریز کنکور؛ همان تب قبلی «برنامه‌ی امروز»).
+ * پنج تب اصلی (clean-ui): امروز / برنامه‌ریز / درس‌ها / تمرین / من.
+ * - «برنامه‌ریز» دوباره تب خودش است (برنامه‌ریز کنکور؛ همان بخش «برنامه» که قبلاً داخل «امروز» بود). «امروز» فقط خلاصه است.
  * - تب «ابزارها» پخش شد: تمرین و حفظی‌ها → «تمرین»؛ نقشهٔ راه و مسیرها → امروز › «مسیر و نقشهٔ راه»؛
  *   منابع → درس‌ها › «کتابخانه»؛ مشاوره → من › «راهنما». هیچ ابزاری حذف نشده، فقط درش جابه‌جا شده.
  */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
+    PLANNER("برنامه‌ریز", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
     SUBJECTS("درس‌ها", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
     PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
 /**
- * false while the tab pager keeps a page composed beside the one on screen; the Konkur planner (امروز › «برنامه»)
+ * false while the tab pager keeps a page composed beside the one on screen; the Konkur planner (تب «برنامه‌ریز»)
  * holds its dialogs until its page is really shown.
  */
 val LocalTabPageVisible = androidx.compose.runtime.compositionLocalOf { true }
 val LocalScreenWidthDp = androidx.compose.runtime.compositionLocalOf<Int?> { null }
 
-/** بخش‌های تب «امروز». */
+/** clean-ui: «امروز» دیگر بخش ندارد (برنامه‌ریز تب خودش است). فقط برای سازگاری امضای [CalmTabPage] در تست‌ها مانده. */
 object TodaySegment {
     const val MINE = 0
     const val PLAN = 1
@@ -124,8 +127,6 @@ object TodaySegment {
 /** کار کلیدهای «حالت هانوفر» بیرون از درس. */
 internal sealed interface RootKeyAction {
     data class Tab(val tab: CalmTab) : RootKeyAction
-    /** امروز › برنامه */
-    data object PlanSegment : RootKeyAction
     /** صفحه‌ای زیر یکی از تب‌ها (حفظی‌ها، نشان‌شده‌ها، تنظیمات) */
     data class Open(val tab: CalmTab, val route: Route) : RootKeyAction
     /** جلسهٔ مطالعهٔ الان در برنامه‌ریز (صفحهٔ تمرکز: «شروع» / «پایان و ثبت») */
@@ -137,17 +138,17 @@ internal sealed interface RootKeyAction {
 }
 
 /**
- * نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۶ حفظ‌کردنی‌ها، ۷ نشان‌شده‌ها، ۸ تنظیمات،
- * ۹ جلسهٔ مطالعهٔ الان (شروع / پایان)، ۰/منو نوار پایین، * و # تب قبلی/بعدی. ← → به فوکوس (D-pad) می‌رسند.
+ * نگاشت کلیدهای عددی به ترتیب نوار پایین: ۱ امروز، ۲ برنامه‌ریز، ۳ درس‌ها، ۴ تمرین، ۵ من، ۶ حفظ‌کردنی‌ها، ۷ نشان‌شده‌ها،
+ * ۸ تنظیمات، ۹ جلسهٔ مطالعهٔ الان (شروع / پایان)، ۰/منو نوار پایین، * و # تب قبلی/بعدی. ← → به فوکوس (D-pad) می‌رسند.
  */
 internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab): RootKeyAction? {
     val tabs = CalmTab.entries
     return when (k) {
         com.example.ui.keypad.KeypadKey.D1 -> RootKeyAction.Tab(CalmTab.TODAY)
-        com.example.ui.keypad.KeypadKey.D2 -> RootKeyAction.Tab(CalmTab.SUBJECTS)
-        com.example.ui.keypad.KeypadKey.D3 -> RootKeyAction.Tab(CalmTab.PRACTICE)
-        com.example.ui.keypad.KeypadKey.D4 -> RootKeyAction.Tab(CalmTab.ME)
-        com.example.ui.keypad.KeypadKey.D5 -> RootKeyAction.PlanSegment
+        com.example.ui.keypad.KeypadKey.D2 -> RootKeyAction.Tab(CalmTab.PLANNER)
+        com.example.ui.keypad.KeypadKey.D3 -> RootKeyAction.Tab(CalmTab.SUBJECTS)
+        com.example.ui.keypad.KeypadKey.D4 -> RootKeyAction.Tab(CalmTab.PRACTICE)
+        com.example.ui.keypad.KeypadKey.D5 -> RootKeyAction.Tab(CalmTab.ME)
         com.example.ui.keypad.KeypadKey.D6 -> RootKeyAction.Open(CalmTab.PRACTICE, Route.Memorize(null))
         com.example.ui.keypad.KeypadKey.D7 -> RootKeyAction.Open(CalmTab.ME, Route.Saved)
         com.example.ui.keypad.KeypadKey.D8 -> RootKeyAction.Open(CalmTab.ME, Route.Tool(ToolId.ADVANCED_SETTINGS))
@@ -298,7 +299,7 @@ sealed interface Route {
 class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     val stack = mutableStateListOf<Route>().apply { addAll(initialRoutes) }
     var onTabSelect: ((CalmTab) -> Unit)? = null
-    /** امروز › «برنامه» (جای تب قبلی «برنامه‌ی امروز»). */
+    /** تب «برنامه‌ریز». */
     var onPlanSelect: (() -> Unit)? = null
     fun push(route: Route) {
         if (stack.lastOrNull()?.key == route.key) return
@@ -317,10 +318,10 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
         val handler = onTabSelect
         if (handler != null) handler(tab) else clear()
     }
-    /** بخش «برنامه» تب «امروز» را باز می‌کند (برنامه‌ریز کنکور؛ زیر اندروید ۸ برنامهٔ قبلی). */
+    /** تب «برنامه‌ریز» را باز می‌کند (برنامه‌ریز کنکور؛ زیر اندروید ۸ برنامهٔ قبلی). */
     fun openPlan() {
         val handler = onPlanSelect
-        if (handler != null) handler() else selectTab(CalmTab.TODAY)
+        if (handler != null) handler() else selectTab(CalmTab.PLANNER)
     }
     /** برای breadcrumb: اگر [route] در پشته هست تا آن برمی‌گردد، وگرنه آن را باز می‌کند. */
     fun goTo(route: Route) {
@@ -395,9 +396,8 @@ private fun CalmAppRootBody(
     val snackbar = remember { SnackbarHostState() }
     val nav = rememberSaveable(saver = CalmNavigator.Saver) { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
-    // بخش تب «امروز»: ۰ «امروز من»، ۱ «برنامه». حالت ذخیره‌شدهٔ نسخهٔ قبل («PLAN» / «TOOLS») به «امروز» نگاشت می‌شود.
-    var todaySegment by rememberSaveable { mutableIntStateOf(if (tabName == "PLAN") TodaySegment.PLAN else TodaySegment.MINE) }
-    val tab = runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
+    // حالت ذخیره‌شدهٔ نسخه‌های قبل: «PLAN» (تب قدیمی برنامه) → «برنامه‌ریز»؛ «TOOLS» و هر نام ناشناخته → «امروز»
+    val tab = if (tabName == "PLAN") CalmTab.PLANNER else runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
     val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
     val scope = rememberCoroutineScope()
     val saveableHolder = rememberSaveableStateHolder()
@@ -451,10 +451,7 @@ private fun CalmAppRootBody(
         }
     }
     nav.onTabSelect = { t -> selectTab(t) }
-    val openPlan: () -> Unit = {
-        todaySegment = TodaySegment.PLAN
-        selectTab(CalmTab.TODAY)
-    }
+    val openPlan: () -> Unit = { selectTab(CalmTab.PLANNER) }
     nav.onPlanSelect = openPlan
 
     // perf-emulator: neighbouring tabs stay lazy (beyondViewportPageCount = 0) so heavy tabs
@@ -470,14 +467,14 @@ private fun CalmAppRootBody(
 
     // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
-    // (حالا امروز › «برنامه» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان برنامهٔ قبلی باز می‌شود)
+    // (تب «برنامه‌ریز»؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان برنامهٔ قبلی باز می‌شود)
     // the route is read once here, at composition: the planner section may consume (clear) it before this effect runs,
     // and reading the delegated state inside the effect then saw null and the planner never opened
     val plannerRouteNow = plannerRoute
     LaunchedEffect(plannerRouteNow) {
         if (plannerRouteNow == null) return@LaunchedEffect
-        // یک برنامه‌ریز: همیشه امروز › «برنامه» (ویجت، اعلان، کاشی تنظیمات سریع)
-        if (nav.stack.isNotEmpty() || tab != CalmTab.TODAY || todaySegment != TodaySegment.PLAN) openPlan()
+        // یک برنامه‌ریز: همیشه تب «برنامه‌ریز» (ویجت، اعلان، کاشی تنظیمات سریع)
+        if (nav.stack.isNotEmpty() || tab != CalmTab.PLANNER) openPlan()
     }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
@@ -501,17 +498,14 @@ private fun CalmAppRootBody(
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
     // بازگشت پیش‌بینانه (Predictive Back) با پیش‌نمایش زنده
-    PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY || todaySegment != TodaySegment.MINE) { progress: Flow<BackEventCompat> ->
+    PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY) { progress: Flow<BackEventCompat> ->
         try {
             progress.collect { event ->
                 backProgress = event.progress.coerceIn(0f, 1f)
                 backSwipeEdge = event.swipeEdge
             }
             backProgress = 0f
-            if (!nav.pop()) {
-                if (tab == CalmTab.TODAY && todaySegment != TodaySegment.MINE) todaySegment = TodaySegment.MINE
-                else selectTab(CalmTab.TODAY)
-            }
+            if (!nav.pop()) selectTab(CalmTab.TODAY)
         } catch (e: CancellationException) {
             backProgress = 0f
             throw e
@@ -546,10 +540,9 @@ private fun CalmAppRootBody(
         when (val action = rootKeyAction(k, selectedTab)) {
             null -> false
             is RootKeyAction.Tab -> {
-                // ۱ = امروز، همان بخشی که کاربر آخر دیده بود؛ ۵ مستقیم امروز › برنامه
+                // ۱ تا ۵ = تب‌ها به ترتیب نوار پایین
                 selectTab(action.tab); true
             }
-            RootKeyAction.PlanSegment -> { openPlan(); true }
             is RootKeyAction.Open -> {
                 // همان صفحه‌ای که با لمس باز می‌شود؛ اگر همین الان بالای پشته است، دوباره روی هم نمی‌آید
                 if (nav.stack.lastOrNull()?.key != action.route.key) { selectTab(action.tab); nav.push(action.route) }
@@ -778,8 +771,7 @@ private fun CalmAppRootBody(
                                                     uiState = uiState,
                                                     nav = nav,
                                                     currentUserId = currentUserId,
-                                                    todaySegment = todaySegment,
-                                                    onTodaySegment = { todaySegment = it }
+                                                    isCurrentPage = pageVisible
                                                 )
                                             }
                                         }
@@ -825,6 +817,12 @@ private fun CalmAppRootBody(
             )
         }
 
+        // ── clean-ui: اجازهٔ اعلان (اندروید ۱۳ به بالا) در اولین اجرا، با همان متن توضیح برنامه‌ریز؛ یک بار.
+        // بعد از انتخاب سطح شروعِ اولین اجرا، تا دو پنجره روی هم باز نشوند.
+        val onboardingOpen = calmPrefs.startLevel == null && uiState.completedLessonsCount == 0
+        if (!onboardingOpen && uiState.allLessons.isNotEmpty()) {
+            ir.konkur.planner.ui.NotificationPermissionAsk()
+        }
     }
 }
 
@@ -887,12 +885,13 @@ internal fun CalmTabPage(
     uiState: com.example.ui.KonkoorUiState,
     nav: CalmNavigator,
     currentUserId: String?,
-    todaySegment: Int,
-    onTodaySegment: (Int) -> Unit
+    isCurrentPage: Boolean = true
 ) {
     when (tab) {
-        // امروز: «امروز من» (خلاصه) یا «برنامه» (برنامه‌ریز کنکور؛ زیر اندروید ۸ برنامهٔ قبلی)
-        CalmTab.TODAY -> TodayTabScreen(viewModel, uiState, nav, todaySegment, onTodaySegment)
+        // امروز: فقط خلاصه (درس بعدی، جلسه‌های امروز، یک پیوند؛ بقیه پشت «بیشتر»)
+        CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+        // برنامه‌ریز کنکور (زیر اندروید ۸ برنامهٔ قبلی) — تب خودش
+        CalmTab.PLANNER -> PlannerTabScreen(viewModel, uiState, nav, isCurrentPage)
         CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
         CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
         CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)

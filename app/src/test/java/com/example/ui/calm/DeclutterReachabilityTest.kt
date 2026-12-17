@@ -33,9 +33,10 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * declutter: every entry point of the old 5-tab layout (امروز · برنامه‌ی امروز · دروس · ابزارها · من) is still reachable
- * from the 4 tabs (امروز · درس‌ها · تمرین · من). Each case names the OLD door and walks the NEW one: it renders the new
- * host screen, presses the new control and checks the route that opens (or the callback that switches to امروز › برنامه).
+ * declutter + clean-ui: every entry point of the old layouts (امروز · برنامه‌ی امروز · دروس · ابزارها · من, then the
+ * 4 tabs with امروز › «برنامه») is still reachable from the 5 tabs (امروز · برنامه‌ریز · درس‌ها · تمرین · من). Each case
+ * names the OLD door and walks the NEW one: it renders the new host screen, opens the «بیشتر» fold when the door was
+ * folded, presses the new control and checks the route that opens (or the callback that opens the «برنامه‌ریز» tab).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h3000dp-xhdpi")
@@ -107,6 +108,14 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
 
     private fun exists(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
+    /** clean-ui: open a «بیشتر» fold (its row is [tag]); the folded doors must not be drawn before it opens */
+    private fun openFold(tag: String, folded: String? = null) {
+        waitTag(tag)
+        if (folded != null) assertTrue("$folded must be folded behind $tag", !exists(folded))
+        rule.onNodeWithTag(tag, useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
+        rule.waitForIdle()
+    }
+
     /** press [tag] and expect [expected] on top of the back stack */
     private fun press(nav: CalmNavigator, tag: String, expected: Route) {
         waitTag(tag)
@@ -117,31 +126,29 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     }
 
     /** مثل برنامهٔ واقعی: در «یک فهرست خانه» صفحهٔ تب داخل قاب «خانه» و با فهرست بخش‌ها روی «امروز». */
-    private fun tabPage(tab: CalmTab, nav: CalmNavigator, segment: Int = TodaySegment.MINE, onSegment: (Int) -> Unit = {}) =
+    private fun tabPage(tab: CalmTab, nav: CalmNavigator, isCurrentPage: Boolean = true) =
         host {
             androidx.compose.runtime.CompositionLocalProvider(LocalHomeSections provides (if (homeList) { t: CalmTab -> nav.selectTab(t) } else null)) {
                 HomeListFrame(tab, enabled = homeList, onHome = { nav.selectTab(CalmTab.TODAY) }) {
-                    CalmTabPage(tab, vm, state, nav, null, segment, onSegment)
+                    CalmTabPage(tab, vm, state, nav, null, isCurrentPage)
                 }
             }
         }
 
-    // ── «ظاهر و چیدمان»: هر چهار بخش از چیدمان فعلی در دسترس است ──
+    // ── «ظاهر و چیدمان»: هر پنج بخش از چیدمان فعلی در دسترس است ──
     @Test
     fun everySectionReachable_inThisLayout() {
         val picked = mutableListOf<CalmTab>()
         if (homeList) {
             val nav = CalmNavigator().also { it.onTabSelect = { t -> picked += t } }
             tabPage(CalmTab.TODAY, nav)
-            listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
+            listOf(CalmTab.PLANNER, CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
                 val tag = "home_section_${t.name.lowercase()}"
                 waitTag(tag)
                 rule.onNodeWithTag(tag, useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
                 rule.waitForIdle()
                 assertEquals(t, picked.lastOrNull())
             }
-            // امروز › «برنامه» هم همان‌جاست
-            assertTrue(exists("today_seg_plan"))
         } else {
             host { CalmBottomBar(selected = CalmTab.TODAY) { t -> picked += t } }
             CalmTab.entries.forEach { t ->
@@ -150,7 +157,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
                 rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
                 rule.waitForIdle()
             }
-            assertEquals(listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME), picked.filter { it != CalmTab.TODAY })
+            assertEquals(listOf(CalmTab.PLANNER, CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME), picked.filter { it != CalmTab.TODAY })
         }
     }
 
@@ -162,10 +169,11 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         var current by mutableStateOf(CalmTab.SUBJECTS)
         host {
             HomeListFrame(current, enabled = true, onHome = { nav.selectTab(CalmTab.TODAY) }) {
-                CalmTabPage(current, vm, state, nav, null, TodaySegment.MINE) {}
+                // the planner tab is drawn as not-yet-visited (the planner module cannot start under Robolectric)
+                CalmTabPage(current, vm, state, nav, null, isCurrentPage = current != CalmTab.PLANNER)
             }
         }
-        listOf(CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
+        listOf(CalmTab.PLANNER, CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME).forEach { t ->
             rule.runOnUiThread { current = t }
             rule.waitForIdle()
             val tag = "home_back_${t.name.lowercase()}"
@@ -179,8 +187,8 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
 
     // ── tabs ──
     @Test
-    fun fourTabsInOrder() {
-        assertEquals(listOf("امروز", "درس‌ها", "تمرین", "من"), CalmTab.entries.map { it.label })
+    fun fiveTabsInOrder() {
+        assertEquals(listOf("امروز", "برنامه‌ریز", "درس‌ها", "تمرین", "من"), CalmTab.entries.map { it.label })
     }
 
     // ── old tab «ابزارها» → «تمرین» ──
@@ -190,6 +198,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         tabPage(CalmTab.PRACTICE, nav)
         waitTag("practice_hero") // old tile «تمرین و آزمون» (Route.Practice) = the tab itself
         assertTrue(exists("practice_review_button"))
+        press(nav, "practice_quiz", Route.PickSubject(forQuiz = true))
+        press(nav, "practice_flash", Route.PickSubject(forQuiz = false))
+        press(nav, "practice_exam", Route.Tool(ToolId.EXAM_ARCHIVE))
+        press(nav, "practice_memo_row", Route.Memorize(null)) // clean-ui: visible «حفظ‌کردنی‌ها» row
+        // clean-ui: «سنجش سطح» and the full memorizables card are behind «بیشتر»
+        openFold("practice_more_fold", folded = "practice_diag")
+        press(nav, "practice_diag", Route.Tool(ToolId.DIAGNOSTIC))
         press(nav, "today_memorizables_card", Route.Memorize(null)) // old tile «حفظ‌کردنی‌ها» + old Today card
     }
 
@@ -205,6 +220,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun oldTools_roadmapAndPaths_areInTodayPaths() {
         val nav = CalmNavigator()
         tabPage(CalmTab.TODAY, nav)
+        openFold("today_more_fold", folded = "today_paths_link")
         press(nav, "today_paths_link", Route.Paths)
         press(nav, "today_header_progress_ring", Route.Tool(ToolId.PATH_100)) // old Today ring, unchanged
     }
@@ -250,12 +266,17 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun oldTools_counseling_andStartLevel_areInMe() {
         val nav = CalmNavigator()
         tabPage(CalmTab.ME, nav)
-        press(nav, "profile_counseling_tile", Route.Tool(ToolId.COUNSELING))
+        // clean-ui: visible group = تنظیمات, نشان‌شده‌ها, گزارش پیشرفت
         press(nav, "profile_saved_tile", Route.Saved)
         press(nav, "profile_all_progress_tile", Route.Progress)
         press(nav, "profile_progress_tile", Route.Tool(ToolId.PROGRESS_REPORT))
         press(nav, "profile_settings_tile", Route.Tool(ToolId.ADVANCED_SETTINGS))
         assertTrue("start level lives only inside Settings", !exists("profile_start_level"))
+        // behind «بیشتر»: stats, راهنمای برنامه, مشاوره
+        openFold("profile_more_fold", folded = "profile_counseling_tile")
+        waitTag("profile_hero")
+        press(nav, "profile_app_guide_tile", Route.AppGuide)
+        press(nav, "profile_counseling_tile", Route.Tool(ToolId.COUNSELING))
     }
 
     // ── old Today cards: summary stays, progress lives exclusively in «من» ──
@@ -263,9 +284,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun today_keepsSummary_andOneAllLink() {
         val nav = CalmNavigator()
         tabPage(CalmTab.TODAY, nav)
-        waitTag("today_hero")
-        waitTag("today_week_card")
         waitTag("today_next_lesson_card")
+        // clean-ui: today's plan card, or one link to the «برنامه‌ریز» tab
+        assertTrue(exists("konkur_today_card") || exists("today_plan_card") || exists("today_planner_link"))
+        openFold("today_more_fold", folded = "today_week_card")
+        waitTag("today_hero")
+        waitTag("today_countdown")
+        waitTag("today_week_card")
         assertTrue("per-subject list must not be on Today", !exists("today_subject_progress"))
         assertTrue("insights must not be on Today", !exists("today_insights"))
         assertTrue("memorize card moved to تمرین", !exists("today_memorizables_card"))
@@ -280,17 +305,66 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         waitTag("today_insights")
     }
 
-    // ── old tab «برنامه‌ی امروز» → امروز › «برنامه» ──
+    // ── old tab «برنامه‌ی امروز» / امروز › «برنامه» → tab «برنامه‌ریز» ──
     @Test
-    fun oldPlanTab_isTodayPlanSegment() {
+    fun oldPlanTab_isPlannerTab() {
         val nav = CalmNavigator()
-        // the switch only reports the choice here (the planner itself is drawn in DeclutterTabsShotsTest)
-        var seg = TodaySegment.MINE
-        host { TodayTabScreen(vm, state, nav, TodaySegment.MINE) { seg = it } }
-        waitTag("today_segment_switch")
-        rule.onNodeWithTag("today_seg_plan", useUnmergedTree = true).performClick()
+        // not yet visited: only the frame (the planner module itself is opened on emulators by ScreensSweepTest)
+        tabPage(CalmTab.PLANNER, nav, isCurrentPage = false)
+        waitTag("planner_tab")
+        assertTrue("planner is built only once the tab was visited", !exists("smart_planner_roadmap_screen"))
+    }
+
+    @Test
+    fun plannerTab_notificationsOffRow_onlyWhenOff() {
+        val app = appCtx as android.app.Application
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val nm = app.getSystemService(android.app.NotificationManager::class.java)
+        org.robolectric.Shadows.shadowOf(nm).setNotificationsEnabled(true)
+        var on by mutableStateOf(true)
+        host { androidx.compose.runtime.key(on) { PlannerTabScreen(vm, state, CalmNavigator(), isCurrentPage = false) } }
+        waitTag("planner_tab")
+        assertTrue("no row while notifications are on", !exists("planner_notif_off"))
+        org.robolectric.Shadows.shadowOf(nm).setNotificationsEnabled(false)
+        rule.runOnUiThread { on = false }
         rule.waitForIdle()
-        assertEquals(TodaySegment.PLAN, seg)
+        if (com.example.planner.bridge.PlannerLaunch.available) {
+            // Android 8+: the Konkur planner shows its own «اعلان‌های برنامه نمی‌رسد» card (PermissionCard) on its Today
+            // screen, so the tab adds no second notifications-off prompt
+            assertTrue("one notifications-off prompt only", !exists("planner_notif_off"))
+        } else {
+            waitTag("planner_notif_off")
+        }
+        org.robolectric.Shadows.shadowOf(nm).setNotificationsEnabled(true)
+    }
+
+    @Test
+    fun today_plannerLink_opensPlannerTab() {
+        val nav = CalmNavigator()
+        var opened = 0
+        nav.onPlanSelect = { opened++ }
+        tabPage(CalmTab.TODAY, nav)
+        waitTag("today_next_lesson_card")
+        if (exists("today_planner_link")) {
+            rule.onNodeWithTag("today_planner_link", useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
+            rule.waitForIdle()
+            assertEquals(1, opened)
+        }
+    }
+
+    @Test
+    fun settings_everyLookReachable_mainSixVisible() {
+        val nav = CalmNavigator()
+        host { CalmSettingsScreen(nav) }
+        // «ظاهر، رنگ و حرکت» is a closed group at first: open it
+        openFold("settings_group_appearance")
+        waitTag("look_preview")
+        val shown = MAIN_LOOKS + look
+        shown.forEach { l -> assertTrue("look ${l.name} visible", exists("look_${l.name.lowercase()}")) }
+        val folded = AppLook.entries.filter { it !in shown }
+        folded.forEach { l -> assertTrue("look ${l.name} folded", !exists("look_${l.name.lowercase()}")) }
+        openFold("look_more_fold")
+        AppLook.entries.forEach { l -> assertTrue("look ${l.name} reachable", exists("look_${l.name.lowercase()}")) }
     }
 
     @Test
@@ -312,11 +386,11 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         nav.openPlan()
         assertEquals(1, plan)
         assertEquals(null, tab)
-        // without a plan handler it still lands on امروز
+        // without a plan handler it lands on the «برنامه‌ریز» tab
         val bare = CalmNavigator()
         bare.onTabSelect = { tab = it }
         bare.openPlan()
-        assertEquals(CalmTab.TODAY, tab)
+        assertEquals(CalmTab.PLANNER, tab)
     }
 
     /** old callers of selectTab(PLAN): ToolHost PLANNER / DAILY_PLAN / PROGRESS_REPORT now call nav.openPlan() */

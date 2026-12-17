@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TrackChanges
@@ -152,10 +153,9 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             }
         }
 
-        SectionHeader("انواع تمرین")
-
-        // declutter: چهار حالت تمرین به‌جای کاشی‌های بلند، یک فهرست آرام (همان چهار در، همان مقصدها)
-        GroupCard {
+        // clean-ui: سرتیتر تکراری «انواع تمرین» برداشته شد (فقط عنوان؛ همهٔ درها سر جایشان).
+        // پیدا: آزمون کوتاه، فلش‌کارت، حفظ‌کردنی‌ها، کنکور و نهایی. پشت «بیشتر»: سنجش سطح و کارت کامل حفظ‌کردنی‌ها.
+        GroupCard(Modifier.padding(top = 8.dp)) {
             LinkRow("آزمون کوتاه", Icons.Filled.Quiz, Tone.primary, "practice_quiz", subtitle = "۱۰ سؤال تستی با پاسخ تشریحی", glyph = com.example.ui.calm.art.GlyphKind.QUIZ) {
                 nav.push(Route.PickSubject(forQuiz = true))
             }
@@ -164,17 +164,24 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                 nav.push(Route.PickSubject(forQuiz = false))
             }
             GroupDivider()
+            LinkRow("حفظ‌کردنی‌ها", Icons.Filled.Lightbulb, Tone.tertiary, "practice_memo_row", subtitle = "نکات قطعی کتاب‌ها به تفکیک هر درس") {
+                nav.push(Route.Memorize(null))
+            }
+            GroupDivider()
             LinkRow("کنکور و نهایی", Icons.AutoMirrored.Filled.Assignment, Tone.tertiary, "practice_exam", subtitle = "آرشیو دفترچه سال‌های قبل", glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE) {
                 nav.push(Route.Tool(ToolId.EXAM_ARCHIVE))
             }
-            GroupDivider()
-            LinkRow("سنجش سطح", Icons.Filled.TrackChanges, Tone.secondary, "practice_diag", subtitle = "تشخیص نقطهٔ شروع دقیق", glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC) {
-                nav.push(Route.Tool(ToolId.DIAGNOSTIC))
-            }
         }
 
-        Spacer(Modifier.height(12.dp))
-        MemorizablesQuickCard(nextLesson = memoNext, nav = nav)
+        MoreFold("practice_more_fold", Modifier.padding(top = 6.dp)) {
+            GroupCard {
+                LinkRow("سنجش سطح", Icons.Filled.TrackChanges, Tone.secondary, "practice_diag", subtitle = "تشخیص نقطهٔ شروع دقیق", glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC) {
+                    nav.push(Route.Tool(ToolId.DIAGNOSTIC))
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            MemorizablesQuickCard(nextLesson = memoNext, nav = nav)
+        }
     }
         }
     }

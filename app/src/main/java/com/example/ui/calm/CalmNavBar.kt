@@ -54,6 +54,7 @@ import com.example.ui.theme.rememberUiPrefs
 
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
+    CalmTab.PLANNER -> NavGlyph.PLAN
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
     CalmTab.PRACTICE -> NavGlyph.PRACTICE
     CalmTab.ME -> NavGlyph.ME
@@ -70,6 +71,7 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val dark = c.background.red < 0.5f
     val tabs = CalmTab.entries
     val skin = LocalLookSkin.current
+    val narrowBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
 
     if (skin?.kind == SkinKind.TILES) {
         // visual-redesign «کاشی نرم»: نوار شناور گرد با سایهٔ نرم
@@ -92,7 +94,7 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(navBarHeight(prefs.navLabelMode, 70.dp))
-                        .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 6.dp),
+                        .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else if (narrowBar) 0.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     tabs.forEach { t ->
@@ -124,7 +126,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .height(navBarHeight(prefs.navLabelMode, 72.dp))
-                    .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 8.dp),
+                    // clean-ui: پنج تب؛ روی صفحهٔ باریک (هانوفر ۳۲۰dp) حاشیهٔ کناری کمتر تا «برنامه‌ریز» با ۱۴sp جا شود
+                    .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on || narrowBar) 2.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { t ->
@@ -271,7 +274,7 @@ private fun CleanNavItem(
                 Spacer(Modifier.height(if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 4.dp))
                 Text(
                     text = tab.label,
-                    // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست؛ «حالت هانوفر» (۶۰dp برای هر تب): labelMedium
+                    // clean-ui: ۵ تب، متن ۱۴sp (bodyMedium)؛ «حالت هانوفر» (فشرده، ۲۴۰dp): labelMedium مثل قبل
                     style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = labelColor,

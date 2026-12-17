@@ -28,7 +28,6 @@ import com.example.ui.calm.CalmSettingsScreen
 import com.example.ui.calm.CalmTab
 import com.example.ui.calm.CalmTabPage
 import com.example.ui.calm.CalmTheme
-import com.example.ui.calm.TodaySegment
 import com.example.ui.calm.ds.CompactUi
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.Assert.assertTrue
@@ -118,7 +117,7 @@ class HanoferModeShotsTest {
     @Composable
     private fun TabWithBar(tab: CalmTab, vm: KonkoorViewModel, state: KonkoorUiState, nav: CalmNavigator) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            Box(Modifier.weight(1f).fillMaxWidth()) { CalmTabPage(tab, vm, state, nav, null, TodaySegment.MINE) {} }
+            Box(Modifier.weight(1f).fillMaxWidth()) { CalmTabPage(tab, vm, state, nav, null) }
             CalmBottomBar(selected = tab) {}
         }
     }

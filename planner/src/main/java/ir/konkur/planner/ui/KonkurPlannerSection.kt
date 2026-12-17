@@ -169,7 +169,8 @@ fun KonkurPlannerSection(
                     val appP by vm.appPrefs.collectAsStateWithLifecycle()
                     // the host's section switcher picks the inner tab: back to the tab's root screen when it changes
                     LaunchedEffect(tab) { if (p.onboardingDone) runCatching { nav.popBackStack("main", false) } }
-                    if (active && ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.PERMISSION)) NotificationPermissionAsk()
+                    // clean-ui: the notification explainer is asked once at the host app's first start (CalmApp), not here;
+                    // a denial shows the one-line «اعلان‌ها خاموش است — روشن کن» row at the top of the host's «برنامه‌ریز» tab
                     AppNav(nav, vm, if (p.onboardingDone) "main" else "onboarding", tab) { onTab(it) }
                     LaunchedEffect(pendingRoute, p.onboardingDone) {
                         val r = pendingRoute
@@ -282,16 +283,20 @@ private fun BusyOverlay() {
 
 private const val NOTIF_ASKED_KEY = "notifAsked2"
 
+/**
+ * clean-ui: the notification permission explainer (Android 13+), asked once. The host app shows it at its first start
+ * (CalmApp, after the first-run choices), not only when the planner opens. Same SharedPreferences key as before
+ * ([NOTIF_ASKED_KEY]), so a user who was already asked is not asked again.
+ */
 @Composable
-private fun NotificationPermissionAsk() {
+fun NotificationPermissionAsk() {
     if (Build.VERSION.SDK_INT < 33) return
     val ctx = LocalContext.current
-    val sp = remember(ctx) { ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("perm"), Context.MODE_PRIVATE) }
+    val sp = remember(ctx) { NotificationAsk.prefs(ctx) }
     // audit L6: asked once automatically; after a denial the explainer never re-opens by itself on every start — the
-    // permissions screen (Settings › بررسی اجازه‌ها) opens the system notification settings instead
-    // «notifAsked2»: until now the planner tab was composed beside «امروز» by the host's pager, so this explainer opened
-    // over the host's first screen and a dismissal there («بعداً») stopped it for good — Android 13+ then never asked and
-    // no planner notification could show. Asked once more, now only when the planner tab is on screen.
+    // permissions screen (Settings › بررسی اجازه‌ها) and the «برنامه‌ریز» row open the system notification settings instead.
+    // «notifAsked2»: an older build could show this explainer over the host's first screen, where «بعداً» stopped it for
+    // good; it is asked once more (same key as before this change, so nobody is asked twice).
     var asked by rememberSaveable { mutableStateOf(sp.getBoolean(NOTIF_ASKED_KEY, false)) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { sp.edit().putBoolean(NOTIF_ASKED_KEY, true).apply(); asked = true }
     val granted = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -299,8 +304,37 @@ private fun NotificationPermissionAsk() {
         PermissionExplainDialog(
             "اجازه‌ی اعلان",
             "برای اینکه سر هر جلسه بنویسد «الان شروع درس …»، پایان جلسه و استراحت را خبر بدهد و مرورهای روزانه را یادت بیندازد، برنامه باید اعلان نشان دهد. هیچ تبلیغی ارسال نمی‌شود.",
-            onConfirm = { launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS) },
+            onConfirm = { NotificationAsk.markRequested(ctx); launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS) },
             onDismiss = { sp.edit().putBoolean(NOTIF_ASKED_KEY, true).apply(); asked = true })
+    }
+}
+
+/** clean-ui: shared state of the notification ask (host first-start dialog and the «برنامه‌ریز» row). */
+object NotificationAsk {
+    fun prefs(ctx: Context): android.content.SharedPreferences =
+        ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("perm"), Context.MODE_PRIVATE)
+    /** true once the explainer was answered (allowed or «بعداً») */
+    fun asked(ctx: Context): Boolean = prefs(ctx).getBoolean(NOTIF_ASKED_KEY, false)
+    fun markAsked(ctx: Context) { prefs(ctx).edit().putBoolean(NOTIF_ASKED_KEY, true).apply() }
+    /** true once the system permission dialog was really launched from this app */
+    fun requested(ctx: Context): Boolean = prefs(ctx).getBoolean("notifRequested", false)
+    fun markRequested(ctx: Context) { prefs(ctx).edit().putBoolean("notifRequested", true).apply() }
+    /** notifications can be shown (permission on Android 13+, and the app's notifications not switched off) */
+    fun enabled(ctx: Context): Boolean {
+        val perm = Build.VERSION.SDK_INT < 33 || androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return perm && androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+    }
+    /** the system notification settings of this app (falls back to the app details page) */
+    fun openSettings(ctx: Context) {
+        val i = if (Build.VERSION.SDK_INT >= 26) Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+        else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", ctx.packageName, null))
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { ctx.startActivity(i) }.onFailure {
+            runCatching {
+                ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", ctx.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
     }
 }
 

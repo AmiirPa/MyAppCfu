@@ -148,7 +148,9 @@ fun IllustratedHero(
     motifSubjectId: String? = null,
     art: (@Composable (Modifier) -> Unit)? = null,
     backdrop: (@Composable (Modifier) -> Unit)? = null,
-    footer: (@Composable ColumnScope.() -> Unit)? = null
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    /** clean-ui: آیکون برداری به‌جای نقطهٔ رنگی کنار [eyebrow] (به‌جای نویسه‌هایی مثل ☁) */
+    eyebrowIcon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
@@ -178,7 +180,7 @@ fun IllustratedHero(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 if (eyebrow != null) {
-                    MinimalEyebrow(eyebrow, accent)
+                    MinimalEyebrow(eyebrow, accent, icon = eyebrowIcon)
                     Spacer(Modifier.height(8.dp))
                 }
                 Text(
@@ -284,17 +286,23 @@ fun MinimalHeroSurface(
 }
 
 @Composable
-fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
+fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val dot = readableAccent(accent)
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = dot,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-    )
+    // clean-ui: آیکون برداری اختیاری کنار متن (به‌جای نویسه‌هایی مثل ☁)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            androidx.compose.material3.Icon(icon, contentDescription = null, tint = dot, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = dot,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable

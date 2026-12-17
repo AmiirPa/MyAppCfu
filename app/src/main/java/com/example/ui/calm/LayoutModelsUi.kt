@@ -84,7 +84,7 @@ private fun HomeBackBar(tab: CalmTab, onHome: () -> Unit, isCurrent: Boolean) {
     }
 }
 
-/** چیدمان «یک فهرست خانه»: فهرست بخش‌ها روی «امروز» (همان چهار تب؛ چیزی حذف نشده). */
+/** چیدمان «یک فهرست خانه»: فهرست بخش‌ها روی «امروز» (همان پنج تب؛ چیزی حذف نشده). */
 @Composable
 fun HomeSectionsList(onSelect: (CalmTab) -> Unit) {
     Column(Modifier.padding(top = Space.s).testTag("home_sections")) {
@@ -145,9 +145,10 @@ private fun PreviewToday(homeList: Boolean) {
     if (homeList) {
         Column(Modifier.padding(top = Space.xs)) {
             GroupCard {
-                CalmTab.entries.filter { it != CalmTab.TODAY }.forEachIndexed { i, t ->
+                val others = CalmTab.entries.filter { it != CalmTab.TODAY }
+                others.forEachIndexed { i, t ->
                     GroupRow(title = t.label, icon = t.icon, onClick = {})
-                    if (i < 2) GroupDivider()
+                    if (i < others.lastIndex) GroupDivider()
                 }
             }
         }

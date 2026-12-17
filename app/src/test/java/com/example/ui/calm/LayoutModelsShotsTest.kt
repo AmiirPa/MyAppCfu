@@ -115,7 +115,7 @@ class LayoutModelsShotsTest {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 CompositionLocalProvider(LocalHomeSections provides (if (homeList) { _: CalmTab -> } else null)) {
                     HomeListFrame(tab, enabled = homeList, onHome = {}) {
-                        CalmTabPage(tab, vm, st, nav, null, TodaySegment.MINE) {}
+                        CalmTabPage(tab, vm, st, nav, null)
                     }
                 }
             }

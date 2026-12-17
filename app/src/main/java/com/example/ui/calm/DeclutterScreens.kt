@@ -16,6 +16,24 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.stateDescription
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -51,7 +69,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -77,120 +94,146 @@ import com.example.ui.keypad.keypadFocusRing
 import com.example.util.StreakCalculator
 
 /*
- * declutter (۱۴۰۵/۰۹/۲۵): صفحه‌های کمکی برای ۴ تب «امروز · درس‌ها · تمرین · من».
+ * declutter (۱۴۰۵/۰۹/۲۵): صفحه‌های کمکی برای ۵ تب «امروز · برنامه‌ریز · درس‌ها · تمرین · من» (clean-ui).
  * هیچ محتوایی این‌جا تازه نوشته نشده؛ فقط درِ صفحه‌های قبلی جابه‌جا شده است.
  */
 
-/* ───────────── تب «امروز»: «امروز من» / «برنامه» ───────────── */
+/* ───────────── تب «برنامه‌ریز» (clean-ui؛ قبلاً امروز › «برنامه») ───────────── */
 
+/**
+ * تب «برنامه‌ریز»: همان برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)، بی هیچ تغییری.
+ * بالایش فقط وقتی اعلان‌ها خاموش است یک ردیف یک‌خطی «اعلان‌ها خاموش است — روشن کن» می‌آید (با هر بار برگشتن به
+ * برنامه دوباره بررسی می‌شود). خود برنامه‌ریز فقط وقتی ساخته می‌شود که این تب یک بار دیده شده باشد.
+ */
 @Composable
-fun TodayTabScreen(
+fun PlannerTabScreen(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
-    segment: Int,
-    onSegment: (Int) -> Unit
+    isCurrentPage: Boolean = true
 ) {
-    // هر بخش وضعیت خودش را نگه می‌دارد (جای پیمایش، بخش برنامه‌ریز) وقتی بین دو بخش جابه‌جا می‌شوی
-    val holder = rememberSaveableStateHolder()
-    Column(Modifier.fillMaxSize().testTag("today_tab")) {
-        TodaySegmentSwitch(selected = segment, onSelect = onSegment)
-        val anim = transitionsEnabled()
-        AnimatedContent(
-            targetState = segment,
-            transitionSpec = {
-                if (!anim) (EnterTransition.None togetherWith ExitTransition.None).using(null)
-                else {
-                    val forward = targetState > initialState
-                    val slideInSpec = tween<androidx.compose.ui.unit.IntOffset>(240, easing = com.example.ui.calm.ds.Motion.Emphasized)
-                    val slideOutSpec = tween<androidx.compose.ui.unit.IntOffset>(180, easing = com.example.ui.calm.ds.Motion.Standard)
-                    (slideInHorizontally(slideInSpec) { if (forward) -it / 10 else it / 10 } + fadeIn(tween(220))) togetherWith
-                        (slideOutHorizontally(slideOutSpec) { if (forward) it / 14 else -it / 14 } + fadeOut(tween(150)))
-                }
-            },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            label = "todaySegment"
-        ) { seg ->
-            if (seg == TodaySegment.PLAN) {
-                holder.SaveableStateProvider("today_seg_plan") {
-                    // برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)
-                    SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0, active = LocalTabPageVisible.current)
-                }
-            } else {
-                holder.SaveableStateProvider("today_seg_mine") {
-                    TodayScreen(viewModel, uiState, nav, onOpenPlan = { onSegment(TodaySegment.PLAN) })
-                }
+    var visited by rememberSaveable { mutableStateOf(isCurrentPage) }
+    androidx.compose.runtime.LaunchedEffect(isCurrentPage) { if (isCurrentPage) visited = true }
+    Column(Modifier.fillMaxSize().testTag("planner_tab")) {
+        // the Konkur planner (Android 8+) shows its own «اعلان‌های برنامه نمی‌رسد» card on its Today screen (notifications,
+        // exact alarms, background limits); this one-line row is only for the older planner below Android 8, so the
+        // planner tab never shows two notifications-off prompts
+        if (!com.example.planner.bridge.PlannerLaunch.available) PlannerNotificationsOffRow()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (visited) {
+                // برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)
+                SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0, active = LocalTabPageVisible.current)
             }
         }
     }
 }
 
-/** سوئیچ ساده‌ی دو بخشی بالای تب «امروز» (بدون حرکت؛ فقط رنگ عوض می‌شود). */
+/** ردیف یک‌خطی بالای «برنامه‌ریز» وقتی اعلان‌ها خاموش است؛ وقتی روشن است هیچ چیز نمی‌کشد. */
 @Composable
-fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val isDark = c.background.red < 0.5f
-    val items = listOf(
-        Triple(TodaySegment.MINE, "امروز من", "today_seg_mine"),
-        Triple(TodaySegment.PLAN, "برنامه", "today_seg_plan")
-    )
-    val flat = flatLook()
-    if (LocalLookSkin.current != null && !flat) {
-        // visual-redesign: سوئیچ «امروز من / برنامه» به شکل هر ظاهر تازه (همان دو بخش، همان برچسب‌ها)
-        SkinSegmentSwitch(items, selected, onSelect)
-        return
+fun PlannerNotificationsOffRow() {
+    val ctx = LocalContext.current
+    var enabled by remember { mutableStateOf(ir.konkur.planner.ui.NotificationAsk.enabled(ctx)) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_RESUME) enabled = ir.konkur.planner.ui.NotificationAsk.enabled(ctx)
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
-        modifier = Modifier
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        ir.konkur.planner.ui.NotificationAsk.markAsked(ctx)
+        enabled = ir.konkur.planner.ui.NotificationAsk.enabled(ctx)
+    }
+    if (enabled) return
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp, bottom = 2.dp)
-            .testTag("today_segment_switch")
-    ) {
-        val anim = transitionsEnabled()
-        val haptic = rememberHaptic()
-        Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            items.forEach { (idx, label, tag) ->
-                val isSel = idx == selected
-                val interaction = remember { MutableInteractionSource() }
-                val bgColor by animateColorAsState(
-                    targetValue = if (isSel) c.primaryContainer else Color.Transparent,
-                    animationSpec = tween(if (anim) 190 else 0),
-                    label = "segBg"
-                )
-                val txtColor by animateColorAsState(
-                    targetValue = if (isSel) c.onPrimaryContainer else c.onSurfaceVariant,
-                    animationSpec = tween(if (anim) 190 else 0),
-                    label = "segTxt"
-                )
-                Surface(
-                    onClick = { if (!isSel) { haptic(); onSelect(idx) } },
-                    interactionSource = interaction,
-                    shape = RoundedCornerShape(12.dp),
-                    color = bgColor,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .pressScale(interaction, 0.975f)
-                        .keypadFocusRing(RoundedCornerShape(12.dp))
-                        .semantics { role = Role.Tab; this.selected = isSel }
-                        .testTag(tag)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                            color = txtColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+            .heightIn(min = 48.dp)
+            .keypadFocusRing(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) {
+                val permDenied = Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                val activity = ctx.findActivity()
+                // اگر اندروید هنوز اجازه می‌دهد پنجرهٔ اجازه دوباره باز شود، همان را می‌پرسیم؛ وگرنه تنظیمات اعلان گوشی
+                val canAsk = permDenied && (!ir.konkur.planner.ui.NotificationAsk.requested(ctx) ||
+                    (activity != null && androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.POST_NOTIFICATIONS)))
+                if (canAsk) {
+                    ir.konkur.planner.ui.NotificationAsk.markRequested(ctx)
+                    launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    ir.konkur.planner.ui.NotificationAsk.openSettings(ctx)
                 }
             }
-        }
+            .padding(horizontal = ScreenPadding, vertical = 8.dp)
+            .testTag("planner_notif_off"),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.NotificationsOff, contentDescription = null, tint = c.error, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "اعلان‌ها خاموش است — روشن کن",
+            style = MaterialTheme.typography.titleSmall.atLeast14(),
+            fontWeight = FontWeight.SemiBold,
+            color = c.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+private fun android.content.Context.findActivity(): android.app.Activity? {
+    var c: android.content.Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
+/* ───────────── «بیشتر»: تا کردن چیزهای اضافه (هیچ چیز حذف نمی‌شود) ───────────── */
+
+/** ردیف «بیشتر» / «کمتر» (متن ۱۴sp به بالا، حلقهٔ فوکوس کلیدها، بی حرکت). */
+@Composable
+fun MoreFoldRow(tag: String, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, inset: androidx.compose.ui.unit.Dp = ScreenPadding) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = inset, vertical = 6.dp)
+            .heightIn(min = 48.dp)
+            .keypadFocusRing(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClickLabel = if (open) "بستن" else "باز کردن") { onToggle() }
+            .semantics { stateDescription = if (open) "باز" else "بسته" }
+            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            if (open) "کمتر" else "بیشتر",
+            style = MaterialTheme.typography.titleMedium.atLeast14(),
+            fontWeight = FontWeight.SemiBold,
+            color = c.primary,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = c.primary,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+/** «بیشتر» با محتوای تاشده زیرش (بسته به‌طور پیش‌فرض؛ وضعیت با چرخش صفحه می‌ماند؛ بی پویانمایی). */
+@Composable
+fun MoreFold(tag: String, modifier: Modifier = Modifier, inset: androidx.compose.ui.unit.Dp = ScreenPadding, content: @Composable () -> Unit) {
+    var open by rememberSaveable(tag) { mutableStateOf(false) }
+    Column(modifier) {
+        MoreFoldRow(tag, open, onToggle = { open = !open }, inset = inset)
+        if (open) Column(Modifier.testTag(tag + "_content")) { content() }
     }
 }
 

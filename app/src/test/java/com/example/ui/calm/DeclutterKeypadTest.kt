@@ -7,17 +7,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** «حالت هانوفر» shortcuts after the 4-tab declutter: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه. */
+/** «حالت هانوفر» shortcuts follow the 5-tab bar order (clean-ui): ۱ امروز، ۲ برنامه‌ریز، ۳ درس‌ها، ۴ تمرین، ۵ من. */
 class DeclutterKeypadTest {
 
     @Test
-    fun digitsGoToTheFourTabs() {
+    fun digitsGoToTheFiveTabsInBarOrder() {
         for (from in CalmTab.entries) {
             assertEquals(RootKeyAction.Tab(CalmTab.TODAY), rootKeyAction(KeypadKey.D1, from))
-            assertEquals(RootKeyAction.Tab(CalmTab.SUBJECTS), rootKeyAction(KeypadKey.D2, from))
-            assertEquals(RootKeyAction.Tab(CalmTab.PRACTICE), rootKeyAction(KeypadKey.D3, from))
-            assertEquals(RootKeyAction.Tab(CalmTab.ME), rootKeyAction(KeypadKey.D4, from))
-            assertEquals(RootKeyAction.PlanSegment, rootKeyAction(KeypadKey.D5, from))
+            assertEquals(RootKeyAction.Tab(CalmTab.PLANNER), rootKeyAction(KeypadKey.D2, from))
+            assertEquals(RootKeyAction.Tab(CalmTab.SUBJECTS), rootKeyAction(KeypadKey.D3, from))
+            assertEquals(RootKeyAction.Tab(CalmTab.PRACTICE), rootKeyAction(KeypadKey.D4, from))
+            assertEquals(RootKeyAction.Tab(CalmTab.ME), rootKeyAction(KeypadKey.D5, from))
             assertEquals(RootKeyAction.FocusNavBar, rootKeyAction(KeypadKey.D0, from))
             assertEquals(RootKeyAction.FocusNavBar, rootKeyAction(KeypadKey.MENU, from))
         }
@@ -26,7 +26,9 @@ class DeclutterKeypadTest {
     @Test
     fun starAndPoundStepThroughTabs() {
         assertEquals(RootKeyAction.Consumed, rootKeyAction(KeypadKey.STAR, CalmTab.TODAY))
-        assertEquals(RootKeyAction.Tab(CalmTab.TODAY), rootKeyAction(KeypadKey.STAR, CalmTab.SUBJECTS))
+        assertEquals(RootKeyAction.Tab(CalmTab.TODAY), rootKeyAction(KeypadKey.STAR, CalmTab.PLANNER))
+        assertEquals(RootKeyAction.Tab(CalmTab.PLANNER), rootKeyAction(KeypadKey.STAR, CalmTab.SUBJECTS))
+        assertEquals(RootKeyAction.Tab(CalmTab.PLANNER), rootKeyAction(KeypadKey.POUND, CalmTab.TODAY))
         assertEquals(RootKeyAction.Tab(CalmTab.PRACTICE), rootKeyAction(KeypadKey.POUND, CalmTab.SUBJECTS))
         assertEquals(RootKeyAction.Tab(CalmTab.ME), rootKeyAction(KeypadKey.POUND, CalmTab.PRACTICE))
         assertEquals(RootKeyAction.Consumed, rootKeyAction(KeypadKey.POUND, CalmTab.ME))
@@ -53,10 +55,10 @@ class DeclutterKeypadTest {
     fun helpListNamesTheNewTabs() {
         val help = keypadShortcutHelp.toMap()
         assertEquals("امروز", help["۱"])
-        assertEquals("درس‌ها", help["۲"])
-        assertEquals("تمرین", help["۳"])
-        assertEquals("من", help["۴"])
-        assertEquals("امروز › برنامه", help["۵"])
+        assertEquals("برنامه‌ریز", help["۲"])
+        assertEquals("درس‌ها", help["۳"])
+        assertEquals("تمرین", help["۴"])
+        assertEquals("من", help["۵"])
         assertTrue(keypadShortcutHelp.none { (_, v) -> v == "ابزارها" || v == "برنامه‌ی امروز" || v == "دروس" })
     }
 }
