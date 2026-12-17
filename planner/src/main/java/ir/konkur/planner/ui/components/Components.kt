@@ -63,8 +63,17 @@ fun AppLogo(size: Dp = 48.dp, withBackground: Boolean = true, modifier: Modifier
     val gold = if (k.dark) Color(0xFFFFC65C) else Color(0xFFF2A93B)
     val bg1 = if (k.dark) (if (k.amoled) Color(0xFF0B0B10) else Color(0xFF151A33)) else Color.White
     val bg2 = if (k.dark) Color(0xFF271B4A) else lerp(k.grad1, Color.White, 0.88f)
-    val inf = rememberInfiniteTransition(label = "logo")
-    val glow by inf.animateFloat(0.85f, 1.1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "g")
+    // perf-2: the star used to breathe forever (an infinite transition read in composition): every screen showing the
+    // logo (planner «بیشتر» header, settings, onboarding) recomposed and redrew on every frame while it was open. Now
+    // it glows once when the logo appears and then stays still (static with «حذف انیمیشن‌ها»); read only while drawing.
+    val still = reduceMotion()
+    val glow = remember { Animatable(if (still) 1f else 0.85f) }
+    LaunchedEffect(Unit) {
+        if (!still) {
+            glow.animateTo(1.1f, tween(900, easing = FastOutSlowInEasing))
+            glow.animateTo(1f, tween(600, easing = FastOutSlowInEasing))
+        }
+    }
     Canvas(modifier.size(size)) {
         val s = this.size.minDimension
         if (withBackground) {
@@ -79,7 +88,8 @@ fun AppLogo(size: Dp = 48.dp, withBackground: Boolean = true, modifier: Modifier
                 drawPath(l, left); drawPath(r, right)
                 drawPath(lines, if (k.dark) k.grad1.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.7f), style = Stroke(1.6f, cap = StrokeCap.Round))
                 drawPath(path, gold, style = Stroke(3f, cap = StrokeCap.Round))
-                scale(glow, glow, pivot = Offset(66.5f, 31.5f)) { drawPath(star, gold) }
+                val g = glow.value
+                scale(g, g, pivot = Offset(66.5f, 31.5f)) { drawPath(star, gold) }
                 drawPath(core, bg2)
             }
         }
@@ -491,8 +501,12 @@ private class StateLayerNode(
 @Composable
 fun MotionIcon(icon: ImageVector, active: Boolean, tint: Color = LocalContentColor.current, size: Dp = 24.dp, pulse: Boolean = false, contentDescription: String? = null) {
     val sc by animateFloatAsState(if (active) 1.12f else 1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow), label = "mi")
-    val inf = rememberInfiniteTransition(label = "mp")
-    val br by inf.animateFloat(1f, if (pulse) 1.08f else 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
+    // perf-2: the breathing loop runs only while [pulse]; before, every MotionIcon (e.g. each favourite in a list) kept an
+    // infinite 1→1 transition that asked for a new frame forever.
+    val br = if (pulse) {
+        val inf = rememberInfiniteTransition(label = "mp")
+        inf.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b").value
+    } else 1f
     val rot by animateFloatAsState(if (active) 0f else -8f, spring(dampingRatio = 0.5f), label = "r")
     Icon(icon, contentDescription, Modifier.size(size).graphicsLayer { scaleX = sc * br; scaleY = sc * br; rotationZ = if (active) 0f else rot * 0f }, tint = tint)
 }
