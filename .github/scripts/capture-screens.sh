@@ -728,7 +728,7 @@ total = first(r"Total frames rendered: (\d+)", int)
 janky = first(r"Janky frames: \d+ \(([\d.]+)%\)")
 slow_ui = first(r"Number Slow UI thread: (\d+)", int)
 pct = {p: first(r"\n\s*%sth percentile: (\d+)ms" % p, int) for p in (50, 90, 99)}
-ui, hdr = [], None
+ui, spans, hdr = [], [], None
 for line in raw.splitlines():
     line = line.strip()
     if line.startswith("Flags,"):
@@ -743,15 +743,23 @@ for line in raw.splitlines():
         except Exception:
             continue
         if sq > vs > 0: ui.append((sq - vs) / 1e6)
+        try:
+            iv = int(d["IntendedVsync"]); fc = int(d["FrameCompleted"])
+            if fc > iv > 0: spans.append((iv, fc))
+        except Exception:
+            pass
 def q(a, p):
     if not a: return -1
     a = sorted(a); return round(a[min(len(a) - 1, int(round(p / 100.0 * (len(a) - 1))))], 1)
 row = [pss, name, total, janky, pct[50], pct[90], pct[99], slow_ui, q(ui, 50), q(ui, 90),
-       round(max(ui), 1) if ui else -1, sum(1 for x in ui if x > 16.7)]
+       round(max(ui), 1) if ui else -1, sum(1 for x in ui if x > 16.7),
+       # entry_ms: first frame's vsync -> last frame done in the window = how long the screen took to settle after the tap
+       round((max(f for _, f in spans) - min(v for v, _ in spans)) / 1e6) if spans else -1,
+       round(sum(ui)) if ui else -1]
 new = not os.path.exists(csv)
 with open(csv, "a") as fh:
     if new:
-        fh.write("apk,scenario,frames,janky_pct,p50_ms,p90_ms,p99_ms,slow_ui,ui_p50_ms,ui_p90_ms,ui_max_ms,ui_over16\n")
+        fh.write("apk,scenario,frames,janky_pct,p50_ms,p90_ms,p99_ms,slow_ui,ui_p50_ms,ui_p90_ms,ui_max_ms,ui_over16,entry_ms,ui_sum_ms\n")
     fh.write(",".join(str(x) for x in row) + "\n")
 print("PERF", " ".join(str(x) for x in row))
 PY
@@ -811,19 +819,22 @@ perf_scenarios() {
   launch; sleep 4
   perf_begin; sleep 10; perf_end today_idle
   perf_begin; scroll_down; scroll_down; scroll_up; scroll_down; perf_end today_scroll
-  # Tab switches through the bottom bar (positions read first)
+  # Tab entries through the bottom bar (labels of CalmTab; positions read first). Each tab is measured on its own:
+  # entry_ms = time until that screen stopped drawing after the tap.
   launch; sleep 3
-  xp=$(nav_xy "برنامه‌ی امروز"); xs=$(nav_xy "دروس"); xt=$(nav_xy "ابزارها"); xm=$(nav_xy "من"); xd=$(nav_xy "امروز")
-  echo "$PERF_PASS nav: plan=$xp subjects=$xs tools=$xt me=$xm today=$xd" >> "$PERF_DIR/nav.txt"
-  perf_begin
-  tap_xy "$xs"; sleep 4; tap_xy "$xt"; sleep 4; tap_xy "$xm"; sleep 4; tap_xy "$xp"; sleep 4; tap_xy "$xd"; sleep 4
-  perf_end tab_switch
+  xs=$(nav_xy "درس‌ها"); xt=$(nav_xy "تمرین"); xm=$(nav_xy "من"); xd=$(nav_xy "امروز")
+  echo "$PERF_PASS nav: subjects=$xs practice=$xt me=$xm today=$xd" >> "$PERF_DIR/nav.txt"
+  perf_begin; tap_xy "$xs"; sleep 4; perf_end subjects_open
+  perf_begin; tap_xy "$xt"; sleep 4; perf_end practice_open
+  perf_begin; tap_xy "$xm"; sleep 4; perf_end me_open
+  perf_begin; tap_xy "$xd"; sleep 4; perf_end today_back
   # Subjects list scroll
   tap_xy "$xs"; sleep 4
   perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end subjects_scroll
-  # Planner: open + scroll
+  # Planner: «امروز» › «برنامه» (segment at the top of Today): open + scroll
   launch; sleep 3
-  [ -n "$xp" ] || xp=$(nav_xy "برنامه‌ی امروز")
+  xp=$(nav_xy "برنامه" top)
+  echo "$PERF_PASS planner segment at: $xp" >> "$PERF_DIR/nav.txt"
   perf_begin; tap_xy "$xp"; sleep 6; perf_end planner_open
   perf_begin; scroll_down; scroll_down; scroll_up; perf_end planner_scroll
   # Settings: open + scroll
@@ -876,6 +887,10 @@ perf_one() {  # perf_one NAME APK [ROUND]
   echo "##### perf $1 round ${3:-1} #####"
   install_fresh "$2"
   launch; sleep 3   # first start (onboarding is skipped by launch)
+  # ProfileInstaller writes the APK's baseline profile a few seconds after the first start; ask it explicitly so the
+  # speed-profile compile below never runs before the profile exists.
+  adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n $PKG/androidx.profileinstaller.ProfileInstallReceiver >> "$PERF_DIR/compile.txt" 2>&1 || true
+  sleep 2
   adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
   adb logcat -c || true
   perf_cold_start
@@ -904,20 +919,20 @@ def med(vals):
 groups = {}
 for r in rows:
     groups.setdefault((r["apk"], r["scenario"]), []).append(r)
-by = {k: {c: med([x[c] for x in g]) for c in ("frames", "janky_pct", "slow_ui", "ui_p90_ms", "ui_max_ms", "ui_over16")} | {"n": len(g)}
+by = {k: {c: med([x.get(c, -1) for x in g]) for c in ("frames", "janky_pct", "slow_ui", "ui_p90_ms", "ui_max_ms", "ui_over16", "entry_ms", "ui_sum_ms")} | {"n": len(g)}
       for k, g in groups.items()}
 scen = []
 for r in rows:
     if r["scenario"] not in scen: scen.append(r["scenario"])
 out = ["medians over %s; janky%% / frames / slowUI = HWUI totals; ui_* = main-thread ms per frame" % ", ".join("%s: %d runs" % (a, max(v["n"] for k, v in by.items() if k[0] == a)) for a in apks),
        "",
-       "| scenario | " + " | ".join("%s janky%% / frames / slowUI / ui_p90 / ui_max / ui>16" % a for a in apks) + " |",
+       "| scenario | " + " | ".join("%s janky%% / frames / slowUI / ui_p90 / ui_max / ui>16 / entry_ms / ui_sum" % a for a in apks) + " |",
        "|---|" + "---|" * len(apks)]
 for s in scen:
     cells = []
     for a in apks:
         r = by.get((a, s))
-        cells.append("%s%% / %s / %s / %s / %s / %s" % (r["janky_pct"], r["frames"], r["slow_ui"], r["ui_p90_ms"], r["ui_max_ms"], r["ui_over16"]) if r else "-")
+        cells.append("%s%% / %s / %s / %s / %s / %s / %s / %s" % (r["janky_pct"], r["frames"], r["slow_ui"], r["ui_p90_ms"], r["ui_max_ms"], r["ui_over16"], r["entry_ms"], r["ui_sum_ms"]) if r else "-")
     out.append("| %s | %s |" % (s, " | ".join(cells)))
 cells = []
 for a in apks:
@@ -928,6 +943,31 @@ txt = "\n".join(out)
 open(os.path.join(d, "perf_table.md"), "w").write(txt + "\n")
 print("===== PERF TABLE =====\n" + txt + "\n===== END PERF TABLE =====")
 PY
+}
+# Sampling method traces of this run's APK (after the measured rounds, so they never skew the numbers): cold start and
+# the first entry of each tab. screens/perf/trace_*.trace (ART sampling format; open in Android Studio / dmtracedump).
+perf_traces() {
+  local d=/sdcard/Android/data/$PKG/files xs xt xm xp
+  PERF_PASS=trace
+  adb shell mkdir -p $d > /dev/null 2>&1 || true
+  adb shell am force-stop $PKG; sleep 3
+  adb shell am start -W --start-profiler $d/start.trace --sampling 1000 -n $PKG/com.example.MainActivity > /dev/null 2>&1 || true
+  sleep 8
+  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
+  adb pull $d/start.trace "$PERF_DIR/trace_start.trace" > /dev/null 2>&1 || echo "start trace not written" >> "$PERF_DIR/nav.txt"
+  launch; sleep 3
+  xs=$(nav_xy "درس‌ها"); xt=$(nav_xy "تمرین"); xm=$(nav_xy "من")
+  adb shell am profile start --sampling 1000 $PKG $d/tabs.trace > /dev/null 2>&1 || true
+  tap_xy "$xs"; sleep 3; tap_xy "$xt"; sleep 3; tap_xy "$xm"; sleep 3
+  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
+  adb pull $d/tabs.trace "$PERF_DIR/trace_tabs.trace" > /dev/null 2>&1 || echo "tabs trace not written" >> "$PERF_DIR/nav.txt"
+  launch; sleep 3
+  xp=$(nav_xy "برنامه" top)
+  adb shell am profile start --sampling 1000 $PKG $d/planner.trace > /dev/null 2>&1 || true
+  tap_xy "$xp"; sleep 5
+  adb shell am profile stop $PKG > /dev/null 2>&1 || true; sleep 3
+  adb pull $d/planner.trace "$PERF_DIR/trace_planner.trace" > /dev/null 2>&1 || echo "planner trace not written" >> "$PERF_DIR/nav.txt"
+  return 0
 }
 perf_measure() {
   : > "$PERF_DIR/compile.txt"
@@ -940,6 +980,7 @@ perf_measure() {
     [ "$have_main" = 1 ] && perf_one main "$MAIN_APK" "$r"
     perf_one branch "$APK" "$r"
   done
+  perf_traces
   perf_table
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$PERF_DIR/perf_table.md" ]; then
     { echo "### Perf (same emulator): main = latest release, branch = this run"; cat "$PERF_DIR/perf_table.md"; } >> "$GITHUB_STEP_SUMMARY"
