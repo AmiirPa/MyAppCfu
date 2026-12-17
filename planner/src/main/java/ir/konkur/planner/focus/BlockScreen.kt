@@ -45,8 +45,11 @@ class BlockScreen(
     val accent = Col.readable(if (dark) 0xFF9AA8FF.toInt() else 0xFF3C4BC8.toInt(), bg, 4.6)
     private val btnBg = if (dark) 0xFF9AA8FF.toInt() else 0xFF3C4BC8.toInt()
     private val btnFg = Col.readable(if (dark) 0xFF0E1220.toInt() else 0xFFFFFFFF.toInt(), btnBg, 4.6)
-    private val bold = runCatching { resources.getFont(R.font.kp_vazirmatn_bold) }.getOrDefault(Typeface.DEFAULT_BOLD)
-    private val reg = runCatching { resources.getFont(R.font.vazirmatn_regular) }.getOrDefault(Typeface.DEFAULT)
+    // integration: the app's own Persian font (its «ظاهر»), else Vazirmatn — never the phone font
+    private val bold = runCatching { ir.konkur.planner.bridge.PlannerSync.appTypeface(ctx, 2) }.getOrNull()
+        ?: runCatching { resources.getFont(R.font.kp_vazirmatn_bold) }.getOrDefault(Typeface.DEFAULT_BOLD)
+    private val reg = runCatching { ir.konkur.planner.bridge.PlannerSync.appTypeface(ctx, 0) }.getOrNull()
+        ?: runCatching { resources.getFont(R.font.vazirmatn_regular) }.getOrDefault(Typeface.DEFAULT)
     private val h = Handler(Looper.getMainLooper())
 
     private fun tv(t: String, size: Float, color: Int, b: Boolean = false, top: Int = 0) = TextView(context).apply {
