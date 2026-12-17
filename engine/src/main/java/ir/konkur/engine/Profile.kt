@@ -441,7 +441,10 @@ data class PlanSettings(
     /** v15.2: when not every Konkur lesson fits, the lowest-value lessons are the ones left out ([CapacityFirst.lessonValue]) */
     val valueOrder: Boolean = true,
     /** v15.2 (internal, set by [FitAll]): minutes of pass-1 work to leave out from the lowest-value lessons; −1 = none */
-    val cfDeferMinutes: Int = -1
+    val cfDeferMinutes: Int = -1,
+    /** MyAppCfu «مدل برنامه»: [PlanStyle.id] — "auto" (the planner's own lengths), "pomodoro" 25/5, "block" 50/10, "deep" 90/20,
+     *  "test_review" (each test and its analysis back to back), "light" (≈ 70% of the minutes) */
+    val planStyle: String = "auto"
 ) {
     companion object {
         /** v10 «سرباز معلم، رتبه برتر»: the SARBAZ_TOP day template, review chain 0,1,3,7,14,30,60, pass 1 of every lesson in full (no fast-read deferral) */
