@@ -798,14 +798,21 @@ anim_scales() { for k in window_animation_scale transition_animation_scale anima
 # fresh process (no reset needed: the process is new), recorded as scenario «startup» — the jank while Today fills in.
 perf_cold_start() {
   local i out tt
+  local fd before
   for i in 1 2 3 4 5; do
     adb shell am force-stop $PKG; sleep 3
+    before=$(adb logcat -d 2>/dev/null | grep -c "Fully drawn $PKG")
     out=$(adb shell am start -W -n $PKG/com.example.MainActivity 2>&1 | tr -d '\r')
     echo "$out" >> "$PERF_DIR/${PERF_PASS}_cold_start.txt"
     tt=$(echo "$out" | sed -n 's/^TotalTime: //p')
-    echo "$PERF_PASS,$i,${tt:--1}" >> "$PERF_DIR/startup.csv"
-    echo "PERF cold_start $PERF_PASS #$i TotalTime=${tt:-?}ms"
     sleep 8
+    # «Fully drawn» = ReportDrawnWhen in MainActivity (the lesson list is ready): the time the app is really usable.
+    fd=$(adb logcat -d 2>/dev/null | grep "Fully drawn $PKG" | sed -n "$((before + 1))p" | tr -d '\r' | python3 -c '
+import re, sys
+m = re.search(r"\+(?:(\d+)s)?(\d+)ms", sys.stdin.read())
+print(int(m.group(1) or 0) * 1000 + int(m.group(2)) if m else -1)')
+    echo "$PERF_PASS,$i,${tt:--1},${fd:--1}" >> "$PERF_DIR/startup.csv"
+    echo "PERF cold_start $PERF_PASS #$i TotalTime=${tt:-?}ms FullyDrawn=${fd:-?}ms"
     perf_end startup
   done
 }
@@ -902,12 +909,14 @@ perf_table() {
 import csv, os, statistics, sys
 d = sys.argv[1]
 rows = list(csv.DictReader(open(os.path.join(d, "perf.csv")))) if os.path.exists(os.path.join(d, "perf.csv")) else []
-st = {}
+st, fd = {}, {}
 if os.path.exists(os.path.join(d, "startup.csv")):
     for line in open(os.path.join(d, "startup.csv")):
         a = line.strip().split(",")
-        if len(a) == 3 and a[2].lstrip("-").isdigit() and int(a[2]) > 0:
+        if len(a) >= 3 and a[2].lstrip("-").isdigit() and int(a[2]) > 0:
             st.setdefault(a[0], []).append(int(a[2]))
+        if len(a) >= 4 and a[3].lstrip("-").isdigit() and int(a[3]) > 0:
+            fd.setdefault(a[0], []).append(int(a[3]))
 apks = []
 for r in rows:
     if r["apk"] not in apks: apks.append(r["apk"])
@@ -939,6 +948,11 @@ for a in apks:
     v = st.get(a, [])
     cells.append("median %s ms (%s)" % (int(statistics.median(v)), " ".join(map(str, v))) if v else "-")
 out.append("| cold start TotalTime | %s |" % " | ".join(cells))
+cells = []
+for a in apks:
+    v = fd.get(a, [])
+    cells.append("median %s ms (%s)" % (int(statistics.median(v)), " ".join(map(str, v))) if v else "-")
+out.append("| cold start Fully drawn | %s |" % " | ".join(cells))
 txt = "\n".join(out)
 open(os.path.join(d, "perf_table.md"), "w").write(txt + "\n")
 print("===== PERF TABLE =====\n" + txt + "\n===== END PERF TABLE =====")
