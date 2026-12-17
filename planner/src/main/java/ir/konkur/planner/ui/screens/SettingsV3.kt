@@ -701,8 +701,8 @@ fun IslandPreview(st: ir.konkur.planner.island.Island.Settings) {
         contentAlignment = Alignment.Center) {
         val wPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() }.toInt()
         androidx.compose.ui.viewinterop.AndroidView(factory = { c ->
-            val tf = runCatching { ir.konkur.planner.art.Fonts.get(c, "vazirmatn", 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
-            val tfb = runCatching { ir.konkur.planner.art.Fonts.get(c, "vazirmatn", 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
+            val tf = runCatching { ir.konkur.planner.bridge.PlannerSync.appTypeface(c, 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
+            val tfb = runCatching { ir.konkur.planner.bridge.PlannerSync.appTypeface(c, 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
             val dn = c.resources.displayMetrics.density
             ir.konkur.planner.island.IslandView(c, tf, tfb, st, dark, accent,
                 { Island.Screen(wPx, (200 * dn).toInt(), dn, 0, 0, wPx / 2 - (6 * dn).toInt(), (10 * dn).toInt(), wPx / 2 + (6 * dn).toInt(), (22 * dn).toInt()) },

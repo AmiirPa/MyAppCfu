@@ -43,8 +43,14 @@ class WidgetConfigActivity : ComponentActivity() {
         setContent {
             val app by vm.appPrefs.collectAsStateWithLifecycle()
             val a = app
-            KonkurTheme(a?.theme ?: "system", a?.customFontPath, a?.accent ?: "indigo", a?.fontScale ?: 1f, a?.dynamicColor ?: true,
-                a?.statusColors ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, a?.appFont ?: "vazirmatn") {
+            // integration: the app's own font and light / dark (its «ظاهر») in this window too — never the phone font
+            val host = androidx.compose.runtime.remember { ir.konkur.planner.bridge.PlannerSync.hostAppearance(this@WidgetConfigActivity) }
+            val hostFont = host?.font?.takeIf { it.isNotBlank() }
+            val hostPath = hostFont?.let { ir.konkur.planner.art.FontIds.pathOf(it) }
+            val themeId = when (host?.dark) { true -> "dark"; false -> "light"; null -> a?.theme ?: "system" }
+            KonkurTheme(themeId, hostPath ?: a?.customFontPath, a?.accent ?: "indigo", a?.fontScale ?: 1f, a?.dynamicColor ?: true,
+                a?.statusColors ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS,
+                hostFont?.takeIf { hostPath == null } ?: a?.appFont ?: "vazirmatn") {
                 Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                     ScreenHeader("تنظیم ویجت", kind.fa, onBack = { finish() })
                     StyleEditor(vm, "w", WidgetStyles.idKey(id), kind, null, Modifier.weight(1f)) {
