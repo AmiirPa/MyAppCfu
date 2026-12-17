@@ -358,6 +358,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
             add(Route.SubjectTools("math")); add(Route.Memorize(null)); add(Route.Memorize("math")); add(Route.LessonMemorize("x"))
             add(Route.MemoBook(null)); add(Route.MemoBook("math")); add(Route.Foundations); add(Route.OptionalLibrary(null))
             add(Route.OptionalLibrary("s")); add(Route.Progress); add(Route.Paths)
+            add(Route.ZeroAcademy(null)); add(Route.ZeroAcademy("arooz"))
             ToolId.entries.forEach { add(Route.Tool(it)); add(Route.Tool(it, "a")) }
         }
         routes.forEach { r -> assertEquals(r, Route.decode(Route.encode(r))) }

@@ -138,7 +138,9 @@ fun ToolHost(
                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
                     },
                     viewModel = viewModel,
-                    initialTab = 1
+                    initialTab = 1,
+                    onLoadMoreTasks = { viewModel.loadMoreStudyTasks() },
+                    onClearCompletedTasks = { viewModel.clearCompletedStudyTasks() }
                 )
                 ToolId.ROADMAP -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
@@ -167,7 +169,8 @@ fun ToolHost(
                     onSubmitExamResult = { id, title, correct, total ->
                         viewModel.submitExamResult(id, title, correct, total)
                     },
-                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) }
+                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) },
+                    onLoadMoreExams = { viewModel.loadMoreExamResults() }
                 )
                 ToolId.ADVANCED_SETTINGS -> Unit
                 ToolId.STAGED_PATH -> StagedLearningPathScreen(onOpenLesson = openLesson)

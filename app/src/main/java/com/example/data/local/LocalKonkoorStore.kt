@@ -276,6 +276,13 @@ class LocalKonkoorStore(context: Context, accountId: String? = null) {
         persistTasks(current)
     }
 
+    fun deleteCompletedStudyTasks() {
+        val current = _studyTasks.value.filterNot { it.isCompleted }
+        if (current.size == _studyTasks.value.size) return
+        _studyTasks.value = current
+        persistTasks(current)
+    }
+
     fun recordExamResult(
         subjectId: String,
         subjectTitle: String,
