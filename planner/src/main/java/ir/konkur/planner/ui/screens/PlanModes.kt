@@ -49,27 +49,29 @@ import java.time.LocalDate
 /**
  * v10 display modes of the plan (Amir 2026-12-04 «حالت‌های نمایش مختلف بزار», «شلوغ نباشه»): ONE mode at a time,
  * chosen with one switcher and remembered in [ir.konkur.planner.data.AppPrefs.planView].
- *  - «فهرست» list (the existing view, with its older styles فشرده / کارتی / تک‌درس / جدولی / عمودی / افقی in a menu)
- *  - «روز» hour track, blocks sized by their minutes, the current-time line
- *  - «هفته» 7 columns, blocks coloured by subject
- *  - «ماه» Jalali month heatmap of study minutes per day
+ * MyAppCfu 2026-12-11 (Amir: «ردیفی، تکی، هفتگی، ماهانه»):
+ *  - «ردیفی» the day as rows with exact times, each break its own row (with its older styles فشرده / کارتی / ساعتی /
+ *    جدولی / عمودی / افقی in a menu; «ساعتی» is the former «روز» hour track)
+ *  - «تکی» one session at a time (the former «تک‌درس»), opening on the current or next one, with a «الان / بعدی» line
+ *  - «هفتگی» 7 columns in the app's «شروع هفته», blocks coloured by subject
+ *  - «ماهانه» Jalali month heatmap of study minutes per day
  * Every number shown comes from the stored engine blocks through [PlanTotals] (one sum, used by every mode).
  */
 object PlanModes {
     data class Mode(val id: String, val title: String, val icon: ImageVector)
     val MAIN = listOf(
-        Mode("list", "فهرست", Icons.Filled.FormatListBulleted),
-        Mode("day", "روز", Icons.Filled.ViewDay),
-        Mode("week", "هفته", Icons.Filled.CalendarViewWeek),
-        Mode("month", "ماه", Icons.Filled.CalendarViewMonth))
-    /** the list's styles kept from v6–v9 (nothing removed), reachable from the list's style menu */
+        Mode("list", "ردیفی", Icons.Filled.FormatListBulleted),
+        Mode("pager", "تکی", Icons.Filled.Fullscreen),
+        Mode("week", "هفتگی", Icons.Filled.CalendarViewWeek),
+        Mode("month", "ماهانه", Icons.Filled.CalendarViewMonth))
+    /** the row list's styles kept from v6–v10 (nothing removed), reachable from its style menu */
     val LIST_STYLES = listOf(
         Mode("list", "معمولی", Icons.Filled.ViewAgenda), Mode("compact", "فشرده", Icons.Filled.ViewHeadline),
-        Mode("cards", "کارتی", Icons.Filled.GridView), Mode("pager", "تک‌درس", Icons.Filled.Fullscreen),
+        Mode("cards", "کارتی", Icons.Filled.GridView), Mode("day", "ساعتی", Icons.Filled.ViewDay),
         Mode("table", "جدولی", Icons.Filled.TableChart), Mode("vtimeline", "عمودی", Icons.Filled.Timeline),
         Mode("htimeline", "افقی", Icons.Filled.ViewTimeline))
     /** stored [planView] → the switcher's main mode */
-    fun main(planView: String?): String = when (planView) { "day", "week", "month" -> planView; else -> "list" }
+    fun main(planView: String?): String = when (planView) { "pager", "week", "month" -> planView; else -> "list" }
 }
 
 /** the ONE place the plan's minute sums are made; each mode shows these, so every mode agrees with the engine blocks */

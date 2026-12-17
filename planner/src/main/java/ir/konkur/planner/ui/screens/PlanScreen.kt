@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.konkur.engine.Fa
+import ir.konkur.engine.PlanStyle
 import ir.konkur.planner.data.BlockEntity
 import ir.konkur.planner.data.BlockStatus
 import ir.konkur.planner.ui.MainViewModel
@@ -77,6 +78,8 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
 
     val main = PlanModes.main(mode)
     var styleMenu by remember { mutableStateOf(false) }
+    var planStyleMenu by remember { mutableStateOf(false) }
+    val settings by vm.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { picker = true }.padding(4.dp)) {
@@ -85,7 +88,25 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
                 AutoText((if (day == today) Fa.dateWithWeekday(day) + "، " else "") + remember(day) { ir.konkur.planner.data.ShortText.clean(vm.phaseTitle(day)) }, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (day != today && (main == "list" || main == "day")) IconButton({ scope.launch { pager.animateScrollToPage((today - start).toInt()) } }, Modifier.size(48.dp)) { Icon(Icons.Filled.Today, "برو به امروز") }
+            if (day != today && (main == "list" || main == "pager")) IconButton({ scope.launch { pager.animateScrollToPage((today - start).toInt()) } }, Modifier.size(48.dp)) { Icon(Icons.Filled.Today, "برو به امروز") }
+            // MyAppCfu «مدل برنامه»: how the day is cut into sessions and breaks (پومودورو، بلوکی، عمیق، مرور و آزمون، سبک)
+            Box {
+                IconButton({ planStyleMenu = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.Timer, "مدل برنامه") }
+                DropdownMenu(planStyleMenu, { planStyleMenu = false }) {
+                    val current = PlanStyle.of(settings.planStyle)
+                    PlanStyle.entries.forEach { st ->
+                        DropdownMenuItem({
+                            Column(Modifier.widthIn(max = 280.dp).padding(vertical = 4.dp)) {
+                                Text(st.fa, style = MaterialTheme.typography.titleSmall)
+                                Text(st.line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }, {
+                            planStyleMenu = false
+                            if (st != current) vm.saveSettings(settings.copy(planStyle = st.id))
+                        }, trailingIcon = { if (st == current) Icon(Icons.Filled.Check, null) }, modifier = Modifier.heightIn(min = 56.dp))
+                    }
+                }
+            }
             if (main == "list") Box {
                 IconButton({ styleMenu = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.Tune, "سبک فهرست") }
                 DropdownMenu(styleMenu, { styleMenu = false }) {
@@ -99,16 +120,16 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
             // v15.1 (E, Amir): «خروجی پی‌دی‌اف» removed (code kept, no entry point)
             FilledTonalIconButton({ picker = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.EditCalendar, "برو به تاریخ") }
         }
-        // v10: ONE switcher, one mode at a time (the list keeps its older styles in the menu above)
+        // v10: ONE switcher, one mode at a time (ردیفی keeps its older styles in the menu above)
         ModeSwitcher(main, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { id ->
-            if (id != main) vm.updateApp { it.copy(planView = if (id == "list") "list" else id) }
+            if (id != main) vm.updateApp { it.copy(planView = id) }
         }
         AnimatedContent(main, Modifier.fillMaxSize(), transitionSpec = {
             (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f)) togetherWith fadeOut(tween(150))
         }, label = "planMode") { m ->
             when (m) {
-                "week" -> WeekModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "day") } }) { logFor = it }
-                "month" -> MonthModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "day") } })
+                "week" -> WeekModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "list") } }) { logFor = it }
+                "month" -> MonthModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "list") } })
                 else -> Column(Modifier.fillMaxSize()) {
                     // v12: the strip follows the SETTLED page (it no longer slides against the pager mid-swipe) and runs in the
                     // pager's own order: next day to the left (or mirrored together with the pager)
@@ -116,7 +137,7 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
                         scope.launch { if (kotlin.math.abs(i - pager.currentPage) > 1) pager.scrollToPage(i + if (i > pager.currentPage) -1 else 1); pager.animateScrollToPage(i) }
                     }
                     ir.konkur.planner.ui.components.DaysPager(pager, natural, true, Modifier.fillMaxSize()) { page ->
-                        DayPage(vm, start + page, if (m == "day") "day" else mode, onStart = { b -> vm.start(b.id) { go("focus/${b.id}") } }, onLog = { logFor = it })
+                        DayPage(vm, start + page, if (m == "pager") "pager" else mode, onStart = { b -> vm.start(b.id) { go("focus/${b.id}") } }, onLog = { logFor = it })
                     }
                 }
             }
@@ -217,7 +238,9 @@ private fun DayPage(vm: MainViewModel, day: Long, mode: String, onStart: (BlockE
     val holiday = vm.holidays()[day]
     Column(Modifier.fillMaxSize()) {
         if (holiday != null) Text("🎉 تعطیل رسمی: ${Fa.text(holiday)}", Modifier.padding(horizontal = 18.dp), color = LocalK.current.danger, style = MaterialTheme.typography.labelLarge)
-        if (blocks.isNotEmpty() && mode != "day") AutoText("${PlanTotals.dayLine(blocks)}، ${Fa.digits(blocks.mapNotNull { it.subjectId }.distinct().size)} درس",
+        val style = PlanStyle.of(vm.settings.collectAsStateWithLifecycle().value.planStyle)
+        if (blocks.isNotEmpty() && mode != "day") AutoText("${PlanTotals.dayLine(blocks)}، ${Fa.digits(blocks.mapNotNull { it.subjectId }.distinct().size)} درس" +
+            (if (style != PlanStyle.AUTO) " · ${style.fa}" else ""),
             Modifier.padding(horizontal = 18.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, singleLine = true)
         if (blocks.isEmpty()) { EmptyState(Icons.Outlined.EventBusy, "برای این روز جلسه‌ای نیست", "هنوز چیده نشده یا بعد از کنکور است."); return@Column }
         when (mode) {
@@ -227,15 +250,40 @@ private fun DayPage(vm: MainViewModel, day: Long, mode: String, onStart: (BlockE
             "htimeline" -> HorizontalTimeline(vm, blocks, minute, isToday, onLog)
             "compact" -> CompactList(vm, blocks, minute, isToday, onLog)
             "cards" -> CardsGrid(vm, blocks, minute, isToday, onLog)
-            "pager" -> LessonPager(vm, blocks, minute, isToday, onStart, onLog)
+            "pager" -> Column(Modifier.fillMaxSize()) {
+                if (isToday) NowNextLine(vm, blocks, minute)
+                LessonPager(vm, blocks, minute, isToday, onStart, onLog)
+            }
             else -> LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(blocks, key = { it.id }) { b ->
                     BlockCard(vm, b, minute, isToday, onStart = onStart, onLog = onLog)
-                    BreakChip(b.breakAfter)
+                    // the break as its own row with its exact time (only where the next session really starts after it)
+                    val next = blocks.getOrNull(blocks.indexOf(b) + 1)
+                    if (next != null && next.start - b.end >= b.breakAfter) BreakChip(b.breakAfter, b.end)
                 }
                 item { ReviewsSection(vm, blocks) }
             }
         }
+    }
+}
+
+/** «تکی»: one line over the big card — the session running now, or the break and the session after it */
+@Composable
+private fun NowNextLine(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int) {
+    val sorted = remember(blocks) { blocks.sortedBy { it.start } }
+    val cur = sorted.firstOrNull { minute >= it.start && minute < it.end }
+    val next = sorted.firstOrNull { it.start >= minute && it !== cur }
+    val prev = sorted.lastOrNull { it.end <= minute }
+    val (icon, text) = when {
+        cur != null -> Icons.Filled.PlayCircle to "الان: ${blockName(vm, cur)} · ${Fa.range(cur.start, cur.end)}"
+        next != null && prev != null && next.start - prev.end in 1..30 -> Icons.Outlined.Coffee to "استراحت تا ${Fa.clockIso(next.start)} · بعدی: ${blockName(vm, next)}"
+        next != null -> Icons.Filled.Schedule to "بعدی: ${blockName(vm, next)} · ${Fa.range(next.start, next.end)}"
+        else -> Icons.Filled.TaskAlt to "برنامه‌ی امروز تمام شد"
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(18.dp), tint = (cur ?: next)?.let { subjectColor(it.subjectId) } ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(6.dp))
+        AutoText(text, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, singleLine = true, minScale = 0.7f)
     }
 }
 
