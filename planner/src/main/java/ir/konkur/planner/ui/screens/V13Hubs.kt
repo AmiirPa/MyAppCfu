@@ -189,7 +189,8 @@ fun HubSections(sections: List<HubSection>, go: (String) -> Unit, notes: Map<Str
 fun LessonsHub(vm: MainViewModel, go: (String) -> Unit) {
     val d = vm.dashboard
     // the progress card was simply missing until Home had loaded the numbers once; this tab loads them itself
-    LaunchedEffect(Unit) { if (vm.dashboard == null) vm.refreshDashboard() }
+    // re-read after every plan / host change (MainViewModel bumps planVersion), like Home
+    LaunchedEffect(vm.planVersion) { vm.refreshDashboard() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         HubHeader("درس‌ها", Icons.AutoMirrored.Filled.MenuBook)
         if (d != null) DepthCard(Modifier.fillMaxWidth().clickable { go("stats") }) {
