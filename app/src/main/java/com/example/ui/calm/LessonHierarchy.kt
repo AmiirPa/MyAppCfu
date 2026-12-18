@@ -3,6 +3,7 @@ package com.example.ui.calm
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
+import com.example.data.curriculum.konkoor1406EditionSpec
 import java.util.concurrent.ConcurrentHashMap
 
 /*
@@ -11,13 +12,20 @@ import java.util.concurrent.ConcurrentHashMap
  * (مثل «ریاضی و آمار ۱»، «عربی، زبان قرآن ۲»، «منطق»). هیچ متنی از درس‌ها تغییر نمی‌کند.
  */
 
-/** v7: برنامه فقط متوسطهٔ دوم انسانی (دهم تا دوازدهم)، کنکور ۱۴۰۶ و فرهنگیان را پوشش می‌دهد. */
+/** مراحل تحصیلی برنامه: پایه از صفر، دبستان، متوسطهٔ اول و متوسطهٔ دوم. */
 enum class SchoolStage(val title: String) {
+    ZERO("پایه از صفر"),
+    ELEMENTARY("دبستان (اول تا ششم)"),
+    MIDDLE("متوسطهٔ اول (هفتم تا نهم)"),
     HIGH("متوسطهٔ دوم (دهم تا دوازدهم)")
 }
 
-@Suppress("UnusedReceiverParameter")
-fun Grade.stage(): SchoolStage = SchoolStage.HIGH
+fun Grade.stage(): SchoolStage = when (this) {
+    Grade.SUB_ZERO -> SchoolStage.ZERO
+    Grade.G1, Grade.G2, Grade.G3, Grade.G4, Grade.G5, Grade.G6 -> SchoolStage.ELEMENTARY
+    Grade.G7, Grade.G8, Grade.G9 -> SchoolStage.MIDDLE
+    Grade.G10, Grade.G11, Grade.G12 -> SchoolStage.HIGH
+}
 
 /** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
 @androidx.compose.runtime.Immutable
@@ -73,10 +81,12 @@ fun officialBookTitle(subjectId: String, grade: Grade): String? {
 const val KONKOOR_BOOK_PRINT = "چاپ ۱۴۰۵"
 
 fun bookEditionLabel(grade: Grade): String? = when (grade) {
+    Grade.G1, Grade.G2, Grade.G3, Grade.G4, Grade.G5, Grade.G6,
+    Grade.G7, Grade.G8, Grade.G9 -> "${grade.label} · چاپ ${grade.konkoor1406EditionSpec().printYear}"
     Grade.G10 -> "دهم · $KONKOOR_BOOK_PRINT"
     Grade.G11 -> "یازدهم · $KONKOOR_BOOK_PRINT"
     Grade.G12 -> "دوازدهم · $KONKOOR_BOOK_PRINT"
-    else -> null
+    Grade.SUB_ZERO -> null
 }
 
 fun bookTitleFor(subjectId: String, grade: Grade): String {

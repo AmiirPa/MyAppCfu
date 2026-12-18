@@ -150,10 +150,12 @@ fun AnnotatedString.withGlossaryTerms(
         while (true) {
             val i = src.indexOf(term, from)
             if (i < 0) break
-            val r = i until (i + term.length)
+            // حرکت‌های پس از اصطلاح (مثل «كتبَ») جزو بازه می‌شوند تا مرز سبک بین حرف و حرکتش نیفتد
+            val r = i until com.example.ui.calm.reading.ArabicScript.expandOverMarks(src, i, i + term.length).second
             // مرز واژه: پیش و پس از اصطلاح حرف فارسی/عربی نچسبیده باشد (تا «مسند» داخل «مسندالیه» علامت نخورد)
-            val beforeOk = i == 0 || !src[i - 1].isLetter()
-            val afterIdx = i + term.length
+            // نیم‌فاصله پیش از اصطلاح یعنی همان کلمه ادامه دارد («روی» داخل «می‌روی»، «نهایت» داخل «بی‌نهایت») → علامت نمی‌خورد
+            val beforeOk = i == 0 || !(src[i - 1].isLetter() || com.example.ui.calm.reading.ArabicScript.isCombiningMark(src[i - 1]) || src[i - 1] == '\u200C')
+            val afterIdx = r.last + 1
             val afterOk = afterIdx >= src.length || !src[afterIdx].isLetter() || src[afterIdx] == '\u200C'
             if (beforeOk && afterOk && taken.none { it.first <= r.last && r.first <= it.last } &&
                 styledTaken.none { it.first <= r.last && r.first <= it.last }) {
@@ -300,6 +302,7 @@ fun prerequisitesFor(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrerequisiteBox(
+    ownerLessonId: String = "",
     items: List<PrereqItem>,
     progress: Map<String, CloudLessonProgress>,
     keyTerms: List<GlossaryEntry>,
@@ -341,6 +344,9 @@ fun PrerequisiteBox(
                     Column(Modifier.weight(1f)) {
                         Text(cleanLessonTitle(item.lesson.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(item.why, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // «در کتاب نیست»: یادداشت پیش‌نیاز افزودهٔ AI Studio یا درسِ مقصد تألیفی
+                        if (com.example.data.curriculum.NotInBook1406.isTaggedNote(ownerLessonId, item.why) ||
+                            com.example.data.curriculum.NotInBook1406.isLesson(item.lesson.id)) NotInBookTag()
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
                 }

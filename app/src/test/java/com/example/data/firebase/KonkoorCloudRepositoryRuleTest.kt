@@ -74,6 +74,48 @@ class KonkoorCloudRepositoryRuleTest : FirestoreEmulatorTestBase() {
         assertEquals(FirebaseFirestoreException.Code.PERMISSION_DENIED, firestoreException.code)
     }
 
+    @Test
+    fun batchSaveAndPaginatedStudyTasks_owner_succeeds() = runBlocking {
+        val uid = signInTestUser(ALICE_EMAIL)
+        val repo = KonkoorCloudRepository(firestore)
+
+        // Batch seed initial roadmap (idempotent single batch commit)
+        val seedRes = withTimeout(DEFAULT_TIMEOUT_MS) {
+            repo.seedInitialCloudRoadmapIfNeeded()
+        }
+        assertTrue(seedRes.isSuccess)
+
+        // Paginate seeded study tasks (pageSize = 3 should return 3 items + hasMore = true)
+        val page1 = withTimeout(DEFAULT_TIMEOUT_MS) {
+            repo.fetchStudyTasksPage(uid, cursor = null, pageSize = 3).getOrThrow()
+        }
+        assertEquals(3, page1.items.size)
+        assertTrue(page1.hasMore)
+        assertNotNull(page1.lastCursor)
+
+        val page2 = withTimeout(DEFAULT_TIMEOUT_MS) {
+            repo.fetchStudyTasksPage(uid, cursor = page1.lastCursor, pageSize = 3).getOrThrow()
+        }
+        assertEquals(3, page2.items.size)
+
+        // Batch save lesson progress
+        val batchLessons = listOf(
+            LessonProgressWrite("math_01", "math", isCompleted = true, isBookmarked = true, userNote = "یادداشت ۱", masteryPercent = 100),
+            LessonProgressWrite("arooz_01", "arooz", isCompleted = false, isBookmarked = true, userNote = "یادداشت ۲", masteryPercent = 50)
+        )
+        val batchSaveRes = withTimeout(DEFAULT_TIMEOUT_MS) {
+            repo.batchSaveLessonProgress(batchLessons)
+        }
+        assertTrue(batchSaveRes.isSuccess)
+
+        // Batch delete created study tasks
+        val taskIdsToDelete = (page1.items + page2.items).map { it.id }.distinct()
+        val batchDeleteRes = withTimeout(DEFAULT_TIMEOUT_MS) {
+            repo.batchDeleteStudyTasks(taskIdsToDelete)
+        }
+        assertTrue(batchDeleteRes.isSuccess)
+    }
+
     private companion object {
         const val ALICE_EMAIL = "alice@konkoor.test"
         const val BOB_EMAIL = "bob@konkoor.test"

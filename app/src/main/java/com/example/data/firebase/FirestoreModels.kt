@@ -1,11 +1,13 @@
 package com.example.data.firebase
 
+import androidx.annotation.Keep
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.PropertyName
 import com.google.firebase.firestore.ServerTimestamp
 
+@Keep
 @IgnoreExtraProperties
 data class CloudLessonProgress(
     @DocumentId val id: String = "",
@@ -22,6 +24,7 @@ data class CloudLessonProgress(
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
+@Keep
 @IgnoreExtraProperties
 data class CloudFlashcardProgress(
     @DocumentId val id: String = "",
@@ -34,6 +37,7 @@ data class CloudFlashcardProgress(
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
+@Keep
 @IgnoreExtraProperties
 data class CloudStudyTask(
     @DocumentId val id: String = "",
@@ -48,6 +52,7 @@ data class CloudStudyTask(
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
+@Keep
 @IgnoreExtraProperties
 data class CloudExamResult(
     @DocumentId val id: String = "",

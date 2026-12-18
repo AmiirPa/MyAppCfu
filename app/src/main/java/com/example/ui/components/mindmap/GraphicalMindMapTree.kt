@@ -252,11 +252,8 @@ private fun rememberMindMotion(key: Any): Pair<State<Float>, State<Float>> {
     LaunchedEffect(key, reduce) {
         if (reduce) reveal.snapTo(1f) else reveal.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
     }
-    val flow = if (reduce) remember { mutableFloatStateOf(0f) } else {
-        rememberInfiniteTransition(label = "mindFlow").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart), label = "mindFlowValue"
-        )
-    }
+    // جریان بی‌پایان روی خط‌ها حذف شد (حرکت بی‌معنا)؛ فقط آشکار شدن یک‌بارهٔ درخت هنگام باز شدن می‌ماند.
+    val flow = remember { mutableFloatStateOf(0f) }
     return reveal.asState() to flow
 }
 
@@ -321,7 +318,7 @@ private fun MindMapCanvas(
                 }
         ) {
             scale(zoom, pivot = Offset.Zero) {
-                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, !reduce)
+                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, false)
             }
         }
     }
