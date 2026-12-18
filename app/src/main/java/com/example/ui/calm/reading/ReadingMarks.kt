@@ -99,23 +99,24 @@ fun AnnotatedString.Builder.applyMarks(
     text: String = "",
     safe: (Int, Int) -> Pair<Int, Int> = { s, e -> s to e }
 ) {
+    // صفحهٔ درس «کتابی و آرام» (امیر ۱۴۰۵/۰۹/۱۸): رنگ متن همان رنگ متن است؛ فقط عنوان تعریف و مطالب
+    // خیلی مهم کمی پررنگ‌ترند، و حداکثر [MAX_UNDERLINES_PER_LINE] خط صاف زیر مطلب خیلی مهم در هر سطر.
+    var underlines = 0
     for (sp in spans) {
         val (s, e) = safe(sp.start, sp.end)
         if (s >= e) continue
         val spanText = if (text.length >= e) text.substring(s, e) else ""
         val cat = AnnotationStyles.categorize(sp.kind, spanText, text)
-        val weight = when (sp.kind) {
-            MarkKind.NUMBER_DATE, MarkKind.TERM -> FontWeight.SemiBold
-            else -> FontWeight.Bold
-        }
         if (cat == null) {
-            addStyle(SpanStyle(fontWeight = weight), s, e)
+            if (!AnnotationStyles.looksArabic(spanText)) addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), s, e)
             continue
         }
-        addStyle(SpanStyle(color = palette.text[cat] ?: Color.Unspecified, fontWeight = weight), s, e)
+        if (QuietReading.emphasized(cat)) addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), s, e)
         addStringAnnotation(ANNOTATION_STYLE_TAG, cat.name, s, e)
-        // خیلی مهم: خط صاف زیرش (و markerTints زمینه‌ای پشتش نمی‌کشد)
-        if (palette.underlines(cat)) addStringAnnotation(IMPORTANT_LINE_TAG, ImportantUnderline.encode(palette.lineFor(cat)), s, e)
+        if (palette.underlines(cat) && underlines < QuietReading.MAX_UNDERLINES_PER_LINE) {
+            addStringAnnotation(IMPORTANT_LINE_TAG, ImportantUnderline.encode(palette.lineFor(cat)), s, e)
+            underlines++
+        }
     }
 }
 

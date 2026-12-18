@@ -169,28 +169,13 @@ fun AnnotatedString.withGlossaryTerms(
     }
     if (hits.isEmpty()) return this
     val base = this
-    // بندی که خودش خط دارد («نکتهٔ من») خط دوم روی اصطلاح نمی‌گیرد
-    val lined = com.example.ui.calm.reading.importantLineRanges(this)
     return buildAnnotatedString {
         append(base)
         hits.forEach { (r, term) ->
             if (palette == null) {
                 addStyle(SpanStyle(color = color, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), r.first, r.last + 1)
-            } else {
-                // سبک معنایی: اصطلاح فارسی = «اصطلاح کلیدی»، کلمهٔ عربی حرکت‌دار = «واژهٔ عربی»
-                val cat = if (com.example.ui.calm.reading.AnnotationStyles.looksArabic(term))
-                    com.example.ui.calm.reading.AnnotationCategory.ARABIC_WORD else com.example.ui.calm.reading.AnnotationCategory.KEY_TERM
-                addStyle(SpanStyle(color = palette.text[cat] ?: color), r.first, r.last + 1)
-                addStringAnnotation(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, cat.name, r.first, r.last + 1)
-                if (cat == com.example.ui.calm.reading.AnnotationCategory.KEY_TERM && palette.underlineOn &&
-                    lined.none { it.first <= r.last && r.first <= it.last }) {
-                    addStringAnnotation(
-                        com.example.ui.calm.reading.IMPORTANT_LINE_TAG,
-                        com.example.ui.calm.reading.ImportantUnderline.encode(palette.lineFor(cat)),
-                        r.first, r.last + 1
-                    )
-                }
             }
+            // با پالت (متن درس): اصطلاح فقط لمس‌پذیر است — بدون رنگ، بدون خط زیر، بدون زمینه (صفحهٔ کتاب آرام)
             addStringAnnotation(GLOSSARY_TAG, term, r.first, r.last + 1)
         }
     }

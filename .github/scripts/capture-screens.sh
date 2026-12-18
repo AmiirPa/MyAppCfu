@@ -170,7 +170,7 @@ scroll_down() { drag $((W/2)) $((H*7/10)) $((H*3/10)); }
 scroll_small() { drag $((W/2)) $((H*6/10)) $((H*4/10)) 4; }
 launch() {
   adb shell am force-stop $PKG
-  adb shell am start -W -n $PKG/com.example.MainActivity
+  adb shell am start -W -n $PKG/com.example.MainActivity | tee -a "$OUT/startup.txt"
   sleep 9
   dismiss_dialogs
   [ "${KEEP_ONBOARDING:-0}" = 1 ] || skip_onboarding
@@ -196,10 +196,11 @@ try:
     root = ET.fromstring(raw or "<hierarchy/>")
 except Exception:
     sys.exit(1)
+exact = len(sys.argv) > 2 and sys.argv[2] == "exact"
 for lab in labels:
     for n in root.iter("node"):
         t = (n.get("text") or "") + " " + (n.get("content-desc") or "")
-        if lab in t:
+        if (lab in ((n.get("text") or "").strip(), (n.get("content-desc") or "").strip())) if exact else (lab in t):
             m = re.findall(r"\d+", n.get("bounds") or "")
             if len(m) == 4:
                 x1, y1, x2, y2 = map(int, m)
@@ -207,14 +208,19 @@ for lab in labels:
                     print(lab, (x1 + x2) // 2, (y1 + y2) // 2)
                     sys.exit(0)
 sys.exit(1)
-' "$1"
+' "$1" "${2:-}"
 }
+# The reader's hint line «هر بخش را که فهمیدی، «متوجه شدم» را بزن.» also contains «متوجه شدم», and a
+# substring match tapped that hint instead of the button (run 48340432206: the page never advanced, the walk
+# to the تنوین page took 22 min per pass and the run timed out). Step buttons are matched exactly.
+next_btn() { on_screen "متوجه شدم" exact; }
+prev_btn() { on_screen "قبلی" exact; }
 
-# scroll_find "A|B" N: scrolls down (small steps) up to N times until one of the labels is visible.
+# scroll_find "A|B" N [exact]: scrolls down (small steps) up to N times until one of the labels is visible.
 scroll_find() {
   local hit
   for i in $(seq 0 "${2:-10}"); do
-    if hit=$(on_screen "$1"); then echo "$hit"; return 0; fi
+    if hit=$(on_screen "$1" "${3:-}"); then echo "$hit"; return 0; fi
     scroll_small; sleep 1.2
   done
   return 1
@@ -316,6 +322,10 @@ key_onboarding() {
 # by page (scrolling, then «متوجه شدم» to the next step) until one is on screen.
 IMPORTANT="قانون طلایی|یادت باشد|رابطهٔ کلیدی|نکتهٔ مهم|قاعدهٔ طلایی"
 in_reader() { on_screen "بستن درس" > /dev/null; }
+# The app reopens on the last bottom tab, so after a section that ended on «دروس» (lesson search) a fresh
+# launch landed there and «شروع»/«ادامه» missed: 09_lesson/09b were shots of the Subjects tab with its search
+# field focused. Paths that start from Today tap the «امروز» tab first.
+go_today() { $TAP "امروز"; sleep 1.5; }
 open_arabic10_lesson() {
   # Same path as 09_lesson in the tour, which reliably opened this lesson: «امروز» › «شروع».
   # At 360dp (density 480) «شروع» sits under the bottom bar, so a tap there hit «دروس» (run 48074171111):
@@ -351,12 +361,12 @@ lesson_underline() {
       found="$hit"; break
     fi
     # Next step of the lesson.
-    if nx=$(on_screen "متوجه شدم"); then
+    if nx=$(next_btn); then
       adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
       sleep 3
     else
       scroll_down; sleep 1
-      if nx=$(on_screen "متوجه شدم"); then
+      if nx=$(next_btn); then
         adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
         sleep 3
       fi
@@ -448,6 +458,123 @@ key_exam_review() {
   reset_display
 }
 
+# ======================================================================================================
+# SMOKE TEST (Amir: «قبل دادن هر نسخه خودت تست کن»): Arabic lesson page with تشدید/تنوین, step forward/back,
+# then Settings › Arabic font / text weight / reading size, each followed by the same lesson page. Every change
+# must change the pixels of that page (raw screencap diff, status bar excluded) — otherwise the run fails.
+# ======================================================================================================
+SMOKE_FAIL=0
+rawcap() { adb exec-out screencap > "$OUT/raw_$1.raw" 2>/dev/null; }
+# pixel_diff A B -> prints the share of changed bytes in the page body (rows 320 .. H-260)
+pixel_diff() {
+  python3 - "$OUT/raw_$1.raw" "$OUT/raw_$2.raw" <<'PY'
+import sys
+a = open(sys.argv[1], 'rb').read(); b = open(sys.argv[2], 'rb').read()
+import struct
+w, h = struct.unpack('<II', a[:8]); hdr = 16 if len(a) >= 16 + w * h * 4 else 12
+row = w * 4; s = hdr + 320 * row; e = hdr + (h - 260) * row
+x, y = a[s:e], b[s:e]
+if len(x) != len(y) or not x:
+    print("1.0"); sys.exit(0)
+step = 16
+diff = sum(1 for i in range(0, len(x), step) if x[i] != y[i])
+print("%.4f" % (diff / (len(x) / step)))
+PY
+}
+smoke_check() {   # smoke_check NAME A B  -> page must change between A and B
+  local d; d=$(pixel_diff "$2" "$3" 2>/dev/null || echo "0")
+  echo "$1: changed=$d ($2 -> $3)" | tee -a "$OUT/smoke.txt"
+  if python3 -c "import sys; sys.exit(0 if float('$d') > 0.002 else 1)"; then
+    echo "SMOKE PASS $1" | tee -a "$OUT/smoke.txt"
+  else
+    echo "::error::SMOKE FAIL $1: the setting did not visibly change the lesson page" | tee -a "$OUT/smoke.txt"
+    SMOKE_FAIL=1
+  fi
+}
+tap_hit() { adb shell input tap "$(echo "$1" | awk '{print $(NF-1)}')" "$(echo "$1" | awk '{print $NF}')"; }
+# Opens «پایه از صفر ۱» on its first page («مقدمه»): its topic chips carry تشدید/تنوین with harakat
+# («تَشْدید (شَدَّة)», «تَنْوین», «تاءٌ مَرْبوطَة»), so the same page is compared before/after every setting
+# without walking through the steps (one UI dump per check on a `-gpu guest` emulator costs ~8 s).
+TANVIN="تاءٌ مَرْبوطَة|تَنْوین|تَشْدید"
+goto_tanvin_page() {
+  open_arabic10_lesson || { echo "smoke: reader did not open" | tee -a "$OUT/smoke.txt"; return 1; }
+  local i nx
+  for i in 1 2 3 4 5 6; do   # the reader reopens on the last section; go back to «مقدمه»
+    on_screen "$TANVIN" > /dev/null && return 0
+    if nx=$(prev_btn); then tap_hit "$nx"; sleep 3; else break; fi
+  done
+  on_screen "$TANVIN" > /dev/null && return 0
+  echo "smoke: تنوین/تشدید page not found" | tee -a "$OUT/smoke.txt"
+  return 1
+}
+open_settings_find() {  # open_settings_find LABEL
+  launch
+  $TAP "من"; sleep 1.5
+  $TAP "تنظیمات"; sleep 2
+  local hit
+  if hit=$(scroll_find "$1" 24); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 1; return 0; fi
+  echo "smoke: settings «$1» not found" | tee -a "$OUT/smoke.txt"; return 1
+}
+settings_tap() {  # settings_tap SECTION_LABEL OPTION_LABEL SHOT
+  open_settings_find "$1" || return 1
+  local hit
+  # exact: «پررنگ» is also inside «نیمه‌پررنگ», which a substring match tapped (run 48340432206, S2)
+  if hit=$(scroll_find "$2" 8 exact); then tap_hit "$hit"; sleep 2; else echo "smoke: «$2» not found" | tee -a "$OUT/smoke.txt"; fi
+  shot "$3" 2
+}
+tanvin_shot() {  # tanvin_shot NAME
+  goto_tanvin_page
+  shot "$1" 3
+  rawcap "$1"
+}
+key_arabic_smoke() {
+  phone_360dp
+  adb shell cmd uimode night no
+  : > "$OUT/smoke.txt"
+  tanvin_shot A1_arabic_tanvin_light_360dp
+  # step back and forward from this page
+  # step forward (counter must read «گام ۱ از …») and back to «مقدمه»
+  local nx c
+  if nx=$(next_btn); then tap_hit "$nx"; sleep 3; fi
+  shot A3_arabic_step_forward_light_360dp 2
+  if c=$(on_screen "گام ۱ از"); then
+    echo "step_counter: $(adb exec-out cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="گام [^"]*"' | head -1) at ${c#گام ۱ از }" | tee -a "$OUT/smoke.txt"; echo "SMOKE PASS step_counter" | tee -a "$OUT/smoke.txt"
+  else
+    echo "::error::SMOKE FAIL step_counter: «گام ۱ از …» not shown after «متوجه شدم»" | tee -a "$OUT/smoke.txt"; SMOKE_FAIL=1
+  fi
+  if nx=$(prev_btn); then tap_hit "$nx"; sleep 3; fi
+  shot A2_arabic_step_back_light_360dp 2
+  # Arabic font: «لطیف» (clearly different from the default «شهرزاد جدید»)
+  settings_tap "فونت عبارات عربی" "لطیف" S1_settings_arabic_font_lateef
+  tanvin_shot A4_arabic_tanvin_font_lateef
+  smoke_check arabic_font A1_arabic_tanvin_light_360dp A4_arabic_tanvin_font_lateef
+  settings_tap "فونت عبارات عربی" "شهرزاد جدید" S1b_settings_arabic_font_default
+  tanvin_shot A5_arabic_tanvin_font_default_again
+  # Text weight: «پررنگ»
+  settings_tap "ضخامت متن" "پررنگ" S2_settings_weight_bold
+  tanvin_shot A6_arabic_tanvin_weight_bold
+  smoke_check text_weight A5_arabic_tanvin_font_default_again A6_arabic_tanvin_weight_bold
+  settings_tap "ضخامت متن" "عادی" S2b_settings_weight_normal
+  tanvin_shot A7_arabic_tanvin_weight_normal
+  # Reading size: «خیلی بزرگ»
+  settings_tap "اندازهٔ متن درس" "خیلی بزرگ" S3_settings_size_xl
+  tanvin_shot A8_arabic_tanvin_size_xl
+  smoke_check reading_size A7_arabic_tanvin_weight_normal A8_arabic_tanvin_size_xl
+  settings_tap "اندازهٔ متن درس" "معمولی" S3b_settings_size_normal
+  # Dark mode, same page
+  adb shell cmd uimode night yes
+  tanvin_shot A9_arabic_tanvin_dark_360dp
+  adb shell cmd uimode night no
+  # Crash check for the smoke part
+  if adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" > "$OUT/smoke_fatal.txt"; then
+    echo "::error::SMOKE FAIL crash in logcat (see smoke_fatal.txt)" | tee -a "$OUT/smoke.txt"; SMOKE_FAIL=1
+  fi
+  # Jank counters while opening/scrolling the Arabic lesson
+  adb logcat -d | grep -E "Choreographer.*Skipped [0-9]+ frames" > "$OUT/smoke_skipped_frames.txt" || true
+  adb shell dumpsys gfxinfo $PKG > "$OUT/smoke_gfxinfo.txt" 2>&1 || true
+  echo "skipped-frame lines: $(wc -l < "$OUT/smoke_skipped_frames.txt")" | tee -a "$OUT/smoke.txt"
+}
+
 pick_bg() {
   launch
   $TAP "من"; sleep 1
@@ -531,7 +658,7 @@ adb shell input text "Vision"; sleep 2
 adb shell input keyevent KEYCODE_BACK; shot 02c_subjects_search 2
 
 # Today's pick -> lesson + lesson memorization
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 09_lesson 3
 scroll_down; shot 09a_lesson_intro_scrolled 2
 $TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
@@ -664,7 +791,7 @@ shot 14_landscape_today 3
 $TAP "دروس"; shot 14b_landscape_subjects 2
 scroll_down; sleep 1
 $TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 14d_landscape_lesson 3
 adb shell settings put system user_rotation 0
 }
@@ -680,7 +807,7 @@ $TAP "دروس"; shot 15b_tablet_subjects 2
 $TAP "علوم و فنون ادبی"; shot 15c_tablet_subject 2
 launch
 $TAP "ابزارها"; shot 15d_tablet_tools 2
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 15e_tablet_lesson 3
 # tablet landscape
 adb shell settings put system user_rotation 1
@@ -706,6 +833,7 @@ adb logcat -b crash -c || true
 start_logcat
 
 run_section key_onboarding
+run_section key_arabic_smoke
 run_section key_lesson_light_360
 run_section key_lesson_dark_360
 run_section key_settings_360
@@ -741,6 +869,10 @@ ls -la "$OUT"
 
 FAIL=0
 # Key shots that must exist as real images.
+[ "$SMOKE_FAIL" = 1 ] && { echo "::error::smoke test failed (see smoke.txt)" | tee -a "$OUT/summary.txt"; FAIL=1; }
+for k in A1_arabic_tanvin_light_360dp A4_arabic_tanvin_font_lateef A9_arabic_tanvin_dark_360dp; do
+  [ -s "$OUT/$k.png" ] || { echo "::error::smoke screenshot missing: $k.png" | tee -a "$OUT/summary.txt"; FAIL=1; }
+done
 for k in 01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets; do
   f="$OUT/$k.png"
   if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -lt 2000 ]; then
