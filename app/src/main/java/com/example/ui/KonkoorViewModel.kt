@@ -1238,6 +1238,10 @@ class KonkoorViewModel(
         scheduleAdaptiveRefresh()
     }
 
+    /** Speed (planner bridge): the live stores this screen already holds, so the planner reads them instead of parsing the JSON files again. */
+    internal fun plannerLiveStore(): LocalKonkoorStore? = localStore
+    internal fun plannerLiveEngine(): AdaptiveEngine? = adaptiveEngine
+
     /** Merge (Konkur planner → app): a planner review of [lessonId] moves this lesson's review box once (see AdaptiveEngine.recordPlannerReview). */
     fun applyPlannerReview(lessonId: String) {
         val moved = adaptiveEngine?.recordPlannerReview(lessonId) ?: false

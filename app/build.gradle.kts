@@ -153,6 +153,7 @@ tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAf
 dependencies {
   // Konkur planner (library module; bridge: com.example.planner.bridge)
   implementation(project(":planner"))
+  implementation(libs.androidx.work.runtime.ktx)
   implementation(platform(libs.androidx.compose.bom))
   // Baseline Profile: AOT-compiles hot startup/navigation paths on install (smoother first launch & scrolling)
   implementation("androidx.profileinstaller:profileinstaller:1.4.1")

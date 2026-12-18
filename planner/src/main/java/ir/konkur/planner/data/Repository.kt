@@ -145,6 +145,8 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
     /* ---------------- plan meta ---------------- */
     private val metaFile get() = File(ir.konkur.planner.PlannerNs.files(ctx), "plan_meta.json")
     @Volatile private var metaCache: PlanMeta? = null
+    /** the plan meta when it was already read (no disk access) — for callers on the main thread */
+    fun metaIfLoaded(): PlanMeta? = metaCache
     fun meta(): PlanMeta = metaCache ?: runCatching { json.decodeFromString<PlanMeta>(metaFile.readText()) }.getOrDefault(PlanMeta()).also { metaCache = it }
     private fun saveMeta(m: PlanMeta) { metaCache = m; metaFile.writeText(json.encodeToString(m)) }
 
@@ -1244,7 +1246,9 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
 
     suspend fun dashboard(): Dashboard = withContext(Dispatchers.Default) {
         val today = today()
-        val all = db.blocks().all()
+        // speed: every number here is about days up to today; the plan's future (often months of blocks up to Konkur) is
+        // no longer loaded on each refresh
+        val all = db.blocks().range(0L, today)
         val meta = meta()
         val progress = db.progress().all().associate { it.itemId to ItemProgress(it.done, it.completedDay) }
         val planned = all.groupBy { it.epochDay }.mapValues { (_, bs) -> bs.sumOf { it.minutes } }

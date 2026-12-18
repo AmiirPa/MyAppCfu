@@ -105,7 +105,9 @@ interface PlannerHost {
 data class HostAppearance(
     val dark: Boolean?, val font: String?,
     val accent: Int? = null, val accent2: Int? = null, val dynamicColor: Boolean = false,
-    val weekStart: Int = 0, val persianDigits: Boolean = true
+    val weekStart: Int = 0, val persianDigits: Boolean = true,
+    /** the host's accents in its dark scheme (widgets / notification cards at night or in a dark look); null = same as [accent] */
+    val accentDark: Int? = null, val accent2Dark: Int? = null
 )
 
 /** one unfinished to-do task of the host: [id] is stable (used so a task is moved only once) */

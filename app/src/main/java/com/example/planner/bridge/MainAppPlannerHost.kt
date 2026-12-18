@@ -19,6 +19,7 @@ import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.local.ActiveAccount
 import com.example.data.local.LocalKonkoorStore
+import com.example.ui.calm.skin
 import ir.konkur.planner.bridge.HostCompletedLesson
 import ir.konkur.planner.bridge.HostLesson
 import ir.konkur.planner.bridge.HostReview
@@ -68,7 +69,7 @@ class MainAppPlannerHost : PlannerHost {
      * ViewModel's own map (cloud included). A union, so a not-yet-loaded ViewModel can never hide a local completion.
      */
     private fun completedLessonIds(context: Context): Set<String> {
-        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        val store = PlannerProgressHub.readStore(context)
         val local = com.example.data.LessonIdAliases.remapProgress(store.lessonProgress.value)
             .values.filter { it.isCompleted }.map { it.lessonId }
         return (local + PlannerProgressHub.appCompletedLessonIds()).toSet()
@@ -77,7 +78,7 @@ class MainAppPlannerHost : PlannerHost {
     override fun accountKey(context: Context): String = currentAccount() ?: ""
 
     override fun dueReviews(context: Context, epochDay: Long): List<HostReview> = runCatching {
-        val cards0 = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value
+        val cards0 = PlannerProgressHub.readEngine(context).reviewCards.value
         // one review system: textbook lessons the planner's chain reviews are not listed here a second time
         val cards = PlannerReviewOwner.withoutPlannerLessons(context, cards0)
         val due = ReviewScheduler.buildReviewQueue(cards, epochDay, 40)
@@ -119,7 +120,7 @@ class MainAppPlannerHost : PlannerHost {
      * least 3 real answers and under 60% right, plus review cards sent back to box 1 after a mistake. Weakest first.
      */
     override fun weakLessons(context: Context): List<HostWeakLesson> = runCatching {
-        val engine = AdaptiveEngine.create(context.applicationContext, currentAccount())
+        val engine = PlannerProgressHub.readEngine(context)
         val byTopic = engine.examAttempts.value.flatMap { it.questions }.filterNot { it.wasSkipped }.groupBy { it.topicId }
         val scored = HashMap<String, Pair<Double, Int>>()
         for ((topic, qs) in byTopic) {
@@ -134,7 +135,7 @@ class MainAppPlannerHost : PlannerHost {
             }
         }
         if (scored.isEmpty()) return emptyList()
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        val byId = FlashcardAndQuizBank.lessonsById
         scored.entries.sortedBy { it.value.first }.mapNotNull { (id, v) ->
             val l = byId[com.example.data.LessonIdAliases.resolve(id)] ?: return@mapNotNull null
             HostWeakLesson(l.id, l.normalizedSubjectId(), l.title, l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l), v.first, v.second)
@@ -145,7 +146,7 @@ class MainAppPlannerHost : PlannerHost {
 
     /** the app's unfinished to-do tasks («کارهای روزانه»), without the five first-run sample tasks */
     override fun manualTasks(context: Context): List<ir.konkur.planner.bridge.HostManualTask> = runCatching {
-        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        val store = PlannerProgressHub.readStore(context)
         store.studyTasks.value.filter { !it.isCompleted && it.id !in SAMPLE_TASK_IDS && it.title.isNotBlank() }.map { t ->
             ir.konkur.planner.bridge.HostManualTask(t.id, t.title, t.durationMinutes, t.subjectId, t.stageTag.takeIf { it.isNotBlank() })
         }
@@ -153,9 +154,9 @@ class MainAppPlannerHost : PlannerHost {
 
     /** per textbook lesson: good reviews in a row (lowest review box among its question cards − 1) and the last review day */
     override fun reviewHistory(context: Context): List<ir.konkur.planner.bridge.HostReviewHistory> = runCatching {
-        val cards = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value.filter { it.totalReviews > 0 }
+        val cards = PlannerProgressHub.readEngine(context).reviewCards.value.filter { it.totalReviews > 0 }
         if (cards.isEmpty()) return emptyList()
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        val byId = FlashcardAndQuizBank.lessonsById
         cards.groupBy { it.topicId }.mapNotNull { (lessonId, cs) ->
             val l = byId[com.example.data.LessonIdAliases.resolve(lessonId)] ?: return@mapNotNull null
             val good = (cs.minOf { it.leitnerBox } - 1).coerceAtLeast(0)
@@ -171,8 +172,8 @@ class MainAppPlannerHost : PlannerHost {
      */
     override fun reportLines(context: Context): List<ir.konkur.planner.bridge.HostReportLine> = runCatching {
         val app = context.applicationContext
-        val store = LocalKonkoorStore(app, currentAccount())
-        val engine = AdaptiveEngine.create(app, currentAccount())
+        val store = PlannerProgressHub.readStore(app)
+        val engine = PlannerProgressHub.readEngine(app)
         val out = ArrayList<ir.konkur.planner.bridge.HostReportLine>()
         val done = store.lessonProgress.value.filter { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
         out += ir.konkur.planner.bridge.HostReportLine("درس‌های کامل‌شده", fa(done.size))
@@ -195,7 +196,7 @@ class MainAppPlannerHost : PlannerHost {
             val kept = 100 - cards.sumOf { it.errorCount }.coerceAtMost(reviews) * 100 / reviews
             out += ir.konkur.planner.bridge.HostReportLine("مرور سؤال‌ها: یادت ماند", "${fa(kept)}٪", "از ${fa(reviews)} بار مرور")
         }
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        val byId = FlashcardAndQuizBank.lessonsById
         val repeated = cards.filter { it.errorCount >= 2 }.sortedByDescending { it.errorCount }.mapNotNull { byId[it.topicId]?.title }.distinct()
         if (repeated.isNotEmpty()) out += ir.konkur.planner.bridge.HostReportLine("درس‌هایی که چند بار اشتباه شد", fa(repeated.size),
             repeated.take(3).joinToString("، "))
@@ -224,7 +225,12 @@ class MainAppPlannerHost : PlannerHost {
      */
     override fun appearance(context: Context): ir.konkur.planner.bridge.HostAppearance? = runCatching {
         val app = context.applicationContext
-        val dark = when (com.example.ui.theme.AppThemeController.storedThemeMode(app)) {
+        // an always-dark look («شب کم‌نور») is dark whatever the light / dark setting says, like the app itself
+        val alwaysDark = runCatching {
+            com.example.ui.calm.AppLookState.init(app)
+            com.example.ui.calm.AppLookState.look.skin?.alwaysDark == true
+        }.getOrDefault(false)
+        val dark = if (alwaysDark) true else when (com.example.ui.theme.AppThemeController.storedThemeMode(app)) {
             com.example.ui.theme.AppThemeMode.LIGHT -> false
             com.example.ui.theme.AppThemeMode.DARK -> true
             com.example.ui.theme.AppThemeMode.SYSTEM -> null
@@ -241,12 +247,14 @@ class MainAppPlannerHost : PlannerHost {
         }
         val palette = com.example.ui.calm.storedCalmPalette(app)
         val scheme = palette.scheme(false)
+        val darkScheme = palette.scheme(true)
         ir.konkur.planner.bridge.HostAppearance(
             dark = dark, font = font,
             accent = scheme.primary.toArgbInt(), accent2 = scheme.tertiary.toArgbInt(),
             dynamicColor = com.example.ui.theme.AppThemeController.storedDynamicColor(app),
             weekStart = com.example.ui.theme.AppThemeController.storedWeekStartDay(app),
-            persianDigits = com.example.ui.theme.AppThemeController.storedPersianDigits(app)
+            persianDigits = com.example.ui.theme.AppThemeController.storedPersianDigits(app),
+            accentDark = darkScheme.primary.toArgbInt(), accent2Dark = darkScheme.tertiary.toArgbInt()
         )
     }.getOrNull()
 

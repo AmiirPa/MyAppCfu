@@ -64,10 +64,10 @@ fun MyProfileScreen(vm: MainViewModel, onBack: () -> Unit) {
             V14Card(Modifier.fillMaxWidth(), onClick = { prayer = !prayer; justSaved = false }, padding = 12.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("وقت نماز خالی بماند", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("وقت نماز خالی بماند", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                         Text(if (prayer) "روشن: سر وقت نمازهای صبح (اگر بیداری)، ظهر و عصر، مغرب و عشا، با ساعت شهر خودت، ۱۵ دقیقه درسی گذاشته نمی‌شود."
                              else "خاموش: برنامه کاری به وقت نماز ندارد.",
-                            fontSize = 13.sp, color = v14Text2())
+                            style = MaterialTheme.typography.bodySmall, color = v14Text2())
                     }
                     Spacer(Modifier.width(12.dp))
                     ClearSwitch(prayer) { prayer = it; justSaved = false }
@@ -79,9 +79,9 @@ fun MyProfileScreen(vm: MainViewModel, onBack: () -> Unit) {
                 vm.saveMyProfile(p0.copy(name = name.trim(), target = target, homeCity = city), prayer, online.cleaned())
                 justSaved = true
             }
-            if (shadErrors) Text("ساعت پایان هر کلاس باید بعد از شروعش باشد.", fontSize = 12.5.sp, color = LocalK.current.danger,
+            if (shadErrors) Text("ساعت پایان هر کلاس باید بعد از شروعش باشد.", style = MaterialTheme.typography.bodySmall, color = LocalK.current.danger,
                 modifier = Modifier.padding(top = 6.dp))
-            if (justSaved && !changed) Text("ذخیره شد؛ برنامه با همین‌ها دوباره چیده می‌شود.", fontSize = 13.sp, color = v14Text2(),
+            if (justSaved && !changed) Text("ذخیره شد؛ برنامه با همین‌ها دوباره چیده می‌شود.", style = MaterialTheme.typography.bodySmall, color = v14Text2(),
                 modifier = Modifier.padding(top = 6.dp))
         }
     }
@@ -106,14 +106,14 @@ internal fun parseClock(s: String): Int? {
 private fun ShadEditor(o: OnlineSchool, onChange: (OnlineSchool) -> Unit) {
     V14ChipRow(listOf(true, false), o.enabled, { if (it) "مدرسه غیرحضوری است (شاد)" else "کلاس شاد ندارم" }) { onChange(o.copy(enabled = it)) }
     if (!o.enabled) return
-    Text("ساعت کلاس‌ها پر می‌ماند و رفت‌وآمد حساب نمی‌شود؛ بقیه‌ی ساعت مدرسه وقت عادی برنامه است.", fontSize = 13.sp, color = v14Text2(),
+    Text("ساعت کلاس‌ها پر می‌ماند و رفت‌وآمد حساب نمی‌شود؛ بقیه‌ی ساعت مدرسه وقت عادی برنامه است.", style = MaterialTheme.typography.bodySmall, color = v14Text2(),
         modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
     for (wd in 1..7) {
         val list = o.week[wd].orEmpty()
         Spacer(Modifier.height(8.dp))
         V14Card(Modifier.fillMaxWidth(), padding = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(WEEKDAYS_FA[wd - 1], Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(WEEKDAYS_FA[wd - 1], Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 V14Ghost(if (list.isEmpty()) "افزودن کلاس" else "یک کلاس دیگر") {
                     val s0 = list.lastOrNull()?.end ?: (8 * 60)
                     onChange(o.copy(week = o.week + (wd to list + OnlineClass(s0, (s0 + 90).coerceAtMost(23 * 60 + 59)))))
@@ -164,7 +164,7 @@ private fun CityPicker(city: HomeCity?, onPick: (HomeCity?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         found.forEach { c -> V14Chip(c.name, city == c) { onPick(c) } }
     }
-    if (found.isEmpty()) Text("در فهرست نیست؛ می‌توانی خودت بنویسی.", fontSize = 13.sp, color = v14Text2())
+    if (found.isEmpty()) Text("در فهرست نیست؛ می‌توانی خودت بنویسی.", style = MaterialTheme.typography.bodySmall, color = v14Text2())
     V14Ghost(if (byHand) "بستن" else "شهرم در فهرست نیست") { byHand = !byHand }
     if (byHand) HandTypedCity(onPick)
 }
@@ -177,7 +177,7 @@ private fun HandTypedCity(onPick: (HomeCity) -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     fun num(s: String) = Fa.toLatinDigits(s).trim().replace('٫', '.').replace('/', '.').toDoubleOrNull()
     V14Card(Modifier.fillMaxWidth(), padding = 12.dp) {
-        Text("عرض و طول جغرافیایی شهرت را از نقشه بردار (مثلاً ۳۸٫۰۸ و ۴۶٫۲۹).", fontSize = 13.sp, color = v14Text2())
+        Text("عرض و طول جغرافیایی شهرت را از نقشه بردار (مثلاً ۳۸٫۰۸ و ۴۶٫۲۹).", style = MaterialTheme.typography.bodySmall, color = v14Text2())
         Spacer(Modifier.height(6.dp))
         V14Input("اسم شهر", name, { name = it.take(30); err = null }, Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
@@ -195,6 +195,6 @@ private fun HandTypedCity(onPick: (HomeCity) -> Unit) {
             }
             if (err == null) onPick(HomeCity(name.trim(), la!!, ln!!))
         }
-        err?.let { Text(it, fontSize = 12.5.sp, color = LocalK.current.danger, modifier = Modifier.padding(top = 4.dp)) }
+        err?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = LocalK.current.danger, modifier = Modifier.padding(top = 4.dp)) }
     }
 }

@@ -169,8 +169,18 @@ class CloudWriteOutbox(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    private companion object {
-        const val PREFS_NAME = "konkoor_cloud_outbox_v1"
-        const val KEY_QUEUE = "queue_json"
+    companion object {
+        private const val PREFS_NAME = "konkoor_cloud_outbox_v1"
+        private const val KEY_QUEUE = "queue_json"
+
+        @Volatile private var shared: CloudWriteOutbox? = null
+
+        /**
+         * The one outbox of the process. The queue lives in memory and is written back whole on every change, so two
+         * instances would overwrite each other's writes; the app's screen, the planner bridge (notification / lock screen /
+         * widget with the app closed) and [CloudOutboxFlushWorker] all use this one.
+         */
+        fun get(context: Context): CloudWriteOutbox =
+            shared ?: synchronized(this) { shared ?: CloudWriteOutbox(context.applicationContext).also { shared = it } }
     }
 }

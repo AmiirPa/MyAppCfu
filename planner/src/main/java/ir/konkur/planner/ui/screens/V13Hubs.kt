@@ -77,6 +77,17 @@ object V13Menu {
         HubSection("quiz", "خودسنجی", listOf(
             HubEntry("mastery", "چقدر بلدم", "چند سؤال کوتاه برای هر درس", Icons.Filled.Psychology)))
     )
+    /** [SETTINGS] inside the host app: no planner theme / font screens; widget and notification shape without fonts */
+    fun hostedSettings(): List<HubSection> = SETTINGS.map { sec ->
+        if (sec.id != "look") sec else sec.copy(entries = sec.entries.filter { it.route != "appearance" && it.route != "typo" }.map { e ->
+            when (e.route) {
+                "style_w" -> e.copy(sub = "اندازه، رنگ، چینش")
+                "style_n" -> e.copy(sub = "اندازه و چینش")
+                else -> e
+            }
+        })
+    }
+
     /** تنظیمات: everything else, grouped; «پیشرفته» starts closed */
     val SETTINGS = listOf(
         HubSection("study", "برنامه‌ی درس", listOf(
@@ -142,7 +153,10 @@ fun HubHeader(title: String, icon: ImageVector) {
 fun HubCard(e: HubEntry, accent: Color, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
         .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.7f)))), contentAlignment = Alignment.Center) {
+        // one look: inside the app the hub icon is the app's own icon tile
+        val kit = ir.konkur.planner.bridge.LocalPlannerUi.current
+        if (kit != null) kit.IconTile(e.icon, accent, 40.dp)
+        else Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.7f)))), contentAlignment = Alignment.Center) {
             Icon(e.icon, null, Modifier.size(22.dp), tint = Color.White)
         }
         Spacer(Modifier.width(14.dp))
@@ -189,7 +203,8 @@ fun HubSections(sections: List<HubSection>, go: (String) -> Unit, notes: Map<Str
 fun LessonsHub(vm: MainViewModel, go: (String) -> Unit) {
     val d = vm.dashboard
     // the progress card was simply missing until Home had loaded the numbers once; this tab loads them itself
-    LaunchedEffect(Unit) { if (vm.dashboard == null) vm.refreshDashboard() }
+    // re-read after every plan / host change (MainViewModel bumps planVersion), like Home
+    LaunchedEffect(vm.planVersion) { vm.refreshDashboard() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         HubHeader("درس‌ها", Icons.AutoMirrored.Filled.MenuBook)
         if (d != null) DepthCard(Modifier.fillMaxWidth().clickable { go("stats") }) {
@@ -281,7 +296,11 @@ fun SettingsHub(vm: MainViewModel, go: (String) -> Unit) {
         // v15.2: the read-only coverage block (target vs what fits now, the daily time the target needs, the lessons that do not fit)
         val cov = meta?.stats?.syllabus
         val quiet = remember(meta) { if (cov != null) null else ir.konkur.planner.data.CapacitySummary.settingsLine(meta?.stats) }
-        HubSections(V13Menu.SETTINGS, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap(),
+        // one look: inside the app its own «ظاهر» owns theme, colours and fonts, so the planner's own «شکل برنامه» and
+        // «فونت و رنگ متن» are not offered there (widget / notification layout stays)
+        val ctxH = androidx.compose.ui.platform.LocalContext.current
+        val sections = remember { if (ir.konkur.planner.bridge.PlannerSync.hosted(ctxH)) V13Menu.hostedSettings() else V13Menu.SETTINGS }
+        HubSections(sections, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap(),
             if (cov != null) mapOf(V13Menu.TIME_SECTION to @Composable { CoverageBlock(vm, cov, meta?.generatedAt ?: 0L) }) else emptyMap())
         Spacer(Modifier.height(90.dp))
     }
