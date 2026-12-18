@@ -222,8 +222,11 @@ object MemoFig {
             val x1 = xOf(iv.from.coerceIn(min, max))
             val x2 = xOf(iv.to.coerceIn(min, max))
             sb.append("<line x1=\"${n(x1)}\" y1=\"${n(yy)}\" x2=\"${n(x2)}\" y2=\"${n(yy)}\" stroke=\"${iv.tone}\" stroke-width=\"4\" stroke-linecap=\"round\"/>")
-            if (iv.from >= min) sb.append("<circle cx=\"${n(x1)}\" cy=\"${n(yy)}\" r=\"4.5\" fill=\"${if (iv.closedFrom) iv.tone else "surface"}\" stroke=\"${iv.tone}\" stroke-width=\"2\"/>")
-            if (iv.to <= max) sb.append("<circle cx=\"${n(x2)}\" cy=\"${n(yy)}\" r=\"4.5\" fill=\"${if (iv.closedTo) iv.tone else "surface"}\" stroke=\"${iv.tone}\" stroke-width=\"2\"/>")
+            // سری که به لبهٔ محور رسیده یعنی «ادامه دارد» (مثل x > −۳): فلش، نه دایره (فقط نمایش؛ دادهٔ بازه همان است)
+            if (iv.from > min) sb.append("<circle cx=\"${n(x1)}\" cy=\"${n(yy)}\" r=\"4.5\" fill=\"${if (iv.closedFrom) iv.tone else "surface"}\" stroke=\"${iv.tone}\" stroke-width=\"2\"/>")
+            else sb.append("<polygon points=\"${n(x1 - 8)},${n(yy)} ${n(x1)},${n(yy - 5)} ${n(x1)},${n(yy + 5)}\" fill=\"${iv.tone}\"/>")
+            if (iv.to < max) sb.append("<circle cx=\"${n(x2)}\" cy=\"${n(yy)}\" r=\"4.5\" fill=\"${if (iv.closedTo) iv.tone else "surface"}\" stroke=\"${iv.tone}\" stroke-width=\"2\"/>")
+            else sb.append("<polygon points=\"${n(x2 + 8)},${n(yy)} ${n(x2)},${n(yy - 5)} ${n(x2)},${n(yy + 5)}\" fill=\"${iv.tone}\"/>")
         }
         marks.forEach { m ->
             val x = xOf(m.value)

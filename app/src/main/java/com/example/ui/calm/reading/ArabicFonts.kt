@@ -63,16 +63,33 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     /** آیا فایل این فونت دلخواه هنوز در حافظهٔ برنامه هست و اندروید می‌تواند بخواندش؟ */
     fun isCustomUsable(font: CustomArabicFont): Boolean = customFamily(font.path) != null
 
-    /** فونتِ تکه‌های عربی عادی؛ null = همان قلم فارسی برنامه (فونتی روی عربی گذاشته نمی‌شود). */
-    fun family(c: ArabicFontConfig = config): FontFamily? {
+    /**
+     * فونتِ تکه‌های عربی عادی.
+     * @param appFamily قلم فعلی برنامه (پیش‌فرض «فونت گوشی»)؛ برای «همان فونت برنامه».
+     */
+    fun family(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): FontFamily {
         val choice = c.effectiveChoice(selectedCustomFile(c) != null)
         if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
-        return familyOf(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
+        val builtIn = if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice
+        // «همان فونت برنامه» با «فونت گوشی»: عربیِ حرکت‌دار با قلم نسخ خود اندروید (حرف و حرکت در یک قلم)
+        if (builtIn == ArabicFontChoice.FOLLOW_APP) return if (appFamily == FontFamily.Default) SystemArabicFont.family else appFamily
+        return builtInFamily(builtIn)
     }
 
+    /**
+     * رنگ جدای حرکات فقط با قلم‌های عربیِ مخصوص (داخلی یا دلخواه) که حرف و حرکت را با هم شکل می‌دهند.
+     * با «همان فونت برنامه» و «پیش‌فرض گوشی» رنگ جدا روی حرکت، کشیدن حرف و حرکتش را دو تکه می‌کند و
+     * پیوستگی حروف و جای حرکات می‌شکند؛ آنجا حرکات هم‌رنگ متن می‌مانند.
+     */
+    fun marksColorSafe(c: ArabicFontConfig = config): Boolean =
+        when (c.effectiveChoice(selectedCustomFile(c) != null)) {
+            ArabicFontChoice.FOLLOW_APP, ArabicFontChoice.SYSTEM -> false
+            else -> true
+        }
+
     /** فونت آیه‌ها (﴿…﴾). */
-    fun verseFamily(c: ArabicFontConfig = config): FontFamily? =
-        if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c)
+    fun verseFamily(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): FontFamily =
+        if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c, appFamily)
 
     /** همان فونت فهرست برای پیش‌نمایش ردیف هر فونت دلخواه. */
     fun previewFamily(font: CustomArabicFont): FontFamily? = customFamily(font.path)
@@ -162,8 +179,13 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     }
 
     /** مشخصات فونت عربی برای همهٔ صفحه‌ها (CompositionLocal). */
-    fun spec(c: ArabicFontConfig = config): ArabicFontSpec =
-        ArabicFontSpec(family = family(c), verseFamily = verseFamily(c), scale = c.textScale)
+    fun spec(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): ArabicFontSpec =
+        ArabicFontSpec(
+            family = family(c, appFamily),
+            verseFamily = verseFamily(c, appFamily),
+            scale = c.textScale,
+            marksColorSafe = marksColorSafe(c)
+        )
 
     companion object {
         const val PREFS = "arabic_font_prefs_v1"
@@ -171,6 +193,8 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         @Volatile private var instance: ArabicFontStore? = null
 
         fun get(context: Context): ArabicFontStore = instance ?: synchronized(this) {
+            // نسخهٔ ۵۸٫۳: پیش از خواندن تنظیم، یک بار «همان فونت برنامه» (= فونت گوشی) پیش‌فرض می‌شود
+            com.example.ui.theme.SystemFontMigration.runOnce(context)
             instance ?: ArabicFontStore(
                 context.applicationContext,
                 SharedPrefsKeyValueStore(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
@@ -179,15 +203,12 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
 
         private val families = HashMap<ArabicFontChoice, FontFamily>()
 
-        /** قلم یک گزینه؛ null برای «همان قلم فارسی برنامه». */
-        fun familyOf(choice: ArabicFontChoice): FontFamily? =
-            if (choice == ArabicFontChoice.APP_FONT) null else builtInFamily(choice)
-
         fun builtInFamily(choice: ArabicFontChoice): FontFamily = synchronized(families) {
             families.getOrPut(choice) {
                 when (choice) {
                     ArabicFontChoice.AMIRI -> FontFamily(Font(R.font.amiri, FontWeight.Normal), Font(R.font.amiri_bold, FontWeight.Bold))
-                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.noto_naskh_arabic, FontWeight.Normal))
+                    // real Noto Naskh Arabic (noto_naskh_arabic.ttf replaced droid_naskh.ttf) + its real Bold
+                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.noto_naskh_arabic, FontWeight.Normal), Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold))
                     ArabicFontChoice.MIRZA -> FontFamily(Font(R.font.mirza, FontWeight.Normal), Font(R.font.mirza_bold, FontWeight.Bold))
                     ArabicFontChoice.NOTO_KUFI -> FontFamily(Font(R.font.noto_kufi_arabic, FontWeight.Normal))
                     ArabicFontChoice.KUFAM -> FontFamily(Font(R.font.kufam, FontWeight.Normal))
@@ -205,7 +226,8 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
-                    ArabicFontChoice.SYSTEM -> FontFamily.Default
+                    // قلم نسخ اندروید (Noto Naskh، از داخل برنامه؛ نه شهرزاد)
+                    ArabicFontChoice.SYSTEM, ArabicFontChoice.FOLLOW_APP -> SystemArabicFont.family
                     // Bold واقعی (scheherazade_bold = Scheherazade New Bold 700) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
                     else -> FontFamily(
                         Font(R.font.scheherazade_new, FontWeight.Normal),

@@ -638,8 +638,8 @@ object PrerequisiteGraphResolver {
             sameSubjectPool.filter { TEACHING_ORDER.compare(it, lesson) < 0 }
         }.filter { isStrictlyBefore(it, lesson, sameSubject = true) }
 
-        fun addIfValid(candidate: ZeroLesson?, note: String, badgeOverride: String? = null) {
-            if (candidate == null || results.size >= 3) return
+        fun addIfValid(candidate: ZeroLesson?, note: String, badgeOverride: String? = null, maxResults: Int = 12) {
+            if (candidate == null || results.size >= maxResults) return
             val sameSubj = candidate.normalizedSubjectId() == currentSubjId
             if (!isStrictlyBefore(candidate, lesson, sameSubject = sameSubj)) return
             if (!addedIds.add(candidate.id)) return
@@ -788,7 +788,7 @@ object PrerequisiteGraphResolver {
                     // نزدیک‌ترین درسِ هم‌پایه یا پایهٔ بلافاصله قبل را انتخاب کن
                     .lastOrNull()
 
-                addIfValid(candidate = matchedPrereq, note = rule.note)
+                addIfValid(candidate = matchedPrereq, note = rule.note, maxResults = 2)
             }
         }
 

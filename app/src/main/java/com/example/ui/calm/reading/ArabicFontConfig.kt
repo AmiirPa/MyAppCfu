@@ -7,7 +7,8 @@ package com.example.ui.calm.reading
  */
 
 enum class ArabicFontChoice(val id: String, val title: String, val note: String) {
-    APP_FONT("app_font", "همان قلم فارسی برنامه", "پیش‌فرض؛ عبارت عربی با همان قلم متن فارسی"),
+    /** همان قلم برنامه (پیش‌فرض «فونت گوشی»)؛ اگر قلم برنامه عوض شود، عبارت‌های عربی هم با آن عوض می‌شوند. */
+    FOLLOW_APP("follow_app", "همان فونت برنامه", "پیش‌فرض؛ فونت گوشی، یا هر فونتی که برای برنامه انتخاب کنی"),
     SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "حرکات درشت و جدا (SIL)"),
     AMIRI("amiri", "امیری", "نسخ کتابی کلاسیک، شبیه کتاب درسی"),
     NOTO_NASKH("noto_naskh", "نوتو نسخ عربی", "نسخ استاندارد و تمیز گوگل؛ حرکات دقیق"),
@@ -32,7 +33,7 @@ enum class ArabicFontChoice(val id: String, val title: String, val note: String)
     CUSTOM("custom", "فونت دلخواه", "فایل ttf/otf خودت از گوشی");
 
     companion object {
-        val DEFAULT = APP_FONT
+        val DEFAULT = FOLLOW_APP
         fun fromId(id: String?): ArabicFontChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
         /** فونت‌های داخلی برنامه + «پیش‌فرض گوشی» (بدون «فونت دلخواه» که فهرست جدا دارد). */
         val builtIns: List<ArabicFontChoice> get() = entries.filter { it != CUSTOM }
@@ -144,7 +145,7 @@ data class ArabicFontConfig(
         const val K_CUSTOM_SELECTED = "arabic_font_custom_selected_v2"
         const val K_SCALE = "arabic_text_scale_v1"
         const val K_QURAN = "arabic_quran_for_verses_v2"
-        /** یک‌بار: پیش‌فرض قدیمی (شهرزاد، ۱٫۱۲) به پیش‌فرض تازه (قلم فارسی برنامه، ۱) برمی‌گردد. */
+        /** یک‌بار: اندازهٔ پیش‌فرض قدیمی عربی (۱٫۱۲) به پیش‌فرض تازه (۱، هم‌اندازهٔ متن فارسی) برمی‌گردد (قلم را ۵۸٫۳ عوض کرده است). */
         const val K_DEFAULT_MIGRATED = "arabic_font_default_app_font_v3"
         const val LEGACY_ID = "legacy"
 
@@ -160,8 +161,8 @@ data class ArabicFontConfig(
             var choice = ArabicFontChoice.fromId(kv.getString(K_CHOICE))
             var scale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) }
             if (!kv.getBoolean(K_DEFAULT_MIGRATED, false)) {
-                // پیش‌فرض قدیمی (شهرزاد با ۱٫۱۲) ذخیره شده بود → پیش‌فرض تازه؛ انتخاب‌های دیگر کاربر دست نمی‌خورد
-                if (choice == ArabicFontChoice.SCHEHERAZADE_NEW) choice = ArabicFontChoice.APP_FONT
+                // اندازهٔ پیش‌فرض قدیمی ذخیره شده بود → پیش‌فرض تازه؛ قلم انتخاب‌شده دست نمی‌خورد
+                // (قلم پیش‌فرض را مهاجرت یک‌بارهٔ ۵۸٫۳، SystemFontMigration، به «همان فونت برنامه» برده است)
                 if (kotlin.math.abs(scale - 1.12f) < 0.001f) scale = DEFAULT_SCALE
                 kv.put(mapOf(K_DEFAULT_MIGRATED to true, K_CHOICE to choice.id, K_SCALE to scale))
             }

@@ -228,6 +228,41 @@ bring_up() {
   fi
 }
 
+# tap_find "LABEL" [N] [--contains]: like $TAP, but scrolls down (small steps, up to N) until LABEL is on screen
+# above the bottom tab bar, then taps it. Settings got long (looks preview + «ظاهر و چیدمان» first) and «من» puts
+# «تنظیمات» last, so a plain $TAP missed labels below the fold on 360dp screens. Exit 1 when never seen.
+tap_find() {
+  local lab=$1 n=${2:-10} mode=${3:-exact} hit
+  for i in $(seq 0 "$n"); do
+    adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    if hit=$(adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+lab, mode, ymax = sys.argv[1], sys.argv[2], int(sys.argv[3])
+try:
+    root = ET.fromstring(sys.stdin.buffer.read().decode("utf-8", "ignore") or "<hierarchy/>")
+except Exception:
+    sys.exit(1)
+for n in root.iter("node"):
+    t = (n.get("text") or "").strip(); d = (n.get("content-desc") or "").strip()
+    ok = (lab in t or lab in d) if mode == "--contains" else (t == lab or d == lab)
+    m = re.findall(r"\d+", n.get("bounds") or "")
+    if ok and len(m) == 4:
+        x1, y1, x2, y2 = map(int, m)
+        if x2 > x1 and y2 > y1 and (y1 + y2) // 2 < ymax:
+            print((x1 + x2) // 2, (y1 + y2) // 2); sys.exit(0)
+sys.exit(1)
+' "$lab" "$mode" $((H * 3 / 4))); then
+      echo "tap_find '$lab' at $hit"
+      adb shell input tap $hit
+      return 0
+    fi
+    scroll_small; sleep 1.2
+  done
+  echo "WARN tap_find: '$lab' not found"
+  return 1
+}
+
 reset_display() {
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 0
@@ -354,9 +389,9 @@ settings_underline() {
   local tag=$1
   launch
   $TAP "من"; sleep 1.5
-  $TAP "تنظیمات"; sleep 2
+  tap_find "تنظیمات" 12 || $TAP "تنظیمات"; sleep 2
   local hit
-  if hit=$(scroll_find "خط زیر نکته‌های مهم" 24); then
+  if hit=$(scroll_find "خط زیر نکته‌های مهم" 60); then
     bring_up "$(echo "$hit" | awk '{print $NF}')"
     shot "K2_settings_underline_${tag}" 2
   else
@@ -597,7 +632,7 @@ pick_bg "سپیده‌دم"
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "مشکی"; shot 12a_settings_amoled 2
+tap_find "مشکی" 30; sleep 1; shot 12a_settings_amoled 2
 launch
 shot 12_today_amoled 2
 $TAP "دروس"; shot 12b_subjects_amoled 2
@@ -606,8 +641,8 @@ $TAP "دروس"; shot 12b_subjects_amoled 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "خودکار"; sleep 1
-$TAP "رنگ پویا" --contains; shot 13a_settings_dynamic 2
+tap_find "خودکار" 30; sleep 1
+tap_find "رنگ پویا" 10 --contains; sleep 1; shot 13a_settings_dynamic 2
 adb shell cmd uimode night no
 launch
 shot 13_today_dynamic 2
@@ -616,7 +651,7 @@ $TAP "ابزارها"; shot 13b_tools_dynamic 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "رنگ پویا" --contains; sleep 1
+tap_find "رنگ پویا" 40 --contains; sleep 1
 }
 
 tour_landscape() {

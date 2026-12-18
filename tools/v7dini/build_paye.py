@@ -3,8 +3,22 @@ from common import write_book, fa
 import d0_paye, e0_paye, index_de
 R='/workspace/work/v7-dini-english/app/src/main/java/com/example/data/'
 NOTE='ℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از منفی صفر، نه متن کتاب درسی؛ تست‌ها و مثال‌ها هم تألیفی‌اند.'
+import aistudio_cb0d7c67 as AIS
+def apply_aistudio(L):
+    """افزوده‌های کامیت cb0d7c67 (AI Studio): فقط فیلدهای خالی؛ برچسب «در کتاب نیست» در tools/notinbook/notinbook.tsv."""
+    for l in L:
+        P=AIS.PATCH.get(l['id'])
+        if not P: continue
+        for num,d in P.get('steps',{}).items():
+            hit=[st for st in l['steps'] if st.get('t','').strip()==d['title'].strip()]
+            if not hit: print('aistudio: step not in source (added later by another tool):',l['id'],num,d['title']); continue
+            st=hit[0]
+            if 'dia' in d: assert not st.get('d','').strip(),(l['id'],num); st['d']=d['dia']
+            if 'tr' in d: assert not st.get('m','').strip(),(l['id'],num); st['m']=d['tr']
+        if 'gold' in P: assert not l.get('gold'),l['id']; l['gold']=list(P['gold'])
 def prep(mod):
     L=mod.lessons; F=mod.figures
+    apply_aistudio(L)
     ids=set()
     for f in F:
         ET.fromstring(f['svg']); assert f['id'] not in ids; ids.add(f['id'])

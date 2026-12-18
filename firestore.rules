@@ -107,9 +107,12 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
+      // Strictly isolate every subcollection to the authenticated owner matching {userId}.
+      // isValidId(userId) is enforced on read and write; doc-level ID checks are applied
+      // on single-document operations (get/create/update/delete), never on list.
       match /lesson_progress/{lessonId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
-        allow list: if isOwner(userId);
+        allow list: if isOwner(userId) && isValidId(userId);
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(lessonId) &&
@@ -122,6 +125,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().lessonId == existing().lessonId &&
                          incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt >= existing().updatedAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'isCompleted', 'isBookmarked', 'userNote', 'masteryPercent', 'updatedAt'
                          ]);
@@ -130,7 +134,7 @@ service cloud.firestore {
 
       match /flashcards/{cardId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(cardId);
-        allow list: if isOwner(userId);
+        allow list: if isOwner(userId) && isValidId(userId);
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(cardId) &&
@@ -143,6 +147,8 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().cardId == existing().cardId &&
                          incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt >= existing().updatedAt &&
+                         incoming().reviewCount >= existing().reviewCount &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'leitnerBox', 'reviewCount', 'updatedAt'
                          ]);
@@ -151,7 +157,7 @@ service cloud.firestore {
 
       match /study_tasks/{taskId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
-        allow list: if isOwner(userId);
+        allow list: if isOwner(userId) && isValidId(userId);
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(taskId) &&
@@ -162,6 +168,7 @@ service cloud.firestore {
                          isValidStudyTask(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt >= existing().updatedAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'title', 'subjectId', 'stageTag', 'durationMinutes', 'isCompleted', 'updatedAt'
                          ]);
@@ -170,7 +177,7 @@ service cloud.firestore {
 
       match /exam_results/{resultId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
-        allow list: if isOwner(userId);
+        allow list: if isOwner(userId) && isValidId(userId);
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(resultId) &&
@@ -180,7 +187,10 @@ service cloud.firestore {
                          isValidId(resultId) &&
                          isValidExamResult(incoming(), userId) &&
                          incoming().userId == existing().userId &&
+                         incoming().subjectId == existing().subjectId &&
+                         incoming().totalCount == existing().totalCount &&
                          incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt >= existing().updatedAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'scorePercent', 'correctCount', 'updatedAt'
                          ]);

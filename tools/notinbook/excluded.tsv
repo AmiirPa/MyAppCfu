@@ -1,0 +1,31 @@
+file	lesson_or_field	text	reason
+Book1406Logic10.kt	logic-z04-dalil-estedlal	کل به جزء = قیاس؛ جزء به کل = استقرا؛ شبیه‌سازی = تمثیل.	logic-z04 fix (lesson wording)
+CalmCurriculum.kt	listOf.arg0	از پایه تا کنکور ۱۴۰۶ و فرهنگیان	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	ALL.arg0	همه	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	IllustratedHero.subtitle	مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم برای یازدهم و دوازدهم	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	listOf.arg0	{faDigits(zeroDone)}/{faDigits(zeroTotal)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	listOf.arg1	{faDigits(baseDone)}/{faDigits(baseTotal)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	listOf.arg2	{faDigits(tenthProgress.keyDone)}/{faDigits(tenthProgress.keyTotal)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	SectionHeader.arg0	۱) مسیر پایه از صفر مطلق ({faDigits(zeroTotal)} گام)	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	QuietNote.arg0	درس «پایه از صفر» در حال آماده شدن است.	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	item.key	zero_track_{track.subjectId}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	SectionHeader.arg0	۲) دروس پایه (دبستان تا نهم · {faDigits(baseTotal)} درس)	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	QuietNote.arg0	هنوز درس دبستان تا نهم بارگذاری نشده است.	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	item.key	base_track_{track.subjectId}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	testTag.arg0	zero_track_{track.subjectId}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Text.text	{meta.shortTitle} · از صفر مطلق	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Text.text	گام بعدی: {cleanLessonTitle(nextLesson.title)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	StatusPill.arg0	{faDigits(done)}/{faDigits(track.lessons.size)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Icon.contentDescription	بستن فهرست درس‌ها	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	FoundationRow.title	{faDigits(idx + 1)}. {cleanLessonTitle(lesson.title)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	FoundationRow.subtitle	{faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	arg-1	پایهٔ $first	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	arg-1	پایهٔ $first تا $last	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	testTag.arg0	base_track_{track.subjectId}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Text.text	$gradeRangeLabel · {faDigits(track.allLessons.size)} درس پایه	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	StatusPill.arg0	{faDigits(done)}/{faDigits(track.allLessons.size)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Text.text	{faDigits(gDone)}/{faDigits(gradeLessons.size)}	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	Text.arg0	مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم	UI chrome (navigation label/count), not lesson content
+FoundationsScreen.kt	StatusPill.arg0	{faDigits(counts.first)}/{faDigits(counts.second)}	UI chrome (navigation label/count), not lesson content
+HistoryZero1406.kt	hist0-04	«خلیفه» یعنی جانشین؛ خلافت = حکومتِ مدعیان جانشینی.	hist0-04 fix (lesson wording)
+LessonHierarchy.kt	arg-1	{grade.label} · چاپ {grade.konkoor1406EditionSpec().printYear}	UI chrome (navigation label/count), not lesson content
