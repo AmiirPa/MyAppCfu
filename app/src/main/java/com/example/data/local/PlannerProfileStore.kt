@@ -62,6 +62,9 @@ class PlannerProfileStore(context: Context) {
     fun hasSaved(): Boolean = prefs.contains(KEY_DAILY_HOURS) || prefs.contains(KEY_LEVEL) ||
         prefs.contains(KEY_START_HOUR) || prefs.contains(KEY_WEAK_SUBJECTS)
 
+    /** only the exam goal (taken over from the Konkur planner's own target), nothing else of the old planner's settings */
+    fun saveGoal(goal: StudyGoalTrack) { prefs.edit().putString(KEY_GOAL, goal.name).apply() }
+
     /** planner repair: the goal the student saved here (null = never saved, only the default) */
     fun savedGoalName(): String? = prefs.getString(KEY_GOAL, null)
 

@@ -191,6 +191,22 @@ fun SmartPlannerAndRoadmapScreen(
     androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null && konkurAvailable) selectedSection = 0 }
     // planner repair: the host goal reaches the planner only when the student changed it here (it used to overwrite the
     // planner's own target with the host's default «فرهنگیان» on every open and re-plan each time)
+    // one exam goal: a target changed inside the planner («پروفایل من») becomes this screen's goal too, read when the
+    // planner page is actually on screen (a tiny prefs read off the main thread)
+    androidx.compose.runtime.LaunchedEffect(active, konkurAvailable) {
+        if (konkurAvailable && active) {
+            val plannerTarget = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { ir.konkur.planner.bridge.PlannerTargetMirror.target(context)?.name }.getOrNull()
+            }
+            val adopt = com.example.planner.bridge.GoalPushRule.adopt(plannerTarget, profile.goal.name, store.lastPushedGoal())
+            val goal = adopt?.let { runCatching { com.example.data.adaptive.StudyGoalTrack.valueOf(it) }.getOrNull() }
+            if (goal != null) {
+                store.setLastPushedGoal(goal.name)
+                store.saveGoal(goal)
+                profile = profile.copy(goal = goal)
+            }
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(profile.goal, konkurAvailable) {
         if (konkurAvailable) {
             val d = com.example.planner.bridge.GoalPushRule.decide(store.savedGoalName(), store.lastPushedGoal())
