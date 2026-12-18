@@ -44,25 +44,19 @@ object Ongoing {
                 .firstOrNull { it.id == Notifications.ID_ONGOING }?.notification?.extras?.getString(Notifications.EXTRA_TYPE) }.getOrNull()
             if (t == "ongoing") Notifications.cancel(ctx, Notifications.ID_ONGOING)
         }
-        if (running != null) {
-            // v7: exactly the same card as the running block notification → identical signature → no re-post (tap-safety);
-            // v15.1 (H): that card no longer carries the «بعدی …» line ([BlockNotifs.runningCard]) nor the 5-minute warning prefix
-            BlockNotifs.runningCard(running.id)?.let { c ->
-                // v9 row 45: a late block not started yet → «از الان شروع کردم» instead of «شروع» (it is due now, so within 15′)
-                val card = if (running.actualStart == null) c.copy(actions = listOf(FROM_NOW, NotifCard.Act("نخواندم", "missed"))) else c
-                Notifications.postCard(ctx, chain, card, Notifications.CH_ONGOING, "focus/${running.id}", { act ->
-                    if (act.what == "fromnow") BlockNotifs.actionPi(ctx, "fromnow", -1L) else BlockNotifs.resolver(ctx, running.id)(act)
-                }, ongoing = true, force = force)
+        if (running != null && !(running.actualStart == null && SnoozeStore.snoozed(ctx, running.id))) {
+            // MyAppCfu: the session's ONE card ([SessionCard]): «وقت شروع است / از ۱۶:۱۵ شروع شده؛ هنوز تأیید نکردی» with
+            // «شروع کردم / ۱۰ دقیقه بعد / نخواندم» until he confirms, «در حال مطالعه» with «تمام کردم / ۱۰ دقیقه بیشتر / توقف»
+            // only after «شروع کردم» (it said «در حال مطالعه» over «از الان شروع کردم» before); the countdown is the system's own
+            BlockNotifs.runningCard(running.id)?.let { card ->
+                Notifications.postCard(ctx, chain, card, Notifications.CH_ONGOING, "focus/${running.id}", BlockNotifs.resolver(ctx, running.id),
+                    ongoing = true, force = force)
             }
         } else if (next != null && NextUp.persistNext(now, next.start, true, bed, wake)) {
-            val title = ir.konkur.planner.data.Titles.block(repo, next)
-            val o = NextUp.nextCard(BlockNotifs.phraseOf(next, title), next.start, next.end, now)
-            val startAt = repo.millis(next.epochDay, next.start).takeIf { o.next != null }
-            val card = NotifCard(NotifCard.Kind.IDLE, o.title, o.meta, null, next.subjectId, countdownTo = startAt,
-                actions = if (NextUp.fromNowAllowed(now, next.start, true)) listOf(FROM_NOW) else emptyList(), nextSubject = next.subjectId)
-            Notifications.postCard(ctx, chain, card, Notifications.CH_ONGOING, "home", { act ->
-                if (act.what == "fromnow") BlockNotifs.actionPi(ctx, "fromnow", -1L) else BlockNotifs.resolver(ctx, next.id)(act)
-            }, ongoing = true, force = force)
+            BlockNotifs.sessionCard(next.id, System.currentTimeMillis(), SessionCard.State.BEFORE)?.let { card ->
+                Notifications.postCard(ctx, chain, card.copy(kind = NotifCard.Kind.IDLE), Notifications.CH_ONGOING, "home", BlockNotifs.resolver(ctx, next.id),
+                    ongoing = true, force = force)
+            }
         } else if (next == null && bs.isNotEmpty() && !NextUp.inSleep(now, bed, wake)) {
             // sessions of today still unlogged (awake hours only): one quiet line
             val card = NotifCard(NotifCard.Kind.IDLE, "${Fa.digits(bs.size)} جلسه‌ی امروز ثبت نشده", "با یک ضربه ثبتش کن")

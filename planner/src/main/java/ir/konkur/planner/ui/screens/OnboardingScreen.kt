@@ -343,6 +343,15 @@ private fun VideosStep(vm: MainViewModel, p: UserProfile, answers: Map<String, M
 
 @Composable
 fun StudyStyleEditor(p: UserProfile, s: PlanSettings, set: (UserProfile) -> Unit, setS: (PlanSettings) -> Unit) {
+    // MyAppCfu «مدل برنامه»: the session / break rhythm of every day; «خودکار» uses the lengths below
+    SectionCard(title = "مدل برنامه", icon = Icons.Filled.Timelapse) {
+        val current = ir.konkur.engine.PlanStyle.of(s.planStyle)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ir.konkur.engine.PlanStyle.entries.forEach { st -> FilterChip(st == current, { setS(s.copy(planStyle = st.id)) }, { AutoText(st.fa, singleLine = true) }) }
+        }
+        Text(current.line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Spacer(Modifier.height(12.dp))
     SectionCard(title = "طول جلسه و استراحت", icon = Icons.Filled.Timer) {
         Text("پیشنهاد: «خودکار» — طول جلسه بر اساس نوع درس و حجم و سطح تو (حداقل ۴۰ دقیقه، معمولاً ۵۰ تا ۹۰) و استراحت استاندارد ۱۰ تا ۲۰ دقیقه، و هر دو جلسه یک استراحت بلند.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

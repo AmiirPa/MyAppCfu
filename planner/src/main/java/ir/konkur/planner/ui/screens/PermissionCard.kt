@@ -101,7 +101,7 @@ fun PermissionCard() {
         Spacer(Modifier.height(4.dp))
         Text(PermissionGate.line(needs), style = MaterialTheme.typography.bodyMedium, color = v14Text2())
         Spacer(Modifier.height(12.dp))
-        V14Button("اجازه بده", Modifier.fillMaxWidth()) {
+        V14Button("اجازه بده", Modifier.fillMaxWidth(), secondary = true) {   // calm: the hero keeps the one filled button
             when (needs.first()) {
                 PermissionGate.Need.NOTIFY -> {
                     val act = ctx.findActivity()

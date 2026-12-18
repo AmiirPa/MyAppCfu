@@ -40,7 +40,8 @@ object LiveStyle {
             }
             b.setStyle(style as Notification.Style)
             runCatching { Notification.Builder::class.java.getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType).invoke(b, p.promoted) }
-            runCatching { Notification.Builder::class.java.getMethod("setShortCriticalText", CharSequence::class.java).invoke(b, p.shortText) }
+            // MyAppCfu: a blank short text = the chip shows the live countdown (setUsesChronometer) instead of a frozen minute
+            if (p.shortText.isNotBlank()) runCatching { Notification.Builder::class.java.getMethod("setShortCriticalText", CharSequence::class.java).invoke(b, p.shortText) }
             if (color == null) b.setColorized(false)
             b.build()
         }.getOrElse { e -> android.util.Log.w("LiveStyle", "progress style", e); n }
@@ -83,18 +84,18 @@ object LiveNotif {
             val lines = NotifLines.of(NotifTidy.card(card))   // v15.1 (H): the same tidy pass as every notification
             val b = androidx.core.app.NotificationCompat.Builder(ctx, CH)
                 .setSmallIcon(ir.konkur.planner.R.drawable.ic_stat_study)
-                // v13.1 (Amir: «در حال مطالعه13:50» — the system chronometer in Latin digits glued to the title): the remaining
-                // minutes in Persian digits in the title itself, RLM-led; re-posted on every minute tick; no chronometer
-                .setContentTitle(SessionLines.rtl(SessionLines.runningTitle(p.endAt - System.currentTimeMillis())))
-                // v15.1 (D): the clock range first, then the name — the system's «…» can only ever cut the name
-                .setContentText(SessionLines.rtl(listOfNotNull(lines.range?.let { SessionText.clean(it) }, NotifStd.shortName(SessionText.split(lines.name).first))
+                // MyAppCfu 2026-12-11 (Amir 16:42: «۵ دقیقه مانده» at 3 minutes left — the per-minute re-post came late): the same
+                // order as every session card — title = what, text = when · status — and the system's own countdown (exact,
+                // counts by itself, also in the status-bar chip) instead of a minute number written into the title
+                .setContentTitle(SessionLines.rtl(card.what ?: SessionLines.runningTitle(p.endAt - System.currentTimeMillis())))
+                .setContentText(SessionLines.rtl(if (card.what != null) SessionCard.line(card) else listOfNotNull(lines.range?.let { SessionText.clean(it) }, NotifStd.shortName(SessionText.split(lines.name).first))
                     .filter { it.isNotBlank() }.joinToString(" · ")))
                 .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
                 .setCategory(androidx.core.app.NotificationCompat.CATEGORY_PROGRESS)
                 .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
-                .setShowWhen(false).setUsesChronometer(false)
+                .setWhen(p.endAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
                 .setProgress(p.segments.first().minutes, p.progressMin, false)
-                .addExtras(android.os.Bundle().apply { putBoolean(LiveSpec.EXTRA_REQUEST_PROMOTED, p.promoted); putCharSequence(LiveSpec.EXTRA_SHORT_TEXT, p.shortText) })
+                .addExtras(android.os.Bundle().apply { putBoolean(LiveSpec.EXTRA_REQUEST_PROMOTED, p.promoted); if (card.what == null) putCharSequence(LiveSpec.EXTRA_SHORT_TEXT, p.shortText) })
             if (open != null) b.setContentIntent(open)
             actions.forEach { (label, pi) -> if (pi != null) b.addAction(0, SessionLines.rtl(label), pi) }
             // v13.1 (One UI ignores span colours on actions): a colorized ongoing card in the subject colour, darkened until white

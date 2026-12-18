@@ -79,7 +79,8 @@ class V9ChecklistTest {
             for ((a, b) in s.zipWithNext()) {
                 if (a.portions.any { it.itemId.startsWith("dp:t:") }) continue
                 if (b.start - a.end > 60) continue
-                checked++; if (a.breakAfter in 1 until ramp.brk && b.start - a.end < ramp.brk) bad++
+                // MyAppCfu 2026-12-11: the 5-minute grid ([TimeGrid]) may trim a break by a few minutes, never below its own floor
+                checked++; if (a.breakAfter in 1 until ramp.brk && b.start - a.end < TimeGrid.minGap(ramp.brk, 2 * TimeGrid.STEP - 1)) bad++
             }
         }
         // direct rule check on the table function

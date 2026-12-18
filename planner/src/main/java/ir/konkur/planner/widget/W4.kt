@@ -193,13 +193,26 @@ object W4 {
             r.getColor(android.R.color.system_accent1_600, null), r.getColor(android.R.color.system_accent1_200, null))
     }.getOrNull()
 
-    fun systemDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    /**
+     * integration (MyAppCfu): «the system» for the widgets is the host app's own light / dark choice when it forces one
+     * (its «ظاهر» setting); only «خودکار» there follows the phone. Was: always the phone, so a student who set the app to
+     * dark (or light) saw planner widgets in the other mode.
+     */
+    fun systemDark(ctx: Context): Boolean =
+        ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx)?.dark
+            ?: ((ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+
+    /** integration: «like the app» = the host app's Persian font (its «ظاهر» setting) when the planner has that font */
+    fun hostFontOr(ctx: Context, fallback: String): String =
+        ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() } ?: fallback
 
     fun look(ctx: Context, a: AppPrefs, kind: W4Kind, id: Int?, override: ArtStyle? = null): WLook {
+        // integration: the host's week start, digits and subject colours (a widget can be drawn before any planner screen)
+        runCatching { ir.konkur.planner.bridge.PlannerSync.applyHostLook(ctx) }
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
         val st = override ?: WidgetStyles.style4(a, kind, id)
         val (a1, a2) = ir.konkur.planner.ui.theme.accentArgb(ctx, a)
-        val appFont = if (a.customFontPath != null) "custom" else a.appFont
+        val appFont = if (a.customFontPath != null) "custom" else hostFontOr(ctx, a.appFont)
         val dyn = dynamic(ctx)
         val sp = ir.konkur.planner.art.WidgetSpec.resolve(st, appFont, systemDark(ctx), a1, Build.VERSION.SDK_INT, dyn)
         // v9: «رنگ‌های گوشی» keeps the phone's palette at night too (dark neutral + light accent)
@@ -208,20 +221,25 @@ object W4 {
         // v12 «فونت اعلان و ویجت»: the widgets follow the same font setting as the notifications — a font (default: like
         // the app) is ALWAYS drawn as bitmaps (launchers ignore @font in RemoteViews, so a TextView is the phone font);
         // «فونت گوشی» keeps the TextViews. A per-widget font chosen in its own style still wins.
-        val pick = ir.konkur.planner.notify.FontPick.family(a)
+        // integration: inside the host the widgets are never in the phone font — «فونت گوشی» (or nothing chosen) means the
+        // app's own Persian font (its «ظاهر», incl. «نون» / an imported font as a font file), always drawn as bitmaps
+        val hosted = ir.konkur.planner.bridge.PlannerSync.hosted(ctx)
+        val hostFont = if (hosted) (ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: "vazirmatn") else null
+        val pick = ir.konkur.planner.notify.FontPick.family(a) ?: hostFont
         // v14 (Amir: «فونت ویجت عوض نمی‌شه»): ONE resolver for every widget kind — «app» at kind / instance level now means
         // inherit (in v13.1 a stored «مثل برنامه» shadowed the font chosen for all widgets) and the v14 «فونت و رنگ متن»
         // settings (Persian / Arabic font and colour) sit between the widget's own choice and the old global pick
         val typo = a.typo
         val allSt = a.styles["w:all"]; val kindSt = a.styles[WidgetStyles.kindKey4(kind)]; val instSt = id?.takeIf { it >= 0 }?.let { a.styles[WidgetStyles.idKey(it)] }
-        val fam = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
+        val fam0 = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
             else ir.konkur.planner.art.TypoResolve.widgetFa(typo, allSt, kindSt, instSt, pick, sp.family.takeIf { st.font == null || st.font == "app" } ?: appFont)
+        val fam = if (hostFont != null && fam0 == "system") hostFont else fam0
         val verseFam = if (override != null) (override.verseFont ?: typo.wAr ?: ir.konkur.planner.notify.FontPick.verse(a))
             else ir.konkur.planner.art.TypoResolve.widgetAr(typo, kindSt, instSt, allSt, ir.konkur.planner.notify.FontPick.verse(a))
         val faColor = ir.konkur.planner.art.TypoResolve.widgetFaColor(typo, st.textColor)
         val arColor = ir.konkur.planner.art.TypoResolve.widgetArColor(typo, st.textColor).takeIf { typo.wArColor != null }
         // a font is always drawn as a bitmap (launchers ignore @font in RemoteViews); only «فونت گوشی» with no choice keeps TextViews
-        val bmpOn = (pick != null || typo.wFa != null || typo.wAr != null || (st.font != null && st.font != "app") || st.verseFont != null || st.transFont != null) && W4Text.supported()
+        val bmpOn = hosted || ((pick != null || typo.wFa != null || typo.wAr != null || (st.font != null && st.font != "app") || st.verseFont != null || st.transFont != null) && W4Text.supported())
         if (fam == "custom") ir.konkur.planner.art.Fonts.customPath = a.customFontPath
         val fg = faColor ?: sp.fg
         val useAuto = sp.auto && faColor == null
@@ -1057,7 +1075,7 @@ object W4 {
         b.head(s.monthTitle, "", R.drawable.w4_ic_cal)
         if (l.on("weekdays") && b.rows >= 2) {
             val hb = b.hbox(wrap = true)
-            Fa.WEEK.forEach { b.cell(hb, Fa.weekdayShort(it).take(1), l.bg, 0, l.fg2) }
+            ir.konkur.planner.data.WeekStart.order().forEach { b.cell(hb, Fa.weekdayShort(it).take(1), l.bg, 0, l.fg2) }   // the host's «شروع هفته»
             b.boxAdd(hb)
         }
         val cells = ArrayList<W4Snap.Cell?>()
@@ -1483,7 +1501,7 @@ class W4Snap(
                 reviews = reviews,
                 week = week.map { Bar(Fa.weekdayShort(LocalDate.ofEpochDay(it.day).dayOfWeek), it.planned, it.done, it.day == today) },
                 weekTotal = Fa.durationShort(week.sumOf { it.done }), heat = heat,
-                monthTitle = Fa.monthYear(j.year, j.month), monthOffset = Fa.WEEK.indexOf(LocalDate.ofEpochDay(mStart).dayOfWeek),
+                monthTitle = Fa.monthYear(j.year, j.month), monthOffset = ir.konkur.planner.data.WeekStart.monthOffset(mStart),
                 cells = (0 until mLen).map { i ->
                     val day = mStart + i
                     Cell(Fa.digits(i + 1), month[day]?.ratio?.toFloat() ?: -1f, day == today, hol.containsKey(day) || LocalDate.ofEpochDay(day).dayOfWeek == DayOfWeek.FRIDAY)

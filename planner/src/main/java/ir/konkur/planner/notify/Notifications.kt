@@ -354,13 +354,15 @@ object Notifications {
         val lines0 = NotifLines.of(tidy).let { it.copy(details = emptyList()) }
         // v13: session start = an action title «وقت … — درس …» and ONE body line (clock range · pages · questions)
         val cfg = ctx.resources.configuration
-        val lines = (if (card.kind == NotifCard.Kind.START) SessionText.start(lines0, SessionText.narrow(cfg.screenWidthDp, cfg.fontScale)) else lines0).copy(details = emptyList())
-        // v15.1 (H): whole minutes in words — «۱۵ دقیقه مانده»; a «next session» card shows it only under an hour, a running
-        // session over an hour reads «۱ ساعت و ۱۰ دقیقه مانده» (was CountdownText «۵:۰۵» + «دقیقه مانده» = 5 hours called minutes)
-        val left = card.countdownTo?.takeIf { !ChronoPick.live() && it > System.currentTimeMillis() }?.let { t ->
-            val m = ((t - System.currentTimeMillis() + 59_999) / 60_000L).toInt()
-            if (card.kind == NotifCard.Kind.BEFORE || card.kind == NotifCard.Kind.IDLE || card.kind == NotifCard.Kind.BREAK) NextUp.left(m)
-            else "${Fa.duration(m)} مانده" }
+        // MyAppCfu 2026-12-11: a session card ([SessionCard]) is always what / when · status (+ the live countdown), whatever its state
+        val session = card.what != null
+        val lines = if (session) SessionCard.lines(card) else
+            (if (card.kind == NotifCard.Kind.START) SessionText.start(lines0, SessionText.narrow(cfg.screenWidthDp, cfg.fontScale)) else lines0).copy(details = emptyList())
+        // MyAppCfu (Amir 16:37 «۱۳ دقیقه مانده» at 8 minutes left; 16:42 «۵ دقیقه مانده» at 3): no minute number written into
+        // the text any more — it froze between re-posts. The countdown is the system's own Chronometer (exact, counts by
+        // itself), named by the status words before it («تا پایان» / «تا شروع»).
+        val countdown = card.countdownTo?.takeIf { it > System.currentTimeMillis() + 1_000L }
+        val left: String? = null
         b.setContentTitle(rtl(ShortText.clean(lines.title)))
         // v15.1 (D): the name alone (the range is the sub text / its own big-text line), kind words dropped
         b.setContentText(rtl(NotifStd.shortName(ShortText.clean(lines.name))))
@@ -371,11 +373,16 @@ object Notifications {
             runCatching { ir.konkur.planner.art.Fonts.get(ctx, ir.konkur.planner.art.TypoResolve.notifAr(a.typo, FontPick.verse(a)), 0) }.getOrNull(),
             ir.konkur.planner.art.TypoResolve.notifArColor(a.typo).takeIf { a.typo.nArColor != null || a.typo.wArColor != null })
         val faced = family != null && runCatching {
-            val (small, big) = NotifFace.views(ctx, tidy, family, FontPick.scale(a), FontPick.weight(a), listOfNotNull(left), lines)
+            val (small, big) = NotifFace.views(ctx, tidy, family, FontPick.scale(a), FontPick.weight(a), listOfNotNull(left), lines, countdown)
             b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
             b.setCustomContentView(small).setCustomBigContentView(big).setCustomHeadsUpContentView(small)
         }.isSuccess
-        if (!faced) {
+        if (!faced && session) {
+            // the phone-font fallback: the same order — title = what, text = when · status, the countdown in the header
+            b.setContentText(rtl(lines.name))
+            val big = (listOf(lines.name) + lines.details).joinToString("\n") { rtl(ShortText.clean(it)) }
+            b.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(rtl(ShortText.clean(lines.title))).bigText(big))
+        } else if (!faced) {
             if (sub.isNotBlank()) b.setSubText(rtl(sub))
             val big = (listOfNotNull(lines.name.takeIf { it.isNotBlank() }, lines.range) + lines.details).joinToString("\n") { rtl(ShortText.clean(it)) }
             b.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(rtl(ShortText.clean(lines.title))).bigText(big))
@@ -398,9 +405,11 @@ object Notifications {
         runCatching { NotifRender.largeIcon(ctx, card) }.getOrNull()?.let { b.setLargeIcon(it) }
         // v9.2: the header's time / Chronometer is formatted by the system with the phone's (Latin) digits → only
         // «اعداد انگلیسی» shows it; «اعداد فارسی» hides the header time entirely (the minute countdown is in the card)
-        if (ChronoPick.live()) card.countdownTo?.takeIf { it > System.currentTimeMillis() }?.let { b.setWhen(it); b.setUsesChronometer(true); b.setChronometerCountDown(true) }
+        // MyAppCfu: the custom view carries its own Chronometer beside the status; the header one only for the phone-font card
+        if (countdown != null && !faced) { b.setWhen(countdown); b.setShowWhen(true); b.setUsesChronometer(true); b.setChronometerCountDown(true) }
         else { b.setShowWhen(false); b.setUsesChronometer(false) }
-        b.addExtras(android.os.Bundle().apply { putString(EXTRA_TYPE, type); putString(EXTRA_SIG, card.signature()) })
+        b.addExtras(android.os.Bundle().apply { putString(EXTRA_TYPE, type); putString(EXTRA_SIG, card.signature())
+            card.blockId?.let { putLong(EXTRA_BLOCK, it) }; card.whenRange?.let { putString(EXTRA_WHEN, it) } })
         if (fullScreen != null && !quiet) b.setFullScreenIntent(fullScreen, true)
         if (deleteIntent != null) b.setDeleteIntent(deleteIntent)
         if (timeoutAfterMs != null && timeoutAfterMs > 0 && !ongoing) b.setTimeoutAfter(timeoutAfterMs)
@@ -448,8 +457,8 @@ object Notifications {
     fun track(ctx: Context, card: NotifCard, channel: String, route: String?, resolve: (NotifCard.Act) -> PendingIntent?, ongoing: Boolean,
               deleteIntent: PendingIntent?, timeoutAfterMs: Long?, origin: Int = BlockNotifs.CHAIN_ID) {
         shown = Shown(card, channel, route, resolve, ongoing, deleteIntent, timeoutAfterMs?.takeIf { it > 0 }?.let { System.currentTimeMillis() + it }, origin)
-        val t = card.countdownTo
-        if (t != null && t > System.currentTimeMillis()) CountdownTick.arm(ctx, t) else CountdownTick.stop()
+        // MyAppCfu: the countdown is a live Chronometer now; no once-a-minute re-post of a minute number
+        CountdownTick.stop()
     }
 
     /**
@@ -474,7 +483,7 @@ object Notifications {
      */
     suspend fun onDigitsChanged(ctx: Context) {
         CountdownTick.stop()
-        if (repostShown(ctx)) { shown?.card?.countdownTo?.let { CountdownTick.arm(ctx, it) }; return }
+        if (repostShown(ctx)) return
         runCatching { Ongoing.update(ctx, force = true) }
     }
 
@@ -494,6 +503,27 @@ object Notifications {
     }
 
     const val EXTRA_TYPE = "ir.konkur.type"
+    /** MyAppCfu: the session a chain card is about, and the range it showed — to drop / refresh it when the plan changes */
+    const val EXTRA_BLOCK = "ir.konkur.block"
+    const val EXTRA_WHEN = "ir.konkur.when"
+
+    /**
+     * MyAppCfu: after every re-arm (a re-plan, an edit, a log in the app, a time change): the session card on screen is
+     * removed when its session was deleted or already logged, and rebuilt when its time moved — never a stale card of a
+     * session that no longer exists or shows another time.
+     */
+    suspend fun reconcileShown(ctx: Context) {
+        val sbn = runCatching { ctx.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == BlockNotifs.CHAIN_ID } }.getOrNull() ?: return
+        val ex = sbn.notification.extras
+        val bid = ex.getLong(EXTRA_BLOCK, -1L).takeIf { it >= 0 } ?: return
+        val shownWhen = ex.getString(EXTRA_WHEN) ?: return   // a break / next card (no range of its own) is refreshed by its own flow
+        val b = KonkurApp.repo.db.blocks().byId(bid)
+        val stale = b == null || b.status != ir.konkur.planner.data.BlockStatus.PENDING ||
+            BlockNotifs.sessionCard(bid)?.whenRange?.let { it != shownWhen } == true
+        if (!stale) return
+        cancel(ctx, BlockNotifs.CHAIN_ID)
+        runCatching { Ongoing.update(ctx, force = true) }
+    }
     @Volatile var lastError: String? = null
 
     /** v7: U+200F RIGHT-TO-LEFT MARK — makes the system text layout resolve every line RTL (right-aligned) even when

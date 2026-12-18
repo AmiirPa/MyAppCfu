@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -109,7 +110,9 @@ fun SmartPlannerAndRoadmapScreen(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
-    initialSection: Int = 0
+    initialSection: Int = 0,
+    /** false while the tab pager keeps this page composed beside the one on screen (planner dialogs wait until shown) */
+    active: Boolean = true
 ) {
     val context = LocalContext.current
     val store = remember(context) { PlannerProfileStore(context) }
@@ -219,25 +222,37 @@ fun SmartPlannerAndRoadmapScreen(
     val konkurTab: String? = when (selectedSection) {
         0 -> "today"; KONKUR_LESSONS -> "lessons"; KONKUR_TESTS -> "tests"; KONKUR_SETTINGS -> "settings"; else -> null
     }
+    // a pushed planner screen (a settings page, a tool, the focus timer) hides the section switcher: like every other
+    // inner screen of the app, its own header with the back button is the only bar
+    var plannerAtRoot by remember { mutableStateOf(true) }
     if (konkurAvailable && konkurTab != null) {
+        val appFont = MaterialTheme.typography.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
         androidx.compose.foundation.layout.Column(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("smart_planner_roadmap_screen")
         ) {
-            Spacer(Modifier.height(8.dp))
-            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
-            Spacer(Modifier.height(8.dp))
-            // declutter: فهرست درس‌ها و پیشرفت هر درس در تب «درس‌ها» است؛ این بخش فقط نمای وضعیت برنامه‌ریز را دارد
-            if (selectedSection == KONKUR_LESSONS) {
-                GroupCard(Modifier.padding(bottom = 8.dp)) {
-                    LinkRow(
-                        title = "همهٔ درس‌ها و پیشرفت در «درس‌ها»",
-                        icon = Icons.AutoMirrored.Filled.MenuBook,
-                        tint = colors.primary,
-                        tag = "planner_lessons_to_subjects",
-                        onClick = { nav.goToSubjectsRoot() }
-                    )
+            AnimatedVisibility(
+                visible = plannerAtRoot,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                androidx.compose.foundation.layout.Column {
+                    Spacer(Modifier.height(8.dp))
+                    PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+                    Spacer(Modifier.height(8.dp))
+                    // declutter: فهرست درس‌ها و پیشرفت هر درس در تب «درس‌ها» است؛ این بخش فقط نمای وضعیت برنامه‌ریز را دارد
+                    if (selectedSection == KONKUR_LESSONS) {
+                        GroupCard(Modifier.padding(bottom = 8.dp)) {
+                            LinkRow(
+                                title = "همهٔ درس‌ها و پیشرفت در «درس‌ها»",
+                                icon = Icons.AutoMirrored.Filled.MenuBook,
+                                tint = colors.primary,
+                                tag = "planner_lessons_to_subjects",
+                                onClick = { nav.goToSubjectsRoot() }
+                            )
+                        }
+                    }
                 }
             }
             ir.konkur.planner.ui.KonkurPlannerSection(
@@ -253,7 +268,14 @@ fun SmartPlannerAndRoadmapScreen(
                 },
                 route = plannerRoute?.route,
                 trusted = plannerRoute?.trusted == true,
-                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() }
+                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() },
+                active = active,
+                // one Arabic font across the app: verses in the planner use the app's «فونت عبارات عربی» (or, when that
+                // setting says «same as the app font», the app's Persian font)
+                hostVerseFont = plannerVerseFont(com.example.ui.calm.reading.currentArabicFont().verseFamily, appFont),
+                // the app's own cards, headers, buttons, pills, progress bars, empty states and subject badges
+                ui = com.example.planner.bridge.CalmPlannerUiKit,
+                onRootChanged = { plannerAtRoot = it }
             )
         }
         return
@@ -772,6 +794,12 @@ private const val KONKUR_LESSONS = 10
 private const val KONKUR_TESTS = 11
 private const val KONKUR_SETTINGS = 12
 
+/**
+ * calm (Amir «دلگیر، شلوغ، در هم برهم»): one compact segmented control instead of six scrolling filled pills with icons.
+ * The everyday sections (امروز / درس‌ها / آزمون و ابزار) are the segments; the rarely used ones (نقشهٔ راه، هفتگی و
+ * ضرایب، تنظیمات برنامه) sit in the «⋯» menu at its end, and the one chosen from there shows as a fourth, selected
+ * segment while it is open. Same sections, same indices, same test tags; nothing removed.
+ */
 @Composable
 private fun PlannerSectionSwitcher(
     selected: Int,
@@ -779,63 +807,82 @@ private fun PlannerSectionSwitcher(
     konkur: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val tabs = if (konkur) listOf(
-        Triple(0, "امروز", Icons.Filled.Schedule),
-        Triple(KONKUR_LESSONS, "درس‌ها و پیشرفت", Icons.AutoMirrored.Filled.MenuBook),
-        Triple(KONKUR_TESTS, "آزمون و ابزار", Icons.Filled.Quiz),
-        Triple(1, "نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore),
-        Triple(2, "هفتگی و ضرایب", Icons.Filled.CalendarMonth),
-        Triple(KONKUR_SETTINGS, "تنظیمات برنامه", Icons.Filled.Settings)
+    val main: List<Triple<Int, String, Float>> = if (konkur) listOf(
+        Triple(0, "امروز", 1f),
+        Triple(KONKUR_LESSONS, "درس‌ها", 1f),
+        Triple(KONKUR_TESTS, "آزمون و ابزار", 1.35f)
     ) else listOf(
-        Triple(0, "برنامهٔ امروز", Icons.Filled.Schedule),
-        Triple(1, "نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore),
-        Triple(2, "هفتگی و ضرایب", Icons.Filled.CalendarMonth)
+        Triple(0, "برنامهٔ امروز", 1.2f),
+        Triple(1, "نقشهٔ راه", 1f),
+        Triple(2, "هفتگی و ضرایب", 1.2f)
     )
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = colors.surfaceVariant.copy(alpha = 0.65f),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f)),
+    val overflow: List<Pair<Int, String>> = if (konkur) listOf(
+        1 to "نقشهٔ راه ۱۴۰۶",
+        2 to "هفتگی و ضرایب",
+        KONKUR_SETTINGS to "تنظیمات برنامه"
+    ) else emptyList()
+    val shortName = mapOf(1 to "نقشهٔ راه", 2 to "هفتگی", KONKUR_SETTINGS to "تنظیمات")
+    val segments = main + overflow.filter { it.first == selected }.map { Triple(it.first, shortName[it.first] ?: it.second, 1f) }
+    var menu by remember { mutableStateOf(false) }
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenPadding)
+            .padding(horizontal = ScreenPadding),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        // a light track and a white (surface) chip for the chosen section: no filled accent block, no icons
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.onSurface.copy(alpha = if (colors.background.red < 0.5f) 0.08f else 0.05f))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            tabs.forEach { (idx, label, icon) ->
+            segments.forEach { (idx, label, w) ->
                 val isSelected = selected == idx
                 Surface(
-                    onClick = { onSelect(idx) },
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) colors.primary else Color.Transparent,
+                    onClick = { if (!isSelected) onSelect(idx) },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) colors.surface else Color.Transparent,
+                    shadowElevation = 0.dp,
                     modifier = Modifier
-                        .widthIn(min = 92.dp)
-                        .heightIn(min = 48.dp)
+                        .weight(w)
+                        .heightIn(min = 40.dp)
                         .testTag("planner_tab_$idx")
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 6.dp)
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(5.dp))
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                            color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isSelected) colors.primary else colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+        if (overflow.isNotEmpty()) {
+            Box {
+                IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp).testTag("planner_tab_more")) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreHoriz,
+                        contentDescription = "بخش‌های دیگر برنامه",
+                        tint = if (overflow.any { it.first == selected }) colors.primary else colors.onSurfaceVariant
+                    )
+                }
+                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    overflow.forEach { (idx, label) ->
+                        val mark: (@Composable () -> Unit)? = if (idx == selected) {
+                            { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp)) }
+                        } else null
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(text = label, style = MaterialTheme.typography.bodyLarge) },
+                            onClick = { menu = false; onSelect(idx) },
+                            trailingIcon = mark,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("planner_menu_$idx")
                         )
                     }
                 }
@@ -1366,3 +1413,12 @@ private fun AddPersonalStudyTaskDialog(
         }
     )
 }
+
+/**
+ * the verse font handed to the planner: the app's Arabic verse font, or — when it has none of its own (null: «same as the
+ * app font») — the app's Persian font, never the planner's own verse font
+ */
+private fun plannerVerseFont(
+    verse: androidx.compose.ui.text.font.FontFamily?,
+    app: androidx.compose.ui.text.font.FontFamily
+): androidx.compose.ui.text.font.FontFamily = verse ?: app

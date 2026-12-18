@@ -6,6 +6,13 @@
     android:orientation="vertical" android:gravity="center_vertical|right">
     <ImageView android:id="@+id/nf_title" android:layout_width="wrap_content" android:layout_gravity="right" android:layout_height="wrap_content"
         android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="yes" />
-    <ImageView android:id="@+id/nf_line" android:layout_width="wrap_content" android:layout_gravity="right" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:visibility="gone" />
+    <!-- MyAppCfu: the line «۱۶:۱۵ تا ۱۶:۴۹، در حال مطالعه، تا پایان» and, on its left, the system countdown to that moment
+         (exact to the second, counts by itself: never a frozen minute number) -->
+    <LinearLayout android:id="@+id/nf_row" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="right"
+        android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
+        <Chronometer android:id="@+id/nf_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginRight="6dp" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:visibility="gone" />
+    <ImageView android:id="@+id/nf_line" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:adjustViewBounds="true" android:scaleType="fitCenter" android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,29 @@
+package ir.konkur.planner.notify
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Test
+
+class SubjectIconsTest {
+    /** every subject of the planner's books.json (konkur_subject and the book-id prefixes) has its own glyph */
+    @Test fun everySubjectHasItsOwnGlyph() {
+        val subjects = listOf("arabic", "economy", "geography", "history", "literature", "math", "philosophy_logic", "psychology", "sociology",
+            "dini", "english", "farsi", "negaresh", "salamat", "talim_tarbiat", "hoosh_moallemi")
+        subjects.forEach { assertNotEquals(it, "book", SubjectIcons.key(it)) }
+        val books = listOf("dini10", "english11", "farsi12", "negaresh11", "salamat12", "arabi10", "eqtesad10", "joghrafi11", "tarikh12", "fonoon10",
+            "riazi11", "falsafe12", "mantegh10", "ravan11", "jameeh12")
+        books.forEach { assertNotEquals(it, "book", SubjectIcons.key(it)) }
+        assertEquals("coins", SubjectIcons.key("economy"))
+        assertEquals("coins", SubjectIcons.key("eqtesad10"))
+        assertEquals("book", SubjectIcons.key("something_new"))
+        assertEquals("book", SubjectIcons.key(null))
+    }
+
+    /** the subject wins over the kind of work: an economy analysis is the coin, a mock exam without a subject the stopwatch */
+    @Test fun subjectBeforeActivity() {
+        assertEquals("coins", SubjectIcons.forCard("economy", "test"))
+        assertEquals("exam", SubjectIcons.forCard(null, "exam"))
+        assertEquals("exam", SubjectIcons.forCard("all", "exam"))
+        assertEquals("cup", SubjectIcons.forCard("break", null))
+    }
+}
