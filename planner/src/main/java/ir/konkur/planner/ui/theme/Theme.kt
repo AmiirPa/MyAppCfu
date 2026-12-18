@@ -266,6 +266,11 @@ fun accentArgb(ctx: android.content.Context, a: ir.konkur.planner.data.AppPrefs)
             val r = ctx.resources
             return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
         }
+        // dark mode / an always-dark look of the app: its dark-scheme accents, so night widgets match the app at night
+        val night = host.dark ?: ((ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        val d1 = host.accentDark
+        if (night && d1 != null) return d1 to (host.accent2Dark ?: d1)
         val h1 = host.accent
         if (h1 != null) return h1 to (host.accent2 ?: h1)
     }
