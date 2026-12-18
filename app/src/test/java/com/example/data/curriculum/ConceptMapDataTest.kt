@@ -91,6 +91,7 @@ class ConceptMapDataTest {
             val next = lessons.filter { ConceptMapData1406.forLesson(it.id) == null }.take(15).joinToString(",") { it.id }
             println("HAND_MAP_COVERAGE $subject lessons=${lessons.size} maps=$maps codedLessons=$coded next=$next")
         }
+        println("HAND_MAP_FONOON_ALL=" + bySubject["fonoon"].orEmpty().filter { ConceptMapData1406.forLesson(it.id) == null }.joinToString(",") { it.id })
         println("HAND_MAP_ORDER farsi first20=" + bySubject["farsi"].orEmpty().take(20).joinToString(",") { it.id })
     }
 
