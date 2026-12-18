@@ -31,8 +31,8 @@ def titles(lid):
     # فهرست عنوان‌های هر تعریف جدا برگردانده می‌شود و نخستین تعریفی که پیشوند دقیقاً یک گامش را نشان دهد برنده است؛
     # آزمون Kotlin گامِ واقعیِ کاتالوگ را می‌سنجد.
     out, found = [], False
-    for p in sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt'))):
-        t = open(p, encoding='utf8').read()
+    for p, t in _sources():
+        if lid not in t: continue
         m = re.search(r'id = "' + re.escape(lid) + r'",', t)
         if not m: continue
         found = True
@@ -42,6 +42,14 @@ def titles(lid):
     if not found: raise SystemExit('lesson not found: ' + lid)
     return out
 _DUMP = None
+_SRCS = None
+def _sources():
+    # هر فایل Kotlin یک بار خوانده می‌شود (نه یک بار برای هر درس)
+    global _SRCS
+    if _SRCS is None:
+        _SRCS = [(p, open(p, encoding='utf8').read()) for p in sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt')))
+                 if not p.endswith('MeaningfulMnemonicsData1406.kt')]
+    return _SRCS
 # همان قاعده‌های MnemonicPurge1406.isLetterString که آزمون روی هر کدِ نمایشی اجرا می‌کند
 def letter_string(t):
     if 'ـ' in t: return True
@@ -84,14 +92,26 @@ L = ['package com.example.data.curriculum', '',
      f'    const val CODE_COUNT = {n}', '',
      '    private fun c(code: String, kind: MeaningfulCodeKind, source: String, vararg decode: Pair<String, String>) =',
      '        MeaningfulCode(code, decode.toList(), kind, source)', '',
+     # هر گروه از درس‌ها در تابعی جدا: یک mapOf یکجا برای ۱۷۰۰+ رمز از سقف ۶۴KB بایت‌کد یک متد JVM می‌گذرد (Method too large).
      '    val codes: Map<String, Map<String, MeaningfulCode>> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
-     '        mapOf(']
+     '        val m = LinkedHashMap<String, Map<String, MeaningfulCode>>()']
+CHUNK = 120  # رمز در هر تابع
+parts, cur, cnt = [], [], 0
 for lid, items in out.items():
-    L.append(f'            {kq(lid)} to mapOf(')
-    for t, d in items:
-        dec = ', '.join(f'{kq(fa(a))} to {kq(fa(b))}' for a, b in d['dec'])
-        L.append(f'                {kq(fa(t))} to c({kq(fa(d["code"]))}, MeaningfulCodeKind.{d["kind"]}, {kq(fa(d["src"]))}, {dec}),')
-    L.append('            ),')
-L += ['        )', '    }', '}', '']
+    if cur and cnt + len(items) > CHUNK: parts.append(cur); cur, cnt = [], 0
+    cur.append((lid, items)); cnt += len(items)
+if cur: parts.append(cur)
+for i in range(len(parts)): L.append(f'        part{i}(m)')
+L += ['        m', '    }']
+for i, part in enumerate(parts):
+    L += ['', f'    private fun part{i}(m: MutableMap<String, Map<String, MeaningfulCode>>) {{']
+    for lid, items in part:
+        L.append(f'        m[{kq(lid)}] = mapOf(')
+        for t, d in items:
+            dec = ', '.join(f'{kq(fa(a))} to {kq(fa(b))}' for a, b in d['dec'])
+            L.append(f'            {kq(fa(t))} to c({kq(fa(d["code"]))}, MeaningfulCodeKind.{d["kind"]}, {kq(fa(d["src"]))}, {dec}),')
+        L.append('        )')
+    L.append('    }')
+L += ['}', '']
 open(OUT, 'w', encoding='utf8').write('\n'.join(L))
-print('codes', n, 'lessons', len(out), per)
+print('codes', n, 'lessons', len(out), 'parts', len(parts), per)
