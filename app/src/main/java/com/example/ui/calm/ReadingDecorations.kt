@@ -104,8 +104,8 @@ data class ReadingDecor(
 
 /**
  * قلم عربیِ انتخابی کاربر روی عبارت‌های عربی (یک قلم برای کل عبارت، هرگز وسط کلمه).
- * حرکات دیگر رنگی نمی‌شوند: رنگ جدا روی یک حرکت در اندروید آن را جدا از حرفش رسم می‌کند
- * (حرکت جابه‌جا و «خراب» دیده می‌شد). حرکات هم‌رنگ متن و چسبیده به حرف می‌مانند.
+ * با قلم برنامه/گوشی حرکات رنگی نمی‌شوند (رنگ جدا حرکت را جدا از حرفش رسم می‌کند)؛
+ * «حرکات رنگی» فقط با قلم عربیِ مخصوص (marksColorSafe) روشن می‌شود.
  */
 fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) {
     val regular = decor.arabicFamily ?: ArabicNaskh.family
@@ -117,6 +117,16 @@ fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) 
             r.start,
             r.end
         )
+    }
+    // رنگ جدای حرکت فقط داخل تکه‌های عربی و فقط با قلم عربیِ مخصوص (marksColorSafe)؛ با قلم برنامه/گوشی
+    // رنگ جدا حرف و حرکتش را دو تکه می‌کشد، پس آنجا حرکات هم‌رنگ متن می‌مانند.
+    if (decor.coloredHarakat && decor.marksColorSafe) {
+        for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
+            for (idx in r.start until r.end) {
+                val c = text[idx]
+                if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
+            }
+        }
     }
 }
 
