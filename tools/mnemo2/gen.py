@@ -26,15 +26,21 @@ def titles(lid):
     if dump and os.path.exists(dump):
         global _DUMP
         if _DUMP is None: _DUMP = {l['id']: [s['title'] for s in l['steps']] for l in json.load(open(dump, encoding='utf8'))}
-        if lid in _DUMP: return _DUMP[lid]
+        if lid in _DUMP: return [_DUMP[lid]]
+    # یک شناسه ممکن است در چند فایل تعریف شده باشد (درس کتاب‌محور v7 + نسخهٔ قبلی که به کتابخانهٔ اختیاری می‌رود)؛
+    # فهرست عنوان‌های هر تعریف جدا برگردانده می‌شود و نخستین تعریفی که پیشوند دقیقاً یک گامش را نشان دهد برنده است؛
+    # آزمون Kotlin گامِ واقعیِ کاتالوگ را می‌سنجد.
+    out, found = [], False
     for p in sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt'))):
         t = open(p, encoding='utf8').read()
         m = re.search(r'id = "' + re.escape(lid) + r'",', t)
         if not m: continue
+        found = True
         end = t.find('ZeroLesson(', m.end())
         body = t[m.end(): end if end > 0 else len(t)]
-        return re.findall(r'ZeroStep\(\s*(?:stepNumber\s*=\s*)?\d+,\s*(?:title\s*=\s*)?"((?:[^"\\]|\\.)*)"', body)
-    raise SystemExit('lesson not found: ' + lid)
+        out.append(re.findall(r'ZeroStep\(\s*(?:stepNumber\s*=\s*)?\d+,\s*(?:title\s*=\s*)?"((?:[^"\\]|\\.)*)"', body))
+    if not found: raise SystemExit('lesson not found: ' + lid)
+    return out
 _DUMP = None
 # همان قاعده‌های MnemonicPurge1406.isLetterString که آزمون روی هر کدِ نمایشی اجرا می‌کند
 def letter_string(t):
@@ -58,7 +64,8 @@ for g in GROUPS:
         assert d['kind'] in KINDS, d
         assert d['dec'] and all(a.strip() and b.strip() for a, b in d['dec']), d['lid']
         if d['kind'] in ('LIST', 'SEQUENCE', 'CONTRAST'): assert len(d['dec']) >= 2, (d['lid'], d['prefix'])
-        ts = [t for t in titles(d['lid']) if fa(t).startswith(fa(d['prefix']))]
+        cands = [[t for t in tl if fa(t).startswith(fa(d['prefix']))] for tl in titles(d['lid'])]
+        ts = next((c for c in cands if len(c) == 1), cands[0] if cands else [])
         assert len(ts) == 1, (d['lid'], d['prefix'], ts)
         key = (d['lid'], ts[0]); assert key not in seen, key; seen.add(key)
         whole = d['code'] + ' ' + ' '.join(a + ' ' + b for a, b in d['dec'])
@@ -83,7 +90,7 @@ for lid, items in out.items():
     L.append(f'            {kq(lid)} to mapOf(')
     for t, d in items:
         dec = ', '.join(f'{kq(fa(a))} to {kq(fa(b))}' for a, b in d['dec'])
-        L.append(f'                {kq(t)} to c({kq(fa(d["code"]))}, MeaningfulCodeKind.{d["kind"]}, {kq(fa(d["src"]))}, {dec}),')
+        L.append(f'                {kq(fa(t))} to c({kq(fa(d["code"]))}, MeaningfulCodeKind.{d["kind"]}, {kq(fa(d["src"]))}, {dec}),')
     L.append('            ),')
 L += ['        )', '    }', '}', '']
 open(OUT, 'w', encoding='utf8').write('\n'.join(L))
