@@ -32,7 +32,7 @@
    "konkur_group": 15,
    "teacher_test": 10,
    "shayestegi": 25,
-   "interview_invite_basis": "konkur+teacher_test only, min taraz 5000 each",
+   "interview_invite_basis": "1405 only, council ruling: konkur + teacher_test + sabeqe (3 components); min taraz 5000 — check the official booklet; 1406: not announced",
    "source": [
     "konkoorsalam_farhangian"
    ]
@@ -381,7 +381,7 @@
   ]
  },
  "old_system_ensani_tables": {
-  "status": "extracted_from_reversed_pdf_text_verify_order",
+  "status": "verified_against_official_tables_pdf",
   "source": [
    "sanjesh_tables_pdf"
   ],
@@ -472,24 +472,27 @@
   "shahrivar_counts": false,
   "first_tarmim": {
    "selection": "any_subset",
-   "score_rule": "unclear",
-   "app_assumption": "new_score_counts"
+   "score_rule": "last_score_counts",
+   "absence": "previous_record_kept"
   },
   "repeat_tarmim": {
    "selection": "all_nahaei_subjects_of_grade",
    "score_rule": "new_score_counts",
-   "times": "unlimited"
+   "times": "unlimited",
+   "absence": "that_course_zero"
   },
   "ijad_sabeqe": {
    "selection": "any_subset",
    "absence": "raw_zero"
   },
-  "absence_in_tarmim": "همهٔ نمره‌های آن نوبت بی‌اثر؛ سابقهٔ قبلی می‌ماند",
+  "absence_in_tarmim": "ترمیم مجدد: غیبت در یک یا چند آزمون یعنی نمرهٔ همان درس یا درس‌ها صفر. ترمیم بار اول: غیبت در درسِ انتخاب‌شده یعنی سابقهٔ معتبر قبلی همان درس می‌ماند. طبق شیوه‌نامهٔ ابلاغی تیر ۱۴۰۵.",
   "exam_books": "نظام ۶-۳-۳ (کتاب‌های فعلی) حتی برای نظام قدیم",
   "affects_diploma_gpa": false,
   "portal": "https://my.medu.ir",
   "age_limit": null,
   "source": [
+   "shivename_1405_mojnews",
+   "snn_tarmim_1405",
    "shivename_tabnak",
    "rando_tarmim",
    "medicalstus_tarmim",
@@ -501,11 +504,13 @@
   "editable": true,
   "khordad_1406_grade12_start": {
    "value": "1406/03/02",
-   "status": "estimate"
+   "status": "estimate",
+   "note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن."
   },
   "khordad_1406_grade12_end": {
    "value": "1406/03/31",
-   "status": "estimate"
+   "status": "estimate",
+   "note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن."
   },
   "khordad_1406_grade11_start": {
    "value": null,
@@ -549,16 +554,20 @@
    "exams_grade12": "1405/04/21–1405/05/12 (منتقل‌شده از ۳–۳۱ خرداد)"
   },
   "konkur_1406_default": "1406/05/30",
-  "konkur_1406_conservative": "1406/04/11"
+  "konkur_1406_conservative": "1406/04/11",
+  "estimate_note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن. تاریخ‌های امتحان نهایی و کنکور ۱۴۰۶ برآوردند.",
+  "konkur_1406_status": "not_announced_estimate_editable"
  },
  "fees": {
   "per_subject_toman": {
    "value": 150000,
    "status": "snippet_unverified",
-   "source": "p30_fee_1406"
+   "source": "p30_fee_1406",
+   "note_fa": "قابل ویرایش؛ با منبع رسمی چک کن."
   },
   "precedent_1405_per_subject_toman": 95000,
-  "amir_estimate_17_subjects_toman": 2550000
+  "amir_estimate_17_subjects_toman": 2550000,
+  "note_fa": "هزینهٔ ترمیم ۱۴۰۶ به‌طور رسمی اعلام نشده؛ ۱۵۰ هزار تومان از یک منبع غیررسمی است. قابل ویرایش؛ با منبع رسمی چک کن."
  },
  "options": [
   {
@@ -644,9 +653,7 @@
   "رشتهٔ دیپلم قدیم (اگر انسانی نیست ← گروه غیرمتناظر، ایجاد سابقه)",
   "آیا ۶ درس یازدهم را به‌صورت نهایی خرداد داده است؟",
   "آیا قبلاً ترمیم کرده؟ (اول یا مجدد)",
-  "قاعدهٔ نمره در ترمیم بار اول (جدید یا بالاتر)",
   "اعتبار سوابق ۱۳۸۴/۱۳۹۱ برای ۱۴۰۶",
-  "ترتیب ضرایب جدول سالی‌واحدی (استخراج از PDF وارونه)",
   "مدت امتحان‌ها به‌جز فارسی ۳ و عربی ۳",
   "تاریخ امتحانات، ثبت‌نام و هزینهٔ ۱۴۰۶",
   "فرهنگیان ۱۴۰۶: شرط معدل، سن، سرباز در حال خدمت، بومی‌گزینی"
@@ -732,6 +739,16 @@
   "isna_structure_fixed": {
    "url": "https://www.isna.ir/news/1404021913433/",
    "status": "snippet"
+  },
+  "shivename_1405_mojnews": {
+   "url": "https://www.mojnews.com/fa/tiny/news-718267",
+   "status": "opened",
+   "note": "متن شیوه‌نامهٔ ایجاد و ترمیم سابقه، تیر ۱۴۰۵"
+  },
+  "snn_tarmim_1405": {
+   "url": "https://snn.ir/fa/news/1420840/",
+   "status": "opened",
+   "note": "گزارش خبرگزاری دانشجو از همان شیوه‌نامه، ۶ تیر ۱۴۰۵"
   }
  }
 }
