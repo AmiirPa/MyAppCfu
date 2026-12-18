@@ -178,7 +178,7 @@ fun WrongAddScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         V14Header("ثبت سؤال غلط", null, onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Text("درس", fontSize = 13.sp, color = v14Text2())
+            Text("درس", style = MaterialTheme.typography.bodySmall, color = v14Text2())
             V14ChipRow(KonkurSubjects.ALL, KonkurSubjects.ALL.first { it.key == subject }, { it.fa }) { subject = it.key }
             Spacer(Modifier.height(12.dp))
             V14Input("مبحث یا فصل (اختیاری)", lesson, { lesson = it })
@@ -187,7 +187,7 @@ fun WrongAddScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             PhotoRow(photo, actions) { photo?.let { runCatching { File(it).delete() } }; photo = null }
             Spacer(Modifier.height(12.dp))
-            Text("چرا غلط شد؟", fontSize = 13.sp, color = v14Text2())
+            Text("چرا غلط شد؟", style = MaterialTheme.typography.bodySmall, color = v14Text2())
             V14ChipRow(WrongReturn.REASONS, WrongReturn.REASONS.first { it.first == reason }, { it.second }) { reason = it.first }
             Spacer(Modifier.height(12.dp))
             val plan = WrongReturn.plan(V14Repo.today())
@@ -250,7 +250,7 @@ fun DoubtsScreen(vm: MainViewModel, openAdd: Boolean, onBack: () -> Unit) {
     resolving?.let { d ->
         var ans by remember { mutableStateOf("") }
         V14BottomSheet({ resolving = null }) {
-            Text("جواب یا نکته‌اش (اختیاری)", fontSize = 17.sp)
+            Text("جواب یا نکته‌اش (اختیاری)", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             V14Input("جواب", ans, { ans = it }, minLines = 2)
             Spacer(Modifier.height(16.dp))
@@ -269,7 +269,7 @@ fun DoubtSheet(blockId: Long?, subject0: String? = null, onDone: () -> Unit) {
     var photo by remember { mutableStateOf<String?>(null) }
     val actions = rememberPhotoActions { photo = it }
     V14BottomSheet(onDone) {
-        Text("اشکال تازه", fontSize = 17.sp)
+        Text("اشکال تازه", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(12.dp))
         PhotoRow(photo, actions) { photo?.let { runCatching { File(it).delete() } }; photo = null }
         Spacer(Modifier.height(12.dp))
@@ -295,7 +295,7 @@ fun LessonPicker(vm: MainViewModel, subject: String?, onPick: (String?, String?)
     }
     var q by remember { mutableStateOf("") }
     V14BottomSheet(onDismiss) {
-        Text("وصل به درس", fontSize = 17.sp)
+        Text("وصل به درس", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         V14Input("جست‌وجو", q, { q = it })
         val r = rows

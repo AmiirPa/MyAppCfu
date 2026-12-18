@@ -6,6 +6,8 @@ import com.example.data.curriculum.LessonPrerequisites
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.firebase.CloudLessonProgress
+import android.content.Context
+import ir.konkur.planner.bridge.HostExamDates
 import java.util.Calendar
 
 /*
@@ -128,21 +130,27 @@ fun cleanLessonTitle(raw: String): String =
     raw.replace(gradeParen, "").replace(spaces, " ").replace(" :", ":").trim()
 
 /*
- * شمارش معکوس کنکور ۱۴۰۶.
- * تاریخ رسمی هنوز اعلام نشده (سازمان سنجش، آذر ۱۴۰۵)؛ تاریخ پیش‌بینی‌شدهٔ رایج برای گروه انسانی
- * «۱۰ تیر ۱۴۰۶» (= ۱ ژوئیهٔ ۲۰۲۷) است و همه‌جا با برچسب «تخمینی» نمایش داده می‌شود.
- * منبع: https://zankoplus.com/blog/konkur-date-1406 و https://setareganplus.ir/news/tarikh-konkur-1406-elam-nashode
+ * شمارش معکوس کنکور ۱۴۰۶ — یک تاریخ برای همهٔ اپ: همان تاریخی که در تنظیمات برنامه‌ریز انتخاب شده
+ * (پیش‌فرض «۱۱ تیر ۱۴۰۶»، غیررسمی؛ تاریخ رسمی هنوز اعلام نشده). برنامه‌ریز، این شمارش و نقشهٔ راه همه از
+ * [HostExamDates] می‌خوانند تا عددها یکی باشند.
  */
-const val KONKOOR_1406_LABEL = "۱۰ تیر ۱۴۰۶"
-const val KONKOOR_1406_IS_ESTIMATE = true
+/** ۱۱ تیر ۱۴۰۶ = 2 July 2027, the planner's default; used only when no context is at hand */
+private const val DEFAULT_KONKOOR_1406_EPOCH_DAY: Long = 21_001L
 
-fun daysUntilKonkoor1406(now: Calendar = Calendar.getInstance()): Int {
-    val target = Calendar.getInstance().apply {
-        clear(); set(2027, Calendar.JULY, 1, 0, 0, 0)
+fun konkoor1406EpochDay(context: Context?): Long =
+    context?.let { runCatching { HostExamDates.konkurEpochDay(it) }.getOrNull() } ?: DEFAULT_KONKOOR_1406_EPOCH_DAY
+
+/** «تاریخ تخمینی · ۱۱ تیر ۱۴۰۶», or «تاریخ انتخابی تو · …» when the student picked another date in the planner */
+fun konkoor1406DateLine(context: Context): String = runCatching {
+    val label = HostExamDates.konkurLabel(context)
+    if (HostExamDates.konkurChosenByStudent(context)) "تاریخ انتخابی تو · $label" else "تاریخ تخمینی · $label"
+}.getOrDefault("تاریخ تخمینی · ۱۱ تیر ۱۴۰۶")
+
+fun daysUntilKonkoor1406(context: Context? = null, now: Calendar = Calendar.getInstance()): Int {
+    // the local calendar day as an epoch day, without java.time (this app still starts on API 24)
+    val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+        clear(); set(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH), 0, 0, 0)
     }
-    val today = (now.clone() as Calendar).apply {
-        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-    }
-    val diff = target.timeInMillis - today.timeInMillis
-    return (diff / 86_400_000L).toInt().coerceAtLeast(0)
+    val today = utc.timeInMillis / 86_400_000L
+    return (konkoor1406EpochDay(context) - today).toInt().coerceAtLeast(0)
 }

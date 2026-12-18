@@ -240,15 +240,17 @@ object SubjectColors {
     @Volatile var overrides: Map<String, Int> = emptyMap()
     /**
      * integration: planner subject id → the HOST app's colour of the same subject (its lesson lists), so one subject has
-     * one colour across the app; filled by [ir.konkur.planner.bridge.PlannerSync.applyHostLook]. The student's own
-     * planner colour ([overrides]) still wins.
+     * one colour across the app; filled by [ir.konkur.planner.bridge.PlannerSync.applyHostLook]. It wins over the planner's
+     * own colour ([overrides]).
      */
     @Volatile var host: Map<String, Int> = emptyMap()
 }
 fun subjectColor(id: String?): Color {
     if (id == null || id == "all") return Color(0xFF5E6B7E)
-    SubjectColors.overrides[id]?.let { return Color(it) }
+    // one look: inside the app a subject has the app's colour (its «دروس» lists); the planner's own colour choice applies
+    // only to the planner on its own (its colour screen is not offered inside the app)
     SubjectColors.host[id]?.let { return Color(it) }
+    SubjectColors.overrides[id]?.let { return Color(it) }
     SubjectColorMap[id]?.let { return it }
     val i = known.indexOf(id).takeIf { it >= 0 } ?: (id.hashCode() and 0x7fffffff)
     return SubjectPalette[i % SubjectPalette.size]
@@ -266,6 +268,11 @@ fun accentArgb(ctx: android.content.Context, a: ir.konkur.planner.data.AppPrefs)
             val r = ctx.resources
             return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
         }
+        // dark mode / an always-dark look of the app: its dark-scheme accents, so night widgets match the app at night
+        val night = host.dark ?: ((ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        val d1 = host.accentDark
+        if (night && d1 != null) return d1 to (host.accent2Dark ?: d1)
         val h1 = host.accent
         if (h1 != null) return h1 to (host.accent2 ?: h1)
     }

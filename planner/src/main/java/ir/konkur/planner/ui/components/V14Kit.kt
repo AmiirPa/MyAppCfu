@@ -99,8 +99,8 @@ fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, null, Modifier.size(20.dp), tint = fg); Spacer(Modifier.width(8.dp)) }
         // v15: singleLine → shrinks to fit (never wraps, never clipped), for two equal buttons side by side
-        if (singleLine) AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), color = fg, singleLine = true)
-        else Text(text, color = fg, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        if (singleLine) AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = fg, singleLine = true)
+        else Text(text, color = fg, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -109,7 +109,7 @@ fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
 fun V14Ghost(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(V14.R_BTN)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
-        Text(text, color = if (color == Color.Unspecified) v14Accent() else color, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = if (color == Color.Unspecified) v14Accent() else color, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -121,12 +121,13 @@ fun V14Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onCl
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.96f else 1f, V14.PRESS, label = "chipP")
-    val shape = RoundedCornerShape(V14.R_CHIP)
+    // one look: inside the app a chip takes the app's control shape (its Look)
+    val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.controlShape() ?: RoundedCornerShape(V14.R_CHIP)
     Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.heightIn(min = 36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(bg)
             .border(BorderStroke(if (selected) 1.5.dp else hairline(), if (selected) acc else v14Border()), shape)
             .clickable(src, null, role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-            Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = if (selected) acc else MaterialTheme.colorScheme.onSurface)
+            Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = if (selected) acc else MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -145,16 +146,16 @@ fun V14Input(label: String, value: String, onChange: (String) -> Unit, modifier:
     val acc = v14Accent()
     val danger = ir.konkur.planner.ui.theme.LocalK.current.danger
     Column(modifier) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = v14Text2())
+        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = v14Text2())
         Spacer(Modifier.height(4.dp))
-        val shape = RoundedCornerShape(V14.R_INPUT)
+        val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.fieldShape() ?: RoundedCornerShape(V14.R_INPUT)
         BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(shape).background(MaterialTheme.colorScheme.surface)
             .border(BorderStroke(if (focused || error != null) 1.5.dp else hairline(), if (error != null) danger else if (focused) acc else v14Border()), shape)
             .onFocusChanged { focused = it.isFocused }.padding(horizontal = 14.dp, vertical = 14.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(acc), minLines = minLines,
             keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default)
-        (error ?: helper)?.let { Spacer(Modifier.height(4.dp)); Text(it, fontSize = 12.5.sp, color = if (error != null) danger else v14Text2()) }
+        (error ?: helper)?.let { Spacer(Modifier.height(4.dp)); Text(it, style = MaterialTheme.typography.bodySmall, color = if (error != null) danger else v14Text2()) }
     }
 }
 
@@ -172,11 +173,11 @@ fun V14Stepper(label: String, value: Int, range: IntRange, modifier: Modifier = 
 
 @Composable
 private fun V14Round(t: String, enabled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(V14.R_BTN)
+    val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.controlShape() ?: RoundedCornerShape(V14.R_BTN)
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(40.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape).border(BorderStroke(hairline(), v14Border()), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-            Text(t, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            Text(t, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -190,7 +191,7 @@ fun V14Section(title: String, modifier: Modifier = Modifier, action: String? = n
         return
     }
     Row(modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (action != null) V14Ghost(action, onClick = onAction)
     }
 }
@@ -218,13 +219,15 @@ fun V14Empty(icon: ImageVector, line: String, action: String? = null, onAction: 
 fun V14Badge(text: String, color: Color) {
     ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Pill(text, color, Modifier); return }
     Box(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = color)
+        Text(text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = color)
     }
 }
 
 /** a list row: icon, title (wraps), subtitle, whole row tappable; hairline drawn by the caller */
 @Composable
 fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
+    // one look: a plain tappable row is the host's own row (its Look shapes, colours and type)
+    if (trailing == null && onClick != null) ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> if (kit.ListRow(title, sub, icon, onClick)) return }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
         .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, null, Modifier.size(22.dp), tint = v14Accent()); Spacer(Modifier.width(12.dp)) }
@@ -239,9 +242,17 @@ fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, traili
 /** big quiet number on the hero surface */
 @Composable
 fun V14Hero(value: String, caption: String, modifier: Modifier = Modifier) {
+    // one look: inside the app the hero is the app's own emphasised card, not an inverted block
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        kit.Card(modifier.fillMaxWidth(), null, true, 20.dp) {
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onSurface).padding(20.dp)) {
-        Text(value, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
-        Text(caption, fontSize = 13.sp, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
     }
 }
 
@@ -261,8 +272,8 @@ fun V14Header(title: String, sub: String? = null, onBack: (() -> Unit)?, actions
             Spacer(Modifier.width(8.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            if (sub != null) Text(sub, fontSize = 13.sp, color = v14Text2())
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = v14Text2())
         }
         actions()
     }
@@ -342,6 +353,10 @@ fun V14Progress(frac: Float, modifier: Modifier = Modifier, color: Color = Color
  */
 @Composable
 fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifier: Modifier = Modifier, icon: ((T) -> ImageVector?)? = null, onSelect: (T) -> Unit) {
+    // one look: the host's own segmented control when there are no per-option icons
+    if (icon == null) ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        if (kit.Segmented(options.map(label), options.indexOf(selected).coerceAtLeast(0), modifier) { i -> onSelect(options[i]) }) return
+    }
     val idx = options.indexOf(selected).coerceAtLeast(0)
     val pos by animateFloatAsState(idx.toFloat(), spring(dampingRatio = 0.72f, stiffness = 480f), label = "seg")
     val shape = RoundedCornerShape(V14.R_BTN); val inner = RoundedCornerShape(V14.R_CHIP)
@@ -357,7 +372,7 @@ fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifi
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     val c = if (sel) MaterialTheme.colorScheme.onSurface else v14Text2()
                     icon?.invoke(o)?.let { Icon(it, null, Modifier.size(18.dp), tint = if (sel) v14Accent() else c); Spacer(Modifier.width(6.dp)) }
-                    AutoText(label(o), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium),
+                    AutoText(label(o), style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium),
                         color = c, singleLine = true)
                 }
             }
@@ -368,6 +383,7 @@ fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifi
 /** skeleton block in the track colour; pulse 1200ms on ALPHA only (graphicsLayer), still when reduce-motion is on */
 @Composable
 fun V14Skeleton(modifier: Modifier = Modifier, radius: Dp = 8.dp) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> if (kit.Skeleton(modifier)) return }
     val still = reduceMotion()
     if (still) { Box(modifier.clip(RoundedCornerShape(radius)).background(v14Track())); return }
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "sk")
@@ -385,7 +401,7 @@ fun V14SoftButton(text: String, color: Color, modifier: Modifier = Modifier, onC
     val shape = RoundedCornerShape(V14.R_INPUT)
     Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(color.copy(alpha = 0.12f))
         .clickable(src, null, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-        AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+        AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = color.ink(), singleLine = true)
     }
 }

@@ -67,7 +67,7 @@ private class KonkoorDeps(
             // App-wide singletons (memorised items, lesson marks) read the active account too.
             ActiveAccount.set(user?.uid)
             val store = try { LocalKonkoorStore(appContext, user?.uid) } catch (_: Exception) { null }
-            val outbox = try { CloudWriteOutbox(appContext) } catch (_: Exception) { null }
+            val outbox = try { CloudWriteOutbox.get(appContext) } catch (_: Exception) { null }
             val repo = if (user != null) {
                 try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
             } else null

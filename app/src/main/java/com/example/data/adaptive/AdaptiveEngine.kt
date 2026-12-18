@@ -17,6 +17,9 @@ class AdaptiveEngine(private val store: AdaptiveLocalStore) {
     /** Per-account adaptive history: switch on every sign-in / sign-out (null = guest). */
     fun switchAccount(accountId: String?) = store.switchAccount(accountId)
 
+    /** the account whose data this engine holds (null = guest) */
+    val currentAccountId: String? get() = store.accountId
+
     /** وضعیت یک مبحث از همه شواهد موجود. */
     fun topicStatus(
         topicId: String,

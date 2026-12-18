@@ -53,7 +53,7 @@ fun SuspectContent(title: String, planned: Int, elapsed: Int, why: String?, modi
     val cap = elapsed.coerceAtLeast(0)
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(Icons.Filled.ReportProblem, color = androidx.compose.ui.graphics.Color(0xFFBF360C), size = 34.dp)  // v9 row 57
+            IconBadge(Icons.Filled.ReportProblem, color = ir.konkur.planner.ui.theme.LocalK.current.warning, size = 34.dp)  // v9 row 57
             Spacer(Modifier.width(8.dp))
             AutoText(ReportGate.LABEL, style = MaterialTheme.typography.titleLarge, color = k.warning.ink())
         }
