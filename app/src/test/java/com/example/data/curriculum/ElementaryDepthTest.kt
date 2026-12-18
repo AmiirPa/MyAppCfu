@@ -13,9 +13,13 @@ class ElementaryDepthTest {
 
     private fun key(s: String) = LessonStepDepth1406.titleKey(s).filterNot { it.isWhitespace() || it == '\u200c' }
 
-    private val elemNonMath = LessonStepDepth1406.depth.filterKeys {
-        Regex("^elem1-(science|practice-(2\\d|3[0-3])-science)").containsMatchIn(it)
-    }
+    /** گروه‌های پوشش‌داده‌شده: الگوی شناسهٔ درس → (تعداد درس، تعداد گام). */
+    private val groups = mapOf(
+        "^elem1-(science-|practice-(2\\d|3[0-3])-science)" to (28 to 112),
+        "^elem1-(farsi-|practice-0[1-8]-farsi|negaresh-)" to (39 to 150),
+    )
+
+    private val elemNonMath = LessonStepDepth1406.depth.filterKeys { id -> groups.keys.any { Regex(it).containsMatchIn(id) } }
 
     private fun byId() = LinkedHashMap<String, ZeroLesson>().apply {
         com.example.data.catalog.OptionalLibrary1406.lessons.forEach { put(it.id, it) }
@@ -23,9 +27,12 @@ class ElementaryDepthTest {
     }
 
     @Test
-    fun elementaryScienceGrade1HasDepthOnEveryStep() {
-        assertEquals("علوم اول: ۲۸ درس", 28, elemNonMath.size)
-        assertEquals("علوم اول: ۱۱۲ گام", 112, elemNonMath.values.sumOf { it.size })
+    fun elementaryNonMathLessonsHaveDepthOnEveryStep() {
+        for ((pattern, expected) in groups) {
+            val g = LessonStepDepth1406.depth.filterKeys { Regex(pattern).containsMatchIn(it) }
+            assertEquals("$pattern: lessons", expected.first, g.size)
+            assertEquals("$pattern: steps", expected.second, g.values.sumOf { it.size })
+        }
         val lessons = byId()
         for ((lessonId, steps) in elemNonMath) {
             val lesson = lessons[lessonId] ?: error("depth for unknown lesson $lessonId")
