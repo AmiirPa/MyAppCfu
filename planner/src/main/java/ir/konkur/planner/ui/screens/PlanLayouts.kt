@@ -81,17 +81,19 @@ fun CardsGrid(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isToday
         items(blocks, key = { it.id }) { b ->
             val c = subjectColor(b.subjectId)
             val f = remember(b.id, b.portionsJson) { BlockFacts.of(vm.repo, b) }
-            Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.12f))))
-                .tap(RoundedCornerShape(22.dp)) { onLog(b) }.padding(14.dp).heightIn(min = 150.dp)) {
+            // calm: a light subject wash with dark text (was the full colour run into black, white text)
+            Column(Modifier.clip(RoundedCornerShape(16.dp)).background(calmTint(c))
+                .tap(RoundedCornerShape(16.dp)) { onLog(b) }.padding(16.dp).heightIn(min = 150.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.weight(1f))
-                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = Color(0xFFFFE08A))
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(c)); Spacer(Modifier.width(8.dp))
+                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = Color(0xFFF2A93B))
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(blockName(vm, b), style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text(blockName(vm, b), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f, fill = false))
-                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.padding(top = 6.dp))
-                if (b.logged) Text(statusText(b), style = MaterialTheme.typography.labelMedium, color = Color.White, modifier = Modifier.padding(top = 4.dp))
+                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                if (b.logged) Text(statusText(b), style = MaterialTheme.typography.labelMedium, color = statusColor(b), modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -108,18 +110,22 @@ fun LessonPager(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isTod
         val c = subjectColor(b.subjectId)
         val ps = remember(b.id, b.portionsJson) { vm.portions(b) }
         val f = remember(b.id, b.portionsJson) { BlockFacts.of(vm.repo, b) }
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer).verticalScroll(rememberScrollState())) {
-            Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.12f)))).padding(20.dp)) {
-                Text("${Fa.digits(i + 1)} از ${Fa.digits(blocks.size)}، ${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}",
-                    style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f))
-                Spacer(Modifier.height(8.dp))
-                Text(blockName(vm, b), style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
-                if (highYield(vm, b)) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = Color(0xFFFFE08A)); Spacer(Modifier.width(4.dp))
-                    Text("درس پرامتیاز", style = MaterialTheme.typography.labelMedium, color = Color.White)
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow).verticalScroll(rememberScrollState())) {
+            // calm: the head of the «تکی» card is a light subject wash with dark text (was a dark gradient, white text)
+            Column(Modifier.fillMaxWidth().background(calmTint(c)).padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(c)); Spacer(Modifier.width(8.dp))
+                    Text("${Fa.digits(i + 1)} از ${Fa.digits(blocks.size)}، ${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}",
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.padding(top = 8.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(blockName(vm, b), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                if (highYield(vm, b)) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = Color(0xFFF2A93B)); Spacer(Modifier.width(4.dp))
+                    Text("درس پرامتیاز", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
             Column(Modifier.padding(16.dp)) {
                 TimeBar(b, minute, isToday, c)

@@ -186,18 +186,19 @@ private fun TimelineTile(b: BlockEntity, name: String, modifier: Modifier) {
     val shape = RoundedCornerShape(14.dp)
     BoxWithConstraints(modifier.semantics { contentDescription = "$name، ${Fa.range(b.start, b.end)}" }) {
         val tall = maxHeight >= 54.dp
+        // calm: a light subject wash with a thin solid strip at the start, dark text (no colour run into black)
         Row(Modifier.fillMaxSize().clip(shape)
-            .background(Brush.horizontalGradient(listOf(c, lerp(c, Color.Black, 0.18f))))
-            .padding(horizontal = 10.dp, vertical = if (tall) 8.dp else 2.dp),
+            .background(calmTint(c))
+            .padding(end = 10.dp),
             verticalAlignment = if (tall) Alignment.Top else Alignment.CenterVertically) {
-            Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(if (tall) 22.dp else 16.dp), tint = Color.White)
+            Box(Modifier.width(4.dp).fillMaxHeight().background(c))
             Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = Color.White, singleLine = true)
+            Column(Modifier.weight(1f).padding(vertical = if (tall) 8.dp else 2.dp)) {
+                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, singleLine = true)
                 if (tall) AutoText("${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}", style = MaterialTheme.typography.labelSmall,
-                    color = Color.White, singleLine = true)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, singleLine = true)
             }
-            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.clip(CircleShape).background(Color.White).padding(2.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
+            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.padding(top = if (tall) 6.dp else 0.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
         }
     }
 }
@@ -230,14 +231,16 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
                 val isT = d == today
                 val wd = LocalDate.ofEpochDay(d).dayOfWeek
                 val red = d in holidays || wd == java.time.DayOfWeek.FRIDAY
+                // calm: today is a soft accent wash with accent text, not a gradient block with white text
+                val acc = MaterialTheme.colorScheme.primary
                 Column(Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (isT) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .background(if (isT) acc.copy(alpha = 0.10f) else Color.Transparent)
                     .clickable { onDay(d) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val fg = if (isT) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurface
+                    val fg = if (isT) acc else if (red) k.danger else MaterialTheme.colorScheme.onSurface
                     Text(Fa.weekdayShort(wd), style = MaterialTheme.typography.labelMedium, color = fg)
                     Text(Fa.digits(JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = fg)
                     AutoText(PlanTotals.cellMinutes(mins[d] ?: 0), style = MaterialTheme.typography.labelSmall, singleLine = true, minScale = 0.7f,
-                        color = if (isT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = if (isT) acc else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -252,14 +255,14 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
                 for (i in 0..6) {
                     val d = weekStart + i
                     Box(Modifier.weight(1f).height(hourH * (endH - startH)).padding(horizontal = 1.5.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (d == today) k.grad1.copy(alpha = 0.07f) else MaterialTheme.colorScheme.surfaceContainer)) {
+                        .background(if (d == today) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surfaceContainerLow)) {
                         byDay[d].orEmpty().forEach { b ->
                             val c = subjectColor(b.subjectId)
                             Box(Modifier.offset(y = hourH * ((b.start - startH * 60) / 60f)).fillMaxWidth().height(hourH * (b.minutes / 60f))
                                 .padding(1.dp).clip(RoundedCornerShape(7.dp))
-                                .background(Brush.verticalGradient(listOf(c, lerp(c, Color.Black, 0.16f))))
+                                .background(calmTint(c, 0.32f))
                                 .clickable { onLog(b) }, contentAlignment = Alignment.Center) {
-                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = Color.White)
+                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = c.inkOn(calmTint(c, 0.32f)))
                             }
                         }
                     }
@@ -368,21 +371,23 @@ object HeatInk {
     }
 }
 
-/** the mode switcher: four equal segments, ≥ 48dp tall, the selected one on the accent gradient */
+/**
+ * the mode switcher: four equal segments, ≥ 48dp tall. calm (the user «دلگیر، شلوغ»): one compact segmented control — a
+ * light track, the chosen view a surface chip with accent text; no gradient block, no icons.
+ */
 @Composable
 fun ModeSwitcher(selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
-    val k = LocalK.current
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)) {
+    val dark = LocalK.current.dark
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = if (dark) 0.08f else 0.05f)).padding(4.dp)) {
         PlanModes.MAIN.forEach { m ->
             val sel = m.id == selected
-            Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (sel) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+            Row(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp))
+                .background(if (sel) MaterialTheme.colorScheme.surface else Color.Transparent)
                 .clickable { onSelect(m.id) }.semantics { contentDescription = "نمای ${m.title}" },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(m.icon, null, Modifier.size(18.dp), tint = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(4.dp))
                 AutoText(m.title, style = MaterialTheme.typography.labelLarge, singleLine = true, minScale = 0.7f,
-                    color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface)
+                    color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
