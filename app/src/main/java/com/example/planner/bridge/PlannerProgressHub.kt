@@ -7,6 +7,10 @@ import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.local.ActiveAccount
 import com.example.data.local.LocalKonkoorStore
+import com.example.data.firebase.CloudOutboxFlushWorker
+import com.example.data.firebase.CloudWriteKind
+import com.example.data.firebase.CloudWriteOutbox
+import com.example.data.firebase.PendingCloudWrite
 import com.example.ui.KonkoorViewModel
 import java.lang.ref.WeakReference
 
@@ -17,8 +21,8 @@ import java.lang.ref.WeakReference
  * Room progress mirrors it (PlannerSync (d)), and planner logs come back here:
  *  - when the app's screen is alive the write goes through [KonkoorViewModel] (same in-memory state, cloud write, adaptive
  *    refresh) so nothing the ViewModel holds can overwrite it later;
- *  - otherwise (alarm / widget / notification while the app is closed) it goes straight to a LocalKonkoorStore; the
- *    ViewModel reads it on its next start.
+ *  - otherwise (alarm / widget / notification while the app is closed) it goes straight to a LocalKonkoorStore, and for a
+ *    signed-in student also into the shared [CloudWriteOutbox], sent by [CloudOutboxFlushWorker] once the phone is online.
  * Rules: never un-complete a lesson, never lower a value, keep the student's bookmark / note / mastery as they are.
  * A partial reading is kept as a «planner read share» (0..100) per lesson, readable by the app's screens.
  */
@@ -56,10 +60,25 @@ object PlannerProgressHub {
             return
         }
         runCatching {
-            val store = LocalKonkoorStore(app, currentAccount())
+            val uid = currentAccount()
+            val store = LocalKonkoorStore(app, uid)
             val cur = store.lessonProgress.value.firstOrNull { it.lessonId == lessonId }
             if (cur?.isCompleted == true) return
             store.saveLessonProgress(lessonId, lesson.subjectId, true, cur?.isBookmarked ?: false, cur?.userNote ?: "", cur?.masteryPercent ?: 0)
+            // signed in: «دروس» shows the cloud copy, so the same write goes to the shared outbox and is sent in the background
+            if (!uid.isNullOrBlank()) queueCloud(app, PendingCloudWrite(
+                kind = CloudWriteKind.SAVE_LESSON, uid = uid, lessonId = lessonId, subjectId = lesson.subjectId,
+                isCompleted = true, isBookmarked = cur?.isBookmarked ?: false, userNote = cur?.userNote ?: "",
+                masteryPercent = cur?.masteryPercent ?: 0
+            ))
+        }
+    }
+
+    /** stores [op] in the process-wide outbox and asks WorkManager to send it once online (works with the app closed) */
+    private fun queueCloud(app: Context, op: PendingCloudWrite) {
+        runCatching {
+            CloudWriteOutbox.get(app).enqueue(op)
+            CloudOutboxFlushWorker.schedule(app)
         }
     }
 
@@ -102,7 +121,14 @@ object PlannerProgressHub {
             return
         }
         // same «برنامه: …» label as the ViewModel path, so the one report can tell planner tests apart (no double counting)
-        runCatching { LocalKonkoorStore(context.applicationContext, currentAccount()).recordExamResult(hostSubjectId, label.ifBlank { subjectTitle }, correct, total) }
+        val app = context.applicationContext
+        val uid = currentAccount()
+        val shown = label.ifBlank { subjectTitle }
+        runCatching { LocalKonkoorStore(app, uid).recordExamResult(hostSubjectId, shown, correct, total) }
+        if (!uid.isNullOrBlank()) queueCloud(app, PendingCloudWrite(
+            kind = CloudWriteKind.RECORD_EXAM, uid = uid, subjectId = hostSubjectId, subjectTitle = shown,
+            correctCount = correct, totalCount = total, docId = PendingCloudWrite.newDocId("exam_")
+        ))
     }
 
     internal fun currentAccount(): String? =
