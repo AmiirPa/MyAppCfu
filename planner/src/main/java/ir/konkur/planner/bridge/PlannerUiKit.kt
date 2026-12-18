@@ -56,6 +56,15 @@ interface PlannerUiKit {
 
     /** true when the host's «کاهش حرکت» (or the phone's «حذف انیمیشن‌ها») is on */
     @Composable fun reduceMotion(): Boolean
+
+    /**
+     * a tappable settings / list row (icon, title, subtitle, chevron) drawn as the host's own row; returns false when the
+     * host has none, and the planner then draws its own
+     */
+    @Composable fun ListRow(title: String, sub: String?, icon: ImageVector?, onClick: () -> Unit): Boolean = false
+
+    /** a single-choice segmented control drawn as the host's own (its Look shapes); false = the planner draws its own */
+    @Composable fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean = false
 }
 
 /** the host's components while the planner section is shown inside the host; null = the planner's own look */

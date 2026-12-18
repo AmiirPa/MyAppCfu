@@ -225,6 +225,8 @@ fun V14Badge(text: String, color: Color) {
 /** a list row: icon, title (wraps), subtitle, whole row tappable; hairline drawn by the caller */
 @Composable
 fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
+    // one look: a plain tappable row is the host's own row (its Look shapes, colours and type)
+    if (trailing == null && onClick != null) ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> if (kit.ListRow(title, sub, icon, onClick)) return }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
         .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, null, Modifier.size(22.dp), tint = v14Accent()); Spacer(Modifier.width(12.dp)) }
@@ -342,6 +344,10 @@ fun V14Progress(frac: Float, modifier: Modifier = Modifier, color: Color = Color
  */
 @Composable
 fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifier: Modifier = Modifier, icon: ((T) -> ImageVector?)? = null, onSelect: (T) -> Unit) {
+    // one look: the host's own segmented control when there are no per-option icons
+    if (icon == null) ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        if (kit.Segmented(options.map(label), options.indexOf(selected).coerceAtLeast(0), modifier) { i -> onSelect(options[i]) }) return
+    }
     val idx = options.indexOf(selected).coerceAtLeast(0)
     val pos by animateFloatAsState(idx.toFloat(), spring(dampingRatio = 0.72f, stiffness = 480f), label = "seg")
     val shape = RoundedCornerShape(V14.R_BTN); val inner = RoundedCornerShape(V14.R_CHIP)

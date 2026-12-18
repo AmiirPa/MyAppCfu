@@ -129,4 +129,18 @@ object CalmPlannerUiKit : PlannerUiKit {
 
     @Composable
     override fun reduceMotion(): Boolean = !com.example.ui.calm.transitionsEnabled()
+
+    @Composable
+    override fun ListRow(title: String, sub: String?, icon: ImageVector?, onClick: () -> Unit): Boolean {
+        com.example.ui.calm.GroupRow(title = title, subtitle = sub, icon = icon, onClick = onClick)
+        return true
+    }
+
+    @Composable
+    override fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean {
+        androidx.compose.foundation.layout.Box(modifier) {
+            com.example.ui.calm.Segmented(labels, selectedIndex, "planner_seg", onSelect)
+        }
+        return true
+    }
 }
