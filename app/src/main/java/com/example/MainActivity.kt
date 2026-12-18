@@ -275,8 +275,25 @@ class MainActivity : ComponentActivity() {
      * (فقط وقتی حالت روشن است و کاربر در حال تایپ نیست؛ وگرنه رفتار همیشگی).
      */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (runCatching { com.example.ui.keypad.KeypadKeys.dispatch(event) }.getOrDefault(false)) return true
-        return super.dispatchKeyEvent(event)
+        val keys = com.example.ui.keypad.KeypadKeys
+        if (runCatching { keys.dispatch(event) }.getOrDefault(false)) return true
+        // کلید نرم راست گوشی دکمه‌ای = بازگشت (بعضی گوشی‌ها آن را خودشان BACK نمی‌فرستند)
+        if (keys.enabled && event.keyCode == android.view.KeyEvent.KEYCODE_SOFT_RIGHT) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) onBackPressedDispatcher.onBackPressed()
+            return true
+        }
+        if (super.dispatchKeyEvent(event)) return true
+        // داخل درس ↑/↓ وقتی چیزی برای فوکوس نیست: پیمایش متن
+        return runCatching { keys.dispatchFallback(event) }.getOrDefault(false)
+    }
+
+    /** «حالت هانوفر» / گوشی ۲ گیگ: کش‌های قابل‌بازسازی را به وقت نیاز اندروید خالی کن (هیچ دادهٔ کاربری پاک نمی‌شود). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        val lowRam = com.example.ui.calm.ds.CompactUi.on || runCatching {
+            (getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true
+        }.getOrDefault(false)
+        if (com.example.util.MemoryTrim.shouldTrim(level, lowRam)) com.example.util.MemoryTrim.trimAll()
     }
 
     /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
