@@ -58,6 +58,8 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406SociologyZero.entries,
             LessonPracticeBank1406HistoryZero.entries,
             LessonPracticeBank1406GeographyZero.entries,
+            // مهارت معلمی قرائتی، فصل ۱ تا ۳ (منبع آزمون اختصاصی تربیت معلم) — tools/practice_bank/farhangian.py
+            LessonPracticeBank1406Farhangian.entries,
             // آزمونک درس جامانده فقط وقتی v7 همان درس را کتاب‌محور ننوشته (وگرنه آزمونک خود درس v7؛ بدون تداخل)
             BookGapLessons1406.practice.filterNot { PhiloMathBookIndex1406.owns(it.lessonId) }
         ).flatten()
