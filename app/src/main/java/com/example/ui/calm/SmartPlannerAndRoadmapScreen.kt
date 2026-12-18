@@ -263,6 +263,7 @@ fun SmartPlannerAndRoadmapScreen(
     // perf-jank: the master plan (a pass over every lesson) is built only where it is shown: the «نقشهٔ راه» / «هفتگی»
     // sections, or below Android 8 without the Konkur planner. Before, this tab (pre-built next to «امروز») built it on
     // the UI thread at every start and on every progress change, and the Konkur planner section threw it away.
+    val examCtx = androidx.compose.ui.platform.LocalContext.current
     val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
         profile,
         uiState.allLessons,
@@ -277,7 +278,12 @@ fun SmartPlannerAndRoadmapScreen(
             lessonProgressMap = uiState.lessonProgressMap,
             dueReviews = reviewQueue,
             examResults = uiState.examResults,
-            completedTodaySlotIds = completedSlotIds
+            completedTodaySlotIds = completedSlotIds,
+            // the one Konkur / نهایی date (planner settings; planner defaults when it was never opened)
+            konkoorDate = runCatching { java.time.LocalDate.ofEpochDay(ir.konkur.planner.bridge.HostExamDates.konkurEpochDay(examCtx)) }
+                .getOrDefault(SmartRoadmapPlannerEngine.DEFAULT_KONKOOR_1406_DATE),
+            nahaeeDate = runCatching { java.time.LocalDate.ofEpochDay(ir.konkur.planner.bridge.HostExamDates.nahaeiEpochDay(examCtx)) }
+                .getOrDefault(SmartRoadmapPlannerEngine.DEFAULT_NAHAEE_1406_DATE)
         )
     }
     // perf: the roadmap (a pass over every lesson) is built only while «نقشهٔ راه» is the open section
