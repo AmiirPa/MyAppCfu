@@ -74,20 +74,21 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                 .fillMaxWidth()
                 .background(c.background)
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 4.dp else 12.dp, vertical = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 8.dp)
                 .testTag("app_bottom_nav_bar")
         ) {
             Surface(
                 color = c.surfaceContainerLowest,
                 shape = RoundedCornerShape(28.dp),
-                shadowElevation = 6.dp,
+                // «حالت هانوفر»: بی‌سایه (سایهٔ elevation روی Mali-T720 گران است)
+                shadowElevation = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else 6.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 70.dp)
-                        .padding(horizontal = 6.dp),
+                        .height(navBarHeight(prefs.navLabelMode, 70.dp))
+                        .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     tabs.forEach { t ->
@@ -118,8 +119,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 72.dp)
-                    .padding(horizontal = 8.dp),
+                    .height(navBarHeight(prefs.navLabelMode, 72.dp))
+                    .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { t ->
@@ -134,6 +135,13 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
             }
         }
     }
+}
+
+/** ارتفاع نوار پایین؛ «حالت هانوفر» (صفحهٔ ۳۲۰px) کوتاه‌تر تا جای محتوا بماند. */
+private fun navBarHeight(mode: NavLabelMode, normal: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp = when {
+    mode == NavLabelMode.NEVER -> if (com.example.ui.calm.ds.CompactUi.on) 46.dp else 58.dp
+    com.example.ui.calm.ds.CompactUi.on -> 54.dp
+    else -> normal
 }
 
 @Composable
@@ -191,8 +199,8 @@ private fun CleanNavItem(
         if (!textOnly) Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(58.dp)
-                .height(30.dp)
+                .width(if (com.example.ui.calm.ds.CompactUi.on) 44.dp else 58.dp)
+                .height(if (com.example.ui.calm.ds.CompactUi.on) 26.dp else 30.dp)
                 .clip(if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape)
                 .background(pillColor)
                 .then(
@@ -206,7 +214,7 @@ private fun CleanNavItem(
                 imageVector = if (selected) tab.selectedIcon else tab.icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(if (com.example.ui.calm.ds.CompactUi.on) 20.dp else 22.dp)
             )
         }
         val showLabel = textOnly || when (labelMode) {
@@ -220,11 +228,11 @@ private fun CleanNavItem(
             exit = fadeOut(tween(100))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 4.dp))
                 Text(
                     text = tab.label,
-                    // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست
-                    style = MaterialTheme.typography.bodyMedium,
+                    // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست؛ «حالت هانوفر» (۶۰dp برای هر تب): labelMedium
+                    style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,

@@ -679,7 +679,7 @@ private fun InteractiveZoomPanTreeExplorer(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = activeTree.rootColor,
-                        shadowElevation = 4.dp
+                        shadowElevation = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else 4.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -714,7 +714,7 @@ private fun InteractiveZoomPanTreeExplorer(
                                     width = if (isSelected) 2.dp else 1.dp,
                                     color = branch.color
                                 ),
-                                shadowElevation = if (isSelected) 4.dp else 1.dp,
+                                shadowElevation = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else if (isSelected) 4.dp else 1.dp,
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("tree_branch_node_$idx")
@@ -1117,7 +1117,7 @@ private fun StepByStepComposeGrammarAnimator(
                                         width = if (token.isHighlighted) 2.dp else 1.dp,
                                         color = token.color
                                     ),
-                                    shadowElevation = if (token.isHighlighted) 4.dp else 0.dp,
+                                    shadowElevation = if (token.isHighlighted && !com.example.ui.calm.ds.CompactUi.on) 4.dp else 0.dp,
                                     modifier = Modifier.offset {
                                         IntOffset(0, if (token.isHighlighted) (-3f * pulseFraction()).roundToInt() else 0)
                                     }

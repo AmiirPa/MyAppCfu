@@ -25,18 +25,32 @@ import androidx.compose.ui.unit.dp
  *  • بدون گرافیک سنگین، شیدرها، هاله‌های نئونی یا انیمیشن‌های تزئینی مداوم.
  */
 
+/**
+ * «حالت هانوفر / گوشی دکمه‌ای»: فاصله‌های جمع‌وجور برای صفحهٔ ۲۴۰dp. [com.example.ui.keypad.KeypadModeScope] این پرچم را
+ * پیش از ساختن فرزندانش تنظیم می‌کند. یک State است: با خاموش/روشن کردن حالت، هر جا [Space]/[Gap]/ScreenPadding خوانده
+ * شده دوباره ساخته می‌شود — بی‌نیاز به راه‌اندازی دوباره و بی‌آنکه ناوبری یا وضعیت صفحه‌ها از دست برود.
+ * رنگ‌ها و شکل‌ها دست نمی‌خورند.
+ */
+object CompactUi {
+    private val state = androidx.compose.runtime.mutableStateOf(false)
+    var on: Boolean
+        get() = state.value
+        set(v) { if (state.value != v) state.value = v }
+    fun pick(normal: Dp, compact: Dp): Dp = if (on) compact else normal
+}
+
 object Space {
-    val xxs = 2.dp
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 20.dp
-    val xxl = 28.dp
-    val xxxl = 40.dp
-    val screen = 20.dp
-    val section = 24.dp
-    val stack = 10.dp
+    val xxs: Dp get() = 2.dp
+    val xs: Dp get() = CompactUi.pick(4.dp, 3.dp)
+    val s: Dp get() = CompactUi.pick(8.dp, 6.dp)
+    val m: Dp get() = CompactUi.pick(12.dp, 8.dp)
+    val l: Dp get() = CompactUi.pick(16.dp, 10.dp)
+    val xl: Dp get() = CompactUi.pick(20.dp, 12.dp)
+    val xxl: Dp get() = CompactUi.pick(28.dp, 16.dp)
+    val xxxl: Dp get() = CompactUi.pick(40.dp, 24.dp)
+    val screen: Dp get() = CompactUi.pick(20.dp, 10.dp)
+    val section: Dp get() = CompactUi.pick(24.dp, 14.dp)
+    val stack: Dp get() = CompactUi.pick(10.dp, 6.dp)
 }
 
 object Radius {
@@ -321,7 +335,7 @@ object Minimal {
     val hero = 20.dp
     val groupInner = 4.dp
     val groupGap = 2.dp
-    val buttonHeight = 50.dp
+    val buttonHeight: Dp get() = CompactUi.pick(50.dp, 44.dp)
     val pill = RoundedCornerShape(percent = 50)
 
     fun <T> pressSpring() = spring<T>(dampingRatio = 0.85f, stiffness = 700f)

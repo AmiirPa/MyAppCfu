@@ -125,13 +125,20 @@ internal sealed interface RootKeyAction {
     data class Tab(val tab: CalmTab) : RootKeyAction
     /** امروز › برنامه */
     data object PlanSegment : RootKeyAction
+    /** صفحه‌ای زیر یکی از تب‌ها (حفظی‌ها، نشان‌شده‌ها، تنظیمات) */
+    data class Open(val tab: CalmTab, val route: Route) : RootKeyAction
+    /** جلسهٔ مطالعهٔ الان در برنامه‌ریز (صفحهٔ تمرکز: «شروع» / «پایان و ثبت») */
+    data object StudySession : RootKeyAction
     /** فوکوس روی نوار پایین */
     data object FocusNavBar : RootKeyAction
     /** کلید مصرف شد ولی کاری نیست (مثلاً * روی تب اول) */
     data object Consumed : RootKeyAction
 }
 
-/** نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۰/منو نوار پایین، * و # تب قبلی/بعدی. */
+/**
+ * نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۶ حفظ‌کردنی‌ها، ۷ نشان‌شده‌ها، ۸ تنظیمات،
+ * ۹ جلسهٔ مطالعهٔ الان (شروع / پایان)، ۰/منو نوار پایین، * و # تب قبلی/بعدی. ← → به فوکوس (D-pad) می‌رسند.
+ */
 internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab): RootKeyAction? {
     val tabs = CalmTab.entries
     return when (k) {
@@ -140,6 +147,10 @@ internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab
         com.example.ui.keypad.KeypadKey.D3 -> RootKeyAction.Tab(CalmTab.PRACTICE)
         com.example.ui.keypad.KeypadKey.D4 -> RootKeyAction.Tab(CalmTab.ME)
         com.example.ui.keypad.KeypadKey.D5 -> RootKeyAction.PlanSegment
+        com.example.ui.keypad.KeypadKey.D6 -> RootKeyAction.Open(CalmTab.PRACTICE, Route.Memorize(null))
+        com.example.ui.keypad.KeypadKey.D7 -> RootKeyAction.Open(CalmTab.ME, Route.Saved)
+        com.example.ui.keypad.KeypadKey.D8 -> RootKeyAction.Open(CalmTab.ME, Route.Tool(ToolId.ADVANCED_SETTINGS))
+        com.example.ui.keypad.KeypadKey.D9 -> RootKeyAction.StudySession
         com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> RootKeyAction.FocusNavBar
         com.example.ui.keypad.KeypadKey.STAR -> tabs.getOrNull(selected.ordinal - 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
         com.example.ui.keypad.KeypadKey.POUND -> tabs.getOrNull(selected.ordinal + 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
@@ -520,6 +531,16 @@ private fun CalmAppRootBody(
                 selectTab(action.tab); true
             }
             RootKeyAction.PlanSegment -> { openPlan(); true }
+            is RootKeyAction.Open -> {
+                // همان صفحه‌ای که با لمس باز می‌شود؛ اگر همین الان بالای پشته است، دوباره روی هم نمی‌آید
+                if (nav.stack.lastOrNull()?.key != action.route.key) { selectTab(action.tab); nav.push(action.route) }
+                true
+            }
+            RootKeyAction.StudySession -> {
+                // برنامه‌ریز (اندروید ۸+): صفحهٔ تمرکزِ جلسهٔ در حال اجرا / الان / بعدی (شناسهٔ ۰ = همان را خودش پیدا می‌کند)
+                if (com.example.planner.bridge.PlannerLaunch.available) com.example.planner.bridge.PlannerLaunch.openRoute("focus/0")
+                openPlan(); true
+            }
             RootKeyAction.Consumed -> true
             RootKeyAction.FocusNavBar -> {
                 // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
@@ -699,7 +720,8 @@ private fun CalmAppRootBody(
                                     HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
-                                        beyondViewportPageCount = if (pagerNeighbours) 1 else 0,
+                                        // «حالت هانوفر» (۲ گیگ رم): تب‌های کناری پیش‌ساخته نمی‌شوند
+                                        beyondViewportPageCount = if (pagerNeighbours && !keypadOn) 1 else 0,
                                         userScrollEnabled = !homeList,
                                         modifier = Modifier
                                             .fillMaxSize()
