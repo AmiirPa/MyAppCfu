@@ -155,7 +155,8 @@ fun KonkurPlannerSection(
                 ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx.applicationContext)?.persianDigits == false
             }
             ir.konkur.planner.ui.theme.SubjectColors.overrides = app.subjectColors
-            ir.konkur.planner.ui.theme.KonkurThemeHosted(app.statusColors) {
+            // one look: inside the app the planner's own status-colour choice (its hidden «شکل برنامه» screen) does not apply
+            ir.konkur.planner.ui.theme.KonkurThemeHosted(if (ui != null) ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS else app.statusColors) {
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val p = profile
                 if (p == null) { if (ui == null) Splash() }
