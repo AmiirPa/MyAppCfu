@@ -17,6 +17,7 @@ class ElementaryDepthTest {
     private val groups = mapOf(
         "^elem1-(science-|practice-(2\\d|3[0-3])-science)" to (28 to 112),
         "^elem1-(farsi-|practice-0[1-8]-farsi|negaresh-)" to (39 to 150),
+        "^(elem1-(quran-|practice-(3[4-9]|4[01])-quran)|elem2-(quran-|practice-2[2-4]-quran))" to (34 to 136),
     )
 
     private val elemNonMath = LessonStepDepth1406.depth.filterKeys { id -> groups.keys.any { Regex(it).containsMatchIn(id) } }
