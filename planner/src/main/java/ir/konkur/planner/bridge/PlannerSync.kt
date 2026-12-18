@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -531,10 +532,13 @@ object PlannerSync {
      * readings are written back to the host lessons they link to (done share of the reading item, highest pass counts) and a
      * test log with answers becomes a host test result. Logs the bridge itself made ([LOG_MODE]) are not echoed back.
      */
-    fun onPlannerLogged(ctx: Context, blockId: Long, inp: LogInput) {
+    suspend fun onPlannerLogged(ctx: Context, blockId: Long, inp: LogInput) {
         if (inp.mode == LOG_MODE || Build.VERSION.SDK_INT < 26) return
         val app = ctx.applicationContext
-        scope.launch {
+        // awaited by the caller (Repository.log), so a notification action's goAsync() stays open until the host has the
+        // write; a fire-and-forget launch could die with a cold process the moment the receiver finished. Bounded, so a
+        // slow host can never hold the receiver past its window.
+        withTimeoutOrNull(WRITE_BACK_TIMEOUT_MS) { withContext(Dispatchers.Default) {
             runCatching {
                 val host = host(app) ?: return@runCatching
                 val repo = KonkurApp.repo
@@ -569,8 +573,10 @@ object PlannerSync {
                     }
                 }
             }
-        }
+        } }
     }
+
+    private const val WRITE_BACK_TIMEOUT_MS = 8_000L
 
     /** (c) the host's due reviews for [day], minus duplicates and lessons the planner already reviews that day */
     suspend fun hostReviewsFor(ctx: Context, day: Long): List<HostReview> = withContext(Dispatchers.Default) {
