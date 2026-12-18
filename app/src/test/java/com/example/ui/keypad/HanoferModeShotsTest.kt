@@ -12,14 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.ui.KonkoorUiState
@@ -45,7 +43,7 @@ import java.io.File
  * «حالت هانوفر» on the Hanofer 5300 screen (240x320 px at mdpi = 240dp wide): the first screen of each of the 4 tabs and
  * Settings, with the mode switched on as the user would. Images: app/build/math-shots/hanofer_*.png (artifact math-shots).
  * Every text node is checked against the screen width (no horizontal overflow outside a horizontally scrolling row);
- * texts that are cut (ellipsis / clipped) are listed in app/build/math-shots/hanofer_text_report.txt for review.
+ * the result is also written to app/build/math-shots/hanofer_text_report.txt.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -89,7 +87,6 @@ class HanoferModeShotsTest {
         val root = rule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
         val width = root.boundsInRoot.width
         val overflow = mutableListOf<String>()
-        val cut = mutableListOf<String>()
         fun inHorizontalScroll(n: SemanticsNode): Boolean {
             var p: SemanticsNode? = n.parent
             while (p != null) {
@@ -105,9 +102,6 @@ class HanoferModeShotsTest {
                 if (b.width > 0f && (b.left < -2f || b.right > width + 2f) && !inHorizontalScroll(n)) {
                     overflow += "«$text» ${b.left.toInt()}..${b.right.toInt()} of ${width.toInt()}"
                 }
-                val results = mutableListOf<TextLayoutResult>()
-                runCatching { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results) }
-                if (results.any { it.hasVisualOverflow }) cut += "«$text»"
             }
             n.children.forEach { walk(it) }
         }
@@ -115,8 +109,7 @@ class HanoferModeShotsTest {
         dir?.let {
             File(it, "hanofer_text_report.txt").appendText(
                 "== $name (width ${width.toInt()}px)\n" +
-                    overflow.joinToString("") { s -> "OVERFLOW $s\n" } +
-                    cut.joinToString("") { s -> "CUT $s\n" }
+                    overflow.joinToString("") { s -> "OVERFLOW $s\n" }
             )
         }
         assertTrue("text outside the 240dp screen in $name:\n" + overflow.joinToString("\n"), overflow.isEmpty())
@@ -142,6 +135,14 @@ class HanoferModeShotsTest {
     @Test @Config(qualifiers = "w240dp-h1600dp-mdpi") fun practice_full_240() = shoot("practice_full_240", "practice_hero") { vm, s, n -> TabWithBar(CalmTab.PRACTICE, vm, s, n) }
     @Test @Config(qualifiers = "w240dp-h1600dp-mdpi") fun me_full_240() = shoot("me_full_240", "calm_profile_screen") { vm, s, n -> TabWithBar(CalmTab.ME, vm, s, n) }
     @Test @Config(qualifiers = "w240dp-h1600dp-mdpi") fun settings_full_240() = shoot("settings_full_240", "settings_keypad_mode") { _, _, n -> CalmSettingsScreen(n) }
+
+    // the lesson reader (an Arabic lesson: one system font + Noto Naskh for marked words), its start and its first step
+    @Test @Config(qualifiers = "w240dp-h320dp-mdpi") fun lesson_240() = shoot("lesson_240", "lesson_outline_btn") { vm, s, n ->
+        com.example.ui.calm.LessonReaderScreen("ar12-01-lesson1-la-nafy-jins", vm, s, n)
+    }
+    @Test @Config(qualifiers = "w240dp-h1200dp-mdpi") fun lesson_full_240() = shoot("lesson_full_240", "lesson_outline_btn") { vm, s, n ->
+        com.example.ui.calm.LessonReaderScreen("ar12-01-lesson1-la-nafy-jins", vm, s, n)
+    }
 
     /** turning the mode off restores the normal spacing at once, in the same composition (no restart) */
     @Test @Config(qualifiers = "w240dp-h320dp-mdpi")
