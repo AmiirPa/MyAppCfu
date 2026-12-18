@@ -513,7 +513,7 @@ fun MotionIcon(icon: ImageVector, active: Boolean, tint: Color = LocalContentCol
     val sc by animateFloatAsState(if (active) 1.12f else 1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow), label = "mi")
     // perf-2: the breathing loop runs only while [pulse]; before, every MotionIcon (e.g. each favourite in a list) kept an
     // infinite 1→1 transition that asked for a new frame forever.
-    val br = if (pulse) {
+    val br = if (pulse && !reduceMotion()) {
         val inf = rememberInfiniteTransition(label = "mp")
         inf.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b").value
     } else 1f

@@ -73,6 +73,8 @@ import java.time.LocalDateTime
 @Composable
 fun rememberNow(periodMs: Long = 1000): State<LocalDateTime> {
     val s = remember { mutableStateOf(LocalDateTime.now()) }
+    // host «حالت هانوفر» (گوشی ساده): هیچ ساعت ثانیه‌ای؛ کارت‌ها دقیقه نشان می‌دهند و هر دقیقه تازه می‌شوند
+    @Suppress("NAME_SHADOWING") val periodMs = if (ir.konkur.planner.bridge.plannerCompact()) maxOf(periodMs, 60_000L) else periodMs
     // battery: ticks only while the screen is visible (STARTED), never in the background
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(periodMs, owner) {
@@ -81,6 +83,12 @@ fun rememberNow(periodMs: Long = 1000): State<LocalDateTime> {
         }
     }
     return s
+}
+
+/** host «حالت هانوفر»: «۲۴ دقیقه» به‌جای ساعت ثانیه‌شمار (رو به بالا گرد، تا صفر نشان ندهد وقتی هنوز ثانیه‌ای مانده) */
+internal fun minutesLeftText(leftSeconds: Long): String {
+    val m = (leftSeconds.coerceAtLeast(0) + 59) / 60
+    return if (m >= 60) Fa.digits("%d:%02d".format(m / 60, m % 60)) else Fa.digits(m.toString())
 }
 
 /* ------------------------------------------------------------------ local tokens (all from the theme, no ad-hoc hex) */
@@ -467,12 +475,12 @@ private fun NowNextCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: In
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Text(if (left >= 3600) Fa.clockSeconds(left) else Fa.digits("%02d:%02d".format(left / 60, left % 60)),
+                    Text(if (ir.konkur.planner.bridge.plannerCompact()) minutesLeftText(left) else if (left >= 3600) Fa.clockSeconds(left) else Fa.digits("%02d:%02d".format(left / 60, left % 60)),
                         style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp), maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
-                    AutoText("مانده", style = captionStyle(), color = text2(), singleLine = true)
+                    AutoText(if (ir.konkur.planner.bridge.plannerCompact()) (if (left >= 3600) "ساعت مانده" else "دقیقه مانده") else "مانده", style = captionStyle(), color = text2(), singleLine = true)
                     AutoText("${Fa.duration((elapsed / 60).toInt())} از ${Fa.duration(running.minutes)}", style = captionStyle(), color = text2(), singleLine = true)
                 }
             }
