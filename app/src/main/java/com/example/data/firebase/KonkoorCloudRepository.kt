@@ -438,9 +438,11 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val safeBox = newBox.coerceIn(1, 5)
             val safeReviews = (currentReviews + 1).coerceIn(0, 10000)
 
+            // Server-side increment: the caller's count can be stale (card outside the paged live
+            // window, or a write still queued), and the rules reject a reviewCount that goes down.
             val updatePayload = mapOf(
                 "leitnerBox" to safeBox,
-                "reviewCount" to safeReviews,
+                "reviewCount" to FieldValue.increment(1),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             val createPayload = mapOf(
