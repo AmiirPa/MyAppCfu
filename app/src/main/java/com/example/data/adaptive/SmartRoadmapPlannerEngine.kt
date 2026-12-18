@@ -186,9 +186,10 @@ object SmartRoadmapPlannerEngine {
         "math", "arabic", "fonoon", "arooz", "philosophy", "logic", "economics"
     )
 
-    // تاریخ تقریبی امتحانات نهایی خرداد ۱۴۰۶ و کنکور سراسری تیر ۱۴۰۶ (میلادی)
-    private val NAHAEE_1406_DATE: LocalDate = LocalDate.of(2027, 5, 25)
-    private val KONKOOR_1406_DATE: LocalDate = LocalDate.of(2027, 7, 8)
+    // پیش‌فرض‌های برنامه‌ریز (۲ خرداد و ۱۱ تیر ۱۴۰۶، غیررسمی). صفحه تاریخ‌های واقعی را از HostExamDates می‌دهد —
+    // همان تاریخی که برنامه‌ریز با آن برنامه می‌چیند و شمارش «امروز» نشان می‌دهد.
+    val DEFAULT_NAHAEE_1406_DATE: LocalDate = LocalDate.of(2027, 5, 23)
+    val DEFAULT_KONKOOR_1406_DATE: LocalDate = LocalDate.of(2027, 7, 2)
 
     private data class PhaseSpec(
         val index: Int,
@@ -271,7 +272,9 @@ object SmartRoadmapPlannerEngine {
         dueReviews: List<ReviewCardState> = emptyList(),
         examResults: List<CloudExamResult> = emptyList(),
         completedTodaySlotIds: Set<String> = emptySet(),
-        todayDate: LocalDate = LocalDate.now()
+        todayDate: LocalDate = LocalDate.now(),
+        konkoorDate: LocalDate = DEFAULT_KONKOOR_1406_DATE,
+        nahaeeDate: LocalDate = DEFAULT_NAHAEE_1406_DATE
     ): MasterSmartPlan {
         val lessonById = allLessons.associateBy { it.id }
 
@@ -286,8 +289,8 @@ object SmartRoadmapPlannerEngine {
             else -> 6 // Friday = جمعه
         }
 
-        val daysToNahaee = ChronoUnit.DAYS.between(todayDate, NAHAEE_1406_DATE).toInt().coerceAtLeast(1)
-        val daysToKonkoor = ChronoUnit.DAYS.between(todayDate, KONKOOR_1406_DATE).toInt().coerceAtLeast(1)
+        val daysToNahaee = ChronoUnit.DAYS.between(todayDate, nahaeeDate).toInt().coerceAtLeast(1)
+        val daysToKonkoor = ChronoUnit.DAYS.between(todayDate, konkoorDate).toInt().coerceAtLeast(1)
 
         // شناسایی خودکار دروس ضعیف از کارنامه آزمون‌های واقعی + انتخاب دستی کاربر
         val autoWeakFromExams = examResults
