@@ -121,7 +121,8 @@ fun V14Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onCl
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.96f else 1f, V14.PRESS, label = "chipP")
-    val shape = RoundedCornerShape(V14.R_CHIP)
+    // one look: inside the app a chip takes the app's control shape (its Look)
+    val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.controlShape() ?: RoundedCornerShape(V14.R_CHIP)
     Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.heightIn(min = 36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(bg)
             .border(BorderStroke(if (selected) 1.5.dp else hairline(), if (selected) acc else v14Border()), shape)
@@ -147,7 +148,7 @@ fun V14Input(label: String, value: String, onChange: (String) -> Unit, modifier:
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = v14Text2())
         Spacer(Modifier.height(4.dp))
-        val shape = RoundedCornerShape(V14.R_INPUT)
+        val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.fieldShape() ?: RoundedCornerShape(V14.R_INPUT)
         BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(shape).background(MaterialTheme.colorScheme.surface)
             .border(BorderStroke(if (focused || error != null) 1.5.dp else hairline(), if (error != null) danger else if (focused) acc else v14Border()), shape)
             .onFocusChanged { focused = it.isFocused }.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -172,7 +173,7 @@ fun V14Stepper(label: String, value: Int, range: IntRange, modifier: Modifier = 
 
 @Composable
 private fun V14Round(t: String, enabled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(V14.R_BTN)
+    val shape = ir.konkur.planner.bridge.LocalPlannerUi.current?.controlShape() ?: RoundedCornerShape(V14.R_BTN)
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(40.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape).border(BorderStroke(hairline(), v14Border()), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
@@ -241,6 +242,14 @@ fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, traili
 /** big quiet number on the hero surface */
 @Composable
 fun V14Hero(value: String, caption: String, modifier: Modifier = Modifier) {
+    // one look: inside the app the hero is the app's own emphasised card, not an inverted block
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        kit.Card(modifier.fillMaxWidth(), null, true, 20.dp) {
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onSurface).padding(20.dp)) {
         Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
         Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
@@ -374,6 +383,7 @@ fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifi
 /** skeleton block in the track colour; pulse 1200ms on ALPHA only (graphicsLayer), still when reduce-motion is on */
 @Composable
 fun V14Skeleton(modifier: Modifier = Modifier, radius: Dp = 8.dp) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> if (kit.Skeleton(modifier)) return }
     val still = reduceMotion()
     if (still) { Box(modifier.clip(RoundedCornerShape(radius)).background(v14Track())); return }
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "sk")
