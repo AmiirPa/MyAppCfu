@@ -87,6 +87,7 @@ object KonkurApp {
             runCatching { ir.konkur.planner.ui.screens.ExamDates.load(app) }
             // one Konkur / نهایی date for the app too (settings saved by an older version had no mirror yet)
             runCatching { kotlinx.coroutines.runBlocking { ir.konkur.planner.bridge.HostExamDates.mirror(app, repo.prefs.settingsNow()) } }
+            runCatching { kotlinx.coroutines.runBlocking { if (repo.prefs.hasProfile()) ir.konkur.planner.bridge.PlannerTargetMirror.mirror(app, repo.prefs.profileNow()) } }
             // v8b privacy migrations: plaintext API key → SecureStore; other apps' notification texts wiped
             runCatching { kotlinx.coroutines.runBlocking { repo.prefs.migrateApiKey(); repo.db.logs().scrubNotificationText() } }
             // v14 upgrade: once, the minutes added by the removed «اعمال: روزی X بیشتر» button go back to 0, then re-plan.
