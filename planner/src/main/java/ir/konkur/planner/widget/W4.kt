@@ -212,7 +212,8 @@ object W4 {
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
         val st = override ?: WidgetStyles.style4(a, kind, id)
         val (a1, a2) = ir.konkur.planner.ui.theme.accentArgb(ctx, a)
-        val appFont = if (a.customFontPath != null) "custom" else hostFontOr(ctx, a.appFont)
+        // one look: inside the app its own font always wins (an older planner-imported font no longer overrides it)
+        val appFont = ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: if (a.customFontPath != null) "custom" else a.appFont
         val dyn = dynamic(ctx)
         val sp = ir.konkur.planner.art.WidgetSpec.resolve(st, appFont, systemDark(ctx), a1, Build.VERSION.SDK_INT, dyn)
         // v9: «رنگ‌های گوشی» keeps the phone's palette at night too (dark neutral + light accent)
@@ -233,7 +234,10 @@ object W4 {
         val allSt = a.styles["w:all"]; val kindSt = a.styles[WidgetStyles.kindKey4(kind)]; val instSt = id?.takeIf { it >= 0 }?.let { a.styles[WidgetStyles.idKey(it)] }
         val fam0 = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
             else ir.konkur.planner.art.TypoResolve.widgetFa(typo, allSt, kindSt, instSt, pick, sp.family.takeIf { st.font == null || st.font == "app" } ?: appFont)
-        val fam = if (hostFont != null && fam0 == "system") hostFont else fam0
+        // one look: inside the app every widget text is in the app's font («فونت گوشی» included); the planner's own widget /
+        // typo font choices apply only to the planner on its own
+        val hostOwn = if (hosted) ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) else null
+        val fam = hostOwn ?: if (hostFont != null && fam0 == "system") hostFont else fam0
         val verseFam = if (override != null) (override.verseFont ?: typo.wAr ?: ir.konkur.planner.notify.FontPick.verse(a))
             else ir.konkur.planner.art.TypoResolve.widgetAr(typo, kindSt, instSt, allSt, ir.konkur.planner.notify.FontPick.verse(a))
         val faColor = ir.konkur.planner.art.TypoResolve.widgetFaColor(typo, st.textColor)

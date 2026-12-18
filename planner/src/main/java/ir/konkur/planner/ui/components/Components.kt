@@ -60,9 +60,12 @@ fun AppLogo(size: Dp = 48.dp, withBackground: Boolean = true, modifier: Modifier
     val k = LocalK.current
     val left = if (k.dark) lerp(k.grad1, Color.White, 0.72f) else k.grad1
     val right = if (k.dark) lerp(k.grad2, Color.White, 0.6f) else k.grad2
-    val gold = if (k.dark) Color(0xFFFFC65C) else Color(0xFFF2A93B)
-    val bg1 = if (k.dark) (if (k.amoled) Color(0xFF0B0B10) else Color(0xFF151A33)) else Color.White
-    val bg2 = if (k.dark) Color(0xFF271B4A) else lerp(k.grad1, Color.White, 0.88f)
+    // one look: inside the app the logo sits on the app's flat surface with its warning tone, no fixed gold / navy gradient
+    val hosted = ir.konkur.planner.bridge.LocalPlannerUi.current != null
+    val flat = MaterialTheme.colorScheme.surfaceContainerHigh
+    val gold = if (hosted) k.warning else if (k.dark) Color(0xFFFFC65C) else Color(0xFFF2A93B)
+    val bg1 = if (hosted) flat else if (k.dark) (if (k.amoled) Color(0xFF0B0B10) else Color(0xFF151A33)) else Color.White
+    val bg2 = if (hosted) flat else if (k.dark) Color(0xFF271B4A) else lerp(k.grad1, Color.White, 0.88f)
     // perf-2: the star used to breathe forever (an infinite transition read in composition): every screen showing the
     // logo (planner «بیشتر» header, settings, onboarding) recomposed and redrew on every frame while it was open. Now
     // it glows once when the logo appears and then stays still (static with «حذف انیمیشن‌ها»); read only while drawing.

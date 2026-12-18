@@ -277,11 +277,19 @@ class Prefs(private val ctx: Context) {
     private inline fun <reified T> decode(s: String): T? = try { json.decodeFromString<T>(s) } catch (e: Exception) { null }
 
     suspend fun profileNow() = profile.first()
+    /** true once a profile was ever saved (the defaults alone are not the student's choice) */
+    suspend fun hasProfile(): Boolean = ctx.dataStore.data.first()[kProfile] != null
     suspend fun settingsNow() = settings.first()
     suspend fun appNow() = app.first()
 
-    suspend fun setProfile(p: UserProfile) { ctx.dataStore.edit { it[kProfile] = json.encodeToString(p) } }
-    suspend fun setSettings(s: PlanSettings) { ctx.dataStore.edit { it[kSettings] = json.encodeToString(s) } }
+    suspend fun setProfile(p: UserProfile) {
+        ctx.dataStore.edit { it[kProfile] = json.encodeToString(p) }
+        ir.konkur.planner.bridge.PlannerTargetMirror.mirror(ctx, p)   // the host's exam goal follows the planner's target
+    }
+    suspend fun setSettings(s: PlanSettings) {
+        ctx.dataStore.edit { it[kSettings] = json.encodeToString(s) }
+        ir.konkur.planner.bridge.HostExamDates.mirror(ctx, s)   // the app's countdown and roadmap read the same dates
+    }
     suspend fun setApp(a0: AppPrefs) {
         // v8b (audit 7/34): the API key never goes into DataStore — it moves to the Keystore-encrypted SecureStore
         val (a, key) = ApiKeyMove.split(a0)
@@ -305,8 +313,16 @@ class Prefs(private val ctx: Context) {
     }
     /** v8b migration: an older version kept the key in plain text in DataStore → move it to SecureStore and delete the plain copy */
     suspend fun migrateApiKey(): Boolean { val a = appNow(); if (a.llmKey.isBlank()) return false; setApp(a); return true }
-    suspend fun updateProfile(f: (UserProfile) -> UserProfile) { ctx.dataStore.edit { p -> p[kProfile] = json.encodeToString(SafeUpdate.next(p[kProfile], { decode<UserProfile>(it) }, UserProfile(), f)) } }
-    suspend fun updateSettings(f: (PlanSettings) -> PlanSettings) { ctx.dataStore.edit { p -> p[kSettings] = json.encodeToString(SafeUpdate.next(p[kSettings], { decode<PlanSettings>(it) }, PlanSettings(), f)) } }
+    suspend fun updateProfile(f: (UserProfile) -> UserProfile) {
+        var out: UserProfile? = null
+        ctx.dataStore.edit { p -> SafeUpdate.next(p[kProfile], { decode<UserProfile>(it) }, UserProfile(), f).also { out = it; p[kProfile] = json.encodeToString(it) } }
+        out?.let { ir.konkur.planner.bridge.PlannerTargetMirror.mirror(ctx, it) }
+    }
+    suspend fun updateSettings(f: (PlanSettings) -> PlanSettings) {
+        var out: PlanSettings? = null
+        ctx.dataStore.edit { p -> SafeUpdate.next(p[kSettings], { decode<PlanSettings>(it) }, PlanSettings(), f).also { out = it; p[kSettings] = json.encodeToString(it) } }
+        out?.let { ir.konkur.planner.bridge.HostExamDates.mirror(ctx, it) }
+    }
 
     fun encodeProfile(p: UserProfile) = json.encodeToString(p)
     fun encodeSettings(s: PlanSettings) = json.encodeToString(s)

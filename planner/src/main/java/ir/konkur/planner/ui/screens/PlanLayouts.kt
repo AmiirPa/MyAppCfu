@@ -67,7 +67,7 @@ fun CompactList(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isTod
                 Spacer(Modifier.width(10.dp))
                 AutoText(Fa.range(b.start, b.end), Modifier.width(96.dp), style = MaterialTheme.typography.labelLarge, color = c.ink(), singleLine = true, minScale = 0.6f)
                 AutoText(blockName(vm, b), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(16.dp), tint = Color(0xFFF2A93B))
+                if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(16.dp), tint = ir.konkur.planner.ui.theme.LocalK.current.warning)
             }
         }
     }
@@ -87,7 +87,7 @@ fun CardsGrid(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isToday
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(c)); Spacer(Modifier.width(8.dp))
                     Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = Color(0xFFF2A93B))
+                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = ir.konkur.planner.ui.theme.LocalK.current.warning)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(blockName(vm, b), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
@@ -122,7 +122,7 @@ fun LessonPager(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isTod
                 Spacer(Modifier.height(8.dp))
                 Text(blockName(vm, b), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                 if (highYield(vm, b)) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = Color(0xFFF2A93B)); Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = ir.konkur.planner.ui.theme.LocalK.current.warning); Spacer(Modifier.width(4.dp))
                     Text("درس پرامتیاز", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))

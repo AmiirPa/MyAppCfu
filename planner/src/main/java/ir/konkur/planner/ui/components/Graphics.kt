@@ -110,7 +110,7 @@ fun SubjectBadge(subjectId: String?, size: Dp = 32.dp, modifier: Modifier = Modi
     val hostId = ir.konkur.planner.bridge.PlannerLinkRules.hostSubjectOfPlannerSubject(subjectId)
     if (kit != null && hostId != null && (subjectId == null || !ir.konkur.planner.ui.theme.SubjectColors.overrides.containsKey(subjectId))) { kit.SubjectBadge(hostId, size, modifier); return }
     val c = subjectColor(subjectId)
-    Box(modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.18f)))),
+    Box(modifier.size(size).clip(CircleShape).background(if (kit != null) Brush.linearGradient(listOf(c, c)) else Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.18f)))),
         contentAlignment = Alignment.Center) {
         Icon(SubjectIcons.of(subjectId), null, Modifier.size(size * 0.56f), tint = Color.White)
     }
@@ -182,7 +182,7 @@ fun SubjectBar(subjectId: String?, title: String, frac: Float, value: String, mo
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(c.copy(alpha = 0.16f))) {
                 Box(Modifier.fillMaxWidth(anim).fillMaxHeight().clip(RoundedCornerShape(5.dp))
-                    .background(Brush.horizontalGradient(listOf(lerp(c, Color.White, 0.2f), c))))
+                    .background(if (ir.konkur.planner.bridge.LocalPlannerUi.current != null) Brush.horizontalGradient(listOf(c, c)) else Brush.horizontalGradient(listOf(lerp(c, Color.White, 0.2f), c))))
             }
         }
     }

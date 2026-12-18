@@ -191,6 +191,22 @@ fun SmartPlannerAndRoadmapScreen(
     androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null && konkurAvailable) selectedSection = 0 }
     // planner repair: the host goal reaches the planner only when the student changed it here (it used to overwrite the
     // planner's own target with the host's default «فرهنگیان» on every open and re-plan each time)
+    // one exam goal: a target changed inside the planner («پروفایل من») becomes this screen's goal too, read when the
+    // planner page is actually on screen (a tiny prefs read off the main thread)
+    androidx.compose.runtime.LaunchedEffect(active, konkurAvailable) {
+        if (konkurAvailable && active) {
+            val plannerTarget = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { ir.konkur.planner.bridge.PlannerTargetMirror.target(context)?.name }.getOrNull()
+            }
+            val adopt = com.example.planner.bridge.GoalPushRule.adopt(plannerTarget, profile.goal.name, store.lastPushedGoal())
+            val goal = adopt?.let { runCatching { com.example.data.adaptive.StudyGoalTrack.valueOf(it) }.getOrNull() }
+            if (goal != null) {
+                store.setLastPushedGoal(goal.name)
+                store.saveGoal(goal)
+                profile = profile.copy(goal = goal)
+            }
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(profile.goal, konkurAvailable) {
         if (konkurAvailable) {
             val d = com.example.planner.bridge.GoalPushRule.decide(store.savedGoalName(), store.lastPushedGoal())
@@ -263,6 +279,7 @@ fun SmartPlannerAndRoadmapScreen(
     // perf-jank: the master plan (a pass over every lesson) is built only where it is shown: the «نقشهٔ راه» / «هفتگی»
     // sections, or below Android 8 without the Konkur planner. Before, this tab (pre-built next to «امروز») built it on
     // the UI thread at every start and on every progress change, and the Konkur planner section threw it away.
+    val examCtx = androidx.compose.ui.platform.LocalContext.current
     val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
         profile,
         uiState.allLessons,
@@ -277,13 +294,24 @@ fun SmartPlannerAndRoadmapScreen(
             lessonProgressMap = uiState.lessonProgressMap,
             dueReviews = reviewQueue,
             examResults = uiState.examResults,
-            completedTodaySlotIds = completedSlotIds
+            completedTodaySlotIds = completedSlotIds,
+            // the one Konkur / نهایی date (planner settings; planner defaults when it was never opened)
+            konkoorDate = runCatching { java.time.LocalDate.ofEpochDay(ir.konkur.planner.bridge.HostExamDates.konkurEpochDay(examCtx)) }
+                .getOrDefault(SmartRoadmapPlannerEngine.DEFAULT_KONKOOR_1406_DATE),
+            nahaeeDate = runCatching { java.time.LocalDate.ofEpochDay(ir.konkur.planner.bridge.HostExamDates.nahaeiEpochDay(examCtx)) }
+                .getOrDefault(SmartRoadmapPlannerEngine.DEFAULT_NAHAEE_1406_DATE)
         )
     }
     // perf: the roadmap (a pass over every lesson) is built only while «نقشهٔ راه» is the open section
-    val roadmapPhases = if (onePlanner && selectedSection == 1) remember(uiState.allLessons, uiState.lessonProgressMap) {
-        SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap)
-    } else emptyList()
+    // speed: built off the main thread (a pass over every lesson); the previous phases stay shown while it rebuilds
+    val roadmapWanted = onePlanner && selectedSection == 1
+    val roadmapPhases by androidx.compose.runtime.produceState(
+        initialValue = emptyList<com.example.data.adaptive.RoadmapPhaseView>(), roadmapWanted, uiState.allLessons, uiState.lessonProgressMap
+    ) {
+        if (roadmapWanted) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier

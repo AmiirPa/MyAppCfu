@@ -132,4 +132,32 @@ object CalmPlannerUiKit : PlannerUiKit {
 
     @Composable
     override fun compact(): Boolean = com.example.ui.keypad.LocalKeypadActive.current
+
+    @Composable
+    override fun ListRow(title: String, sub: String?, icon: ImageVector?, onClick: () -> Unit): Boolean {
+        com.example.ui.calm.GroupRow(title = title, subtitle = sub, icon = icon, onClick = onClick)
+        return true
+    }
+
+    @Composable
+    override fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean {
+        androidx.compose.foundation.layout.Box(modifier) {
+            com.example.ui.calm.Segmented(labels, selectedIndex, "planner_seg", onSelect)
+        }
+        return true
+    }
+
+    @Composable
+    override fun controlShape(): androidx.compose.ui.graphics.Shape =
+        com.example.ui.calm.LocalLookSkin.current?.buttonShape ?: com.example.ui.calm.ds.Minimal.pill
+
+    @Composable
+    override fun fieldShape(): androidx.compose.ui.graphics.Shape =
+        com.example.ui.calm.LocalLookSkin.current?.let { RoundedCornerShape(minOf(it.buttonRadius.value, 16f).dp) } ?: RoundedCornerShape(14.dp)
+
+    @Composable
+    override fun Skeleton(modifier: Modifier): Boolean {
+        com.example.ui.calm.SkeletonBlock(modifier)
+        return true
+    }
 }
