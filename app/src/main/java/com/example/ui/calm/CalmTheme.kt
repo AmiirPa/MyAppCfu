@@ -186,6 +186,15 @@ class CalmPrefs(context: Context) {
     }
 }
 
+/**
+ * the saved calm palette, read without a [CalmPrefs] (Konkur planner bridge: widgets and notification cards take the app's
+ * colours). Same prefs file and key as [CalmPrefs.palette].
+ */
+fun storedCalmPalette(context: Context): com.example.ui.calm.ds.CalmPalette =
+    com.example.ui.calm.ds.CalmPalette.fromName(
+        context.applicationContext.getSharedPreferences("calm_ui_prefs", Context.MODE_PRIVATE).getString("calm_palette_v7", null)
+    )
+
 enum class StartLevel(val title: String, val subtitle: String) {
     FROM_ZERO("از صفر شروع می‌کنم", "اول پایه‌های لازم هر درس، بعد درس‌های کتاب"),
     KNOWS_BASICS("پایه‌ها را بلدم", "مستقیم از درس‌های کتاب؛ پایه‌ها هر وقت لازم شد")

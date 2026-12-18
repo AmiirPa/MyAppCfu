@@ -45,9 +45,9 @@ class BlockScreen(
     val accent = Col.readable(if (dark) 0xFF9AA8FF.toInt() else 0xFF3C4BC8.toInt(), bg, 4.6)
     private val btnBg = if (dark) 0xFF9AA8FF.toInt() else 0xFF3C4BC8.toInt()
     private val btnFg = Col.readable(if (dark) 0xFF0E1220.toInt() else 0xFFFFFFFF.toInt(), btnBg, 4.6)
-    // v58.3: the app font (the phone font by default), like every other screen
-    private val bold = ir.konkur.planner.art.Fonts.app(ctx, 2)
-    private val reg = ir.konkur.planner.art.Fonts.app(ctx, 0)
+    // the app's own font (its «ظاهر»; v58.3: the phone font by default), like every other screen
+    private val bold = ir.konkur.planner.bridge.PlannerSync.appTypeface(ctx, 2)
+    private val reg = ir.konkur.planner.bridge.PlannerSync.appTypeface(ctx, 0)
     private val h = Handler(Looper.getMainLooper())
 
     private fun tv(t: String, size: Float, color: Int, b: Boolean = false, top: Int = 0) = TextView(context).apply {

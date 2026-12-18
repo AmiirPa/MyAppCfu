@@ -107,6 +107,12 @@ enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: I
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
+/**
+ * false while the tab pager keeps a page composed beside the one on screen; the Konkur planner (امروز › «برنامه»)
+ * holds its dialogs until its page is really shown.
+ */
+val LocalTabPageVisible = androidx.compose.runtime.compositionLocalOf { true }
+
 /** بخش‌های تب «امروز». */
 object TodaySegment {
     const val MINE = 0
@@ -411,8 +417,11 @@ private fun CalmAppRootBody(
     // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
     // (حالا امروز › «برنامه» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان برنامهٔ قبلی باز می‌شود)
-    LaunchedEffect(plannerRoute) {
-        if (plannerRoute == null) return@LaunchedEffect
+    // the route is read once here, at composition: the planner section may consume (clear) it before this effect runs,
+    // and reading the delegated state inside the effect then saw null and the planner never opened
+    val plannerRouteNow = plannerRoute
+    LaunchedEffect(plannerRouteNow) {
+        if (plannerRouteNow == null) return@LaunchedEffect
         // یک برنامه‌ریز: همیشه امروز › «برنامه» (ویجت، اعلان، کاشی تنظیمات سریع)
         if (nav.stack.isNotEmpty() || tab != CalmTab.TODAY || todaySegment != TodaySegment.PLAN) openPlan()
     }
@@ -679,7 +688,8 @@ private fun CalmAppRootBody(
                                         }
                                         androidx.compose.runtime.CompositionLocalProvider(
                                             com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled),
-                                            LocalHomeSections provides (if (homeList) selectTab else null)
+                                            LocalHomeSections provides (if (homeList) selectTab else null),
+                                            LocalTabPageVisible provides pageVisible
                                         ) {
                                             HomeListFrame(
                                                 tab = CalmTab.entries[page],

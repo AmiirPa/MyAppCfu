@@ -495,6 +495,8 @@ class AppThemeController(context: Context) {
         themeMode = mode
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
         runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
+        // the planner's widgets / session card follow this setting too
+        com.example.planner.bridge.PlannerLaunch.onAppearanceChanged(appContext)
     }
 
     fun selectColorPalette(palette: AppColorPalette) {
@@ -545,6 +547,8 @@ class AppThemeController(context: Context) {
     private fun onAppFontChanged() {
         runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
         runCatching { com.example.planner.bridge.PlannerFontSync.sync(appContext, userChange = true) }
+        // the planner's session card / screens are drawn again in the new font
+        com.example.planner.bridge.PlannerLaunch.onAppearanceChanged(appContext)
     }
 
     fun updateFontScale(scale: Float) {
@@ -937,6 +941,38 @@ class AppThemeController(context: Context) {
         private const val KEY_FONT_WEIGHT_LEVEL = "font_weight_level_v1"
         private const val KEY_HIGHLIGHT_INTENSITY = "highlight_intensity_v1"
         private const val KEY_WEEK_START_DAY = "week_start_day_v1"
+
+        /** the saved light / dark choice, read without a controller (Konkur planner bridge: widgets, notification cards) */
+        fun storedThemeMode(context: Context): AppThemeMode {
+            val saved = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
+            return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.SYSTEM
+        }
+
+        /** the student's imported Persian font file, or null (Konkur planner bridge: widgets / notification cards) */
+        fun storedCustomFontPath(context: Context): String? =
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_CUSTOM_FONT_PATH, null)?.takeIf { it.isNotBlank() }
+
+        /** «رنگ‌های والپیپر» (Material You) on, read without a controller (planner bridge) */
+        fun storedDynamicColor(context: Context): Boolean =
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_DYNAMIC_COLOR, false)
+
+        /** «اعداد فارسی», read without a controller (planner bridge) */
+        fun storedPersianDigits(context: Context): Boolean =
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_USE_PERSIAN_DIGITS, true)
+
+        /** «شروع هفته» (0 شنبه, 1 یکشنبه, 2 دوشنبه), read without a controller (planner bridge) */
+        fun storedWeekStartDay(context: Context): Int =
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt(KEY_WEEK_START_DAY, 0).coerceIn(0, 2)
+
+        /** the saved built-in Persian font, or null when the student imported a font of their own */
+        fun storedFontPreset(context: Context): BuiltInFontPreset? {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (!prefs.getString(KEY_CUSTOM_FONT_PATH, null).isNullOrBlank()) return null
+            val saved = prefs.getString(KEY_FONT_PRESET, null)
+            return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.DEFAULT
+        }
     }
 }
 
