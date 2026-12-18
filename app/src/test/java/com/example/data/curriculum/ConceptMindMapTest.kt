@@ -33,13 +33,17 @@ class ConceptMindMapTest {
             val map = ConceptMindMap1406.build(lesson)
             if (lesson.steps.isNotEmpty() && map.branches.isEmpty()) errors += "${lesson.id}: no branches"
             if (map.branches.size > ConceptMindMap1406.MAX_BRANCHES) errors += "${lesson.id}: ${map.branches.size} branches"
-            if (map.rootLabel.length > ConceptMindMap1406.ROOT_LABEL_MAX + 2) errors += "${lesson.id}: long root '${map.rootLabel}'"
+            // نقشهٔ دست‌نویس جملهٔ کامل دارد و سقف‌های HAND_* را می‌گیرد؛ نقشهٔ خودکار برچسب کوتاه.
+            val rootMax = if (map.handAuthored) ConceptMindMap1406.HAND_ROOT_MAX else ConceptMindMap1406.ROOT_LABEL_MAX + 2
+            val branchMax = if (map.handAuthored) ConceptMindMap1406.HAND_BRANCH_MAX else ConceptMindMap1406.BRANCH_LABEL_MAX + 2
+            val leafMax = if (map.handAuthored) ConceptMindMap1406.HAND_LEAF_MAX else ConceptMindMap1406.LEAF_LABEL_MAX + 2
+            if (map.rootLabel.length > rootMax) errors += "${lesson.id}: long root '${map.rootLabel}'"
             map.branches.forEach { b ->
-                if (b.label.isBlank() || b.label.length > ConceptMindMap1406.BRANCH_LABEL_MAX + 2) errors += "${lesson.id}: branch label '${b.label}'"
+                if (b.label.isBlank() || b.label.length > branchMax) errors += "${lesson.id}: branch label '${b.label}'"
                 if (b.leaves.size > ConceptMindMap1406.MAX_LEAVES) errors += "${lesson.id}: ${b.leaves.size} leaves in '${b.label}'"
                 if (!balanced(b.label)) errors += "${lesson.id}: unbalanced branch '${b.label}'"
                 b.leaves.forEach { l ->
-                    if (l.label.isBlank() || l.label.length > ConceptMindMap1406.LEAF_LABEL_MAX + 2) errors += "${lesson.id}: leaf label '${l.label}'"
+                    if (l.label.isBlank() || l.label.length > leafMax) errors += "${lesson.id}: leaf label '${l.label}'"
                     if (l.detail.isBlank()) errors += "${lesson.id}: leaf '${l.label}' without detail"
                     if (!balanced(l.label)) errors += "${lesson.id}: unbalanced leaf '${l.label}'"
                 }
