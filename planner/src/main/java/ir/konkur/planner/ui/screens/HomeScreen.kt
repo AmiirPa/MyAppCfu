@@ -130,6 +130,8 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
     val sleepGuard = limit != null && blocks.any { it.status == BlockStatus.PENDING && (it.end > limit || it.start < wake) }
 
     val main: @Composable ColumnScope.() -> Unit = {
+        // planner repair: whatever stops the session alerts (notifications, exact alarms, background limits), one button
+        PermissionCard()
         // 1 · the one clear «now / next» card
         if (loading) HeroSkeleton()
         else NowNextCard(vm, blocks, minute, secState, onStart = { b -> vm.start(b.id) { go("focus/${b.id}") } }, onLog = { logFor = it },
