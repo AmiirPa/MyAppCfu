@@ -717,7 +717,9 @@ object ArabicTextProcessor {
             val hasBrokenSyntheticBoilerplate =
                 exp.contains("قطب اول (") ||
                     exp.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
-                    (exp.contains("ویژگی‌های «") && exp.contains("رو به «")) ||
+                    // قالب ساختگی: «ویژگی‌های «عنوان بریده» رو به «عنوان بریده» نسبت می‌ده).»؛ نسخهٔ دست‌نویس
+                    // (مثلاً «… نسبت می‌ده یا «ناهماهنگی» را جای …») گام واقعی کارگاه است و نباید حذف شود.
+                    (exp.contains("ویژگی‌های «") && exp.contains("رو به «") && exp.contains("» نسبت می‌ده)")) ||
                     step.title.contains("کالبدشکافی مفهومی و ارتباط") ||
                     step.title.contains("کارگاه دست‌به‌قلم و تثبیت")
             hasBrokenSyntheticBoilerplate
