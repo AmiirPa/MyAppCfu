@@ -98,8 +98,8 @@ fun ReportCardsScreen(vm: MainViewModel, go: (String) -> Unit, onBack: () -> Uni
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text(label, fontSize = 12.sp, color = v14Text2())
-        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = v14Text2())
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -110,7 +110,7 @@ private fun TrendCard(list: List<TestReportEntity>, rowsOf: (TestReportEntity) -
     var sel by rememberSaveable { mutableStateOf(present.first().key) }
     val pts = remember(list, sel) { ReportCard.trend(list.map { it.epochDay to rowsOf(it) }, sel) }
     V14Card(Modifier.fillMaxWidth()) {
-        Text("روند هر درس", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("روند هر درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         V14ChipRow(present, present.firstOrNull { it.key == sel }, { it.fa }) { sel = it.key }
         Spacer(Modifier.height(8.dp))
         V14LineChart(pts.map { it.percent.toFloat() }, pts.map { Fa.date(it.day, withYear = false) })
@@ -154,7 +154,7 @@ fun ReportNewScreen(vm: MainViewModel, onBack: () -> Unit) {
                             Text(s.fa, style = MaterialTheme.typography.titleMedium)
                             Text("ضریب ${Fa.digits(coef[s.key] ?: s.coef)}، ${Fa.digits(s.questions)} سؤال در کنکور", style = MaterialTheme.typography.bodySmall, color = v14Text2())
                         }
-                        if (r.questions > 0) Text(pctFa(ReportCard.percent(r)), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        if (r.questions > 0) Text(pctFa(ReportCard.percent(r)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -221,7 +221,7 @@ fun CoefficientsScreen(onBack: () -> Unit) {
 fun V14Confirm(title: String, text: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onNo) {
         Column(Modifier.fillMaxWidth().clip16().padding(20.dp)) {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium, color = v14Text2())
             Spacer(Modifier.height(20.dp))

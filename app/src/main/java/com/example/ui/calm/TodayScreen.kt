@@ -102,7 +102,8 @@ fun TodayScreen(
     val pick = today?.second
     val foundationHint = today?.third
     val streak = remember(uiState.completedStudyDays) { StreakCalculator.currentStreak(uiState.completedStudyDays) }
-    val daysLeft = remember { daysUntilKonkoor1406() }
+    // read on every recomposition (a cached SharedPreferences read): a date changed in the planner shows here at once
+    val daysLeft = daysUntilKonkoor1406(androidx.compose.ui.platform.LocalContext.current)
 
     val header: @Composable () -> Unit = {
         TodayHeader(daysLeft = daysLeft, fraction = path.fraction, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
@@ -248,13 +249,11 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
                         modifier = Modifier.padding(bottom = Space.xs)
                     )
                 }
-                if (KONKOOR_1406_IS_ESTIMATE) {
-                    Text(
-                        "تاریخ تخمینی · $KONKOOR_1406_LABEL",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.onSurfaceVariant
-                    )
-                }
+                Text(
+                    konkoor1406DateLine(androidx.compose.ui.platform.LocalContext.current),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.onSurfaceVariant
+                )
             }
             Spacer(Modifier.width(Space.m))
             Surface(

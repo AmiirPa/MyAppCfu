@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 
@@ -62,6 +63,24 @@ interface PlannerUiKit {
      * no per-second clocks (minutes only), rings and big numbers fit 240dp. Default false (hosts that don't know it).
      */
     @Composable fun compact(): Boolean = false
+
+    /**
+     * a tappable settings / list row (icon, title, subtitle, chevron) drawn as the host's own row; returns false when the
+     * host has none, and the planner then draws its own
+     */
+    @Composable fun ListRow(title: String, sub: String?, icon: ImageVector?, onClick: () -> Unit): Boolean = false
+
+    /** a single-choice segmented control drawn as the host's own (its Look shapes); false = the planner draws its own */
+    @Composable fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean = false
+
+    /** the host's shape for small controls (chips, stepper buttons): its Look's button shape; null = the planner's own */
+    @Composable fun controlShape(): Shape? = null
+
+    /** the host's shape for text fields; null = the planner's own */
+    @Composable fun fieldShape(): Shape? = null
+
+    /** a loading placeholder drawn as the host's own; false = the planner draws its own */
+    @Composable fun Skeleton(modifier: Modifier): Boolean = false
 }
 
 /** the host's small-screen / keypad-phone mode ([PlannerUiKit.compact]); false without a host kit */

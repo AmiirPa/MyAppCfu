@@ -20,4 +20,30 @@ object GoalPushRule {
         savedGoal != lastPushed -> Decision(true, savedGoal)
         else -> Decision(false, lastPushed)
     }
+
+    /** host goal (StudyGoalTrack name) → planner target (Target name); the same mapping as PlannerLaunch.applyGoal */
+    fun targetOf(goalName: String?): String? = when (goalName) {
+        null -> null
+        "FARHANGIAN_TOP" -> "FARHANGIAN"
+        "HUMANITIES_TOP_RANK" -> "KONKUR"
+        else -> "BOTH"
+    }
+
+    /**
+     * The other direction (one exam goal in both places): the planner's own target ([plannerTarget], null = the planner
+     * never saved a profile) was changed inside the planner, so the host takes it over. Returns the host goal name to adopt,
+     * or null when the two already agree, or when the planner still holds the goal the host pushed last ([lastPushed]) —
+     * then the host changed since and [decide] pushes it instead.
+     */
+    fun adopt(plannerTarget: String?, currentGoal: String, lastPushed: String?): String? {
+        if (plannerTarget == null) return null
+        if (targetOf(currentGoal) == plannerTarget) return null
+        if (lastPushed != null && targetOf(lastPushed) == plannerTarget) return null
+        return when (plannerTarget) {
+            "FARHANGIAN" -> "FARHANGIAN_TOP"
+            "KONKUR" -> "HUMANITIES_TOP_RANK"
+            "BOTH" -> "ZERO_TO_SAFE"
+            else -> null
+        }
+    }
 }

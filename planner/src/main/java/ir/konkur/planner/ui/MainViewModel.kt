@@ -42,7 +42,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { profile.collect { p -> if (p != null) ir.konkur.planner.data.Tips.levels = p.levels.mapValues { it.value.key } } }
         // a lesson finished (or unticked) in the host's «دروس» shows here at once: progress, today's list and the report re-read
         viewModelScope.launch {
-            ir.konkur.planner.bridge.PlannerSync.changes.drop(1).collect { refreshDashboard(); planVersion++; loadMeta(force = true) }
+            // speed: planVersion++ alone re-reads the dashboard (Home's LaunchedEffect(planVersion)); it used to run twice
+            ir.konkur.planner.bridge.PlannerSync.changes.drop(1).collect { planVersion++; loadMeta(force = true) }
         }
     }
     var diff by mutableStateOf<PlanDiff?>(null)
@@ -116,7 +117,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun portions(b: BlockEntity) = repo.portions(b)
     fun today() = repo.today()
-    fun konkurDay(): Long = repo.konkurDay(settings.value)
+    /**
+     * speed: called during composition, so it never reads plan_meta.json (the whole catalog) on the main thread. Until the
+     * meta is in memory (warm-up reads it in the background) the one shared Konkur date stands in — the date the plan
+     * is built to anyway.
+     */
+    fun konkurDay(): Long {
+        val m = repo.metaIfLoaded()
+        if (m == null) {
+            loadMeta()
+            return ir.konkur.planner.bridge.HostExamDates.konkurEpochDay(ctx)
+        }
+        return m.konkurDay.takeIf { it > 0 } ?: ir.konkur.planner.bridge.HostExamDates.konkurEpochDay(ctx)
+    }
     fun phaseTitle(day: Long): String = repo.engine.phaseTitle(day, settings.value)
     fun subjectTitle(id: String?) = repo.subjectTitle(id)
     fun holidays(): Map<Long, String> = repo.engine.holidays()
@@ -154,7 +167,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { AlarmScheduler.rescheduleAll(ctx) }.onFailure { message = "خطا در تنظیم زنگ‌ها: ${it.javaClass.simpleName}" }
             planVersion++
             refreshDashboard()
-            launch(Dispatchers.IO) { runCatching { repo.syncUsage() }; refreshDashboard() }
+            launch { withContext(Dispatchers.IO) { runCatching { repo.syncUsage() } }; refreshDashboard() }
         }
     }
 
@@ -241,7 +254,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun markUnfinished(id: Long) = launchBusy { repo.markUnfinishedNow(id); afterPlanChange(null, false) }
 
-    fun refreshDashboard() = viewModelScope.launch { dashboard = runCatching { repo.dashboard() }.getOrNull() }
+    private var dashJob: kotlinx.coroutines.Job? = null
+    private var dashReading = false
+    private var dashAgain = false
+
+    /**
+     * speed: calls that arrive together read the dashboard once; a call made while a read is under way runs exactly one
+     * more read afterwards (it may carry a newer change). Main thread only, like every caller.
+     */
+    fun refreshDashboard() {
+        if (dashJob?.isActive == true) { if (dashReading) dashAgain = true; return }
+        dashJob = viewModelScope.launch {
+            do {
+                dashAgain = false
+                dashReading = true
+                val d = try { runCatching { repo.dashboard() }.getOrNull() } finally { dashReading = false }
+                dashboard = d
+            } while (dashAgain)
+        }
+    }
 
     suspend fun days(from: Long, to: Long) = repo.days(from, to)
     suspend fun subjectsAgg(from: Long, to: Long) = repo.subjectsAgg(from, to)

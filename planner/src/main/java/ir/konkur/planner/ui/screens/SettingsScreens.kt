@@ -109,7 +109,9 @@ object MoreMenu {
 @Composable
 fun MoreScreen(vm: MainViewModel, go: (String) -> Unit) {
     val unseen by vm.unseen.collectAsStateWithLifecycle()
-    MoreContent(MoreMenu.sections(unseen), go)
+    val hosted = androidx.compose.ui.platform.LocalContext.current.let { c -> remember { ir.konkur.planner.bridge.PlannerSync.hosted(c) } }
+    // inside the app its «ظاهر» owns theme and fonts: the planner's own «شکل برنامه» is not offered there
+    MoreContent(MoreMenu.sections(unseen).map { sec -> if (hosted) sec.copy(items = sec.items.filter { it.route != "appearance" }) else sec }, go)
 }
 
 /** stateless (screenshots): sections as cards, one tap opens a section */
