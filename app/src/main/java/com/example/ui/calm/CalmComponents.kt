@@ -97,7 +97,7 @@ import com.example.ui.theme.rememberUiPrefs
  * - تمرکز کامل روی تایپوگرافی خوانای فارسی، سلسله‌مراتب واضح و فضای تنفس مناسب.
  */
 
-val ScreenPadding = 20.dp
+val ScreenPadding: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(20.dp, 10.dp)
 
 /** فاصلهٔ درونی کارت‌ها: «آرام» و «فقط متن» همان تنظیم قبلی؛ «فشرده» کمتر و «کارت بزرگ» بیشتر («ظاهر و چیدمان»). */
 @Composable
@@ -204,7 +204,7 @@ fun CalmCard(
     val haptic = rememberHaptic()
 
     val base = modifier.fillMaxWidth()
-        .then(if (!flat && skin != null && skin.cardShadow > 0.dp) Modifier.shadow(skin.cardShadow, shape, clip = false) else Modifier)
+        .then(if (!flat && skin != null && skin.cardShadow > 0.dp && !com.example.ui.calm.ds.CompactUi.on) Modifier.shadow(skin.cardShadow, shape, clip = false) else Modifier)
     val interactiveModifier = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
         val indication = androidx.compose.foundation.LocalIndication.current
@@ -270,12 +270,13 @@ fun Modifier.flatDivider(color: Color): Modifier {
 fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier = this
 
 object Gap {
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 24.dp
-    val between = 12.dp
+    // «حالت هانوفر»: همان فاصله‌ها، جمع‌وجور برای صفحهٔ ۲۴۰dp
+    val xs: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(4.dp, 3.dp)
+    val s: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(8.dp, 6.dp)
+    val m: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(12.dp, 8.dp)
+    val l: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(16.dp, 10.dp)
+    val xl: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(24.dp, 14.dp)
+    val between: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(12.dp, 8.dp)
 }
 
 @Composable
@@ -290,7 +291,7 @@ fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = if (skin != null) 26.dp else 22.dp, bottom = if (skin != null) 10.dp else 8.dp),
+            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = if (com.example.ui.calm.ds.CompactUi.on) 12.dp else if (skin != null) 26.dp else 22.dp, bottom = if (com.example.ui.calm.ds.CompactUi.on) 5.dp else if (skin != null) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // visual-redesign: سرتیتر بخش هر ظاهر (نوار رنگی کوتاه در «پررنگ»، خط نازک تا لبه در «صفحهٔ کتاب»)
@@ -722,7 +723,7 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = com.example.ui.calm.ds.CompactUi.pick(22.dp, 12.dp), bottom = com.example.ui.calm.ds.CompactUi.pick(8.dp, 5.dp)),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground

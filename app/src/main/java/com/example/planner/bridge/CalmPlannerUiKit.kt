@@ -129,4 +129,7 @@ object CalmPlannerUiKit : PlannerUiKit {
 
     @Composable
     override fun reduceMotion(): Boolean = !com.example.ui.calm.transitionsEnabled()
+
+    @Composable
+    override fun compact(): Boolean = com.example.ui.keypad.LocalKeypadActive.current
 }
