@@ -19,6 +19,18 @@ enum class FigureFontChoice(val id: String, val title: String, val note: String)
     HARMATTAN("harmattan", "هرمتان", "عربی؛ ساده و گرد (SIL)"),
     MARKAZI("markazi", "مرکزی", "عربی؛ نسخ مدرن و فشرده"),
     AMIRI_QURAN("amiri_quran", "امیری قرآن", "عربی؛ قلم مصحف"),
+    MIRZA("mirza", "میرزا", "عربی؛ نسخ ظریف و کتابی"),
+    NOTO_KUFI("noto_kufi", "نوتو کوفی", "عربی؛ کوفی مدرن"),
+    KUFAM("kufam", "کوفام", "عربی؛ کوفی هندسی"),
+    REEM_KUFI("reem_kufi", "ریم کوفی", "عربی؛ کوفی تزئینی"),
+    IBM_PLEX_ARABIC("ibm_plex_arabic", "آی‌بی‌ام پلکس عربی", "عربی؛ بی‌سریف خوانا"),
+    CAIRO("cairo", "قاهره (Cairo)", "عربی؛ بی‌سریف مدرن"),
+    ALMARAI("almarai", "المراعی", "عربی؛ بی‌سریف گرد"),
+    ALEXANDRIA("alexandria", "اسکندریه", "عربی؛ بی‌سریف پهن"),
+    CHANGA("changa", "چنگا", "عربی؛ بی‌سریف فشرده"),
+    EL_MESSIRI("el_messiri", "المسیری", "عربی؛ نسخ مدرن"),
+    AREF_RUQAA("aref_ruqaa", "عارف رقعه", "عربی؛ خط رقعه"),
+    NOTO_NASTALIQ("noto_nastaliq", "نوتو نستعلیق", "نستعلیق"),
     CUSTOM("custom", "فونت دلخواه", "فایل ttf/otf خودت از گوشی");
 
     /** همتای این انتخاب در فهرست فونت‌های عربی (برای فونت‌های عربی داخلی)، وگرنه null. */
@@ -31,6 +43,20 @@ enum class FigureFontChoice(val id: String, val title: String, val note: String)
             HARMATTAN -> ArabicFontChoice.HARMATTAN
             MARKAZI -> ArabicFontChoice.MARKAZI
             AMIRI_QURAN -> ArabicFontChoice.AMIRI_QURAN
+            MIRZA -> ArabicFontChoice.MIRZA
+            NOTO_KUFI -> ArabicFontChoice.NOTO_KUFI
+            KUFAM -> ArabicFontChoice.KUFAM
+            REEM_KUFI -> ArabicFontChoice.REEM_KUFI
+            IBM_PLEX_ARABIC -> ArabicFontChoice.IBM_PLEX_ARABIC
+            CAIRO -> ArabicFontChoice.CAIRO
+            ALMARAI -> ArabicFontChoice.ALMARAI
+            ALEXANDRIA -> ArabicFontChoice.ALEXANDRIA
+            CHANGA -> ArabicFontChoice.CHANGA
+            EL_MESSIRI -> ArabicFontChoice.EL_MESSIRI
+            AREF_RUQAA -> ArabicFontChoice.AREF_RUQAA
+            NOTO_NASTALIQ -> ArabicFontChoice.NOTO_NASTALIQ
+            // its family is the Persian Vazirmatn preset (FigureFontStore); listed so the Arabic «وزیرمتن» has its counterpart
+            VAZIRMATN -> ArabicFontChoice.VAZIRMATN
             else -> null
         }
 

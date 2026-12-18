@@ -310,7 +310,7 @@ class KonkoorViewModel(
                                     isBookmarked = item.isBookmarked,
                                     userNote = item.userNote,
                                     masteryPercent = item.masteryPercent,
-                                    knownExists = uiState.value.lessonProgressMap[item.lessonId]?.createdAt != null
+                                    knownExists = if (uiState.value.lessonProgressMap[item.lessonId]?.createdAt != null) true else null
                                 )
                             }
                             val batchRes = session.repository.batchSaveLessonProgress(entries)

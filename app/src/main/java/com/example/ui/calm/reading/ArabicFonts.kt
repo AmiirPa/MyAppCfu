@@ -207,14 +207,36 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
             families.getOrPut(choice) {
                 when (choice) {
                     ArabicFontChoice.AMIRI -> FontFamily(Font(R.font.amiri, FontWeight.Normal), Font(R.font.amiri_bold, FontWeight.Bold))
-                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.droid_naskh, FontWeight.Normal), Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold))
+                    // real Noto Naskh Arabic (noto_naskh_arabic.ttf replaced droid_naskh.ttf) + its real Bold
+                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.noto_naskh_arabic, FontWeight.Normal), Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold))
+                    ArabicFontChoice.MIRZA -> FontFamily(Font(R.font.mirza, FontWeight.Normal), Font(R.font.mirza_bold, FontWeight.Bold))
+                    ArabicFontChoice.NOTO_KUFI -> FontFamily(Font(R.font.noto_kufi_arabic, FontWeight.Normal))
+                    ArabicFontChoice.KUFAM -> FontFamily(Font(R.font.kufam, FontWeight.Normal))
+                    ArabicFontChoice.REEM_KUFI -> FontFamily(Font(R.font.reem_kufi, FontWeight.Normal))
+                    ArabicFontChoice.IBM_PLEX_ARABIC -> FontFamily(Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal), Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold))
+                    ArabicFontChoice.CAIRO -> FontFamily(Font(R.font.cairo, FontWeight.Normal))
+                    ArabicFontChoice.ALMARAI -> FontFamily(Font(R.font.almarai, FontWeight.Normal), Font(R.font.almarai_bold, FontWeight.Bold))
+                    ArabicFontChoice.ALEXANDRIA -> FontFamily(Font(R.font.alexandria, FontWeight.Normal))
+                    ArabicFontChoice.CHANGA -> FontFamily(Font(R.font.changa, FontWeight.Normal))
+                    ArabicFontChoice.EL_MESSIRI -> FontFamily(Font(R.font.el_messiri, FontWeight.Normal))
+                    ArabicFontChoice.AREF_RUQAA -> FontFamily(Font(R.font.aref_ruqaa, FontWeight.Normal), Font(R.font.aref_ruqaa_bold, FontWeight.Bold))
+                    ArabicFontChoice.NOTO_NASTALIQ -> FontFamily(Font(R.font.noto_nastaliq_urdu, FontWeight.Normal))
+                    ArabicFontChoice.VAZIRMATN -> FontFamily(Font(R.font.vazirmatn, FontWeight.Normal), Font(R.font.vazirmatn_bold, FontWeight.Bold))
                     ArabicFontChoice.LATEEF -> FontFamily(Font(R.font.lateef, FontWeight.Normal))
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
                     // قلم نسخ اندروید (Noto Naskh، از داخل برنامه؛ نه شهرزاد)
                     ArabicFontChoice.SYSTEM, ArabicFontChoice.FOLLOW_APP -> SystemArabicFont.family
-                    else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
+                    // Bold واقعی (scheherazade_bold = Scheherazade New Bold 700) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
+                    else -> FontFamily(
+                        Font(R.font.scheherazade_new, FontWeight.Normal),
+                        Font(R.font.scheherazade_new, FontWeight.Medium),
+                        Font(R.font.scheherazade_bold, FontWeight.SemiBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Bold),
+                        Font(R.font.scheherazade_bold, FontWeight.ExtraBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Black)
+                    )
                 }
             }
         }

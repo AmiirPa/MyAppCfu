@@ -457,7 +457,7 @@ for bk in books:
         q = L['est_konkur_questions']
         if in_konkur and q and q > 0:
             add('کنکور انسانی', 'وزن درس‌ها',
-                fit(lambda tt: f'{R(tt)} حدود {fa(round(q,1))} سؤال برآوردی کنکور دارد و سختی‌اش {fa(L["difficulty"])} از ۵ است.', title),
+                fit(lambda tt: f'{R(tt)} به تخمین اپ حدود {fa(round(q,1))} سؤال کنکور دارد و سختی‌اش {fa(L["difficulty"])} از ۵ است.', title),
                 detail='برآورد اپ از تقسیم سؤال‌های کتاب بین درس‌ها به نسبت صفحه و وزن؛ عدد قطعی سنجش نیست.',
                 src='books', allow_latin=allow_latin, **common)
         elif not in_konkur:

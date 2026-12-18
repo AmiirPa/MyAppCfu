@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -128,26 +127,6 @@ fun SmartPlannerAndRoadmapScreen(
     // are views of it (its sessions, today's progress, subject names, coefficients); the old engine below (its own daily
     // hours, today ring, time-blocks) runs only where the planner is not available (below Android 8). ──
     val onePlanner = com.example.planner.bridge.PlannerLaunch.available
-    val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
-        profile,
-        uiState.allLessons,
-        uiState.lessonProgressMap,
-        reviewQueue,
-        uiState.examResults,
-        completedSlotIds
-    ) {
-        SmartRoadmapPlannerEngine.buildMasterPlan(
-            profile = profile,
-            allLessons = uiState.allLessons,
-            lessonProgressMap = uiState.lessonProgressMap,
-            dueReviews = reviewQueue,
-            examResults = uiState.examResults,
-            completedTodaySlotIds = completedSlotIds
-        )
-    }
-    val roadmapPhases = remember(onePlanner, uiState.allLessons, uiState.lessonProgressMap) {
-        if (onePlanner) SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap) else emptyList()
-    }
     val plannerChanges by com.example.planner.bridge.PlannerLaunch.plannerChanges().collectAsState()
     var plannerWeek by remember { mutableStateOf<ir.konkur.planner.bridge.PlannerWeek.Snapshot?>(null) }
     var plannerWeekLoaded by remember { mutableStateOf(false) }
@@ -280,6 +259,31 @@ fun SmartPlannerAndRoadmapScreen(
         }
         return
     }
+
+    // perf-jank: the master plan (a pass over every lesson) is built only where it is shown: the «نقشهٔ راه» / «هفتگی»
+    // sections, or below Android 8 without the Konkur planner. Before, this tab (pre-built next to «امروز») built it on
+    // the UI thread at every start and on every progress change, and the Konkur planner section threw it away.
+    val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
+        profile,
+        uiState.allLessons,
+        uiState.lessonProgressMap,
+        reviewQueue,
+        uiState.examResults,
+        completedSlotIds
+    ) {
+        SmartRoadmapPlannerEngine.buildMasterPlan(
+            profile = profile,
+            allLessons = uiState.allLessons,
+            lessonProgressMap = uiState.lessonProgressMap,
+            dueReviews = reviewQueue,
+            examResults = uiState.examResults,
+            completedTodaySlotIds = completedSlotIds
+        )
+    }
+    // perf: the roadmap (a pass over every lesson) is built only while «نقشهٔ راه» is the open section
+    val roadmapPhases = if (onePlanner && selectedSection == 1) remember(uiState.allLessons, uiState.lessonProgressMap) {
+        SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap)
+    } else emptyList()
 
     LazyColumn(
         modifier = Modifier
