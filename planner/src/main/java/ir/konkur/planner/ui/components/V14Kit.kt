@@ -369,8 +369,9 @@ fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifi
 @Composable
 fun V14Skeleton(modifier: Modifier = Modifier, radius: Dp = 8.dp) {
     val still = reduceMotion()
+    if (still) { Box(modifier.clip(RoundedCornerShape(radius)).background(v14Track())); return }
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "sk")
-    val a = t.animateFloat(1f, if (still) 1f else 0.45f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1200),
+    val a = t.animateFloat(1f, 0.45f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1200),
         androidx.compose.animation.core.RepeatMode.Reverse), label = "ska")
     Box(modifier.graphicsLayer { alpha = a.value }.clip(RoundedCornerShape(radius)).background(v14Track()))
 }

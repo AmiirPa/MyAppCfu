@@ -296,7 +296,14 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
      * missing or stale: built on an earlier day, or no session left for the rest of today AND none tomorrow.
      * Returns the reason it re-planned (null = the plan was fine). Errors are kept in [lastPlanError] for the UI.
      */
-    suspend fun ensurePlan(): String? {
+    // perf: at a cold start the warm-up thread and the open/resume repair both call this at once; a stale plan was
+    // then rebuilt twice in parallel (full engine runs on two cores during the first frames). One at a time: the
+    // second caller finds the fresh plan and returns at once.
+    private val ensureMutex = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun ensurePlan(): String? = ensureMutex.withLock { ensurePlanLocked() }
+
+    private suspend fun ensurePlanLocked(): String? {
         if (!prefs.profileNow().onboardingDone) return null
         val today = today(); val now = nowMinute()
         val bs = db.blocks().range(today, today + 1).filter { it.status == BlockStatus.PENDING && !it.optional }

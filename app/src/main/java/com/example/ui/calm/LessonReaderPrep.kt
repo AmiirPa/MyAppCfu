@@ -181,4 +181,6 @@ fun warmLessonReaderData(all: List<ZeroLesson>) {
     runCatching { com.example.data.figures.LessonFigureRegistry.forStep("", 0) }
     runCatching { GlossaryIndex.build(all) }
     runCatching { com.example.data.curriculum.LessonPrerequisites.build(all) }
+    // perf: «تمرین» built the whole memorization bank (~20 ms) during its first composition on the UI thread.
+    runCatching { com.example.data.memorization.MemoBank.books; com.example.data.memorization.MemoBank.byBook }
 }
