@@ -18,6 +18,28 @@ class ArabicFontConfigTest {
     }
 
     @Test
+    fun old_default_scale_migrates_once_and_the_chosen_font_stays() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "scheherazade_new", ArabicFontConfig.K_SCALE to 1.12f))
+        val c = ArabicFontConfig.load(kv)
+        // the font itself is SystemFontMigration's (v58.3) business, not this one
+        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, c.choice)
+        assertEquals(1.0f, c.textScale, 0.0001f)
+        // after the migration a 1.12 the student picks again stays
+        ArabicFontConfig.save(kv, c.copy(textScale = 1.12f))
+        assertEquals(1.12f, ArabicFontConfig.load(kv).textScale, 0.0001f)
+    }
+
+    @Test
+    fun other_saved_choices_survive_migration() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "amiri", ArabicFontConfig.K_SCALE to 1.3f))
+        val c = ArabicFontConfig.load(kv)
+        assertEquals(ArabicFontChoice.AMIRI, c.choice)
+        assertEquals(1.3f, c.textScale, 0.0001f)
+    }
+
+    @Test
     fun save_and_load_round_trip() {
         val kv = MapKeyValueStore()
         val a = CustomArabicFont("a1b2", "MyNaskh", "/data/fonts/arabic_custom_a1b2.ttf")
@@ -159,7 +181,7 @@ class ArabicFontConfigTest {
 
     @Test
     fun bundled_arabic_fonts_pass_inspection_with_harakat() {
-        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "droid_naskh.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf")) {
+        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "noto_naskh_arabic.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf", "noto_kufi_arabic.ttf", "mirza.ttf", "kufam.ttf", "ibm_plex_sans_arabic.ttf", "cairo.ttf", "almarai.ttf", "alexandria.ttf", "changa.ttf", "el_messiri.ttf", "aref_ruqaa.ttf", "noto_nastaliq_urdu.ttf", "reem_kufi.ttf", "vazirmatn.ttf")) {
             val r = FontFileInspector.inspect(font(f).readBytes())
             assertTrue("$f: $r", r.isFont && r.hasArabic && r.hasHarakat)
         }

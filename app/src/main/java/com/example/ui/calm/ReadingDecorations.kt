@@ -15,9 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.example.R
@@ -37,10 +35,8 @@ object ArabicNaskh {
 
     /** شهرزاد جدید (SIL Scheherazade New، مجوز OFL)؛ هنوز در برنامه هست و از «فونت عبارات عربی» انتخاب می‌شود. */
     val scheherazadeNew: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FontFamily(
-            Font(R.font.scheherazade_new, FontWeight.Normal),
-            Font(R.font.scheherazade_new, FontWeight.Bold)
-        )
+        // با Bold واقعی (scheherazade_bold) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
+        com.example.ui.calm.reading.ArabicFontStore.builtInFamily(com.example.ui.calm.reading.ArabicFontChoice.SCHEHERAZADE_NEW)
     }
 }
 

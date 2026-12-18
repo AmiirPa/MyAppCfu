@@ -31,7 +31,7 @@ object SystemArabicFont {
     /** قلم نسخ اندروید (Noto Naskh Arabic) از داخل برنامه، با پررنگ واقعی (نه پررنگِ ساختگی). */
     val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
         FontFamily(
-            androidx.compose.ui.text.font.Font(com.example.R.font.droid_naskh, androidx.compose.ui.text.font.FontWeight.Normal),
+            androidx.compose.ui.text.font.Font(com.example.R.font.noto_naskh_arabic, androidx.compose.ui.text.font.FontWeight.Normal),
             androidx.compose.ui.text.font.Font(com.example.R.font.noto_naskh_arabic_bold, androidx.compose.ui.text.font.FontWeight.Bold)
         )
     }
