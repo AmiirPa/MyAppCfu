@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,7 +55,13 @@ object PlannerSync {
     @Volatile private var resolved: PlannerHost? = null
     @Volatile private var resolvedOnce = false
     private val linkCache = ConcurrentHashMap<String, Any>()
-    private val NONE = Any()
+    /**
+     * a lesson that was not found, and when: a miss is retried after [MISS_TTL_MS] (and right away after the host's catalog
+     * or progress changed), never kept for the whole process — a lookup made before the host's catalog or optional library
+     * had loaded used to stay unlinked until the app was killed.
+     */
+    private class Miss(val atMs: Long)
+    private const val MISS_TTL_MS = 60_000L
 
     /**
      * bumps whenever a sync changed planner data (a lesson finished in the host's «دروس», an untick, a review done there):
@@ -75,8 +82,10 @@ object PlannerSync {
         if (id == "aruz") return null
         nameCache[id]?.let { return it.ifEmpty { null } }
         val hostId = PlannerLinkRules.hostSubjectOfPlannerSubject(id)
-        val n = if (hostId == null) null else runCatching { host(ctx)?.subjectName(ctx.applicationContext, hostId) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
-        nameCache[id] = n ?: ""
+        if (hostId == null) { nameCache[id] = ""; return null }   // no host subject for it: that never changes
+        val n = runCatching { host(ctx)?.subjectName(ctx.applicationContext, hostId) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        // a failed lookup (host not ready yet) is not remembered; it is asked again next time
+        if (n != null) nameCache[id] = n
         return n
     }
 
@@ -142,8 +151,36 @@ object PlannerSync {
         if (!PlannerNs.isActivated(ctx)) return
         val app = ctx.applicationContext
         KonkurApp.attach(app)
-        scope.launch { runCatching { syncSuspend(app) } }
+        // the host's catalog / progress may have changed: lessons that were not found are looked up again
+        linkCache.values.removeAll { it is Miss }
+        requestSync(app)
     }
+
+    // speed: calls that come together (tab shown + resume + the host's onStop) run ONE sync; a call made while a sync runs
+    // makes exactly one more run afterwards, so no change is missed
+    private val syncLock = Any()
+    private var syncPending = false
+    private var syncRunning = false
+
+    private fun requestSync(app: Context) {
+        synchronized(syncLock) {
+            syncPending = true
+            if (syncRunning) return
+            syncRunning = true
+        }
+        scope.launch {
+            kotlinx.coroutines.delay(SYNC_COALESCE_MS)
+            while (true) {
+                synchronized(syncLock) {
+                    if (!syncPending) { syncRunning = false; return@launch }
+                    syncPending = false
+                }
+                runCatching { syncSuspend(app) }
+            }
+        }
+    }
+
+    private const val SYNC_COALESCE_MS = 300L
 
     @Volatile private var lastHeal = 0L
 
@@ -493,10 +530,11 @@ object PlannerSync {
         val ref = refOf(p) ?: return null
         val key = "${ref.bookId}:${ref.lessonNo}"
         val cached = linkCache[key]
-        if (cached != null) return cached as? HostLesson
+        if (cached is HostLesson) return cached
+        if (cached is Miss && System.currentTimeMillis() - cached.atMs < MISS_TTL_MS) return null
         val host = host(ctx) ?: return null
         val found = runCatching { host.findLesson(ctx, ref) }.getOrNull()
-        linkCache[key] = found ?: NONE
+        linkCache[key] = found ?: Miss(System.currentTimeMillis())
         return found
     }
 
@@ -514,7 +552,11 @@ object PlannerSync {
             val ref = refOf(p)
             if (ref == null) null else {
                 val c = linkCache["${ref.bookId}:${ref.lessonNo}"]
-                if (c == null) { scope.launch { runCatching { linkFor(app, p) } }; null } else (c as? HostLesson)?.title
+                when {
+                    c is HostLesson -> c.title
+                    c is Miss && System.currentTimeMillis() - c.atMs < MISS_TTL_MS -> null
+                    else -> { scope.launch { runCatching { linkFor(app, p) } }; null }
+                }
             }
         }
     }
@@ -531,10 +573,13 @@ object PlannerSync {
      * readings are written back to the host lessons they link to (done share of the reading item, highest pass counts) and a
      * test log with answers becomes a host test result. Logs the bridge itself made ([LOG_MODE]) are not echoed back.
      */
-    fun onPlannerLogged(ctx: Context, blockId: Long, inp: LogInput) {
+    suspend fun onPlannerLogged(ctx: Context, blockId: Long, inp: LogInput) {
         if (inp.mode == LOG_MODE || Build.VERSION.SDK_INT < 26) return
         val app = ctx.applicationContext
-        scope.launch {
+        // awaited by the caller (Repository.log), so a notification action's goAsync() stays open until the host has the
+        // write; a fire-and-forget launch could die with a cold process the moment the receiver finished. Bounded, so a
+        // slow host can never hold the receiver past its window.
+        withTimeoutOrNull(WRITE_BACK_TIMEOUT_MS) { withContext(Dispatchers.Default) {
             runCatching {
                 val host = host(app) ?: return@runCatching
                 val repo = KonkurApp.repo
@@ -569,8 +614,10 @@ object PlannerSync {
                     }
                 }
             }
-        }
+        } }
     }
+
+    private const val WRITE_BACK_TIMEOUT_MS = 8_000L
 
     /** (c) the host's due reviews for [day], minus duplicates and lessons the planner already reviews that day */
     suspend fun hostReviewsFor(ctx: Context, day: Long): List<HostReview> = withContext(Dispatchers.Default) {
