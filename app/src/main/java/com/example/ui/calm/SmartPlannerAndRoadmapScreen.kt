@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -74,11 +76,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.adaptive.MasterSmartPlan
+import com.example.ui.calm.ds.contrastOn
 import com.example.data.adaptive.PlannerProfile
 import com.example.data.adaptive.SmartBlockKind
 import com.example.data.adaptive.SmartRoadmapPlannerEngine
@@ -124,7 +123,11 @@ fun SmartPlannerAndRoadmapScreen(
 
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
 
-    val masterPlan = remember(
+    // ── roadmap merge: on Android 8+ the Konkur planner (:planner) is the ONE planner. «نقشهٔ راه» and «هفتگی و ضرایب»
+    // are views of it (its sessions, today's progress, subject names, coefficients); the old engine below (its own daily
+    // hours, today ring, time-blocks) runs only where the planner is not available (below Android 8). ──
+    val onePlanner = com.example.planner.bridge.PlannerLaunch.available
+    val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
         profile,
         uiState.allLessons,
         uiState.lessonProgressMap,
@@ -141,6 +144,25 @@ fun SmartPlannerAndRoadmapScreen(
             completedTodaySlotIds = completedSlotIds
         )
     }
+    val roadmapPhases = remember(onePlanner, uiState.allLessons, uiState.lessonProgressMap) {
+        if (onePlanner) SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap) else emptyList()
+    }
+    val plannerChanges by com.example.planner.bridge.PlannerLaunch.plannerChanges().collectAsState()
+    var plannerWeek by remember { mutableStateOf<ir.konkur.planner.bridge.PlannerWeek.Snapshot?>(null) }
+    var plannerWeekLoaded by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(onePlanner, selectedSection, plannerChanges, uiState.lessonProgressMap) {
+        if (onePlanner && selectedSection == 2) {
+            plannerWeek = com.example.planner.bridge.PlannerLaunch.weekSnapshot(context)
+            plannerWeekLoaded = true
+        }
+    }
+    // the old planner's weak subjects move into the planner once (only subjects the student set no level for there)
+    androidx.compose.runtime.LaunchedEffect(onePlanner, plannerChanges, plannerWeek != null) {
+        if (onePlanner && profile.weakSubjectIds.isNotEmpty()) {
+            com.example.planner.bridge.PlannerLaunch.moveOldWeakSubjects(context, profile.weakSubjectIds)
+        }
+    }
+    val legacyProfile = remember(onePlanner, profile) { if (onePlanner && store.hasSaved()) profile else null }
 
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
@@ -187,8 +209,14 @@ fun SmartPlannerAndRoadmapScreen(
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
     val konkurAvailable = com.example.planner.bridge.PlannerLaunch.available
     androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null && konkurAvailable) selectedSection = 0 }
+    // planner repair: the host goal reaches the planner only when the student changed it here (it used to overwrite the
+    // planner's own target with the host's default «فرهنگیان» on every open and re-plan each time)
     androidx.compose.runtime.LaunchedEffect(profile.goal, konkurAvailable) {
-        if (konkurAvailable) com.example.planner.bridge.PlannerLaunch.applyGoal(context, profile.goal)
+        if (konkurAvailable) {
+            val d = com.example.planner.bridge.GoalPushRule.decide(store.savedGoalName(), store.lastPushedGoal())
+            if (d.push) com.example.planner.bridge.PlannerLaunch.applyGoal(context, profile.goal)
+            if (d.marker != store.lastPushedGoal()) store.setLastPushedGoal(d.marker)
+        }
     }
     val konkurTab: String? = when (selectedSection) {
         0 -> "today"; KONKUR_LESSONS -> "lessons"; KONKUR_TESTS -> "tests"; KONKUR_SETTINGS -> "settings"; else -> null
@@ -212,6 +240,18 @@ fun SmartPlannerAndRoadmapScreen(
                     Spacer(Modifier.height(8.dp))
                     PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
                     Spacer(Modifier.height(8.dp))
+                    // declutter: فهرست درس‌ها و پیشرفت هر درس در تب «درس‌ها» است؛ این بخش فقط نمای وضعیت برنامه‌ریز را دارد
+                    if (selectedSection == KONKUR_LESSONS) {
+                        GroupCard(Modifier.padding(bottom = 8.dp)) {
+                            LinkRow(
+                                title = "همهٔ درس‌ها و پیشرفت در «درس‌ها»",
+                                icon = Icons.AutoMirrored.Filled.MenuBook,
+                                tint = colors.primary,
+                                tag = "planner_lessons_to_subjects",
+                                onClick = { nav.goToSubjectsRoot() }
+                            )
+                        }
+                    }
                 }
             }
             ir.konkur.planner.ui.KonkurPlannerSection(
@@ -246,8 +286,8 @@ fun SmartPlannerAndRoadmapScreen(
             .testTag("smart_planner_roadmap_screen"),
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
-        // ── سربرگ و کارت فرماندهی هوشمند ──
-        item(key = "planner_hero") {
+        // ── سربرگ و کارت فرماندهی هوشمند (فقط برنامه‌ریز کلاسیک زیر اندروید ۸) ──
+        if (masterPlan != null) item(key = "planner_hero") {
             SmartPlannerHeroHeader(
                 plan = masterPlan,
                 isDark = isDark,
@@ -256,8 +296,8 @@ fun SmartPlannerAndRoadmapScreen(
             )
         }
 
-        // ── پنل شخصی‌سازی هوشمند (هدف، سطح، ساعت روزانه، ساعت شروع، نقاط ضعف) ──
-        item(key = "planner_configurator") {
+        // ── پنل شخصی‌سازی هوشمند (هدف، سطح، ساعت روزانه، ساعت شروع، نقاط ضعف) — فقط برنامه‌ریز کلاسیک ──
+        if (masterPlan != null) item(key = "planner_configurator") {
             AnimatedVisibility(
                 visible = showConfigurator,
                 enter = fadeIn() + expandVertically(),
@@ -282,7 +322,48 @@ fun SmartPlannerAndRoadmapScreen(
             Spacer(Modifier.height(14.dp))
         }
 
-        when (selectedSection) {
+        when {
+            onePlanner && selectedSection == 1 -> {
+                // ── هدف آزمون: فقط این‌جا تنظیم می‌شود و به برنامه‌ریز می‌رسد (بدون ساعت روزانه) ──
+                item(key = "planner_goal_only") {
+                    SmartProfileConfiguratorCard(
+                        profile = profile,
+                        onUpdate = updateProfile,
+                        onClose = {},
+                        goalOnly = true
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+                // ── نقشهٔ راه ۵ فازی: نمای پیشرفت درس‌ها (همان پیشرفت «دروس» و برنامه‌ریز) ──
+                smartRoadmapSectionItems(
+                    phases = roadmapPhases,
+                    paceLine = null,
+                    onOpenLesson = { nav.openLesson(it) },
+                    onOpenLegacyTree = { nav.push(Route.Tool(ToolId.ROADMAP)) },
+                    onOpenFullPath100 = { nav.push(Route.Tool(ToolId.PATH_100)) }
+                )
+            }
+
+            onePlanner -> {
+                // ── هفتگی و ضرایب: نمای همان برنامه‌ریز (جلسه‌ها، پیشرفت امروز، نام درس‌ها و ضریب‌ها) ──
+                plannerWeekSectionItems(
+                    week = plannerWeek,
+                    loaded = plannerWeekLoaded,
+                    examResults = uiState.examResults,
+                    legacy = legacyProfile,
+                    onOpenToday = { selectedSection = 0 },
+                    onOpenSession = { s ->
+                        val lid = s.hostLessonId
+                        if (lid != null) nav.openLesson(lid)
+                        else com.example.planner.bridge.PlannerLaunch.openRoute("plan")
+                    },
+                    onOpenPlanDays = { com.example.planner.bridge.PlannerLaunch.openRoute("plan") },
+                    onOpenCoefficients = { com.example.planner.bridge.PlannerLaunch.openRoute("coefficients") }
+                )
+            }
+
+            // ── برنامه‌ریز کلاسیک (زیر اندروید ۸) ──
+            masterPlan != null -> when (selectedSection) {
             0 -> {
                 // ── تایمر زندهٔ تمرکز (پومودورو) متصل به گزارش تمرکز امروز ──
                 item(key = "today_live_focus_timer") {
@@ -342,7 +423,9 @@ fun SmartPlannerAndRoadmapScreen(
                         onAddClick = { showAddTaskDialog = true },
                         onToggleTask = { viewModel.toggleStudyTask(it) },
                         onDeleteTask = { viewModel.deleteStudyTask(it) },
-                        onOpenCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) }
+                        onOpenCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) },
+                        onLoadMoreTasks = { viewModel.loadMoreStudyTasks() },
+                        onClearCompletedTasks = { viewModel.clearCompletedStudyTasks() }
                     )
                 }
             }
@@ -366,6 +449,7 @@ fun SmartPlannerAndRoadmapScreen(
                     onOpenExamArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
                     onOpenShamsiCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) }
                 )
+            }
             }
         }
     }
@@ -394,141 +478,106 @@ private fun SmartPlannerHeroHeader(
     }
     val doneSlots = studySlots.count { it.isCompleted }
     val todayFraction = if (studySlots.isEmpty()) 0f else doneSlots.toFloat() / studySlots.size
-    val heroStart = remember(colors.primary, isDark) {
-        if (isDark) lerp(colors.primary, Color(0xFF0F172A), 0.45f)
-        else lerp(colors.primary, Color(0xFF0B3B49), 0.25f)
-    }
-    val heroEnd = remember(heroStart) { lerp(heroStart, Color(0xFF090E1A), 0.45f) }
-    // مینیمال مدرن: سطح زغالی تخت (همان قاب بالای صفحه‌های دیگر)، بدون گرادیان، دایره و سایه.
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    val ink = remember(colors.primary, colors.primaryContainer, isDark) { com.example.ui.calm.ds.minimalHeroColorOf(colors, isDark) }
-    val heroBrush = remember(heroStart, heroEnd, minimal, ink) {
-        if (minimal) androidx.compose.ui.graphics.SolidColor(ink) else Brush.linearGradient(listOf(heroStart, heroEnd))
-    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
     ) {
-        Surface(
-            shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.hero else 26.dp),
-            color = Color.Transparent,
-            shadowElevation = if (isDark || minimal) 0.dp else 8.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(heroBrush)
-                    .drawBehind {
-                        if (minimal) return@drawBehind
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
-                            radius = size.maxDimension * 0.40f,
-                            center = Offset(size.width * 0.12f, size.height * 0.15f)
+        com.example.ui.calm.art.MinimalHeroSurface(tag = "planner_hero") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "برنامه‌ریز هوشمند و نقشهٔ راه",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface
                         )
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.05f),
-                            radius = size.maxDimension * 0.30f,
-                            center = Offset(size.width * 0.90f, size.height * 0.92f)
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    .padding(18.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Spacer(Modifier.width(10.dp))
+                    com.example.ui.calm.art.HeroRing(
+                        fraction = todayFraction,
+                        size = 54.dp,
+                        stroke = 5.dp,
+                        label = "${faDigits((todayFraction * 100).toInt())}٪"
+                    )
+                }
+
+                // شمارش معکوس واقعی نهایی و کنکور ۱۴۰۶ + پیشرفت کل مسیر
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HeroMetricPill(
+                        label = "تا نهایی ۱۴۰۶",
+                        value = "${faDigits(plan.daysToNahaee1406)} روز",
+                        modifier = Modifier.weight(1f)
+                    )
+                    HeroMetricPill(
+                        label = "تا کنکور ۱۴۰۶",
+                        value = "${faDigits(plan.daysToKonkoor1406)} روز",
+                        modifier = Modifier.weight(1f)
+                    )
+                    HeroMetricPill(
+                        label = "تکمیل نقشه راه",
+                        value = "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Surface(
+                    onClick = onToggleConfig,
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (configExpanded) colors.primaryContainer else colors.surfaceContainerHigh,
+                    border = BorderStroke(com.example.ui.calm.ds.hairline(), colors.outlineVariant.copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("planner_toggle_config_btn")
+                ) {
+                    val fg = if (configExpanded) colors.onPrimaryContainer else colors.onSurface
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "برنامه‌ریز هوشمند و نقشهٔ راه",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        ProgressRing(
-                            fraction = todayFraction,
-                            size = 54.dp,
-                            stroke = 5.5.dp,
-                            label = "${faDigits((todayFraction * 100).toInt())}٪",
-                            barColor = Color(0xFF34D399)
-                        )
-                    }
-
-                    // شمارش معکوس واقعی نهایی و کنکور ۱۴۰۶ + پیشرفت کل مسیر
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        HeroMetricPill(
-                            label = "تا نهایی ۱۴۰۶",
-                            value = "${faDigits(plan.daysToNahaee1406)} روز",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroMetricPill(
-                            label = "تا کنکور ۱۴۰۶",
-                            value = "${faDigits(plan.daysToKonkoor1406)} روز",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroMetricPill(
-                            label = "تکمیل نقشه راه",
-                            value = "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Surface(
-                        onClick = onToggleConfig,
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color.White.copy(alpha = if (configExpanded) 0.26f else 0.16f),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("planner_toggle_config_btn")
-                    ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 11.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Tune,
-                                    contentDescription = "تنظیم هوشمند برنامه",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
                             Icon(
-                                imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = Icons.Filled.Tune,
+                                contentDescription = "تنظیم هوشمند برنامه",
+                                tint = fg,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = fg
                             )
                         }
+                        Icon(
+                            imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                            tint = fg,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }
@@ -538,9 +587,11 @@ private fun SmartPlannerHeroHeader(
 
 @Composable
 private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color.White.copy(alpha = 0.14f),
+        color = colors.surfaceContainer,
+        border = BorderStroke(com.example.ui.calm.ds.hairline(), colors.outlineVariant.copy(alpha = 0.55f)),
         modifier = modifier
     ) {
         Column(
@@ -550,14 +601,14 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface,
                 maxLines = 1
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.80f),
+                color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -570,7 +621,9 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
 private fun SmartProfileConfiguratorCard(
     profile: PlannerProfile,
     onUpdate: (PlannerProfile) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    /** roadmap merge (Android 8+): only the exam goal; time, level and weak subjects belong to the ONE planner */
+    goalOnly: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val weakOptions = remember {
@@ -596,7 +649,7 @@ private fun SmartProfileConfiguratorCard(
         contentPadding = PaddingValues(16.dp)
     ) {
         Text(
-            text = "۱. هدف اصلی تو در ۱۴۰۶ چیست؟",
+            text = if (goalOnly) "هدف اصلی تو در ۱۴۰۶ چیست؟" else "۱. هدف اصلی تو در ۱۴۰۶ چیست؟",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface
@@ -619,6 +672,7 @@ private fun SmartProfileConfiguratorCard(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
+        if (!goalOnly) {
 
         Spacer(Modifier.height(14.dp))
         Text(
@@ -730,6 +784,7 @@ private fun SmartProfileConfiguratorCard(
         ) {
             Text("ذخیره و به‌روزرسانی آنی برنامه", fontWeight = FontWeight.Bold)
         }
+        }
     }
 }
 
@@ -768,7 +823,7 @@ private fun PlannerSectionSwitcher(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (konkur) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                .horizontalScroll(rememberScrollState())
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -779,8 +834,8 @@ private fun PlannerSectionSwitcher(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isSelected) colors.primary else Color.Transparent,
                     modifier = Modifier
-                        .then(if (konkur) Modifier.widthIn(min = 92.dp) else Modifier.weight(1f))
-                        .height(44.dp)
+                        .widthIn(min = 92.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("planner_tab_$idx")
                 ) {
                     Row(
@@ -797,7 +852,7 @@ private fun PlannerSectionSwitcher(
                         Spacer(Modifier.width(5.dp))
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
                             maxLines = 1,
@@ -1085,7 +1140,7 @@ internal fun TimeBlockedSlotCard(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = kindAccent,
-                    contentColor = Color.White
+                    contentColor = contrastOn(kindAccent)
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
@@ -1135,9 +1190,12 @@ private fun PersonalTasksCompactSection(
     onAddClick: () -> Unit,
     onToggleTask: (com.example.data.firebase.CloudStudyTask) -> Unit,
     onDeleteTask: (String) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onLoadMoreTasks: () -> Unit = {},
+    onClearCompletedTasks: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
+    val hasCompletedTasks = uiState.studyTasks.any { it.isCompleted }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1155,7 +1213,10 @@ private fun PersonalTasksCompactSection(
                 fontWeight = FontWeight.ExtraBold,
                 color = colors.onBackground
             )
-            TextButton(onClick = onOpenCalendar) {
+            TextButton(
+                onClick = onOpenCalendar,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Text("تقویم شمسی و پومودورو", fontWeight = FontWeight.Bold)
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -1217,6 +1278,35 @@ private fun PersonalTasksCompactSection(
                                 contentDescription = "حذف کار",
                                 tint = colors.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+            if (hasCompletedTasks || uiState.hasMoreStudyTasks) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (uiState.hasMoreStudyTasks) {
+                        OutlinedButton(
+                            onClick = onLoadMoreTasks,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("planner_load_more_tasks_button")
+                        ) {
+                            Text("نمایش کارهای بیشتر", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    if (hasCompletedTasks) {
+                        TextButton(
+                            onClick = onClearCompletedTasks,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("planner_clear_completed_tasks_button")
+                        ) {
+                            Text("پاک‌سازی انجام‌شده‌ها", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

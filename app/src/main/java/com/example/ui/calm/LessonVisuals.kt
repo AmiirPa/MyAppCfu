@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +52,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -178,6 +178,11 @@ fun LessonPartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // visual-redesign: در ظاهرهای تازه هر نوع بخش کارت با هویت خودش دارد (همان محتوا)
+    if (LocalLookSkin.current != null) {
+        SkinBlockCard(skinBlockFor(part), title, modifier, subtitle = subtitle, tag = tag, content = content)
+        return
+    }
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
@@ -186,8 +191,8 @@ fun LessonPartCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.14f else 0.07f), c.surfaceContainerLow)))
-            .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.18f)), shape)
+            .background(c.surfaceContainerLow)
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.28f else 0.18f)), shape)
             .startAccentBar(accent.copy(alpha = 0.85f))
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
@@ -215,6 +220,11 @@ fun CollapsiblePartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // visual-redesign: «بیشتر» و بخش‌های تاشو = یک سطر باریک جمع‌شده
+    if (LocalLookSkin.current != null) {
+        SkinFoldRow(skinBlockFor(part), title, modifier, subtitle = subtitle, key = key, initiallyExpanded = initiallyExpanded, tag = tag, content = content)
+        return
+    }
     var open by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
     val reduce = com.example.ui.calm.art.reduceMotion()
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "partChevron")
@@ -412,17 +422,27 @@ internal fun parseFlowDiagram(raw: String): FlowDiagram? {
  * کارت نمودار گام: اگر متن نمودار جریانی باشد، با گره‌ها و پیکان‌های رسم‌شده نمایش داده می‌شود؛
  * وگرنه (جدول، کادر، فرمول) همان نمایشگر هوشمند قبلی داخل قاب کارت.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonDiagramCard(rawText: String, modifier: Modifier = Modifier) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonDiagramCardFigureBody(rawText = rawText, modifier = modifier) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LessonDiagramCardFigureBody(rawText: String, modifier: Modifier = Modifier) {
     val accent = lessonPartAccent(LessonPart.DIAGRAM)
     val flow = remember(rawText) { runCatching { parseFlowDiagram(rawText) }.getOrNull() }
     if (flow == null) {
         LessonPartCard(LessonPart.DIAGRAM, "نمودار این گام", modifier = modifier, tag = "lesson_diagram_card") {
-            com.example.ui.components.SmartDiagramAndFormulaBlock(rawText = rawText, accentColor = accent)
+            // visual-redesign: در ظاهرهای تازه نمودار قاب و سرتیتر دوم خودش را نمی‌کشد (یک قاب، نه سه قاب تودرتو)
+            androidx.compose.runtime.CompositionLocalProvider(LocalBareDiagram provides (LocalLookSkin.current != null)) {
+                com.example.ui.components.SmartDiagramAndFormulaBlock(rawText = rawText, accentColor = accent)
+            }
         }
         return
     }
+    val flowSkin = LocalLookSkin.current
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
     LessonPartCard(
@@ -441,9 +461,10 @@ fun LessonDiagramCard(rawText: String, modifier: Modifier = Modifier) {
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             if (isResult) accent.copy(alpha = if (dark) 0.20f else 0.10f)
+                            else if (flowSkin != null) Color.Transparent
                             else c.surface.copy(alpha = if (dark) 0.55f else 0.85f)
                         )
-                        .padding(10.dp)
+                        .padding(if (flowSkin != null && !isResult) 2.dp else 10.dp)
                 ) {
                     if (line.label != null) {
                         Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = 0.16f)) {
@@ -558,9 +579,11 @@ fun MemorizedChip(memorized: Boolean, onToggle: () -> Unit) {
         onClick = onToggle,
         shape = RoundedCornerShape(50),
         color = if (memorized) c.primary else c.primary.copy(alpha = 0.08f),
-        modifier = Modifier.testTag("memorized_toggle")
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .testTag("memorized_toggle")
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             if (memorized) {
                 Icon(Icons.Filled.Check, null, tint = c.onPrimary, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))

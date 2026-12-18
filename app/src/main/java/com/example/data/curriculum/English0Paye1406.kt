@@ -26,8 +26,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: هیچ! فقط الفبای فارسی را بلد باش.\n🔤 «حرف» یعنی کوچک‌ترین علامت نوشتن؛ مثل «ب» در فارسی و b در انگلیسی.\n🔤 «حرف بزرگ (capital)» یعنی شکل بزرگ حرف که اول اسم‌ها و اول جمله می‌آید؛ مثال: A، B.\n🔤 «حرف کوچک (small)» یعنی شکل معمولی حرف وسط کلمه‌ها؛ مثال: a، b.\n🔤 «کلمه (word)» یعنی چند حرف کنار هم که یک معنی دارند؛ مثال: cat = گربه.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "جهت چپ به راست ⟶ ۲۶ حرف (A–Z) ⟶ بزرگ (اول جمله/اسم) + کوچک",
+            memoryTrick = "نام حرف وقتی تنهاست؛ صدا وقتی در کلمه می‌آید."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -55,7 +55,7 @@ object English0Paye1406 {
             title = "مرور کوتاه امشب: سه قدم",
             simpleExplanation = "پیش از خواب، بی‌نگاه به درس، این سه قدم کوتاه را انجام بده:\n۱) پنج صدادار a, e, i, o, u را با صدای کوتاهشان بلند بگو.\n۲) ده کلمهٔ گام ۴ را بلند بخوان: cat, cap, mat, map, pet, bed, sit, hot, cup, bus.\n۳) قاعدهٔ c را برای خودت توضیح بده: چرا cat با «ک» و city با «س» شروع می‌شود؟\n\nهر جا گیر کردی، همان گام را دوباره بخوان و کلمه را از فایل صوتی بشنو.",
             visualDiagramText = "۱) صدادارها ۲) ده کلمه ۳) قاعدهٔ c",
-            memoryTrick = ""
+            memoryTrick = "سه دقیقه پیش از خواب: ۵ صدادار + ۱۰ کلمه + قاعدهٔ c."
         )
         ),
         goldenFormulas = listOf(
@@ -188,8 +188,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۱ (الفبا).\n🔤 «تلفظ (pronunciation)» یعنی طرز درست گفتن یک کلمه؛ مثال: book را «بوک» می‌گوییم.\n🔤 «هجا (syllable)» یعنی تکه‌ای از کلمه که یک صدای صدادار دارد؛ مثال: ap-ple دو هجا دارد.\n🔤 «ترکیب (digraph)» یعنی دو حرف که با هم یک صدا می‌سازند؛ مثال: sh = «ش».\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "صداهای کوتاه + e ساکت ⟵ ترکیب‌ها (sh, ch, th) ⟵ خواندن روان",
+            memoryTrick = "در انگلیسی حرف‌ها را تکی نمی‌خوانیم؛ بخش‌بخش و با صدا به هم می‌چسبانیم."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -316,8 +316,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۱ و ۲.\n🔤 «دستور زبان (grammar)» یعنی قانون‌های ساختن جمله؛ مثل قانون بازی.\n🔤 «جمله (sentence)» یعنی چند کلمه که با هم یک پیام کامل می‌سازند؛ مثال: «علی آمد.» / Ali came.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "اجزای جمله: اسم، ضمیر، صفت، فعل، قید ⟵ الگوی S + V + O",
+            memoryTrick = "اول نقش کلمه را بشناس، بعد سراغ زمان و گرامر برو."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -345,7 +345,7 @@ object English0Paye1406 {
             title = "قید و زمان (tense)",
             simpleExplanation = "🔤 قید (adverb) = کلمه‌ای که چگونگی، زمان یا مکانِ کار را می‌گوید. ⟸ quickly (سریع)، today (امروز)، here (اینجا): He runs quickly.\n🔤 زمان فعل (tense) = شکلی از فعل که نشان می‌دهد کار کی انجام شده: گذشته، حال، آینده.\n • حال: I play. (بازی می‌کنم)\n • گذشته: I played. (بازی کردم)\n • آینده: I will play. (بازی خواهم کرد)\n🔤 حرف اضافه (preposition) = کلمهٔ کوچکی که رابطهٔ جا یا زمان را می‌گوید: in (در)، on (روی)، at (در/سرِ)، under (زیر).\n🔤 حرف تعریف (article) = a/an (یک) و the (آن/همان) که قبل از اسم می‌آیند (درس ۵).",
             visualDiagramText = "گذشته ⟵ حال ⟵ آینده: played / play / will play",
-            memoryTrick = ""
+            memoryTrick = "قید کار را توضیح می‌دهد؛ زمان (tense) یعنی گذشته، حال یا آینده."
         )
         ),
         goldenFormulas = listOf(
@@ -457,8 +457,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۳ (فاعل، فعل، ضمیر، صفت).\n🔤 «مفرد (singular)» یعنی یکی؛ مثال: a cat.\n🔤 «جمع (plural)» یعنی بیش از یکی؛ مثال: cats.\n🔤 «شخص» یعنی گوینده (من/ما)، شنونده (تو/شما) یا غایب (او/آن‌ها).\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "۷ ضمیر فاعلی + صفت ملکی ⟵ فعل بودن (am/is/are و was/were)",
+            memoryTrick = "همیشه اول بپرس فاعل کیست (تکی یا جمع؟)، بعد شکل درست to be را بگذار."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -587,8 +587,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۳ و ۴.\n🔤 «حرف تعریف (article)» یعنی کلمهٔ کوچک قبل از اسم: a/an (یک) و the (آن/همان).\n🔤 «قاعده‌مند» یعنی طبق قانون همیشگی ساخته می‌شود؛ بی‌قاعده = باید جدا حفظ کرد.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "have/has (داشتن) + a/an/the (حرف تعریف) + جمع‌سازی اسم",
+            memoryTrick = "به صدای اول کلمه گوش بده نه فقط املا: an برای صدای صدادار است."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -716,8 +716,8 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۳ تا ۵.\n🔤 «سوم شخص مفرد» یعنی he, she, it یا یک اسم تکی مثل Ali.\n🔤 «مصدر/شکل ساده (base form)» یعنی شکل اصلی فعل بدون هیچ تغییر؛ مثال: play, go.\n🔤 «فعل کمکی (helping verb)» یعنی فعلی که برای منفی یا سؤالی کردن به فعل اصلی کمک می‌کند؛ مثال: do, does.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "عادت‌ها و حقیقت‌ها ⟵ حال ساده + s سوم شخص + do/does",
+            memoryTrick = "s سوم شخص و کمکی does هیچ‌وقت در یک جمله با هم نمی‌نشینند."
         ),
             ZeroStep(
             stepNumber = 2,
@@ -738,7 +738,7 @@ object English0Paye1406 {
             title = "قیدهای تکرار و کلمه‌های زمان",
             simpleExplanation = "always (همیشه) ۱۰۰٪ ⟸ usually (معمولاً) ⟸ often (اغلب) ⟸ sometimes (گاهی) ⟸ never (هرگز) ۰٪\nجای آن‌ها: قبل از فعل اصلی، بعد از be ⟸ I usually walk to school. / He is always late.\nنشانه‌های زمان: every day, every week, on Mondays, in the morning.",
             visualDiagramText = "always ⟸ usually ⟸ often ⟸ sometimes ⟸ never",
-            memoryTrick = ""
+            memoryTrick = "قید تکرار مثل «چسب پیش از فعل» است، ولی بعد از am/is/are می‌آید."
         )
         ),
         goldenFormulas = listOf(
@@ -845,15 +845,15 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۶ (حال ساده، فعل کمکی).\n🔤 «باقاعده (regular)» یعنی گذشته‌اش با ed ساخته می‌شود؛ مثال: play ⟸ played.\n🔤 «بی‌قاعده (irregular)» یعنی گذشته‌اش شکل جدا دارد و حفظی است؛ مثال: go ⟸ went.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "کار تمام‌شده در گذشته ⟵ +ed یا بی‌قاعده + منفی و سؤالی با did",
+            memoryTrick = "هر وقت did وارد جمله شد، فعل دیگر ed یا شکل گذشته نمی‌گیرد."
         ),
             ZeroStep(
             stepNumber = 2,
             title = "ساخت و ed",
             simpleExplanation = "کاربرد: کاری که در گذشته شروع شد و تمام شد: I played football yesterday.\nبرای همهٔ فاعل‌ها یک شکل: I / he / they played.\nقواعد ed: work ⟸ worked، live ⟸ lived (فقط d)، study ⟸ studied (y ⟸ ied)، stop ⟸ stopped (حرف آخر دو تا).\nتلفظ ed: «ت» (worked)، «د» (played)، «اید» بعد از t/d (wanted، needed).\nنشانه‌ها: yesterday, last week, ago (two days ago), in 2020.",
             visualDiagramText = "فعل + ed ⟸ گذشته (برای همه یکی)",
-            memoryTrick = ""
+            memoryTrick = "بعد از t و d تلفظِ ed می‌شود «اید» (wanted)؛ بقیه «ت» یا «د»."
         ),
             ZeroStep(
             stepNumber = 3,
@@ -973,15 +973,15 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۴، ۶ و ۷.\n🔤 «جملهٔ خبری» یعنی جمله‌ای که خبر می‌دهد: You are a student.\n🔤 «جملهٔ پرسشی» یعنی سؤال: Are you a student?\n🔤 «کلمهٔ پرسشی» یعنی کلمه‌ای که با آن سؤال باز می‌پرسیم: where (کجا).\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "Wh + فعل کمکی + فاعل + ... ؟  |  سؤال بله/خیر: کمکی + فاعل",
+            memoryTrick = "در سؤال انگلیسی جای فاعل و فعل کمکی برعکس می‌شود."
         ),
             ZeroStep(
             stepNumber = 2,
             title = "کلمه‌های پرسشی",
             simpleExplanation = "what = چه/چی ⟸ What is your name?\nwhere = کجا ⟸ Where do you live?\nwhen = کی (چه زمانی) ⟸ When did you come?\nwho = چه کسی ⟸ Who is that man?\nwhy = چرا ⟸ Why are you sad? — Because ... (چون ...)\nhow = چطور ⟸ How are you? / How do you go to school?\nhow many = چند تا (قابل‌شمارش) ⟸ How many books do you have?\nhow much = چقدر (غیرقابل‌شمارش/قیمت) ⟸ How much water? / How much is it?\nhow old = چند سال ⟸ How old are you? — I'm 17.\nwhich = کدام ⟸ Which color do you like?",
             visualDiagramText = "what چه | where کجا | when کی | who چه کسی | why چرا | how چطور",
-            memoryTrick = ""
+            memoryTrick = "who آدم، where جا، when زمان، why دلیل، what چیز."
         ),
             ZeroStep(
             stepNumber = 3,
@@ -1088,35 +1088,35 @@ object English0Paye1406 {
             stepNumber = 1,
             title = "اول این‌ها رو بلد باش",
             simpleExplanation = "🟢 پیش‌نیاز: پایه از صفر انگلیسی ۱ و ۲ (برای خواندن کلمه‌ها).\n🔤 «واژگان (vocabulary)» یعنی مجموعهٔ کلمه‌هایی که بلدی.\n\nℹ️ این درس «پایه — تألیفی» است: دانش پایهٔ عمومی برای شروع از صفر، نه متن کتاب درسی.",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "عدد و رنگ ⟵ زمان و فصل ⟵ خانواده و خانه ⟵ ۳۰ فعل روزمره",
+            memoryTrick = "کلمه را با مثال کوتاه یا تصویر ذهنی حفظ کن، نه فهرست خشک."
         ),
             ZeroStep(
             stepNumber = 2,
             title = "عدد و رنگ",
             simpleExplanation = "۱ one، ۲ two، ۳ three، ۴ four، ۵ five، ۶ six، ۷ seven، ۸ eight، ۹ nine، ۱۰ ten\n۱۱ eleven، ۱۲ twelve، ۱۳ thirteen، ۱۵ fifteen، ۲۰ twenty، ۳۰ thirty، ۱۰۰ a hundred، ۱۰۰۰ a thousand\nترتیبی: first (اول)، second (دوم)، third (سوم)، fourth (چهارم)، fifth (پنجم)\nرنگ‌ها: red قرمز، blue آبی، green سبز، yellow زرد، black سیاه، white سفید، brown قهوه‌ای، orange نارنجی، pink صورتی، gray خاکستری",
-            visualDiagramText = "",
+            visualDiagramText = "۱–۱۰ اصلی ⟸ first/second/third (ترتیبی) | رنگ‌های پایه",
             memoryTrick = "thirteen (۱۳) با thirty (۳۰) فرق دارد: «تین» = ۱۳ تا ۱۹."
         ),
             ZeroStep(
             stepNumber = 3,
             title = "روز، ماه، فصل، زمان",
             simpleExplanation = "روزها (همیشه با حرف بزرگ): Saturday شنبه، Sunday یکشنبه، Monday دوشنبه، Tuesday سه‌شنبه، Wednesday چهارشنبه، Thursday پنجشنبه، Friday جمعه\nماه‌ها: January، February، March، April، May، June، July، August، September، October، November، December\nفصل‌ها: spring بهار، summer تابستان، fall/autumn پاییز، winter زمستان\nزمان: today امروز، yesterday دیروز، tomorrow فردا، morning صبح، afternoon بعدازظهر، evening عصر، night شب، week هفته، month ماه، year سال",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "۷ روز هفته (با حرف بزرگ) ⟵ ۱۲ ماه ⟵ ۴ فصل ⟵ دیروز/امروز/فردا",
+            memoryTrick = "جمعه‌ها و روزهای هفته در انگلیسی همیشه با حرف بزرگ شروع می‌شوند."
         ),
             ZeroStep(
             stepNumber = 4,
             title = "خانواده، بدن، خانه و مدرسه",
             simpleExplanation = "خانواده: father پدر، mother مادر، parents والدین، brother برادر، sister خواهر، son پسر (فرزند)، daughter دختر (فرزند)، grandfather پدربزرگ، grandmother مادربزرگ، uncle عمو/دایی، aunt عمه/خاله، cousin دخترعمو/پسرخاله و...\nبدن: head سر، face صورت، eye چشم، ear گوش، nose بینی، mouth دهان، hand دست، arm بازو، leg پا، foot پا (کف پا)، heart قلب\nخانه: house خانه، room اتاق، kitchen آشپزخانه، door در، window پنجره، table میز، chair صندلی، bed تخت\nمدرسه: school مدرسه، class کلاس، teacher معلم، student دانش‌آموز، book کتاب، notebook دفتر، pen خودکار، pencil مداد، lesson درس",
-            visualDiagramText = "",
-            memoryTrick = ""
+            visualDiagramText = "خانواده ⟸ اعضای بدن ⟸ اتاق و وسایل خانه ⟸ وسایل مدرسه",
+            memoryTrick = "وسایل اطرافت را در خانه و کلاس با نام انگلیسی صدا بزن."
         ),
             ZeroStep(
             stepNumber = 5,
             title = "۳۰ فعل روزمره و جمله‌های کلاس",
             simpleExplanation = "be بودن، have داشتن، do انجام دادن، go رفتن، come آمدن، see دیدن، look نگاه کردن، hear شنیدن، listen گوش دادن، say گفتن، speak صحبت کردن، tell گفتن (به کسی)، ask پرسیدن، answer جواب دادن، read خواندن، write نوشتن، eat خوردن، drink نوشیدن، sleep خوابیدن، get up بیدار شدن، work کار کردن، study درس خواندن، play بازی کردن، like دوست داشتن، want خواستن، need نیاز داشتن، know دانستن، think فکر کردن، help کمک کردن، live زندگی کردن\nجمله‌های کلاس: Hello / Hi (سلام)، Good morning (صبح بخیر)، Goodbye (خداحافظ)، Thank you (ممنون)، Please (لطفاً)، Sorry (ببخشید)، Excuse me (ببخشید، برای جلب توجه)، I don't understand (نمی‌فهمم)، Can you repeat, please? (لطفاً تکرار کنید)، What does ... mean? (... یعنی چه؟)، How do you spell it? (چطور هجی می‌شود؟)",
-            visualDiagramText = "",
+            visualDiagramText = "کارهای روزانه (go, read, write, study) + جمله‌های آمادهٔ کلاس",
             memoryTrick = "هر روز ۱۰ کلمه + یک جمله با هر کدام."
         )
         ),

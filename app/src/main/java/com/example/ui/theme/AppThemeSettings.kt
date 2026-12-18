@@ -256,6 +256,11 @@ class AppThemeController(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // نسخهٔ ۵۸٫۳: یک بار، قلم همهٔ برنامه «فونت گوشی» می‌شود (فونت واردشدهٔ کاربر می‌ماند) — پیش از خواندن تنظیمات پایین
+        SystemFontMigration.runOnce(appContext)
+    }
+
     var themeMode by mutableStateOf(loadThemeMode())
         private set
 
@@ -443,7 +448,7 @@ class AppThemeController(context: Context) {
 
     private fun loadFontPreset(): BuiltInFontPreset {
         val saved = prefs.getString(KEY_FONT_PRESET, null)
-        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
+        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.DEFAULT
     }
 
     private fun loadDiacriticsPalette(): DiacriticsColorPalette {
@@ -535,6 +540,14 @@ class AppThemeController(context: Context) {
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
             .apply()
+        onAppFontChanged()
+    }
+
+    /** قلم برنامه عوض شد: ویجت‌ها و ویجت‌ها/اعلان‌های برنامه‌ریز هم همان قلم را بگیرند. */
+    private fun onAppFontChanged() {
+        runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
+        runCatching { com.example.planner.bridge.PlannerFontSync.sync(appContext, userChange = true) }
+        // the planner's session card / screens are drawn again in the new font
         com.example.planner.bridge.PlannerLaunch.onAppearanceChanged(appContext)
     }
 
@@ -715,7 +728,7 @@ class AppThemeController(context: Context) {
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
         useDynamicColor = false
         appLanguage = "fa"
-        selectedFontPreset = BuiltInFontPreset.VAZIRMATN
+        selectedFontPreset = BuiltInFontPreset.DEFAULT
         customFontFamily = null
         customFontPath = null
         customFontName = null
@@ -729,7 +742,7 @@ class AppThemeController(context: Context) {
         isHighlighterEnabled = true
         isColoredDiacriticsEnabled = true
         arabicDiacriticsScale = 1.0f
-        arabicDedicatedFont = ArabicFontPreset.SCHEHERAZADE
+        arabicDedicatedFont = ArabicFontPreset.DEFAULT
         selectedDiacriticsPalette = DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR
         selectedHighlighterPalette = HighlighterColorPalette.SUNNY_YELLOW
         selectedUnderlinePalette = UnderlineColorPalette.ROYAL_BLUE
@@ -748,7 +761,7 @@ class AppThemeController(context: Context) {
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
             .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_APP_LANGUAGE, "fa")
-            .putString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
+            .putString(KEY_FONT_PRESET, BuiltInFontPreset.DEFAULT.name)
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
             .putFloat(KEY_FONT_SCALE, 0.94f)
@@ -761,7 +774,7 @@ class AppThemeController(context: Context) {
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
             .putBoolean(KEY_COLORED_DIACRITICS, true)
             .putFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f)
-            .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.SCHEHERAZADE.name)
+            .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.DEFAULT.name)
             .putString(KEY_DIACRITICS_PALETTE, DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR.name)
             .putString(KEY_HIGHLIGHTER_PALETTE, HighlighterColorPalette.SUNNY_YELLOW.name)
             .putString(KEY_UNDERLINE_PALETTE, UnderlineColorPalette.ROYAL_BLUE.name)
@@ -774,6 +787,7 @@ class AppThemeController(context: Context) {
             .putBoolean(KEY_REDUCE_MOTION, false)
             .remove(KEY_BUG_LOGS)
             .apply()
+        onAppFontChanged()
     }
 
     fun buildDeviceDiagnosticsSummary(): String {
@@ -829,13 +843,14 @@ class AppThemeController(context: Context) {
                 .putString(KEY_CUSTOM_FONT_PATH, targetFile.absolutePath)
                 .putString(KEY_CUSTOM_FONT_NAME, displayName)
                 .apply()
+            onAppFontChanged()
 
             displayName
         }
     }
 
     fun resetToDefaultFont() {
-        selectBuiltInFontPreset(BuiltInFontPreset.VAZIRMATN)
+        selectBuiltInFontPreset(BuiltInFontPreset.DEFAULT)
     }
 
     private fun queryDisplayName(uri: Uri): String? {
@@ -878,18 +893,29 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadArabicDedicatedFont(): ArabicFontPreset {
-        val saved = prefs.getString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.SCHEHERAZADE.name)
-        return ArabicFontPreset.entries.find { it.name == saved } ?: ArabicFontPreset.SCHEHERAZADE
+        val saved = prefs.getString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.DEFAULT.name)
+        return ArabicFontPreset.entries.find { it.name == saved } ?: ArabicFontPreset.DEFAULT
     }
 
     companion object {
-        private const val PREFS_NAME = "konkoor_expressive_theme_prefs"
+        internal const val PREFS_NAME = "konkoor_expressive_theme_prefs"
+
+        /**
+         * قلم فعلی برنامه بدون ساختن کنترلر (برای ویجت، PDF و همگام‌سازی برنامه‌ریز):
+         * قلم آماده + مسیر فایل فونت واردشده (اگر هست و فایلش موجود است، همان برنده است).
+         */
+        fun readFontSelection(context: Context): Pair<BuiltInFontPreset, String?> {
+            val p = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val preset = BuiltInFontPreset.entries.find { it.name == p.getString(KEY_FONT_PRESET, null) } ?: BuiltInFontPreset.DEFAULT
+            val path = p.getString(KEY_CUSTOM_FONT_PATH, null)?.takeIf { it.isNotBlank() && File(it).isFile }
+            return preset to path
+        }
         private const val KEY_THEME_MODE = "theme_mode_auto_system_v3"
         private const val KEY_COLOR_PALETTE = "color_palette"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_USE_PERSIAN_DIGITS = "use_persian_digits"
-        private const val KEY_FONT_PRESET = "font_preset_v35"
-        private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
+        internal const val KEY_FONT_PRESET = "font_preset_v35"
+        internal const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
         private const val KEY_CUSTOM_FONT_NAME = "custom_font_name"
         private const val KEY_FONT_SCALE = "font_scale_v35"
         private const val KEY_TEXT_VERTICAL_SPACING = "text_vertical_spacing_dp_v35"
@@ -899,7 +925,7 @@ class AppThemeController(context: Context) {
         private const val KEY_HIGHLIGHTER_ENABLED = "is_highlighter_enabled_v35"
         private const val KEY_COLORED_DIACRITICS = "colored_diacritics_enabled_v35"
         private const val KEY_ARABIC_DIACRITICS_SCALE = "arabic_diacritics_scale_v35"
-        private const val KEY_ARABIC_DEDICATED_FONT = "arabic_dedicated_font_v35"
+        internal const val KEY_ARABIC_DEDICATED_FONT = "arabic_dedicated_font_v35"
         private const val KEY_DIACRITICS_PALETTE = "diacritics_color_palette"
         private const val KEY_HIGHLIGHTER_PALETTE = "highlighter_color_palette_v35"
         private const val KEY_UNDERLINE_PALETTE = "underline_color_palette_v35"
@@ -945,16 +971,14 @@ class AppThemeController(context: Context) {
             val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if (!prefs.getString(KEY_CUSTOM_FONT_PATH, null).isNullOrBlank()) return null
             val saved = prefs.getString(KEY_FONT_PRESET, null)
-            return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
+            return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.DEFAULT
         }
     }
 }
 
 /**
- * v7: فقط یک قلم عربی — Scheherazade New (SIL) که حرکات (فتحه، کسره، ضمه، سکون، تشدید، تنوین)
- * را درست و بدون هم‌پوشانی می‌نشاند. قلم‌های دروید نسخ، ریدکس پرو و سایر قلم‌های عربی حذف شدند
- * (کاهش حدود ۵ مگابایت از حجم APK). مقدارهای ذخیره‌شدهٔ قدیمی به SCHEHERAZADE برمی‌گردند.
- * متن عربیِ دارای حرکت داخل درس به‌طور خودکار با این قلم نمایش داده می‌شود (ui/calm/ReadingDecorations.kt).
+ * قلم عربی قدیمی تنظیمات ظاهر: «فونت گوشی» (SYSTEM، پیش‌فرض) یا Scheherazade New.
+ * مقدار ذخیره‌شدهٔ ناشناخته به پیش‌فرض برمی‌گردد. فونت عبارات عربی درس از ui/calm/reading/ArabicFontConfig.kt می‌آید.
  */
 enum class ArabicFontPreset(
     val persianTitle: String,
@@ -962,6 +986,11 @@ enum class ArabicFontPreset(
     val regularRes: Int?,
     val boldRes: Int? = regularRes
 ) {
+    SYSTEM(
+        persianTitle = "فونت گوشی (پیش‌فرض؛ قلم عربی خود اندروید)",
+        shortTitle = "فونت گوشی",
+        regularRes = null
+    ),
     SCHEHERAZADE(
         persianTitle = "شهرزاد جدید (Scheherazade New — حرکات کامل و خوانا)",
         shortTitle = "شهرزاد",
@@ -981,6 +1010,10 @@ enum class ArabicFontPreset(
 
     /** قلم عربی دیگر قلم کل برنامه را عوض نمی‌کند. */
     fun toMatchingBuiltInPreset(): BuiltInFontPreset? = null
+
+    companion object {
+        val DEFAULT = SYSTEM
+    }
 }
 
 val LocalAppThemeController = staticCompositionLocalOf<AppThemeController> {

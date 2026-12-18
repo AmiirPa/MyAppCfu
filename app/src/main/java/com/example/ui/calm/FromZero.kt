@@ -20,10 +20,34 @@ import java.util.Calendar
  */
 fun ZeroLesson.isFromZeroFoundation(): Boolean =
     grade == Grade.SUB_ZERO ||
-        id.contains("-00-paye-") || id.startsWith("far0-") ||
+        id.contains("-00-paye-") ||
+        id.startsWith("far0-") ||
+        id.startsWith("econ-z") ||
+        id.startsWith("psych-z") ||
+        id.startsWith("logic-z") ||
+        id.startsWith("phil-z") ||
+        id.startsWith("math1-z") ||
+        id.startsWith("math1-r") ||
+        id.startsWith("hist0-") ||
+        id.startsWith("hist_00") ||
+        id.startsWith("soc0-") ||
+        id.startsWith("soc_00") ||
+        id.startsWith("geo0-") ||
+        id.startsWith("ar0-") ||
+        id.startsWith("arabic0-") ||
+        id.startsWith("ar-zero-") ||
+        id.startsWith("arozero-") ||
+        id.startsWith("arooz_00") ||
+        id.startsWith("arooz_01") ||
         title.startsWith("پایه از صفر") ||
-        bookTitle.contains("از صفر") || chapterTitle.contains("از صفر") ||
-        chapterTitle.contains("زیرِ صفر") || chapterTitle.contains("زیر صفر")
+        title.startsWith("عربی از صفر") ||
+        bookTitle.contains("از صفر") ||
+        chapterTitle.contains("از صفر") ||
+        chapterTitle.contains("زیرِ صفر") ||
+        chapterTitle.contains("زیر صفر") ||
+        levelBadge.contains("زیر صفر") ||
+        levelBadge.contains("زیرِ صفر") ||
+        levelBadge.contains("منفی صفر")
 
 /** درس‌های «پایه از صفر» یک درس به ترتیب آموزشی. */
 fun fromZeroLessonsOf(subjectId: String, all: List<ZeroLesson>): List<ZeroLesson> =
