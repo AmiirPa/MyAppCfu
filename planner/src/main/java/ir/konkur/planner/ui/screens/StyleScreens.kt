@@ -134,7 +134,13 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            SectionCard(title = "فونت", icon = Icons.Filled.FontDownload) {
+            // one look: inside the app every widget and notification uses the app's own font («ظاهر» of the app, «فونت گوشی»
+            // included), so the planner's own font pickers are not shown there; size, weight and alignment stay
+            val hostedFont = remember { ir.konkur.planner.bridge.PlannerSync.hosted(ctx) }
+            SectionCard(title = if (hostedFont) "نوشته" else "فونت", icon = Icons.Filled.FontDownload) {
+                if (hostedFont) AutoText("فونت همان فونت برنامه است؛ از «ظاهر» برنامه عوضش کن.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+                else {
                 // v13: grouped «ساده / رسمی / تزئینی», each chip in its own font at a normalized size; custom fonts long-press
                 val customs = a.customFonts.ifEmpty { a.customFontPath?.let { mapOf(it to (a.customFontName ?: "فونت من")) } ?: emptyMap() }
                 // v13.1: an imported font picked HERE is this widget's own («file:<path>»), not the app-wide custom font
@@ -145,6 +151,7 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
                     { path -> if (widget != null) upd(st.copy(font = ir.konkur.planner.art.Fonts.FILE + path)) else { vm.pickCustomFont(path); upd(st.copy(font = "custom")) } },
                     { p2, n -> vm.renameCustomFont(p2, n) }, { p2 -> vm.deleteCustomFont(p2) })
                 FontImportChip(vm)
+                }
                 AutoText("اندازه‌ی نوشته: ${ir.konkur.planner.ui.components.Pct.of((eff.fontScale ?: 1f).toDouble() / 1.0)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 Slider(st.fontScale ?: eff.fontScale ?: 1f, { upd(st.copy(fontScale = Math.round(it * 20) / 20f)) }, valueRange = 0.75f..1.5f, steps = 14)
                 AutoText("وزن نوشته", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
@@ -157,7 +164,7 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
             }
             // v12 «پیشرفته» (collapsed): notification & widget font, verse font, custom font file — in this screen,
             // no new entries
-            if (key == "w:all" || key == "n:all") AdvancedFonts(vm, a)
+            if (!hostedFont && (key == "w:all" || key == "n:all")) AdvancedFonts(vm, a)
             Spacer(Modifier.height(10.dp))
             SectionCard(title = "رنگ", icon = Icons.Filled.Palette) {
                 if (group == "w") {

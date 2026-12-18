@@ -90,10 +90,10 @@ fun rememberNow(periodMs: Long = 1000): State<LocalDateTime> {
 
 private val R_HERO = 16.dp
 @Composable private fun text2(): Color = v14Text2()
-@Composable private fun t1Style() = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
-@Composable private fun titleStyle() = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-@Composable private fun bodyStyle() = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp)
-@Composable private fun captionStyle() = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium)
+@Composable private fun t1Style() = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+@Composable private fun titleStyle() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+@Composable private fun bodyStyle() = MaterialTheme.typography.bodyMedium
+@Composable private fun captionStyle() = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium)
 
 @Composable
 fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
@@ -251,7 +251,7 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(LocalK.current.warning))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            AutoText("${ir.konkur.planner.data.ReportGate.LABEL}؛ چند دقیقه خوندی؟", style = titleStyle().copy(fontSize = 15.sp))
+                            AutoText("${ir.konkur.planner.data.ReportGate.LABEL}؛ چند دقیقه خوندی؟", style = titleStyle())
                             AutoText("برای ثبت دقیقه‌ی واقعی بزن", style = captionStyle(), color = text2())
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = text2())
@@ -325,7 +325,7 @@ private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long,
             }
             if (unseen > 0) Box(Modifier.align(Alignment.TopEnd).heightIn(min = 18.dp).widthIn(min = 18.dp).clip(RoundedCornerShape(50))
                 .background(v14Accent()).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(Fa.digits(unseen.coerceAtMost(99)), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary)
+                Text(Fa.digits(unseen.coerceAtMost(99)), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }
@@ -348,7 +348,7 @@ private fun HeroLabel(text: String, dot: Color, color: Color = text2()) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(8.dp))
-        AutoText(text, style = captionStyle().copy(fontSize = 13.5.sp), color = color, singleLine = true)
+        AutoText(text, style = captionStyle(), color = color, singleLine = true)
     }
 }
 
@@ -471,7 +471,7 @@ private fun NowNextCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: In
             Row(verticalAlignment = Alignment.Bottom) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(if (left >= 3600) Fa.clockSeconds(left) else Fa.digits("%02d:%02d".format(left / 60, left % 60)),
-                        style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp), maxLines = 1, softWrap = false)
+                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
@@ -551,7 +551,7 @@ private fun SleepChoiceCard(vm: MainViewModel, text: String) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TileIcon(Icons.Outlined.Bedtime, v14Accent())
             Spacer(Modifier.width(12.dp))
-            Text(text, Modifier.weight(1f), style = titleStyle().copy(fontSize = 15.5.sp))
+            Text(text, Modifier.weight(1f), style = titleStyle())
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -609,13 +609,13 @@ private fun RoutineRow(r: ir.konkur.planner.data.TodayRows.Row.Routine, first: B
         }
         .padding(horizontal = ROW_PAD, vertical = 12.dp)) {
         Column(Modifier.width(TIME_COL)) {
-            AutoText(Fa.clockIso(r.start), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium), color = text2(), singleLine = true)
-            AutoText(Fa.duration(r.end - r.start), style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 17.sp), color = text2(), minScale = 0.8f)
+            AutoText(Fa.clockIso(r.start), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), color = text2(), singleLine = true)
+            AutoText(Fa.duration(r.end - r.start), style = MaterialTheme.typography.labelSmall, color = text2(), minScale = 0.8f)
         }
         Spacer(Modifier.width(RAIL_COL))
         Column(Modifier.weight(1f).padding(end = 4.dp)) {
-            Text(r.label, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium, lineHeight = 22.sp), maxLines = 2, color = text2())
-            Text("${Fa.clockIso(r.start)} تا ${Fa.clockIso(r.end)}", style = bodyStyle().copy(fontSize = 13.sp, lineHeight = 20.sp), maxLines = 1, color = text2(),
+            Text(r.label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), maxLines = 2, color = text2())
+            Text("${Fa.clockIso(r.start)} تا ${Fa.clockIso(r.end)}", style = bodyStyle(), maxLines = 1, color = text2(),
                 modifier = Modifier.padding(top = 2.dp))
         }
     }
@@ -682,14 +682,14 @@ private fun compactGap(label: String): String = label.replace(" · شام، اس
 private fun CompactRoutine(r: ir.konkur.planner.data.TodayRows.Row.Routine) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = ROW_PAD, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(C_TIME)) {
-            AutoText(Fa.clockIso(r.start), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium), color = text2(), singleLine = true)
+            AutoText(Fa.clockIso(r.start), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), color = text2(), singleLine = true)
         }
         Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(text2().copy(alpha = 0.45f))) }
         Spacer(Modifier.width(8.dp))
-        Text(r.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp),
+        Text(r.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text2())
         Spacer(Modifier.width(8.dp))
-        AutoText("تا ${Fa.clockIso(r.end)}", Modifier.widthIn(max = 104.dp), style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp), color = text2(), singleLine = true)
+        AutoText("تا ${Fa.clockIso(r.end)}", Modifier.widthIn(max = 104.dp), style = MaterialTheme.typography.labelMedium, color = text2(), singleLine = true)
     }
 }
 
@@ -721,7 +721,7 @@ private fun TodayCompactRow(vm: MainViewModel, b: BlockEntity, minute: Int, onTa
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(tint, shape).tap(shape) { onTap(b) }
         .padding(horizontal = ROW_PAD, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(C_TIME)) {
-            AutoText(Fa.clockIso(b.start), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+            AutoText(Fa.clockIso(b.start), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = if (past) text2() else MaterialTheme.colorScheme.onSurface, singleLine = true)
         }
         Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) {
@@ -732,18 +732,17 @@ private fun TodayCompactRow(vm: MainViewModel, b: BlockEntity, minute: Int, onTa
         }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(blockName(vm, b), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
+            Text(blockName(vm, b), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 color = if (past && node != Node.LATE) text2() else MaterialTheme.colorScheme.onSurface)
             if (current) {
                 val what = remember(b.id, b.shortDetail) { b.shortDetail ?: ShortText.block(vm.portions(b)) }
-                if (what.isNotBlank()) Text(what, style = bodyStyle().copy(fontSize = 12.5.sp, lineHeight = 18.sp), maxLines = 1,
+                if (what.isNotBlank()) Text(what, style = bodyStyle(), maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text2())
             }
         }
         Spacer(Modifier.width(8.dp))
-        AutoText(word, Modifier.widthIn(max = 104.dp), style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp,
-            fontWeight = if (node == Node.NEXT) FontWeight.Medium else FontWeight.SemiBold), color = wordColor, singleLine = true)
+        AutoText(word, Modifier.widthIn(max = 104.dp), style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (node == Node.NEXT) FontWeight.Medium else FontWeight.SemiBold), color = wordColor, singleLine = true)
     }
 }
 
@@ -754,7 +753,7 @@ private fun CompactGap(label: String) {
         Spacer(Modifier.width(C_TIME + 20.dp + 8.dp))
         Box(Modifier.weight(1f).height(hairline()).background(v14Border()))
         Spacer(Modifier.width(8.dp))
-        AutoText(label, Modifier.widthIn(max = 220.dp), style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp), color = text2(), singleLine = true)
+        AutoText(label, Modifier.widthIn(max = 220.dp), style = MaterialTheme.typography.labelSmall, color = text2(), singleLine = true)
     }
 }
 
@@ -815,16 +814,16 @@ private fun TodayRow(vm: MainViewModel, b: BlockEntity, minute: Int, first: Bool
         .rail(v14Border(), top = !first, bottom = !last, node = node, nodeColor = nodeColor, halo = nodeColor.copy(alpha = 0.18f), surface = MaterialTheme.colorScheme.surface)
         .tap(shape) { onTap(b) }.padding(horizontal = ROW_PAD, vertical = 12.dp)) {
         Column(Modifier.width(TIME_COL)) {
-            AutoText(Fa.clockIso(b.start), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            AutoText(Fa.clockIso(b.start), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = if (past) text2() else MaterialTheme.colorScheme.onSurface, singleLine = true)
             // «۱ ساعت و ۳۰ دقیقه» takes two short lines here instead of shrinking
-            AutoText(Fa.duration(b.minutes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 17.sp), color = text2(), minScale = 0.8f)
+            AutoText(Fa.duration(b.minutes), style = MaterialTheme.typography.labelSmall, color = text2(), minScale = 0.8f)
         }
         Spacer(Modifier.width(RAIL_COL))
         Column(Modifier.weight(1f).padding(end = 4.dp)) {
-            Text(blockName(vm, b), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp), maxLines = 2,
+            Text(blockName(vm, b), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 2,
                 color = if (past && node != Node.LATE) text2() else MaterialTheme.colorScheme.onSurface)
-            if (what.isNotBlank()) Text(what, style = bodyStyle().copy(fontSize = 13.sp, lineHeight = 20.sp), maxLines = 2, color = text2(), modifier = Modifier.padding(top = 2.dp))
+            if (what.isNotBlank()) Text(what, style = bodyStyle(), maxLines = 2, color = text2(), modifier = Modifier.padding(top = 2.dp))
             if (badge != null) { Spacer(Modifier.height(6.dp)); V14Badge(badge, badgeColor.ink()) }
         }
     }
@@ -835,7 +834,7 @@ private fun GapRow(label: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 32.dp).rail(v14Border(), top = true, bottom = true, node = null, nodeColor = Color.Transparent, halo = Color.Transparent,
         surface = MaterialTheme.colorScheme.surface).padding(horizontal = ROW_PAD, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.width(TIME_COL + RAIL_COL))
-        AutoText(label, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = text2())
+        AutoText(label, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = text2())
     }
 }
 
@@ -864,7 +863,7 @@ private fun DayEmpty(holiday: String?) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.EventAvailable, null, Modifier.size(40.dp), tint = text2())
             Spacer(Modifier.height(12.dp))
-            Text("امروز جلسه‌ای چیده نشده", style = titleStyle().copy(fontSize = 15.5.sp), textAlign = TextAlign.Center)
+            Text("امروز جلسه‌ای چیده نشده", style = titleStyle(), textAlign = TextAlign.Center)
             Text(holiday?.let { "تعطیل: ${Fa.text(it)}؛ درس سر جایش است." } ?: "از «چیدن برنامه از الآن» بچین.", style = bodyStyle(), color = text2(),
                 textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         }
@@ -897,7 +896,7 @@ private fun MoreRow(open: Boolean, attention: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(V14.R_CARD)
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(if (open) "بستن" else "بیشتر", style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+        Text(if (open) "بستن" else "بیشتر", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.width(8.dp))
         AutoText("یادآوری‌ها و ابزار", Modifier.weight(1f), style = captionStyle(), color = text2())
         if (attention && !open) { Box(Modifier.size(8.dp).clip(CircleShape).background(LocalK.current.warning)); Spacer(Modifier.width(8.dp)) }
@@ -918,7 +917,7 @@ private fun CheckInCards(vm: MainViewModel, a: ir.konkur.planner.data.AppPrefs, 
     qs.filter { "${it.second.key}:${it.first}" !in hidden }.take(1).forEach { (day, q) ->
         V14Card(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(q.text, style = titleStyle().copy(fontSize = 15.5.sp), modifier = Modifier.weight(1f))
+                Text(q.text, style = titleStyle(), modifier = Modifier.weight(1f))
                 V14IconButton(Icons.Outlined.Close, "بعداً", tint = text2()) { hidden = hidden + "${q.key}:$day" }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
@@ -950,7 +949,7 @@ private fun QuickActions(go: (String) -> Unit, onAdjust: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(ic, null, Modifier.size(22.dp), tint = v14Accent())
                 Spacer(Modifier.width(12.dp))
-                Text(t, Modifier.weight(1f), style = bodyStyle().copy(fontSize = 15.sp))
+                Text(t, Modifier.weight(1f), style = bodyStyle())
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = text2())
             }
             if (i < rows.lastIndex) V14Hairline(inset = 50.dp)
@@ -976,8 +975,8 @@ private fun TodayProgress(vm: MainViewModel, blocks: List<BlockEntity>, streak: 
             listOf("برنامه" to Fa.duration(planned), "انجام" to Fa.duration(done), "تست" to Fa.digits(tests), "زنجیره" to Fa.digits(streak)).forEachIndexed { i, (l, v) ->
                 if (i > 0) Box(Modifier.width(hairline()).height(40.dp).background(v14Border()))
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AutoText(v, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), singleLine = true)
-                    AutoText(l, style = captionStyle().copy(fontSize = 12.sp), color = text2(), singleLine = true)
+                    AutoText(v, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), singleLine = true)
+                    AutoText(l, style = captionStyle(), color = text2(), singleLine = true)
                 }
             }
         }
@@ -992,11 +991,11 @@ private fun CompactClock(vm: MainViewModel, nowState: State<LocalDateTime>) {
     V14Card(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                AutoText(Fa.dateWithWeekday(today), style = titleStyle().copy(fontSize = 15.5.sp))
+                AutoText(Fa.dateWithWeekday(today), style = titleStyle())
                 vm.holidays()[today]?.let { AutoText(Fa.text(it), style = captionStyle(), color = text2()) }
             }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(Fa.digits("%02d:%02d".format(now.hour, now.minute)), style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
+                Text(Fa.digits("%02d:%02d".format(now.hour, now.minute)), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1, softWrap = false)
             }
         }
@@ -1032,7 +1031,7 @@ private fun QuoteCard(vm: MainViewModel, go: (String) -> Unit) {
                     HarakatText(qq.ar!!, style = base.copy(fontFamily = fam, fontSize = base.fontSize * vs, lineHeight = base.lineHeight * vs * 1.35f, localeList = androidx.compose.ui.text.intl.LocaleList("ar")), modifier = Modifier.padding(top = 4.dp))
                 }
                 if (qq.isPoem) qq.misras.forEach { m -> AutoText(m, Modifier.fillMaxWidth().padding(top = 4.dp), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, minScale = 0.7f) }
-                else Text(qq.fa, style = bodyStyle().copy(fontSize = 15.sp, lineHeight = 24.sp), modifier = Modifier.padding(top = 4.dp))
+                else Text(qq.fa, style = bodyStyle(), modifier = Modifier.padding(top = 4.dp))
                 Quotes.sourceLine(qq).takeIf { it.isNotBlank() }?.let {
                     AutoText("— $it", style = captionStyle(), color = text2(), modifier = Modifier.padding(top = 8.dp))
                 }
@@ -1060,8 +1059,8 @@ private fun CountdownCard(vm: MainViewModel, nowState: State<LocalDateTime>, exa
             listOf(days to "روز", hours to "ساعت", mins to "دقیقه").forEachIndexed { i, (v, l) ->
                 if (i > 0) Box(Modifier.width(hairline()).height(40.dp).background(v14Border()))
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AutoText(Fa.digits(v), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold), singleLine = true)
-                    AutoText(l, style = captionStyle().copy(fontSize = 12.sp), color = text2(), singleLine = true)
+                    AutoText(Fa.digits(v), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), singleLine = true)
+                    AutoText(l, style = captionStyle(), color = text2(), singleLine = true)
                 }
             }
         }
@@ -1107,7 +1106,7 @@ fun TimeLeftFoldContent(items: List<ir.konkur.planner.data.DayTime.Item>, minute
                 .clickable(role = Role.Button) { open = true }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Bedtime, null, Modifier.size(18.dp), tint = if (short) k.warning.ink() else text2())
                 Spacer(Modifier.width(8.dp))
-                AutoText(dt.bedLine(minute, bed), Modifier.weight(1f), style = captionStyle().copy(fontSize = 14.sp), color = if (short) k.warning.ink() else text2())
+                AutoText(dt.bedLine(minute, bed), Modifier.weight(1f), style = captionStyle(), color = if (short) k.warning.ink() else text2())
                 Icon(Icons.Outlined.ExpandMore, "بیشتر", Modifier.size(22.dp), tint = text2())
             }
         }
@@ -1134,13 +1133,13 @@ fun TimeLeftContent(items: List<ir.konkur.planner.data.DayTime.Item>, minute: In
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (w.kind == "ending") Icons.Outlined.HourglassBottom else Icons.Outlined.Schedule, null, Modifier.size(18.dp), tint = k.warning.ink())
                 Spacer(Modifier.width(8.dp))
-                Text(listOfNotNull(w.title, w.text).joinToString("، "), style = bodyStyle().copy(fontSize = 13.sp), color = k.warning.ink())
+                Text(listOfNotNull(w.title, w.text).joinToString("، "), style = bodyStyle(), color = k.warning.ink())
             }
         }
         if (dt.untilBed(minute, bed) > 0 && items.any { it.pending }) {
             Spacer(Modifier.height(16.dp))
             V14Button("از الان شروع کردم", Modifier.fillMaxWidth(), Icons.Outlined.PlayArrow, secondary = true) { onStartedNow() }
-            AutoText("بقیه‌ی امروز از همین الان تا وقت خواب چیده می‌شه", Modifier.fillMaxWidth().padding(top = 8.dp), style = captionStyle().copy(fontSize = 12.sp),
+            AutoText("بقیه‌ی امروز از همین الان تا وقت خواب چیده می‌شه", Modifier.fillMaxWidth().padding(top = 8.dp), style = captionStyle(),
                 color = text2(), textAlign = TextAlign.Center)
         }
     }
@@ -1214,8 +1213,8 @@ private fun OptionRow(title: String, sub: String?, onClick: () -> Unit, trailing
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(V14.R_INPUT)).clickable(role = Role.Button, onClick = onClick)
         .padding(start = if (inset) 16.dp else 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = bodyStyle().copy(fontSize = 15.sp, fontWeight = FontWeight.Medium))
-            if (!sub.isNullOrBlank()) Text(sub, style = captionStyle().copy(fontSize = 12.5.sp), color = text2(), modifier = Modifier.padding(top = 2.dp))
+            Text(title, style = bodyStyle().copy(fontWeight = FontWeight.Medium))
+            if (!sub.isNullOrBlank()) Text(sub, style = captionStyle(), color = text2(), modifier = Modifier.padding(top = 2.dp))
         }
         if (trailing != null) { Spacer(Modifier.width(8.dp)); Icon(trailing, null, Modifier.size(20.dp), tint = if (trailing == Icons.Outlined.Check) v14Accent() else text2()) }
     }

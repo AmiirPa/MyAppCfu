@@ -224,7 +224,12 @@ class MainAppPlannerHost : PlannerHost {
      */
     override fun appearance(context: Context): ir.konkur.planner.bridge.HostAppearance? = runCatching {
         val app = context.applicationContext
-        val dark = when (com.example.ui.theme.AppThemeController.storedThemeMode(app)) {
+        // an always-dark look («شب کم‌نور») is dark whatever the light / dark setting says, like the app itself
+        val alwaysDark = runCatching {
+            com.example.ui.calm.AppLookState.init(app)
+            com.example.ui.calm.AppLookState.look.skin?.alwaysDark == true
+        }.getOrDefault(false)
+        val dark = if (alwaysDark) true else when (com.example.ui.theme.AppThemeController.storedThemeMode(app)) {
             com.example.ui.theme.AppThemeMode.LIGHT -> false
             com.example.ui.theme.AppThemeMode.DARK -> true
             com.example.ui.theme.AppThemeMode.SYSTEM -> null
@@ -241,12 +246,14 @@ class MainAppPlannerHost : PlannerHost {
         }
         val palette = com.example.ui.calm.storedCalmPalette(app)
         val scheme = palette.scheme(false)
+        val darkScheme = palette.scheme(true)
         ir.konkur.planner.bridge.HostAppearance(
             dark = dark, font = font,
             accent = scheme.primary.toArgbInt(), accent2 = scheme.tertiary.toArgbInt(),
             dynamicColor = com.example.ui.theme.AppThemeController.storedDynamicColor(app),
             weekStart = com.example.ui.theme.AppThemeController.storedWeekStartDay(app),
-            persianDigits = com.example.ui.theme.AppThemeController.storedPersianDigits(app)
+            persianDigits = com.example.ui.theme.AppThemeController.storedPersianDigits(app),
+            accentDark = darkScheme.primary.toArgbInt(), accent2Dark = darkScheme.tertiary.toArgbInt()
         )
     }.getOrNull()
 

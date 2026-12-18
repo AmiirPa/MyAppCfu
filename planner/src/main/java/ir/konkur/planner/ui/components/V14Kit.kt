@@ -99,8 +99,8 @@ fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, null, Modifier.size(20.dp), tint = fg); Spacer(Modifier.width(8.dp)) }
         // v15: singleLine → shrinks to fit (never wraps, never clipped), for two equal buttons side by side
-        if (singleLine) AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), color = fg, singleLine = true)
-        else Text(text, color = fg, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        if (singleLine) AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = fg, singleLine = true)
+        else Text(text, color = fg, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -109,7 +109,7 @@ fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
 fun V14Ghost(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(V14.R_BTN)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
-        Text(text, color = if (color == Color.Unspecified) v14Accent() else color, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = if (color == Color.Unspecified) v14Accent() else color, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -126,7 +126,7 @@ fun V14Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onCl
         Box(Modifier.heightIn(min = 36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(bg)
             .border(BorderStroke(if (selected) 1.5.dp else hairline(), if (selected) acc else v14Border()), shape)
             .clickable(src, null, role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-            Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = if (selected) acc else MaterialTheme.colorScheme.onSurface)
+            Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = if (selected) acc else MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -145,7 +145,7 @@ fun V14Input(label: String, value: String, onChange: (String) -> Unit, modifier:
     val acc = v14Accent()
     val danger = ir.konkur.planner.ui.theme.LocalK.current.danger
     Column(modifier) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = v14Text2())
+        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = v14Text2())
         Spacer(Modifier.height(4.dp))
         val shape = RoundedCornerShape(V14.R_INPUT)
         BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(shape).background(MaterialTheme.colorScheme.surface)
@@ -154,7 +154,7 @@ fun V14Input(label: String, value: String, onChange: (String) -> Unit, modifier:
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(acc), minLines = minLines,
             keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default)
-        (error ?: helper)?.let { Spacer(Modifier.height(4.dp)); Text(it, fontSize = 12.5.sp, color = if (error != null) danger else v14Text2()) }
+        (error ?: helper)?.let { Spacer(Modifier.height(4.dp)); Text(it, style = MaterialTheme.typography.bodySmall, color = if (error != null) danger else v14Text2()) }
     }
 }
 
@@ -176,7 +176,7 @@ private fun V14Round(t: String, enabled: Boolean, onClick: () -> Unit) {
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(40.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape).border(BorderStroke(hairline(), v14Border()), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-            Text(t, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            Text(t, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -190,7 +190,7 @@ fun V14Section(title: String, modifier: Modifier = Modifier, action: String? = n
         return
     }
     Row(modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (action != null) V14Ghost(action, onClick = onAction)
     }
 }
@@ -218,7 +218,7 @@ fun V14Empty(icon: ImageVector, line: String, action: String? = null, onAction: 
 fun V14Badge(text: String, color: Color) {
     ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Pill(text, color, Modifier); return }
     Box(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = color)
+        Text(text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = color)
     }
 }
 
@@ -240,8 +240,8 @@ fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, traili
 @Composable
 fun V14Hero(value: String, caption: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onSurface).padding(20.dp)) {
-        Text(value, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
-        Text(caption, fontSize = 13.sp, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
     }
 }
 
@@ -261,8 +261,8 @@ fun V14Header(title: String, sub: String? = null, onBack: (() -> Unit)?, actions
             Spacer(Modifier.width(8.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            if (sub != null) Text(sub, fontSize = 13.sp, color = v14Text2())
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = v14Text2())
         }
         actions()
     }
@@ -357,7 +357,7 @@ fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifi
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     val c = if (sel) MaterialTheme.colorScheme.onSurface else v14Text2()
                     icon?.invoke(o)?.let { Icon(it, null, Modifier.size(18.dp), tint = if (sel) v14Accent() else c); Spacer(Modifier.width(6.dp)) }
-                    AutoText(label(o), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium),
+                    AutoText(label(o), style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium),
                         color = c, singleLine = true)
                 }
             }
@@ -385,7 +385,7 @@ fun V14SoftButton(text: String, color: Color, modifier: Modifier = Modifier, onC
     val shape = RoundedCornerShape(V14.R_INPUT)
     Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(color.copy(alpha = 0.12f))
         .clickable(src, null, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-        AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+        AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = color.ink(), singleLine = true)
     }
 }
