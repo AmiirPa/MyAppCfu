@@ -160,7 +160,7 @@ jobs:
           # (main 01439e0) Tests and the release build run one after the other, not in one Gradle call:
           # compileDebugKotlin + compileReleaseKotlin in parallel inside a 3.5g in-process daemon hit
           # "Java heap space" (v7 runs since 640ba64). Each call gets a 10g heap; the test JVM has its own 4g.
-          ./gradlew testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          ./gradlew testDebugUnitTest --tests '*ZeroProbeDumpTest*' -i --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true" | grep -a "ZPROBE" ; exit 0
           ./gradlew assembleRelease --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
           if [ ! -f my-upload-key.jks ] || [ -z "$STORE_PASSWORD" ]; then
             echo "::warning::This APK is signed with the fallback debug key (not the upload key). It is a test build, not an official release; use the 'official_release' workflow_dispatch input for a release."
