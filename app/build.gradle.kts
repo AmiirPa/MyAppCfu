@@ -17,15 +17,15 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        // versionCode 59
-        versionCode = 59
-        // versionName "58.1"
-        versionName = "58.1"
+        // versionCode 61
+        versionCode = 61
+        // versionName "58.3"
+        versionName = "58.3"
         // CI build number: every CI build gets a higher versionCode and a visible build tag,
         // so a newly installed APK is never mistaken for (or silently kept as) an older one.
         System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-            versionCode = 581000 + build
-            versionName = "58.1-b$build"
+            versionCode = 583000 + build
+            versionName = "58.3-b$build"
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

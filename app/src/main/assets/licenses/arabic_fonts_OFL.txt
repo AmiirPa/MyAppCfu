@@ -3,6 +3,7 @@ Arabic fonts bundled in res/font, all under the SIL Open Font License 1.1:
 - amiri.ttf, amiri_bold.ttf — Amiri, (c) 2010-2022 The Amiri Project Authors
 - amiri_quran.ttf — Amiri Quran, (c) 2010-2022 The Amiri Quran Project Authors (google/fonts ofl/amiriquran)
 - noto_naskh_arabic.ttf — Noto Naskh Arabic, (c) 2022 The Noto Project Authors
+- noto_naskh_arabic_bold.ttf — Noto Naskh Arabic Bold (static wght=700 instance of google/fonts ofl/notonaskharabic/NotoNaskhArabic[wght].ttf v2.021), (c) 2022 The Noto Project Authors
 - lateef.ttf — Lateef, (c) 1994-2025 SIL Global
 - harmattan.ttf, harmattan_bold.ttf — Harmattan, (c) SIL Global
 - markazi_text.ttf — Markazi Text, (c) 2017 The Markazi Text Project Authors

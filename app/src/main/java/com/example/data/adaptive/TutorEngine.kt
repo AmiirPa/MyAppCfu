@@ -16,7 +16,6 @@ object TutorEngine {
         ExplanationVariant.TEXT_SIMPLE,
         ExplanationVariant.EVERYDAY_EXAMPLE,
         ExplanationVariant.DIAGRAM,
-        ExplanationVariant.TURKISH_BRIDGE,
         ExplanationVariant.COMPARISON_TABLE,
         ExplanationVariant.STEP_BY_STEP_PROBLEM,
         ExplanationVariant.QUESTION_ANSWER,
