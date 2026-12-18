@@ -5,14 +5,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,52 +35,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.ui.calm.art.ArtMedallion
-import com.example.ui.calm.art.HeroBar
-import com.example.ui.calm.art.HeroRing
-import com.example.ui.calm.art.HeroTexture
-import com.example.ui.calm.art.StudyDeskScene
-import com.example.ui.calm.art.TwinkleStars
-import com.example.ui.calm.art.darkGlow
-import com.example.ui.calm.art.frosted
-import com.example.ui.calm.art.grain
-import com.example.ui.calm.art.layeredShadow
 import com.example.ui.calm.art.reduceMotion
-import com.example.ui.calm.art.rememberHeroGradient
-import com.example.ui.calm.art.rememberLoop
-import com.example.ui.calm.art.specular
-import com.example.ui.calm.ds.Elevation
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
 import com.example.ui.calm.ds.Tint
-import kotlin.math.cos
-import kotlin.math.sin
-
-/*
- * Graphics Pro — خانه
- * -------------------
- * فقط نمایش: کارت نمودار Canvas «نمای پیشرفت» با همان داده‌های پیشرفت و روزهای مطالعه.
- * (قاب قهرمانی خانه همان نسخهٔ main است؛ قاب جداگانهٔ Graphics Pro حذف شد تا تکراری نباشد.)
- * با «کاهش حرکت» همهٔ حرکت‌ها ایستا می‌شوند. RTL، ۳۶۰/۴۱۱/۸۴۰dp و مقیاس قلم ۱٫۶ در نظر گرفته شده است.
- */
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
 
 /**
- * کارت «نمای پیشرفت»: نمودار ستونی Canvas درصد پیشرفت هر درس کنکور ۱۴۰۶ (رنگ همان درس، رشد فنری)
- * + نوار فعالیت ۲۸ روز اخیر. فقط نمایش همان داده‌های پیشرفت و روزهای مطالعه.
+ * کارت «نمای پیشرفت»: نمودار ستونی درصد پیشرفت هر درس کنکور ۱۴۰۶ و نوار فعالیت ۲۸ روز اخیر.
  */
 @Composable
 fun StudyInsightsCard(
@@ -126,10 +96,12 @@ fun StudyInsightsCard(
 
 @Composable
 private fun InsightChip(value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
     Row(
         modifier
             .clip(RoundedCornerShape(Radius.m))
-            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.05f))))
+            .background(c.surfaceContainer)
+            .border(hairline(), c.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(Radius.m))
             .padding(horizontal = Space.m, vertical = Space.s)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
@@ -137,20 +109,19 @@ private fun InsightChip(value: String, label: String, accent: Color, modifier: M
         Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
         Spacer(Modifier.width(Space.s))
         Column {
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** ستون‌های گرادیانی با رشد پلکانی؛ اگر جا کم باشد افقی پیمایش می‌شود. */
 @Composable
 private fun SubjectBarsChart(items: List<SubjectSummary>) {
     val c = MaterialTheme.colorScheme
     val reduce = reduceMotion()
     var started by remember { mutableStateOf(reduce) }
     LaunchedEffect(Unit) { started = true }
-    val barArea = 112.dp
+    val barArea = 104.dp
     val colWidth = 52.dp
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val needed = colWidth * items.size + Space.xs * (items.size - 1).coerceAtLeast(0)
@@ -170,7 +141,7 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                 val target = if (started) s.fraction.coerceIn(0f, 1f) else 0f
                 val v by animateFloatAsState(
                     targetValue = target,
-                    animationSpec = if (reduce) tween(0) else tween(900, delayMillis = i * 70, easing = FastOutSlowInEasing),
+                    animationSpec = if (reduce) tween(0) else tween(360, delayMillis = i * 25, easing = FastOutSlowInEasing),
                     label = "insightBar"
                 )
                 Column(Modifier.width(colWidth), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -182,11 +153,10 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                         maxLines = 1
                     )
                     Spacer(Modifier.height(Space.xs))
-                    val track = c.surfaceVariant
+                    val track = c.surfaceContainerHigh
                     val grid = c.outlineVariant.copy(alpha = Tint.chartGrid)
-                    Canvas(Modifier.width(22.dp).height(barArea)) {
+                    Canvas(Modifier.width(18.dp).height(barArea)) {
                         val cr = CornerRadius(size.width / 2f, size.width / 2f)
-                        // خطوط راهنمای ۲۵/۵۰/۷۵٪
                         for (k in 1..3) {
                             val y = size.height * (1f - k / 4f)
                             drawLine(grid, Offset(-size.width, y), Offset(size.width * 2f, y), strokeWidth = 1f)
@@ -196,13 +166,11 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                             val h = (size.height * v).coerceAtLeast(size.width)
                             val top = size.height - h
                             drawRoundRect(
-                                Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.25f), accent), startY = top, endY = size.height),
+                                accent,
                                 topLeft = Offset(0f, top),
                                 size = Size(size.width, h),
                                 cornerRadius = cr
                             )
-                            // سر درخشان
-                            drawCircle(Color.White.copy(alpha = 0.85f), radius = size.width * 0.18f, center = Offset(size.width / 2f, top + size.width / 2f))
                         }
                     }
                     Spacer(Modifier.height(Space.xs))
@@ -221,13 +189,11 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
     }
 }
 
-/** ۲۸ خانهٔ کوچک (۲ ردیف × ۱۴)؛ قدیمی‌ترین در ابتدای جهت خواندن (راست در RTL). */
 @Composable
 private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
     val c = MaterialTheme.colorScheme
     val fill = c.primary
-    val fill2 = c.tertiary
-    val track = c.surfaceVariant
+    val track = c.surfaceContainerHigh
     val ring = c.primary
     val days = remember(today) { (27 downTo 0).map { today - it } }
     Canvas(
@@ -250,14 +216,7 @@ private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
             val y = row * (cell + gap)
             val studied = d in studyDays
             val cr = CornerRadius(cell * 0.3f, cell * 0.3f)
-            if (studied) {
-                drawRoundRect(
-                    Brush.linearGradient(listOf(fill, lerp(fill, fill2, 0.6f)), start = Offset(x, y), end = Offset(x + cell, y + cell)),
-                    topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr
-                )
-            } else {
-                drawRoundRect(track, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
-            }
+            drawRoundRect(if (studied) fill else track, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
             if (d == today) {
                 drawRoundRect(ring, topLeft = Offset(x - 1.5f, y - 1.5f), size = Size(cell + 3f, cell + 3f), cornerRadius = cr, style = Stroke(1.5.dp.toPx()))
             }

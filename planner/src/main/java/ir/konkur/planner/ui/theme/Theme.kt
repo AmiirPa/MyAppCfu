@@ -49,7 +49,8 @@ val SahelLD = FontFamily(Font(R.font.sahel_ld_regular, FontWeight.Normal), Font(
 val SamimLD = FontFamily(Font(R.font.samim_ld_regular, FontWeight.Normal), Font(R.font.samim_ld_regular, FontWeight.Medium),
     Font(R.font.samim_ld_bold, FontWeight.Bold), Font(R.font.samim_ld_bold, FontWeight.Black))
 
-fun bundledFamily(id: String?, englishDigits: Boolean = false): FontFamily = if (englishDigits)
+fun bundledFamily(id: String?, englishDigits: Boolean = false): FontFamily = if (id == "system") FontFamily.Default  // v58.3: the phone font
+    else if (englishDigits)
     when (id) { "shabnam" -> ShabnamLD; "sahel" -> SahelLD; "samim" -> SamimLD; else -> VazirmatnLD }
     else when (id) { "shabnam" -> Shabnam; "sahel" -> Sahel; "samim" -> Samim; "estedad" -> Estedad; else -> Vazirmatn }
 
@@ -286,7 +287,7 @@ val ThemeOptions = listOf(ThemeOption("system", "مثل گوشی", null), ThemeO
 @Composable
 fun KonkurTheme(
     theme: String = "system", fontPath: String? = null, accent: String = "indigo", fontScale: Float = 1f,
-    dynamic: Boolean = false, status: Map<String, Int> = ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, fontId: String = "vazirmatn",
+    dynamic: Boolean = false, status: Map<String, Int> = ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, fontId: String = "system",
     englishDigits: Boolean = ir.konkur.engine.Fa.englishDigits,
     content: @Composable () -> Unit
 ) {

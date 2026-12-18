@@ -102,7 +102,7 @@ object PlannerSync {
     }.getOrNull()
 
     /**
-     * the host app's Persian font as a planner font id («vazirmatn», «estedad», «shabnam», or «file:/…» for «نون» / an
+     * the host app's Persian font as a planner font id («system», «vazirmatn», «estedad», «shabnam», or «file:/…» for «نون» / an
      * imported font); null without a host or when it cannot be read
      */
     fun hostFontId(ctx: Context): String? = hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() }
@@ -112,10 +112,11 @@ object PlannerSync {
 
     /**
      * the Typeface every non-Compose planner surface (focus overlays, island preview, widgets) draws text with: the host
-     * app's Persian font, else the planner's Vazirmatn — never the phone's default font
+     * app's Persian font (v58.3: the phone font when the app uses it), else the planner's own app font
      */
     fun appTypeface(ctx: Context, weight: Int): android.graphics.Typeface =
-        ir.konkur.planner.art.Fonts.get(ctx, hostFontId(ctx) ?: "vazirmatn", weight)
+        hostFontId(ctx)?.let { id -> runCatching { ir.konkur.planner.art.Fonts.get(ctx, id, weight) }.getOrNull() }
+            ?: ir.konkur.planner.art.Fonts.app(ctx, weight)
 
     /** tests / hosts that prefer code over manifest meta-data */
     fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
@@ -142,6 +143,28 @@ object PlannerSync {
         val app = ctx.applicationContext
         KonkurApp.attach(app)
         scope.launch { runCatching { syncSuspend(app) } }
+    }
+
+    @Volatile private var lastHeal = 0L
+
+    /**
+     * Planner repair (the user 2026-12-10: «برنامه نمی‌سازد، اعلان نمی‌دهد»): every time the app or the planner tab comes to the
+     * front, the plan is rebuilt when missing / stale / empty and every alarm of today and tomorrow is armed again (before,
+     * this ran only once per process start, so a process kept alive for days or One UI's dropped alarms were never repaired).
+     * At most once a minute; cheap when the plan is fresh (ensurePlan returns at once).
+     */
+    fun onAppOpened(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 26 || !PlannerNs.isActivated(ctx)) return
+        val now = System.currentTimeMillis()
+        if (now - lastHeal < 60_000L) return
+        lastHeal = now
+        val app = ctx.applicationContext
+        KonkurApp.start(app)
+        scope.launch {
+            runCatching { KonkurApp.repo.ensurePlan() }
+            runCatching { ir.konkur.planner.notify.Notifications.createChannels(app) }
+            runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(app) }
+        }
     }
 
     /** blocking variant for worker threads */

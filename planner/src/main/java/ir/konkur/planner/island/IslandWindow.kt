@@ -104,7 +104,7 @@ object IslandController {
         }
         val wm = ctx.getSystemService(WindowManager::class.java)
         val fam = runCatching { ir.konkur.planner.notify.FontPick.family(ir.konkur.planner.data.FocusState.app(ctx)) }.getOrNull()
-            ?: ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: "vazirmatn"   // never the phone font: the app's own
+            ?: ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: "system"   // the app's own font (v58.3: phone font by default)
         val tf = runCatching { ir.konkur.planner.art.Fonts.get(ctx, fam, 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
         val tfb = runCatching { ir.konkur.planner.art.Fonts.get(ctx, fam, 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
         val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES

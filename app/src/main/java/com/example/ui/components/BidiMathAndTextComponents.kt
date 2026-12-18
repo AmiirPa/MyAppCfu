@@ -1290,7 +1290,9 @@ object BidiFormatter {
         }
 
         val hasLatinVariables = base.any { it in 'a'..'z' || it in 'A'..'Z' }
-        val digitNormalized = if (hasLatinVariables || !persianDigitsMode) {
+        // ۱۴۰۵/۰۹/۲۳ (کاربر): فرمول ریاضی با متغیر لاتین تک‌حرفی مثل کتاب با رقم فارسی (x > −۲)؛ انگلیسی همان رقم لاتین
+        val englishText = hasLatinVariables && !MathDisplay.latinIsMathOnly(base)
+        val digitNormalized = if (englishText || !persianDigitsMode) {
             toEnglishDigits(base)
         } else {
             toPersianDigits(base)
@@ -1720,17 +1722,21 @@ private fun buildRichHighlightedPersianText(
         }
 
         // 4. Color Arabic diacritics when enabled
+        //    (only inside the Arabic runs that get the dedicated Arabic font, so a colour span never splits
+        //    a letter from its mark in the app/phone font — that breaks cursive joining and mark placement)
         if (isColoredDiacritics) {
-            for (idx in strippedText.indices) {
-                val ch = strippedText[idx]
-                if (isArabicDiacriticMark(ch)) {
-                    addStyle(
-                        style = SpanStyle(
-                            color = diacriticsPalette.colorForDiacritic(ch, isDarkTheme)
-                        ),
-                        start = idx,
-                        end = idx + 1
-                    )
+            for (run in com.example.ui.calm.reading.ArabicScript.fontRuns(strippedText)) {
+                for (idx in run.start until run.end) {
+                    val ch = strippedText[idx]
+                    if (isArabicDiacriticMark(ch)) {
+                        addStyle(
+                            style = SpanStyle(
+                                color = diacriticsPalette.colorForDiacritic(ch, isDarkTheme)
+                            ),
+                            start = idx,
+                            end = idx + 1
+                        )
+                    }
                 }
             }
         }
@@ -1764,7 +1770,7 @@ fun BiDiText(
         revision
     ) {
         themeController.customFontFamily ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
-    }
+    }.let { app -> com.example.ui.calm.reading.LocalFigureFontFamily.current ?: app } // داخل کارت شکل/نمودار: «فونت شکل‌ها و نمودارها»
 
     // موتور مرکزی ریاضی: اگر متن فرمول نمایشی دارد، نثر با همین BiDiProseBlock و فرمول با رندر بومی رسم می‌شود.
     val mathBlocks = remember(text) {
@@ -1857,7 +1863,8 @@ private fun BiDiProseBlock(
     val hasExplicitMarkdown = formatted.contains("**") || formatted.contains("__")
     val hasGuillemets = formatted.contains("«") && formatted.contains("»")
     val hasColonOrKeyword = formatted.contains(":") || formatted.contains("⟹") || formatted.contains("⟵")
-    val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
+    // «حرکات رنگی» فقط با قلم عربیِ مخصوص: با قلم برنامه/گوشی رنگ جدای حرکت پیوستگی حروف را می‌شکند
+    val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic && arabicFont.marksColorSafe
     val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode || hasGuillemets || hasColonOrKeyword
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
@@ -2910,7 +2917,8 @@ fun SvgVectorMathFormulaDiagram(
     if (formula.isBlank()) return
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val isBoldMode = themeController.isBoldTextEnabled
-    val activeFontFamily = themeController.customFontFamily
+    val activeFontFamily = com.example.ui.calm.reading.LocalFigureFontFamily.current
+        ?: themeController.customFontFamily
         ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
     val isPureFormula = remember(formula) {
         BidiFormatter.isPredominantlyLtrFormulaOrEnglish(formula)
@@ -3289,8 +3297,22 @@ fun SmartDiagramAndFormulaBlock(
         builtSegments
     }
 
-    Column(
-        modifier = modifier
+    // visual-redesign: داخل بلوک پوسته‌دار (نمودار این گام) بی‌قاب و بی‌سرتیتر؛ در متن کتاب با پوسته، قاب ساده بی‌گرادیان
+    val bareDiagram = com.example.ui.calm.LocalBareDiagram.current
+    val diagramSkin = com.example.ui.calm.LocalLookSkin.current
+    val frameModifier = when {
+        bareDiagram -> Modifier.fillMaxWidth()
+        diagramSkin != null -> Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(diagramSkin.cardRadius.coerceAtMost(16.dp)))
+            .background(accentColor.copy(alpha = 0.06f))
+            .border(
+                width = if (diagramSkin.kind == com.example.ui.calm.SkinKind.BOLD) 2.dp else 1.dp,
+                color = accentColor.copy(alpha = if (diagramSkin.kind == com.example.ui.calm.SkinKind.BOLD) 0.9f else 0.30f),
+                shape = RoundedCornerShape(diagramSkin.cardRadius.coerceAtMost(16.dp))
+            )
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+        else -> Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(
@@ -3307,10 +3329,13 @@ fun SmartDiagramAndFormulaBlock(
                 color = accentColor.copy(alpha = 0.35f),
                 shape = RoundedCornerShape(16.dp)
             )
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+    }
+    Column(
+        modifier = modifier.then(frameModifier),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
+        if (!bareDiagram) Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

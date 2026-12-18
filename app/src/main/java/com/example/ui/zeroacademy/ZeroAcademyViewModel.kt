@@ -1,0 +1,230 @@
+package com.example.ui.zeroacademy
+
+import android.app.Application
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.zeroacademy.ZeroAcademyCatalog
+import com.example.data.zeroacademy.ZeroAcademyModule
+import com.example.data.zeroacademy.ZeroAcademyProgressSnapshot
+import com.example.data.zeroacademy.ZeroAcademyStore
+import com.example.data.zeroacademy.ZeroTrack
+import com.example.data.zeroacademy.zeroAcademyStoreFor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+enum class ZeroModuleFilter(val label: String) {
+    ALL("همهٔ گام‌ها"),
+    PENDING("باقی‌مانده"),
+    COMPLETED("تکمیل‌شده"),
+    SAVED_EXAMPLES("مثال‌های نشان‌شده")
+}
+
+@Immutable
+private data class ZeroAcademyInteractionState(
+    val selectedTrack: ZeroTrack = ZeroTrack.MATH,
+    val selectedModuleId: String? = null,
+    val searchQuery: String = "",
+    val moduleFilter: ZeroModuleFilter = ZeroModuleFilter.ALL,
+    val exampleTagFilter: String = TAG_ALL,
+    val revealedStepsByExample: Map<String, Int> = emptyMap(),
+    val selectedCheckAnswers: Map<String, Int> = emptyMap(),
+    val submittedChecks: Set<String> = emptySet()
+)
+
+@Immutable
+data class ZeroAcademyUiState(
+    val selectedTrack: ZeroTrack = ZeroTrack.MATH,
+    val selectedModuleId: String? = null,
+    val searchQuery: String = "",
+    val moduleFilter: ZeroModuleFilter = ZeroModuleFilter.ALL,
+    val exampleTagFilter: String = TAG_ALL,
+    val revealedStepsByExample: Map<String, Int> = emptyMap(),
+    val selectedCheckAnswers: Map<String, Int> = emptyMap(),
+    val submittedChecks: Set<String> = emptySet(),
+    val progress: ZeroAcademyProgressSnapshot = ZeroAcademyProgressSnapshot()
+) {
+    val activeModule: ZeroAcademyModule?
+        get() = ZeroAcademyCatalog.moduleById(selectedModuleId)
+
+    val trackModules: List<ZeroAcademyModule>
+        get() = ZeroAcademyCatalog.modulesFor(selectedTrack)
+
+    val visibleModules: List<ZeroAcademyModule>
+        get() {
+            val cleanQuery = searchQuery.trim()
+            val base = if (cleanQuery.isNotEmpty()) ZeroAcademyCatalog.modules else trackModules
+            return base.filter { mod ->
+                val filterMatch = when (moduleFilter) {
+                    ZeroModuleFilter.ALL -> true
+                    ZeroModuleFilter.PENDING -> !progress.isModuleCompleted(mod.id)
+                    ZeroModuleFilter.COMPLETED -> progress.isModuleCompleted(mod.id)
+                    ZeroModuleFilter.SAVED_EXAMPLES -> mod.examples.any { progress.isExampleSaved(it.id) }
+                }
+                if (!filterMatch) return@filter false
+                if (cleanQuery.isEmpty()) return@filter true
+                mod.title.contains(cleanQuery, ignoreCase = true) ||
+                    mod.oneLinePromise.contains(cleanQuery, ignoreCase = true) ||
+                    mod.everydayAnalogy.contains(cleanQuery, ignoreCase = true) ||
+                    mod.goldenRule.contains(cleanQuery, ignoreCase = true) ||
+                    mod.examples.any { ex ->
+                        ex.prompt.contains(cleanQuery, ignoreCase = true) ||
+                            ex.takeaway.contains(cleanQuery, ignoreCase = true)
+                    }
+            }
+        }
+}
+
+internal const val TAG_ALL = "همه"
+
+class ZeroAcademyViewModel(application: Application) : AndroidViewModel(application) {
+    private val store: ZeroAcademyStore = zeroAcademyStoreFor(application)
+    private val interactionState = MutableStateFlow(ZeroAcademyInteractionState())
+    private var lastAppliedRouteTrack: String? = null
+
+    val uiState: StateFlow<ZeroAcademyUiState> = combine(
+        interactionState,
+        store.snapshot
+    ) { ui, progress ->
+        ZeroAcademyUiState(
+            selectedTrack = ui.selectedTrack,
+            selectedModuleId = ui.selectedModuleId,
+            searchQuery = ui.searchQuery,
+            moduleFilter = ui.moduleFilter,
+            exampleTagFilter = ui.exampleTagFilter,
+            revealedStepsByExample = ui.revealedStepsByExample,
+            selectedCheckAnswers = ui.selectedCheckAnswers,
+            submittedChecks = ui.submittedChecks,
+            progress = progress
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ZeroAcademyUiState(progress = store.snapshot.value)
+    )
+
+    fun applyInitialTrack(trackId: String?) {
+        if (trackId.isNullOrBlank()) return
+        if (lastAppliedRouteTrack == trackId) return
+        lastAppliedRouteTrack = trackId
+        val target = ZeroTrack.fromId(trackId)
+        interactionState.update {
+            it.copy(
+                selectedTrack = target,
+                selectedModuleId = null,
+                exampleTagFilter = TAG_ALL
+            )
+        }
+    }
+
+    fun selectTrack(track: ZeroTrack) {
+        interactionState.update {
+            it.copy(
+                selectedTrack = track,
+                selectedModuleId = null,
+                exampleTagFilter = TAG_ALL
+            )
+        }
+    }
+
+    fun openModule(moduleId: String) {
+        val mod = ZeroAcademyCatalog.moduleById(moduleId) ?: return
+        store.recordVisited(moduleId)
+        interactionState.update {
+            it.copy(
+                selectedTrack = mod.track,
+                selectedModuleId = mod.id,
+                exampleTagFilter = TAG_ALL
+            )
+        }
+    }
+
+    fun closeModule() {
+        interactionState.update { it.copy(selectedModuleId = null, exampleTagFilter = TAG_ALL) }
+    }
+
+    fun updateSearchQuery(query: String) {
+        interactionState.update { it.copy(searchQuery = query) }
+    }
+
+    fun selectModuleFilter(filter: ZeroModuleFilter) {
+        interactionState.update { it.copy(moduleFilter = filter) }
+    }
+
+    fun selectExampleTag(tag: String) {
+        interactionState.update { it.copy(exampleTagFilter = tag) }
+    }
+
+    fun revealNextExampleStep(exampleId: String, totalSteps: Int) {
+        interactionState.update { cur ->
+            val currentCount = cur.revealedStepsByExample[exampleId] ?: 0
+            val nextCount = (currentCount + 1).coerceAtMost(totalSteps)
+            cur.copy(revealedStepsByExample = cur.revealedStepsByExample + (exampleId to nextCount))
+        }
+    }
+
+    fun revealAllExampleSteps(exampleId: String, totalSteps: Int) {
+        interactionState.update { cur ->
+            cur.copy(revealedStepsByExample = cur.revealedStepsByExample + (exampleId to totalSteps))
+        }
+    }
+
+    fun collapseExampleSteps(exampleId: String) {
+        interactionState.update { cur ->
+            cur.copy(revealedStepsByExample = cur.revealedStepsByExample - exampleId)
+        }
+    }
+
+    fun toggleSaveExample(exampleId: String) {
+        store.toggleSavedExample(exampleId)
+    }
+
+    fun selectCheckOption(moduleId: String, checkIndex: Int, optionIndex: Int) {
+        val key = "$moduleId:$checkIndex"
+        interactionState.update { cur ->
+            cur.copy(
+                selectedCheckAnswers = cur.selectedCheckAnswers + (key to optionIndex),
+                submittedChecks = cur.submittedChecks - key
+            )
+        }
+    }
+
+    fun submitCheck(moduleId: String, checkIndex: Int, correctIndex: Int) {
+        val key = "$moduleId:$checkIndex"
+        val chosen = interactionState.value.selectedCheckAnswers[key] ?: return
+        if (chosen == correctIndex) {
+            store.recordCheckPassed(moduleId, checkIndex)
+        }
+        interactionState.update { cur ->
+            cur.copy(submittedChecks = cur.submittedChecks + key)
+        }
+    }
+
+    fun toggleModuleCompleted(moduleId: String) {
+        val currentlyDone = store.snapshot.value.isModuleCompleted(moduleId)
+        store.markModuleCompleted(moduleId, completed = !currentlyDone)
+    }
+
+    fun completeAndAdvance(moduleId: String) {
+        store.markModuleCompleted(moduleId, completed = true)
+        val next = ZeroAcademyCatalog.nextModuleAfter(moduleId)
+        if (next != null) {
+            store.recordVisited(next.id)
+            interactionState.update {
+                it.copy(
+                    selectedTrack = next.track,
+                    selectedModuleId = next.id,
+                    exampleTagFilter = TAG_ALL
+                )
+            }
+        } else {
+            interactionState.update {
+                it.copy(selectedModuleId = null, exampleTagFilter = TAG_ALL)
+            }
+        }
+    }
+}

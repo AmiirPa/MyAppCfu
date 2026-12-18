@@ -230,6 +230,7 @@ class MainAppPlannerHost : PlannerHost {
             com.example.ui.theme.AppThemeMode.SYSTEM -> null
         }
         val font = when (com.example.ui.theme.AppThemeController.storedFontPreset(app)) {
+            com.example.ui.theme.BuiltInFontPreset.SYSTEM -> "system"   // v58.3: the phone font (the app's default)
             com.example.ui.theme.BuiltInFontPreset.VAZIRMATN -> "vazirmatn"
             com.example.ui.theme.BuiltInFontPreset.ESTEDAD -> "estedad"
             com.example.ui.theme.BuiltInFontPreset.SHABNAM -> "shabnam"

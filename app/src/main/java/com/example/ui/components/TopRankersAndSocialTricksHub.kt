@@ -53,11 +53,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 
 data class SubjectTopRankerPlaybook(
     val subjectId: String,
@@ -571,16 +572,9 @@ fun TopRankersAndSocialTricksHub(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        currentPlaybook.accentColor.copy(alpha = 0.22f),
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    )
-                                ),
-                                CircleShape
-                            ),
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(currentPlaybook.accentColor.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -609,19 +603,9 @@ fun TopRankersAndSocialTricksHub(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                currentPlaybook.accentColor.copy(alpha = 0.4f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
-                            )
-                        ),
-                        RoundedCornerShape(2.dp)
-                    )
+            HorizontalDivider(
+                thickness = hairline(),
+                color = MaterialTheme.colorScheme.outlineVariant
             )
 
             // 1.5 Search Bar across all 15 playbooks
@@ -668,7 +652,7 @@ fun TopRankersAndSocialTricksHub(
                             text = BidiFormatter.formatMixedPersianText(pb.subjectTitle.substringBefore(" (")),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) contrastOn(pb.accentColor) else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                         )
                     }
@@ -696,20 +680,6 @@ fun TopRankersAndSocialTricksHub(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                pb.accentColor.copy(alpha = 0.35f),
-                                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                            )
-                                        ),
-                                        RoundedCornerShape(2.dp)
-                                    )
-                            )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Psychology,
@@ -784,7 +754,7 @@ fun TopRankersAndSocialTricksHub(
                                                     text = stepFa,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color.White
+                                                    color = contrastOn(pb.accentColor)
                                                 )
                                             }
                                         }
