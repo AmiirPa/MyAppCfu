@@ -35,7 +35,7 @@ object FontPick {
     val BUNDLED: List<Pair<String, String>> get() = ir.konkur.planner.art.BUNDLED_FONTS
 
     /** font family for notifications / widgets; null = the phone font */
-    fun family(a: AppPrefs): String? = when (a.notifFont) {
+    fun family(a: AppPrefs): String? = hostFamily() ?: when (a.notifFont) {
         // MyAppCfu 2026-12-11 (Amir: every planner notification in the APP's Persian font, never the phone's): the old
         // «فونت گوشی» choice now also means the app's font; the system template stays only as the fallback if drawing fails.
         // integration: «like the app» = the host app's own Persian font (its «ظاهر» setting) when the planner has it
@@ -43,6 +43,10 @@ object FontPick {
             else runCatching { ir.konkur.planner.widget.W4.hostFontOr(ir.konkur.planner.KonkurApp.instance, a.appFont) }.getOrDefault(a.appFont)
         else -> a.notifFont
     }
+    /** one look: inside the app its own Persian font, whatever the planner's own notification / imported font says */
+    private fun hostFamily(): String? =
+        runCatching { ir.konkur.planner.bridge.PlannerSync.hostFontId(ir.konkur.planner.KonkurApp.instance) }.getOrNull()
+
     fun scale(a: AppPrefs): Float = a.notifFontScale.coerceIn(0.85f, 1.3f)
 
     /** v12 verse (آیه) font — the existing «verseArabicFont» / «verseSize» prefs, now applied: widget + home verse */

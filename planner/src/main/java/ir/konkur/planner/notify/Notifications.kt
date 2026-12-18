@@ -368,7 +368,8 @@ object Notifications {
         b.setContentText(rtl(NotifStd.shortName(ShortText.clean(lines.name))))
         val sub = listOfNotNull(lines.range, left).joinToString("، ")
         // v14: the notification's own Persian / Arabic font and colours («مثل ویجت» when not set) — [ir.konkur.planner.art.TypoResolve]
-        val family = ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a))
+        // one look: inside the app the app's own font (FontPick.family returns it first), not the planner's «فونت و رنگ متن»
+        val family = ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a))
         NotifFace.typo = NotifFace.TypoNow(ir.konkur.planner.art.TypoResolve.notifFaColor(a.typo),
             runCatching { ir.konkur.planner.art.Fonts.get(ctx, ir.konkur.planner.art.TypoResolve.notifAr(a.typo, FontPick.verse(a)), 0) }.getOrNull(),
             ir.konkur.planner.art.TypoResolve.notifArColor(a.typo).takeIf { a.typo.nArColor != null || a.typo.wArColor != null })

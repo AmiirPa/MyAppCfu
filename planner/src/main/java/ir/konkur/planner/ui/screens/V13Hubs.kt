@@ -77,6 +77,17 @@ object V13Menu {
         HubSection("quiz", "خودسنجی", listOf(
             HubEntry("mastery", "چقدر بلدم", "چند سؤال کوتاه برای هر درس", Icons.Filled.Psychology)))
     )
+    /** [SETTINGS] inside the host app: no planner theme / font screens; widget and notification shape without fonts */
+    fun hostedSettings(): List<HubSection> = SETTINGS.map { sec ->
+        if (sec.id != "look") sec else sec.copy(entries = sec.entries.filter { it.route != "appearance" && it.route != "typo" }.map { e ->
+            when (e.route) {
+                "style_w" -> e.copy(sub = "اندازه، رنگ، چینش")
+                "style_n" -> e.copy(sub = "اندازه و چینش")
+                else -> e
+            }
+        })
+    }
+
     /** تنظیمات: everything else, grouped; «پیشرفته» starts closed */
     val SETTINGS = listOf(
         HubSection("study", "برنامه‌ی درس", listOf(
@@ -282,7 +293,11 @@ fun SettingsHub(vm: MainViewModel, go: (String) -> Unit) {
         // v15.2: the read-only coverage block (target vs what fits now, the daily time the target needs, the lessons that do not fit)
         val cov = meta?.stats?.syllabus
         val quiet = remember(meta) { if (cov != null) null else ir.konkur.planner.data.CapacitySummary.settingsLine(meta?.stats) }
-        HubSections(V13Menu.SETTINGS, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap(),
+        // one look: inside the app its own «ظاهر» owns theme, colours and fonts, so the planner's own «شکل برنامه» and
+        // «فونت و رنگ متن» are not offered there (widget / notification layout stays)
+        val ctxH = androidx.compose.ui.platform.LocalContext.current
+        val sections = remember { if (ir.konkur.planner.bridge.PlannerSync.hosted(ctxH)) V13Menu.hostedSettings() else V13Menu.SETTINGS }
+        HubSections(sections, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap(),
             if (cov != null) mapOf(V13Menu.TIME_SECTION to @Composable { CoverageBlock(vm, cov, meta?.generatedAt ?: 0L) }) else emptyMap())
         Spacer(Modifier.height(90.dp))
     }
