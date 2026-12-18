@@ -303,9 +303,15 @@ fun SmartPlannerAndRoadmapScreen(
         )
     }
     // perf: the roadmap (a pass over every lesson) is built only while «نقشهٔ راه» is the open section
-    val roadmapPhases = if (onePlanner && selectedSection == 1) remember(uiState.allLessons, uiState.lessonProgressMap) {
-        SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap)
-    } else emptyList()
+    // speed: built off the main thread (a pass over every lesson); the previous phases stay shown while it rebuilds
+    val roadmapWanted = onePlanner && selectedSection == 1
+    val roadmapPhases by androidx.compose.runtime.produceState(
+        initialValue = emptyList<com.example.data.adaptive.RoadmapPhaseView>(), roadmapWanted, uiState.allLessons, uiState.lessonProgressMap
+    ) {
+        if (roadmapWanted) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier

@@ -59,6 +59,7 @@ object PlannerProgressHub {
             main.post { runCatching { vm.applyPlannerLessonDone(lesson) } }
             return
         }
+        dropCold()
         runCatching {
             val uid = currentAccount()
             val store = LocalKonkoorStore(app, uid)
@@ -97,6 +98,7 @@ object PlannerProgressHub {
             main.post { runCatching { vm.applyPlannerReview(lessonId) } }
             return
         }
+        dropCold()
         runCatching { com.example.data.adaptive.AdaptiveEngine.create(app, currentAccount()).recordPlannerReview(lessonId, today) }
     }
 
@@ -106,7 +108,7 @@ object PlannerProgressHub {
         val today = com.example.util.StreakCalculator.todayEpochDay()
         val byPlanner = app.getSharedPreferences(REVIEW_PREFS, Context.MODE_PRIVATE)
         // read from disk: the app's screen writes every review straight to its store
-        val cards = com.example.data.adaptive.AdaptiveEngine.create(app, currentAccount()).reviewCards.value
+        val cards = readEngine(app).reviewCards.value
         return cards.filter { it.totalReviews > 0 && it.lastReviewEpochDay == today && byPlanner.getLong(it.topicId, -1L) != today }
             .map { it.topicId }.distinct()
     }
@@ -124,12 +126,44 @@ object PlannerProgressHub {
         val app = context.applicationContext
         val uid = currentAccount()
         val shown = label.ifBlank { subjectTitle }
+        dropCold()
         runCatching { LocalKonkoorStore(app, uid).recordExamResult(hostSubjectId, shown, correct, total) }
         if (!uid.isNullOrBlank()) queueCloud(app, PendingCloudWrite(
             kind = CloudWriteKind.RECORD_EXAM, uid = uid, subjectId = hostSubjectId, subjectTitle = shown,
             correctCount = correct, totalCount = total, docId = PendingCloudWrite.newDocId("exam_")
         ))
     }
+
+    /* ---- speed: one read of the app's stores per sync, not one JSON parse per host call ---- */
+
+    private const val COLD_TTL_MS = 3_000L
+    private class Cold<T>(val account: String?, val at: Long, val value: T)
+    @Volatile private var coldStore: Cold<LocalKonkoorStore>? = null
+    @Volatile private var coldEngine: Cold<com.example.data.adaptive.AdaptiveEngine>? = null
+
+    /**
+     * The app's lesson / task store for reading: the live screen's own instance when it holds the current account (same
+     * in-memory state as «دروس»), otherwise one fresh read shared by the calls of one sync (a few seconds), dropped as soon as
+     * the planner writes through this hub.
+     */
+    internal fun readStore(context: Context): LocalKonkoorStore {
+        val acc = currentAccount()?.takeIf { it.isNotBlank() }
+        vmRef?.get()?.plannerLiveStore()?.takeIf { it.accountId == acc }?.let { return it }
+        val now = System.currentTimeMillis()
+        coldStore?.takeIf { it.account == acc && now - it.at < COLD_TTL_MS }?.let { return it.value }
+        return LocalKonkoorStore(context.applicationContext, acc).also { coldStore = Cold(acc, now, it) }
+    }
+
+    /** the same for the app's adaptive engine (review cards, question attempts) */
+    internal fun readEngine(context: Context): com.example.data.adaptive.AdaptiveEngine {
+        val acc = currentAccount()?.takeIf { it.isNotBlank() }
+        vmRef?.get()?.plannerLiveEngine()?.takeIf { it.currentAccountId == acc }?.let { return it }
+        val now = System.currentTimeMillis()
+        coldEngine?.takeIf { it.account == acc && now - it.at < COLD_TTL_MS }?.let { return it.value }
+        return com.example.data.adaptive.AdaptiveEngine.create(context.applicationContext, acc).also { coldEngine = Cold(acc, now, it) }
+    }
+
+    private fun dropCold() { coldStore = null; coldEngine = null }
 
     internal fun currentAccount(): String? =
         ActiveAccount.uid ?: runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()

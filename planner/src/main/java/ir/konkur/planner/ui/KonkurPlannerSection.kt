@@ -83,7 +83,9 @@ fun KonkurPlannerSection(
     }
     LaunchedEffect(active) { if (active) ir.konkur.planner.bridge.PlannerSync.applyHostLook(ctx.applicationContext) }
     // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
-    LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
+    // speed: activation only here; the sync runs once the section is actually on screen (below), not also while the
+    // host's pager pre-builds this page next to «امروز»
+    LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext) }
     // MyAppCfu: once, when exact alarms / the battery exemption are missing — what makes session notifications late
     if (active) ir.konkur.planner.notify.DeliveryPrompt()
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -93,12 +95,14 @@ fun KonkurPlannerSection(
         if (active) { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext); vm.refreshDashboard() }
     }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val activeNow by androidx.compose.runtime.rememberUpdatedState(active)
     DisposableEffect(lifecycle) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             val act = ctx.findActivity()
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
-                    ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx); vm.refreshDashboard()
+                    // speed: only when the planner is the page on screen (the host syncs on its own onStop otherwise)
+                    if (activeNow) { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx); vm.refreshDashboard() }
                     ir.konkur.planner.bridge.PlannerSync.onAppOpened(ctx)
                     act?.let { ir.konkur.planner.island.IslandController.setAppInFront(it, true) }
                 }

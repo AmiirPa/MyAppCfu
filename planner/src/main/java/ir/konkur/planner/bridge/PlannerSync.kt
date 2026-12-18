@@ -153,8 +153,34 @@ object PlannerSync {
         KonkurApp.attach(app)
         // the host's catalog / progress may have changed: lessons that were not found are looked up again
         linkCache.values.removeAll { it is Miss }
-        scope.launch { runCatching { syncSuspend(app) } }
+        requestSync(app)
     }
+
+    // speed: calls that come together (tab shown + resume + the host's onStop) run ONE sync; a call made while a sync runs
+    // makes exactly one more run afterwards, so no change is missed
+    private val syncLock = Any()
+    private var syncPending = false
+    private var syncRunning = false
+
+    private fun requestSync(app: Context) {
+        synchronized(syncLock) {
+            syncPending = true
+            if (syncRunning) return
+            syncRunning = true
+        }
+        scope.launch {
+            kotlinx.coroutines.delay(SYNC_COALESCE_MS)
+            while (true) {
+                synchronized(syncLock) {
+                    if (!syncPending) { syncRunning = false; return@launch }
+                    syncPending = false
+                }
+                runCatching { syncSuspend(app) }
+            }
+        }
+    }
+
+    private const val SYNC_COALESCE_MS = 300L
 
     @Volatile private var lastHeal = 0L
 

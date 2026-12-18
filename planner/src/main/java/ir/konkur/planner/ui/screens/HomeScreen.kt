@@ -75,7 +75,10 @@ fun rememberNow(periodMs: Long = 1000): State<LocalDateTime> {
     val s = remember { mutableStateOf(LocalDateTime.now()) }
     // battery: ticks only while the screen is visible (STARTED), never in the background
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    LaunchedEffect(periodMs, owner) {
+    // speed: and only while the planner is the page on screen (the host's pager keeps it composed beside «امروز»)
+    val shown = ir.konkur.planner.ui.LocalPlannerActive.current
+    LaunchedEffect(periodMs, owner, shown) {
+        if (!shown) { s.value = LocalDateTime.now(); return@LaunchedEffect }
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) { s.value = LocalDateTime.now(); delay(periodMs - System.currentTimeMillis() % periodMs) }
         }
