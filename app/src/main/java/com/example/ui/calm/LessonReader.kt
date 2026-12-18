@@ -137,6 +137,12 @@ internal fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList 
     if (lesson.miniCheck.question.isNotBlank() && lesson.miniCheck.options.size >= 2) add(LessonSection.Check)
 }
 
+/** شمارندهٔ سرِ صفحه: «گام ۶ از ۲۰» برای گام‌ها، نام بخش برای بقیه. */
+private fun sectionCounterLabel(section: LessonSection): String = when (section) {
+    is LessonSection.Step -> "گام ${faDigits(section.index + 1)} از ${faDigits(section.total)}"
+    else -> sectionShortLabel(section)
+}
+
 private fun sectionShortLabel(section: LessonSection): String = when (section) {
     LessonSection.Intro -> "مقدمه"
     is LessonSection.Step -> "گام ${faDigits(section.index + 1)}"
@@ -417,8 +423,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    // جداکنندهٔ «·» با فونت گوشی درست شکل صفر فارسی «۰» است («گام ۲ · ۳» مثل «گام ۲۰۳» دیده می‌شد)
-                    text = "${sectionShortLabel(sections[index])} — ${faDigits(index + 1)} از ${faDigits(sections.size)}",
+                    // «گام ۶ از ۲۰»: شمارهٔ گام از کل گام‌ها؛ بخش‌های دیگر فقط نامشان (نقطهٔ «·» در وزیرمتن شبیه «۰» دیده می‌شد)
+                    text = sectionCounterLabel(sections[index]),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = lessonPartAccent(part),
@@ -1467,19 +1473,7 @@ private fun IntroSection(
     com.example.ui.learn.SighaOverviewCard(lesson.id)
     com.example.ui.learn.SimpleLayerCard(lesson)
     val declutterOn = com.example.data.curriculum.LessonDeclutter1406.enabled
-    if (!declutterOn) {
-    // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
-    CollapsiblePartCard(
-        part = LessonPart.NOTE,
-        title = "راهنمای رنگ‌ها و خط زیر",
-        subtitle = "هر رنگ یک معنا دارد؛ خط صاف یعنی خیلی مهم",
-        key = "legend_${lesson.id}",
-        tag = "lesson_legend_card"
-    ) {
-        com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
-    }
-    Spacer(Modifier.height(6.dp))
-    }
+    // «راهنمای رنگ‌ها» برداشته شد: متن درس دیگر رنگ‌های معنایی ندارد (فقط خط صاف زیر مطلب خیلی مهم).
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     // lesson-perf: پیش‌تر روی ترد UI (و با هر تغییر پیشرفت دوباره) PrerequisiteGraphResolver.resolve را صدا می‌زد.
     val prereqs by androidx.compose.runtime.produceState(initialPrereqs, lesson.id, allLessons, progress, prerequisiteLinks) {

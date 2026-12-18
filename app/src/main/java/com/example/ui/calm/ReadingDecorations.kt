@@ -15,9 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.example.R
@@ -37,10 +35,8 @@ object ArabicNaskh {
 
     /** شهرزاد جدید (SIL Scheherazade New، مجوز OFL)؛ هنوز در برنامه هست و از «فونت عبارات عربی» انتخاب می‌شود. */
     val scheherazadeNew: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FontFamily(
-            Font(R.font.scheherazade_new, FontWeight.Normal),
-            Font(R.font.scheherazade_new, FontWeight.Bold)
-        )
+        // با Bold واقعی (scheherazade_bold) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
+        com.example.ui.calm.reading.ArabicFontStore.builtInFamily(com.example.ui.calm.reading.ArabicFontChoice.SCHEHERAZADE_NEW)
     }
 }
 
@@ -106,20 +102,24 @@ data class ReadingDecor(
     val marksColorSafe: Boolean = false
 )
 
-/** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
+/**
+ * قلم عربیِ انتخابی کاربر روی عبارت‌های عربی (یک قلم برای کل عبارت، هرگز وسط کلمه).
+ * با قلم برنامه/گوشی حرکات رنگی نمی‌شوند (رنگ جدا حرکت را جدا از حرفش رسم می‌کند)؛
+ * «حرکات رنگی» فقط با قلم عربیِ مخصوص (marksColorSafe) روشن می‌شود.
+ */
 fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) {
-    // فقط تکه‌های عربی (حرکت‌دار یا با حروف مخصوص عربی)؛ متن فارسی و قلم برنامه دست نمی‌خورد.
     val regular = decor.arabicFamily ?: ArabicNaskh.family
     for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
-        val fam = if (r.isVerse) (decor.verseFamily ?: regular) else regular
+        val verse = r.isVerse && !com.example.ui.calm.reading.ArabicScript.verseNeedsRegularFont(text, r)
+        val fam = if (verse) (decor.verseFamily ?: regular) else regular
         addStyle(
             SpanStyle(fontFamily = fam, fontSize = (decor.arabicTextScale * decor.arabicScale).em),
             r.start,
             r.end
         )
     }
-    // رنگ جدای حرکت فقط داخل تکه‌های عربی و فقط با قلم عربیِ مخصوص؛ با قلم برنامه/گوشی رنگ جدا
-    // حرف و حرکتش را دو تکه می‌کشد و پیوستگی حروف می‌شکند، پس آنجا حرکات هم‌رنگ متن می‌مانند.
+    // رنگ جدای حرکت فقط داخل تکه‌های عربی و فقط با قلم عربیِ مخصوص (marksColorSafe)؛ با قلم برنامه/گوشی
+    // رنگ جدا حرف و حرکتش را دو تکه می‌کشد، پس آنجا حرکات هم‌رنگ متن می‌مانند.
     if (decor.coloredHarakat && decor.marksColorSafe) {
         for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
             for (idx in r.start until r.end) {
