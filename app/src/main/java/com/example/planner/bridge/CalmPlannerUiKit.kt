@@ -143,4 +143,18 @@ object CalmPlannerUiKit : PlannerUiKit {
         }
         return true
     }
+
+    @Composable
+    override fun controlShape(): androidx.compose.ui.graphics.Shape =
+        com.example.ui.calm.LocalLookSkin.current?.buttonShape ?: com.example.ui.calm.ds.Minimal.pill
+
+    @Composable
+    override fun fieldShape(): androidx.compose.ui.graphics.Shape =
+        com.example.ui.calm.LocalLookSkin.current?.let { RoundedCornerShape(minOf(it.buttonRadius.value, 16f).dp) } ?: RoundedCornerShape(14.dp)
+
+    @Composable
+    override fun Skeleton(modifier: Modifier): Boolean {
+        com.example.ui.calm.SkeletonBlock(modifier)
+        return true
+    }
 }

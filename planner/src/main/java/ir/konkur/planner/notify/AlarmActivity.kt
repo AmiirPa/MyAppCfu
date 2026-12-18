@@ -44,12 +44,12 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // shown over the lock screen without asking to unlock: «شروع» / «۵ دقیقه بعد» / «بستن» all work while locked
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true); setTurnScreenOn(true)
-            getSystemService(KeyguardManager::class.java)?.requestDismissKeyguard(this, null)
         } else {
             @Suppress("DEPRECATION")
-            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val blockId = intent.getLongExtra("block", -1)
@@ -64,9 +64,18 @@ class AlarmActivity : ComponentActivity() {
                     onStart = {
                         stopRinging()
                         Notifications.cancel(this, BlockNotifs.CHAIN_ID)
-                        startActivity(ir.konkur.planner.PlannerEntry.intent(this).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP; putExtra("route", "focus/$blockId")
-                        })
+                        val locked = runCatching { getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true }.getOrDefault(false)
+                        if (locked) {
+                            // locked phone: start the session right here (the same «شروع» as the notification button); the running
+                            // card on the lock screen then carries «خواندم» / «توقف», so start and finish need no unlock
+                            sendBroadcast(Intent(this, ActionReceiver::class.java).apply {
+                                action = "ir.konkur.planner.ACT_start.$blockId"; putExtra("what", "start"); putExtra("block", blockId)
+                            })
+                        } else {
+                            startActivity(ir.konkur.planner.PlannerEntry.intent(this).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP; putExtra("route", "focus/$blockId")
+                            })
+                        }
                         finish()
                     },
                     onSnooze = {
@@ -115,23 +124,25 @@ class AlarmActivity : ComponentActivity() {
 private fun AlarmContent(title: String, text: String, onStart: () -> Unit, onSnooze: () -> Unit, onDismiss: () -> Unit) {
     val pulse by rememberInfiniteTransition(label = "p").animateFloat(1f, 1.12f,
         infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "s")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF3D4BA8), Color(0xFF151A45)))), contentAlignment = Alignment.Center) {
+    // theme colours (no fixed blue gradient / orange button): the same palette as the rest of the planner
+    val cs = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().background(cs.background), contentAlignment = Alignment.Center) {
         Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = Color.White.copy(alpha = 0.15f), modifier = Modifier.size(120.dp).scale(pulse)) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = Color.White, modifier = Modifier.size(64.dp)) }
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = cs.primary.copy(alpha = 0.12f), modifier = Modifier.size(120.dp).scale(pulse)) {
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = cs.primary, modifier = Modifier.size(64.dp)) }
             }
             Spacer(Modifier.height(28.dp))
-            Text(title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(title, color = cs.onBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            Text(text, color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 8)
+            Text(text, color = cs.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, maxLines = 8)
             Spacer(Modifier.height(36.dp))
-            Button(onStart, Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2A541), contentColor = Color(0xFF151A45))) {
-                Text("شروع مطالعه", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Button(onStart, Modifier.fillMaxWidth().height(56.dp)) {
+                Text("شروع مطالعه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onSnooze, Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("۵ دقیقه بعد") }
-                OutlinedButton(onDismiss, Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("بستن") }
+                OutlinedButton(onSnooze, Modifier.weight(1f)) { Text("۵ دقیقه بعد") }
+                OutlinedButton(onDismiss, Modifier.weight(1f)) { Text("بستن") }
             }
         }
     }

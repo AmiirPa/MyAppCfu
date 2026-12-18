@@ -153,7 +153,10 @@ fun HubHeader(title: String, icon: ImageVector) {
 fun HubCard(e: HubEntry, accent: Color, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
         .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.7f)))), contentAlignment = Alignment.Center) {
+        // one look: inside the app the hub icon is the app's own icon tile
+        val kit = ir.konkur.planner.bridge.LocalPlannerUi.current
+        if (kit != null) kit.IconTile(e.icon, accent, 40.dp)
+        else Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.7f)))), contentAlignment = Alignment.Center) {
             Icon(e.icon, null, Modifier.size(22.dp), tint = Color.White)
         }
         Spacer(Modifier.width(14.dp))

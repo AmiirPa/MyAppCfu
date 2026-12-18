@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 
@@ -65,6 +66,15 @@ interface PlannerUiKit {
 
     /** a single-choice segmented control drawn as the host's own (its Look shapes); false = the planner draws its own */
     @Composable fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean = false
+
+    /** the host's shape for small controls (chips, stepper buttons): its Look's button shape; null = the planner's own */
+    @Composable fun controlShape(): Shape? = null
+
+    /** the host's shape for text fields; null = the planner's own */
+    @Composable fun fieldShape(): Shape? = null
+
+    /** a loading placeholder drawn as the host's own; false = the planner draws its own */
+    @Composable fun Skeleton(modifier: Modifier): Boolean = false
 }
 
 /** the host's components while the planner section is shown inside the host; null = the planner's own look */
