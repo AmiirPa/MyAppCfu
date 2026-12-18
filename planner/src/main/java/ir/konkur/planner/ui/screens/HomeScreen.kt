@@ -120,6 +120,7 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
     LaunchedEffect(vm.planVersion) { vm.refreshDashboard() }
 
     var more by rememberSaveable { mutableStateOf(false) }
+    var options by rememberSaveable { mutableStateOf(false) }
     var lightAsk by remember { mutableStateOf(false) }
     var customAsk by remember { mutableStateOf(false) }
     val kd = vm.konkurDay()
@@ -146,17 +147,8 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
         // 2 · time to bed (one line; tap → the full card with «از الان شروع کردم»)
         Spacer(Modifier.height(12.dp))
         TimeLeftFold(vm, blocks, minute, profile) { vm.startedNow() }
-        // folded from the old Planner app: «روز سبک» (anti-panic: two short wins) and «جلسه‌ی دستی» (no separate to-do list)
-        if (!loading) {
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                V14Button("روز سبک", Modifier.weight(1f), secondary = true, singleLine = true) { lightAsk = true }
-                V14Button("جلسه‌ی دستی", Modifier.weight(1f), secondary = true, singleLine = true) { customAsk = true }
-            }
-            // folded from the app's old Pomodoro timer: one focus mode (the planner's), 25 minutes from now + 5 minutes rest
-            Spacer(Modifier.height(8.dp))
-            V14Button("۲۵ دقیقه تمرکز از همین حالا", Modifier.fillMaxWidth(), secondary = true, singleLine = true) { vm.quickFocus { id -> go("focus/$id") } }
-        }
+        // calm (Amir «دلگیر، شلوغ، در هم برهم»): «روز سبک»، «جلسه‌ی دستی»، «۲۵ دقیقه تمرکز»، «از کِی»، نمای فشرده و
+        // «مدل برنامه» moved off the screen into ONE sheet («تنظیمات برنامه», the header's tune button) — nothing removed
 
         // «برنامه‌ی امروز» — the day as a timeline; v15.1: compact (one line per session, default) or the full rows
         val compact = app?.compactToday ?: true
@@ -164,23 +156,20 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
         val routine by produceState(emptyList<ir.konkur.planner.data.TodayRows.Busy>(), day, vm.planVersion, app?.onlineSchool) { value = vm.repo.routineItems(day) }
         val rows = remember(blocks, routine) { ir.konkur.planner.data.TodayRows.build(
             blocks.map { ir.konkur.planner.data.TodayRows.Sess(it.id, it.start, it.end, it.breakAfter) }, routine) }
-        Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val planned = PlanTotals.dayMinutes(blocks)
+        val doneN = blocks.count { it.status == BlockStatus.DONE }
+        Row(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("برنامه‌ی امروز", style = titleStyle(), maxLines = 1, softWrap = false)
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                if (blocks.isNotEmpty()) AutoText(PlanTotals.dayLine(blocks), style = captionStyle(), color = text2(), singleLine = true)
+                // one line: how far along and how long the day is (the session count is not repeated elsewhere)
+                if (blocks.isNotEmpty()) AutoText("${Fa.digits(doneN)} از ${Fa.digits(blocks.size)} جلسه · ${Fa.duration(planned)}",
+                    style = captionStyle(), color = text2(), singleLine = true)
             }
-            CompactToggle(compact) { vm.updateApp { it.copy(compactToday = !it.compactToday) } }
         }
         if (blocks.isNotEmpty()) {
-            val planned = PlanTotals.dayMinutes(blocks)
             val done = blocks.sumOf { it.minutes * it.donePct / 100 }
-            val doneN = blocks.count { it.status == BlockStatus.DONE }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                V14Progress(if (planned == 0) 0f else done.toFloat() / planned, Modifier.weight(1f))
-                Spacer(Modifier.width(12.dp))
-                Text("${Fa.digits(doneN)} از ${Fa.digits(blocks.size)} جلسه", style = captionStyle(), color = v14Accent())
-            }
+            V14Progress(if (planned == 0) 0f else done.toFloat() / planned, Modifier.fillMaxWidth().padding(bottom = 12.dp), height = 4.dp)
         }
         when {
             loading -> TimelineSkeleton()
@@ -190,10 +179,8 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
                 if (c) TodayCompact(vm, blocks, rows, minute) { logFor = it } else TodayTimeline(vm, blocks, rows, minute) { logFor = it }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        DayModeBar(vm, day)
         // integration (MyAppCfu): the host app's due spaced reviews for today, without duplicates (bridge c)
-        HostReviewsCard(day, vm.planVersion, Modifier.padding(top = 12.dp))
+        HostReviewsCard(day, vm.planVersion, Modifier.padding(top = 16.dp))
 
         // 3 · everything secondary, folded
         Spacer(Modifier.height(24.dp))
@@ -239,9 +226,7 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
                                 // v15.1 (E): «چند دقیقه وقت دارم» lives once, in Settings › «زمان و ظرفیت»
                                 V14Button("ثبت اشکال", Modifier.fillMaxWidth(), Icons.AutoMirrored.Outlined.HelpOutline, secondary = true, singleLine = true) { doubt = true }
                                 if (doubt) DoubtSheet(null) { doubt = false }
-                                QuickActions(go, onAdjust = { adjust = true })
                                 TodayProgress(vm, blocks, d?.streak ?: 0)
-                                CompactClock(vm, secState)
                                 QuoteCard(vm, go)
                                 CountdownCard(vm, secState, profile?.examStartMinute ?: 480)
                             }
@@ -255,7 +240,7 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 16.dp)) {
         val inner: @Composable ColumnScope.() -> Unit = {
-            Header(now, profile?.name, daysLeft, day, unseen) { go("blocked") }
+            Header(now, profile?.name, daysLeft, day, unseen, vm.holidays()[day], onOptions = { options = true }) { go("blocked") }
             // v10 «پنجره‌های بازشو» off: the «ثبت مشکوک» question waits as a card here instead of opening a sheet by itself
             vm.suspectPending?.let { id ->
                 V14Card(Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = { vm.suspectFor = id }) {
@@ -284,6 +269,10 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
         dismissButton = { TextButton({ lightAsk = false }) { Text("نه") } }
     )
     if (customAsk) CustomSessionDialog(onDismiss = { customAsk = false }) { t, m -> customAsk = false; vm.addCustomSession(t, m) }
+    if (options) PlanOptionsSheet(vm, day, app?.compactToday ?: true, onDismiss = { options = false },
+        onLight = { options = false; lightAsk = true }, onCustom = { options = false; customAsk = true },
+        onQuickFocus = { options = false; vm.quickFocus { id -> go("focus/$id") } }, onAdjust = { options = false; adjust = true },
+        go = { r -> options = false; go(r) })
 }
 
 /** «جلسه‌ی دستی»: title + minutes; placed after today's last session (or tomorrow when today is full). */
@@ -312,14 +301,17 @@ private fun CustomSessionDialog(onDismiss: () -> Unit, onAdd: (String, Int) -> U
 /* ------------------------------------------------------------------ header */
 
 @Composable
-private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long, unseen: Int, onBell: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long, unseen: Int, holiday: String? = null, onOptions: () -> Unit = {}, onBell: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            AutoText(ir.konkur.planner.data.Greeting.of(now.hour * 60 + now.minute) + (name?.takeIf { it.isNotBlank() }?.let { "، $it" } ?: ""), style = t1Style())
+            // calm: the greeting is a quiet title; the hero below is the one large thing on the screen
+            AutoText(ir.konkur.planner.data.Greeting.of(now.hour * 60 + now.minute) + (name?.takeIf { it.isNotBlank() }?.let { "، $it" } ?: ""), style = titleStyle(), singleLine = true)
             Spacer(Modifier.height(2.dp))
-            AutoText("${Fa.dateWithWeekday(day, withYear = false)}  ·  ${Fa.digits(daysLeft.toInt())} روز تا کنکور", style = captionStyle(), color = text2(), singleLine = true)
+            AutoText("${Fa.dateWithWeekday(day, withYear = false)}  ·  ${Fa.digits(daysLeft.toInt())} روز تا کنکور" +
+                (holiday?.let { "  ·  تعطیل" } ?: ""), style = captionStyle(), color = text2(), singleLine = true)
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(4.dp))
+        V14IconButton(Icons.Outlined.Tune, "تنظیمات برنامه", tint = text2(), onClick = onOptions)
         var ring by remember { mutableStateOf(false) }
         LaunchedEffect(unseen) { ring = false; delay(300); ring = unseen > 0 }
         val shape = RoundedCornerShape(V14.R_BTN)
@@ -342,8 +334,9 @@ private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long,
 @Composable
 private fun HeroCard(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(R_HERO)
-    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surface).border(BorderStroke(hairline(), v14Border()), shape)
-        .padding(20.dp), content = content)
+    // calm: the only tinted surface on the screen (a light wash of the accent, no border), so the eye lands here first
+    val wash = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary, if (LocalK.current.dark) 0.10f else 0.06f)
+    Column(Modifier.fillMaxWidth().clip(shape).background(wash).padding(20.dp), content = content)
 }
 
 /** small status line at the top of the hero: a dot + a caption (state is in the words, never in the colour alone) */
@@ -899,10 +892,8 @@ fun DayModeBar(vm: MainViewModel, day: Long, @Suppress("UNUSED_PARAMETER") showL
 private fun MoreRow(open: Boolean, attention: Boolean, onClick: () -> Unit) {
     val rot by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.72f, stiffness = 480f), label = "moreRot")
     val shape = RoundedCornerShape(V14.R_CARD)
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(MaterialTheme.colorScheme.surface).border(BorderStroke(hairline(), v14Border()), shape)
-        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Apps, null, Modifier.size(20.dp), tint = text2())
-        Spacer(Modifier.width(12.dp))
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (open) "بستن" else "بیشتر", style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.width(8.dp))
         AutoText("یادآوری‌ها و ابزار", Modifier.weight(1f), style = captionStyle(), color = text2())
@@ -1107,13 +1098,13 @@ fun TimeLeftFoldContent(items: List<ir.konkur.planner.data.DayTime.Item>, minute
             V14Ghost("بستن", Modifier.fillMaxWidth(), color = text2()) { open = false }
         } else {
             val shape = RoundedCornerShape(V14.R_CARD)
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape)
-                .background(if (short) k.warning.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
-                .border(BorderStroke(hairline(), if (short) k.warning.copy(alpha = 0.35f) else v14Border()), shape)
-                .clickable(role = Role.Button) { open = true }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Bedtime, null, Modifier.size(20.dp), tint = if (short) k.warning.ink() else text2())
-                Spacer(Modifier.width(12.dp))
-                AutoText(dt.bedLine(minute, bed), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp, fontWeight = FontWeight.Medium))
+            // calm: one quiet line (no card) — tinted only when the day really is too short
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+                .background(if (short) k.warning.copy(alpha = 0.10f) else Color.Transparent)
+                .clickable(role = Role.Button) { open = true }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Bedtime, null, Modifier.size(18.dp), tint = if (short) k.warning.ink() else text2())
+                Spacer(Modifier.width(8.dp))
+                AutoText(dt.bedLine(minute, bed), Modifier.weight(1f), style = captionStyle().copy(fontSize = 14.sp), color = if (short) k.warning.ink() else text2())
                 Icon(Icons.Outlined.ExpandMore, "بیشتر", Modifier.size(22.dp), tint = text2())
             }
         }
@@ -1149,5 +1140,80 @@ fun TimeLeftContent(items: List<ir.konkur.planner.data.DayTime.Item>, minute: In
             AutoText("بقیه‌ی امروز از همین الان تا وقت خواب چیده می‌شه", Modifier.fillMaxWidth().padding(top = 8.dp), style = captionStyle().copy(fontSize = 12.sp),
                 color = text2(), textAlign = TextAlign.Center)
         }
+    }
+}
+
+/* ------------------------------------------------------------------ «تنظیمات برنامه» (calm: one sheet for the rare controls) */
+
+/**
+ * calm (Amir «دلگیر، شلوغ، در هم برهم»): what used to sit on «امروز» all the time — «روز سبک»، «جلسه‌ی دستی»، «۲۵ دقیقه
+ * تمرکز»، «برنامه‌ی امروز از کِی»، the compact / full density switch — plus «مدل برنامه», «تغییر وقت امروز», «کتاب‌ها»,
+ * the day views (ردیفی / تکی / هفتگی / ماهانه) and the full settings, in ONE sheet behind the header's tune button.
+ * Same actions, same callbacks; nothing removed.
+ */
+@Composable
+private fun PlanOptionsSheet(
+    vm: MainViewModel, day: Long, compact: Boolean, onDismiss: () -> Unit,
+    onLight: () -> Unit, onCustom: () -> Unit, onQuickFocus: () -> Unit, onAdjust: () -> Unit, go: (String) -> Unit
+) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val current = ir.konkur.engine.PlanStyle.of(settings.planStyle)
+    var styles by rememberSaveable { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding()) {
+            Text("تنظیمات برنامه", style = titleStyle(), modifier = Modifier.padding(bottom = 8.dp))
+
+            OptionsLabel("امروز")
+            OptionRow("روز سبک", "فقط دو جلسه‌ی کوتاه؛ بقیه به روزهای بعد", onLight)
+            OptionRow("جلسه‌ی دستی", "یک کار با مدتش، بعد از آخرین جلسه", onCustom)
+            OptionRow("۲۵ دقیقه تمرکز از همین حالا", null, onQuickFocus)
+            OptionRow("تغییر وقت امروز", "وقت کم یا اضافه، یا امروز نمی‌توانم", onAdjust)
+
+            Spacer(Modifier.height(16.dp))
+            DayModeBar(vm, day)   // carries its own «برنامه‌ی امروز از کِی» label
+
+            OptionsLabel("نمای برنامه‌ی امروز")
+            V14Segmented(listOf(true, false), compact, { if (it) "فشرده" else "کامل" }) { c ->
+                if (c != compact) vm.updateApp { it.copy(compactToday = c) }
+            }
+
+            OptionsLabel("مدل برنامه")
+            // the chosen style in one row; the six styles open under it (a change re-plans, as before)
+            OptionRow(current.fa, current.line, { styles = !styles }, trailing = if (styles) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore)
+            AnimatedVisibility(styles) {
+                Column {
+                    ir.konkur.engine.PlanStyle.entries.forEach { st ->
+                        OptionRow(st.fa, st.line, {
+                            styles = false
+                            if (st != current) vm.saveSettings(settings.copy(planStyle = st.id))
+                        }, trailing = if (st == current) Icons.Outlined.Check else null, inset = true)
+                    }
+                }
+            }
+
+            OptionsLabel("بیشتر")
+            OptionRow("برنامه‌ی روزها", "ردیفی، تکی، هفتگی، ماهانه", { go("plan") })
+            OptionRow("کتاب‌ها", null, { go("books") })
+            OptionRow("همه‌ی تنظیمات", null, { go("settings") })
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun OptionsLabel(text: String) {
+    Text(text, style = captionStyle(), color = text2(), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+}
+
+/** one sheet row: title, an optional muted line, an optional trailing mark; ≥ 52dp, no card, no icon tile */
+@Composable
+private fun OptionRow(title: String, sub: String?, onClick: () -> Unit, trailing: ImageVector? = null, inset: Boolean = false) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(V14.R_INPUT)).clickable(role = Role.Button, onClick = onClick)
+        .padding(start = if (inset) 16.dp else 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = bodyStyle().copy(fontSize = 15.sp, fontWeight = FontWeight.Medium))
+            if (!sub.isNullOrBlank()) Text(sub, style = captionStyle().copy(fontSize = 12.5.sp), color = text2(), modifier = Modifier.padding(top = 2.dp))
+        }
+        if (trailing != null) { Spacer(Modifier.width(8.dp)); Icon(trailing, null, Modifier.size(20.dp), tint = if (trailing == Icons.Outlined.Check) v14Accent() else text2()) }
     }
 }

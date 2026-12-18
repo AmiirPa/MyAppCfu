@@ -142,6 +142,14 @@ fun PortionRowData(data: StudyData, p: Portion, expanded: Boolean) {
     }
 }
 
+/**
+ * calm (Amir «دلگیر»): a subject tile is the surface lightly washed with the subject colour — never the full colour run
+ * into black with white text. Text on it is the normal on-surface colour; the subject shows as a thin strip / dot.
+ */
+@Composable
+fun calmTint(c: Color, strength: Float = 0.16f): Color =
+    lerp(MaterialTheme.colorScheme.surface, c, if (LocalK.current.dark) strength * 1.6f else strength)
+
 /** Card of one study block used by every plan view. */
 @Composable
 fun BlockCard(
@@ -170,12 +178,11 @@ fun BlockCardContent(
     val running = isToday && b.status == BlockStatus.PENDING && (b.actualStart != null || (b.start <= now && b.end > now))
     KCard(modifier.fillMaxWidth().animateContentSize(), onClick = { expanded = !expanded }, padding = 0.dp) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(6.dp).fillMaxHeight().background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.5f)))))
-            Column(Modifier.weight(1f).padding(14.dp)) {
+            // calm: the subject is one thin solid strip (no gradient, no second badge beside it)
+            Box(Modifier.width(4.dp).fillMaxHeight().background(color))
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ir.konkur.planner.ui.components.SubjectBadge(b.subjectId, 28.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.titleSmall, color = color.ink(), fontWeight = FontWeight.Bold)
+                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(8.dp))
                     Text(Fa.duration(b.minutes), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
@@ -186,7 +193,7 @@ fun BlockCardContent(
                     IconButton(onToggleNotify, Modifier.size(48.dp)) {
                         Icon(if (b.notify) Icons.Filled.NotificationsActive else Icons.Outlined.NotificationsOff,
                             if (b.notify) "اعلان روشن" else "اعلان خاموش", Modifier.size(19.dp),
-                            tint = if (b.notify) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                            tint = if (b.notify) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline)
                     }
                 }
                 Text(name, style = MaterialTheme.typography.titleMedium)
@@ -211,9 +218,10 @@ fun BlockCardContent(
                 if (b.logged) Text(statusText(b), style = MaterialTheme.typography.labelMedium, color = statusColor(b))
                 if (isToday || b.epochDay < today) {
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // calm: every card of the day had a filled «شروع» — now a tonal one and a plain «ثبت», so no row shouts
                         if (isToday && b.status == BlockStatus.PENDING && b.actualStart == null)
-                            Button({ onStart(b) }, contentPadding = PaddingValues(horizontal = 18.dp)) { Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(4.dp)); Text("شروع") }
-                        FilledTonalButton({ onLog(b) }) { Icon(Icons.Filled.EditNote, null); Spacer(Modifier.width(4.dp)); Text(if (b.logged) "ویرایش ثبت" else "ثبت") }
+                            FilledTonalButton({ onStart(b) }, contentPadding = PaddingValues(horizontal = 18.dp)) { Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("شروع") }
+                        TextButton({ onLog(b) }) { Text(if (b.logged) "ویرایش ثبت" else "ثبت") }
                     }
                 }
             }
@@ -226,7 +234,8 @@ fun BreakChip(minutes: Int, from: Int? = null) {
     if (minutes <= 0) return
     // MyAppCfu «ردیفی»: with [from] the break is its own row with its exact time («استراحت ۱۰ دقیقه · ۱۶:۴۵ تا ۱۶:۵۵»)
     val row = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-    Row(if (from == null) row else row.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 14.dp, vertical = 8.dp),
+    // calm: a quiet line between two cards, not one more filled box
+    Row(if (from == null) row else row.padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = if (from == null) Arrangement.Center else Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Coffee, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(6.dp))
