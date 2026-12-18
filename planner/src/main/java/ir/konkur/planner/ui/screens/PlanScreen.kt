@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.konkur.engine.Fa
+import ir.konkur.engine.PlanStyle
 import ir.konkur.planner.data.BlockEntity
 import ir.konkur.planner.data.BlockStatus
 import ir.konkur.planner.ui.MainViewModel
@@ -76,39 +77,61 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
     val natural = app?.swipeNatural != false
 
     val main = PlanModes.main(mode)
-    var styleMenu by remember { mutableStateOf(false) }
+    var planStyleMenu by remember { mutableStateOf(false) }
+    val settings by vm.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { picker = true }.padding(4.dp)) {
                 // v6: short title (weekday + day + month), the subtitle carries the rest — nothing cut with «…»
-                AutoText(if (day == today) "امروز" else Fa.dateWithWeekday(day, false), style = MaterialTheme.typography.headlineSmall, singleLine = true)
+                AutoText(if (day == today) "امروز" else Fa.dateWithWeekday(day, false), style = MaterialTheme.typography.titleLarge, singleLine = true)
                 AutoText((if (day == today) Fa.dateWithWeekday(day) + "، " else "") + remember(day) { ir.konkur.planner.data.ShortText.clean(vm.phaseTitle(day)) }, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (day != today && (main == "list" || main == "day")) IconButton({ scope.launch { pager.animateScrollToPage((today - start).toInt()) } }, Modifier.size(48.dp)) { Icon(Icons.Filled.Today, "برو به امروز") }
-            if (main == "list") Box {
-                IconButton({ styleMenu = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.Tune, "سبک فهرست") }
-                DropdownMenu(styleMenu, { styleMenu = false }) {
-                    PlanModes.LIST_STYLES.forEach { m ->
-                        DropdownMenuItem({ Text(m.title, maxLines = 2) }, { vm.updateApp { it.copy(planView = m.id) }; styleMenu = false },
-                            leadingIcon = { Icon(m.icon, null) }, trailingIcon = { if (mode == m.id) Icon(Icons.Filled.Check, null) },
-                            modifier = Modifier.heightIn(min = 48.dp))
+            if (day != today && (main == "list" || main == "pager")) IconButton({ scope.launch { pager.animateScrollToPage((today - start).toInt()) } }, Modifier.size(48.dp)) { Icon(Icons.Filled.Today, "برو به امروز") }
+            // calm (the user «شلوغ»): «مدل برنامه» and the row styles were two icon menus side by side — now ONE menu
+            // (the tune button): «مدل برنامه» first (a change re-plans, as before), then «سبک ردیفی» while ردیفی is shown
+            Box {
+                IconButton({ planStyleMenu = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.Tune, "مدل برنامه و سبک نما", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                DropdownMenu(planStyleMenu, { planStyleMenu = false }) {
+                    val current = PlanStyle.of(settings.planStyle)
+                    Text("مدل برنامه", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    PlanStyle.entries.forEach { st ->
+                        DropdownMenuItem({
+                            Column(Modifier.widthIn(max = 280.dp).padding(vertical = 4.dp)) {
+                                Text(st.fa, style = MaterialTheme.typography.titleSmall)
+                                Text(st.line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }, {
+                            planStyleMenu = false
+                            if (st != current) vm.saveSettings(settings.copy(planStyle = st.id))
+                        }, trailingIcon = { if (st == current) Icon(Icons.Filled.Check, null) }, modifier = Modifier.heightIn(min = 56.dp))
+                    }
+                    if (main == "list") {
+                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                        Text("سبک ردیفی", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        PlanModes.LIST_STYLES.forEach { m ->
+                            DropdownMenuItem({ Text(m.title, maxLines = 2) }, { vm.updateApp { it.copy(planView = m.id) }; planStyleMenu = false },
+                                trailingIcon = { if (mode == m.id) Icon(Icons.Filled.Check, null) },
+                                modifier = Modifier.heightIn(min = 48.dp))
+                        }
                     }
                 }
             }
             // v15.1 (E, the user): «خروجی پی‌دی‌اف» removed (code kept, no entry point)
-            FilledTonalIconButton({ picker = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.EditCalendar, "برو به تاریخ") }
+            IconButton({ picker = true }, Modifier.size(48.dp)) { Icon(Icons.Filled.EditCalendar, "برو به تاریخ", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        // v10: ONE switcher, one mode at a time (the list keeps its older styles in the menu above)
-        ModeSwitcher(main, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { id ->
-            if (id != main) vm.updateApp { it.copy(planView = if (id == "list") "list" else id) }
+        // v10: ONE switcher, one mode at a time (ردیفی keeps its older styles in the menu above)
+        ModeSwitcher(main, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { id ->
+            if (id != main) vm.updateApp { it.copy(planView = id) }
         }
         AnimatedContent(main, Modifier.fillMaxSize(), transitionSpec = {
             (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f)) togetherWith fadeOut(tween(150))
         }, label = "planMode") { m ->
             when (m) {
-                "week" -> WeekModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "day") } }) { logFor = it }
-                "month" -> MonthModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "day") } })
+                "week" -> WeekModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "list") } }) { logFor = it }
+                "month" -> MonthModeView(vm, day, onDay = { d -> scope.launch { pager.scrollToPage((d - start).toInt().coerceIn(0, count - 1)) }; vm.updateApp { it.copy(planView = "list") } })
                 else -> Column(Modifier.fillMaxSize()) {
                     // v12: the strip follows the SETTLED page (it no longer slides against the pager mid-swipe) and runs in the
                     // pager's own order: next day to the left (or mirrored together with the pager)
@@ -116,7 +139,7 @@ fun PlanScreen(vm: MainViewModel, go: (String) -> Unit) {
                         scope.launch { if (kotlin.math.abs(i - pager.currentPage) > 1) pager.scrollToPage(i + if (i > pager.currentPage) -1 else 1); pager.animateScrollToPage(i) }
                     }
                     ir.konkur.planner.ui.components.DaysPager(pager, natural, true, Modifier.fillMaxSize()) { page ->
-                        DayPage(vm, start + page, if (m == "day") "day" else mode, onStart = { b -> vm.start(b.id) { go("focus/${b.id}") } }, onLog = { logFor = it })
+                        DayPage(vm, start + page, if (m == "pager") "pager" else mode, onStart = { b -> vm.start(b.id) { go("focus/${b.id}") } }, onLog = { logFor = it })
                     }
                 }
             }
@@ -190,19 +213,22 @@ private fun DayStrip(vm: MainViewModel, start: Long, count: Int, settled: Int, p
     val k = LocalK.current
     val hol = remember { vm.holidays() }
     val today = vm.today()
-    LazyRow(state = st, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), reverseLayout = reverse) {
+    LazyRow(state = st, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), reverseLayout = reverse) {
         items(count, key = { it }) { i ->
             val d = start + i
             val ld = LocalDate.ofEpochDay(d)
             val sel = i == page
             val red = hol.containsKey(d) || ld.dayOfWeek == java.time.DayOfWeek.FRIDAY
-            Column(Modifier.width(48.dp).clip(RoundedCornerShape(16.dp))
-                .background(if (sel) k.gradient else SolidColor(if (d == today) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainer))
+            // calm: no filled box per day — only the chosen day is filled (one accent), today is accent text
+            val acc = MaterialTheme.colorScheme.primary
+            Column(Modifier.width(48.dp).clip(RoundedCornerShape(12.dp))
+                .background(if (sel) acc else Color.Transparent)
                 .clickable { onPick(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val on = MaterialTheme.colorScheme.onPrimary
                 Text(Fa.weekdayShort(ld.dayOfWeek), style = MaterialTheme.typography.labelMedium,
-                    color = if (sel) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = if (sel) on else if (red) k.danger else if (d == today) acc else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleMedium,
-                    color = if (sel) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurface)
+                    color = if (sel) on else if (red) k.danger else if (d == today) acc else MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -216,8 +242,10 @@ private fun DayPage(vm: MainViewModel, day: Long, mode: String, onStart: (BlockE
     val isToday = day == vm.today()
     val holiday = vm.holidays()[day]
     Column(Modifier.fillMaxSize()) {
-        if (holiday != null) Text("🎉 تعطیل رسمی: ${Fa.text(holiday)}", Modifier.padding(horizontal = 18.dp), color = LocalK.current.danger, style = MaterialTheme.typography.labelLarge)
-        if (blocks.isNotEmpty() && mode != "day") AutoText("${PlanTotals.dayLine(blocks)}، ${Fa.digits(blocks.mapNotNull { it.subjectId }.distinct().size)} درس",
+        if (holiday != null) Text("تعطیل رسمی: ${Fa.text(holiday)}", Modifier.padding(horizontal = 18.dp), color = LocalK.current.danger, style = MaterialTheme.typography.labelLarge)
+        val style = PlanStyle.of(vm.settings.collectAsStateWithLifecycle().value.planStyle)
+        if (blocks.isNotEmpty() && mode != "day") AutoText("${PlanTotals.dayLine(blocks)}، ${Fa.digits(blocks.mapNotNull { it.subjectId }.distinct().size)} درس" +
+            (if (style != PlanStyle.AUTO) " · ${style.fa}" else ""),
             Modifier.padding(horizontal = 18.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, singleLine = true)
         if (blocks.isEmpty()) { EmptyState(Icons.Outlined.EventBusy, "برای این روز جلسه‌ای نیست", "هنوز چیده نشده یا بعد از کنکور است."); return@Column }
         when (mode) {
@@ -227,15 +255,40 @@ private fun DayPage(vm: MainViewModel, day: Long, mode: String, onStart: (BlockE
             "htimeline" -> HorizontalTimeline(vm, blocks, minute, isToday, onLog)
             "compact" -> CompactList(vm, blocks, minute, isToday, onLog)
             "cards" -> CardsGrid(vm, blocks, minute, isToday, onLog)
-            "pager" -> LessonPager(vm, blocks, minute, isToday, onStart, onLog)
+            "pager" -> Column(Modifier.fillMaxSize()) {
+                if (isToday) NowNextLine(vm, blocks, minute)
+                LessonPager(vm, blocks, minute, isToday, onStart, onLog)
+            }
             else -> LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(blocks, key = { it.id }) { b ->
                     BlockCard(vm, b, minute, isToday, onStart = onStart, onLog = onLog)
-                    BreakChip(b.breakAfter)
+                    // the break as its own row with its exact time (only where the next session really starts after it)
+                    val next = blocks.getOrNull(blocks.indexOf(b) + 1)
+                    if (next != null && next.start - b.end >= b.breakAfter) BreakChip(b.breakAfter, b.end)
                 }
                 item { ReviewsSection(vm, blocks) }
             }
         }
+    }
+}
+
+/** «تکی»: one line over the big card — the session running now, or the break and the session after it */
+@Composable
+private fun NowNextLine(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int) {
+    val sorted = remember(blocks) { blocks.sortedBy { it.start } }
+    val cur = sorted.firstOrNull { minute >= it.start && minute < it.end }
+    val next = sorted.firstOrNull { it.start >= minute && it !== cur }
+    val prev = sorted.lastOrNull { it.end <= minute }
+    val (icon, text) = when {
+        cur != null -> Icons.Filled.PlayCircle to "الان: ${blockName(vm, cur)} · ${Fa.range(cur.start, cur.end)}"
+        next != null && prev != null && next.start - prev.end in 1..30 -> Icons.Outlined.Coffee to "استراحت تا ${Fa.clockIso(next.start)} · بعدی: ${blockName(vm, next)}"
+        next != null -> Icons.Filled.Schedule to "بعدی: ${blockName(vm, next)} · ${Fa.range(next.start, next.end)}"
+        else -> Icons.Filled.TaskAlt to "برنامه‌ی امروز تمام شد"
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(18.dp), tint = (cur ?: next)?.let { subjectColor(it.subjectId) } ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(6.dp))
+        AutoText(text, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, singleLine = true, minScale = 0.7f)
     }
 }
 
@@ -244,9 +297,9 @@ private fun TableView(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int,
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).background(LocalK.current.gradient).padding(10.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
                 listOf("ساعت" to 1.1f, "درس" to 1.3f, "محتوا" to 2.2f, "وضعیت" to 0.9f).forEach { (t, w) ->
-                    Text(t, Modifier.weight(w), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    Text(t, Modifier.weight(w), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -265,7 +318,7 @@ private fun TableView(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int,
                 }
                 Text(ps.joinToString("\n") { Fa.text(it.title) + (it.pageFrom?.let { p -> " (ص ${Fa.digits(p)}–${Fa.digits(it.pageTo ?: p)})" } ?: "") },
                     Modifier.weight(2.2f), style = MaterialTheme.typography.bodySmall, maxLines = if (wide) 6 else 4, overflow = TextOverflow.Clip)
-                Text(when (b.status) { BlockStatus.DONE -> "✓"; BlockStatus.PARTIAL -> "◐ ${ir.konkur.planner.ui.components.Pct.ofInt(b.donePct)}"; BlockStatus.MISSED -> "✗"; else -> if (b.notify) "🔔" else "🔕" },
+                Text(when (b.status) { BlockStatus.DONE -> "✓"; BlockStatus.PARTIAL -> "◐ ${ir.konkur.planner.ui.components.Pct.ofInt(b.donePct)}"; BlockStatus.MISSED -> "✗"; else -> if (b.notify) "" else "بی‌صدا" },
                     Modifier.weight(0.9f), color = statusColor(b), textAlign = TextAlign.Center)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -286,7 +339,7 @@ private fun VerticalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, minut
                 Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(Fa.clockIso(b.start), style = MaterialTheme.typography.labelLarge, color = c.ink())
                     Box(Modifier.padding(vertical = 4.dp).size(14.dp).clip(CircleShape).background(if (b.logged) statusColor(b) else c))
-                    Box(Modifier.width(3.dp).weight(1f).clip(RoundedCornerShape(2.dp)).background(Brush.verticalGradient(listOf(c, c.copy(alpha = 0.2f)))))
+                    Box(Modifier.width(2.dp).weight(1f).clip(RoundedCornerShape(2.dp)).background(c.copy(alpha = 0.35f)))
                     Text(Fa.clockIso(b.end), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -295,7 +348,7 @@ private fun VerticalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, minut
                 }
             }
             if (b.breakAfter > 0) Row(Modifier.padding(start = 0.dp, bottom = 8.dp)) {
-                Spacer(Modifier.width(64.dp)); Text("☕ استراحت ${Fa.duration(b.breakAfter)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(64.dp)); Text("استراحت ${Fa.duration(b.breakAfter)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -316,17 +369,18 @@ private fun HorizontalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, min
                 Box(Modifier.fillMaxWidth().height(24.dp)) {
                     for (h in startH..endH) Text(Fa.digits("%02d".format(h)), Modifier.offset(x = ((h - startH) * 60 * pxPerMin).dp), style = MaterialTheme.typography.labelSmall)
                 }
-                Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
+                Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                     for (h in startH..endH) Box(Modifier.offset(x = ((h - startH) * 60 * pxPerMin).dp).width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
                     blocks.forEach { b ->
                         val c = subjectColor(b.subjectId)
                         Column(Modifier.offset(x = ((b.start - startH * 60) * pxPerMin).dp).padding(vertical = 14.dp).width((b.minutes * pxPerMin).dp).fillMaxHeight()
-                            .clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(c, lerp(c, Color.Black, 0.12f)))).clickable { onLog(b) }.padding(8.dp)) {
-                            Text(blockName(vm, b), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 2)
-                            Text(Fa.range(b.start, b.end), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            if (b.logged) Text(pillText(b), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            .clip(RoundedCornerShape(12.dp)).background(calmTint(c)).clickable { onLog(b) }.padding(8.dp)) {
+                            val on = MaterialTheme.colorScheme.onSurface
+                            Text(blockName(vm, b), color = on, style = MaterialTheme.typography.labelLarge, maxLines = 2)
+                            Text(Fa.range(b.start, b.end), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            if (b.logged) Text(pillText(b), color = on, style = MaterialTheme.typography.labelSmall)
                             else if (ir.konkur.planner.data.SuspectStore.open(androidx.compose.ui.platform.LocalContext.current, b.id) != null)
-                                Text(ir.konkur.planner.data.ReportGate.LABEL, color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                Text(ir.konkur.planner.data.ReportGate.LABEL, color = on, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     if (isToday && minute in startH * 60..endH * 60) Box(Modifier.offset(x = ((minute - startH * 60) * pxPerMin).dp).width(2.dp).fillMaxHeight().background(k.danger))
@@ -341,7 +395,7 @@ private fun HorizontalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, min
 @Composable
 private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onLog: (BlockEntity) -> Unit) {
     val ld = LocalDate.ofEpochDay(anyDay)
-    val sat = anyDay - Fa.WEEK.indexOf(ld.dayOfWeek)
+    val sat = ir.konkur.planner.data.WeekStart.startOf(anyDay)   // the host's «شروع هفته»
     var weekStart by remember(sat) { mutableLongStateOf(sat) }
     val blocks by vm.blocksRange(weekStart, weekStart + 6).collectAsStateWithLifecycle(emptyList())
     val byDay = blocks.groupBy { it.epochDay }
@@ -359,7 +413,7 @@ private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onL
             for (i in 0..6) {
                 val d = weekStart + i
                 Column(Modifier.weight(1f).clickable { onDay(d) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Fa.weekdayShort(LocalDate.ofEpochDay(d).dayOfWeek), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurface)
                     Text(Fa.durationShort(byDay[d].orEmpty().sumOf { it.minutes }), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

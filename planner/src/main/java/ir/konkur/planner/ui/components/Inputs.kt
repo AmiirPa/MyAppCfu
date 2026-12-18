@@ -162,13 +162,13 @@ fun JalaliMonthGrid(
         IconButton({ val (y, m) = shiftMonth(year, month, 1); onMonth(y, m) }) { Icon(Icons.Filled.ChevronLeft, "ماه بعد") }
     }
     Row(Modifier.fillMaxWidth()) {
-        Fa.WEEK.forEach { d ->
+        ir.konkur.planner.data.WeekStart.order().forEach { d ->
             Text(Fa.weekdayShort(d), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
                 color = if (d == DayOfWeek.FRIDAY) k.danger else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     val first = JalaliDate(year, month, 1).toEpochDay()
-    val offset = Fa.WEEK.indexOf(LocalDate.ofEpochDay(first).dayOfWeek)
+    val offset = ir.konkur.planner.data.WeekStart.monthOffset(first)
     val len = Jalali.monthLength(year, month)
     val rows = (offset + len + 6) / 7
     for (r in 0 until rows) {

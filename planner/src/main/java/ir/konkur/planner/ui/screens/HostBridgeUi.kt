@@ -47,21 +47,16 @@ fun HostReviewsCard(day: Long, version: Any?, modifier: Modifier = Modifier) {
         value = runCatching { PlannerSync.hostReviewsFor(ctx.applicationContext, day) }.getOrDefault(emptyList())
     }
     if (reviews.isEmpty()) return
-    ElevatedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Replay, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("مرورهای امروزِ درس‌نامه‌ها (${Fa.digits(reviews.size)})", style = MaterialTheme.typography.titleMedium)
-            }
-            Spacer(Modifier.height(8.dp))
-            reviews.take(8).forEach { r ->
-                Text("• ${Fa.text(r.title)}", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = r.lessonId != null) { r.lessonId?.let { PlannerSync.openLesson(ctx, it) } }
-                        .padding(vertical = 6.dp))
-            }
-            if (reviews.size > 8) Text("و ${Fa.digits(reviews.size - 8)} مرور دیگر", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // calm: the app's own flat card (no elevation shadow, no icon, no bullets), one quiet title and plain rows
+    ir.konkur.planner.ui.components.V14Card(modifier.fillMaxWidth()) {
+        Text("مرورهای امروزِ درس‌نامه‌ها · ${Fa.digits(reviews.size)}", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        reviews.take(8).forEach { r ->
+            Text(Fa.text(r.title), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = r.lessonId != null) { r.lessonId?.let { PlannerSync.openLesson(ctx, it) } }
+                    .padding(vertical = 8.dp))
         }
+        if (reviews.size > 8) Text("و ${Fa.digits(reviews.size - 8)} مرور دیگر", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

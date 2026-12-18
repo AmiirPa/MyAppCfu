@@ -80,10 +80,49 @@ object PlannerSync {
         return n
     }
 
+    /** the host app's appearance (dark mode, font) or null without a host / when it cannot be read; cheap (prefs read) */
+    fun hostAppearance(ctx: Context): HostAppearance? =
+        runCatching { host(ctx)?.appearance(ctx.applicationContext) }.getOrNull()
+
+    /**
+     * one look and one set of conventions (integration, «یکی باشند»): applies the host's week start, digit style and subject
+     * colours to the planner's process-wide state, so the in-app screens, widgets and notification cards follow the host's
+     * settings. Cheap (prefs reads + a static catalog), safe to call often; never throws. Returns the appearance read.
+     */
+    fun applyHostLook(ctx: Context): HostAppearance? = runCatching {
+        val h = host(ctx) ?: return@runCatching null
+        val app = ctx.applicationContext
+        val look = runCatching { h.appearance(app) }.getOrNull()
+        HostLook.apply(look)
+        if (ir.konkur.planner.ui.theme.SubjectColors.host.isEmpty()) {
+            val colors = HostLook.subjectColors(ir.konkur.planner.ui.theme.SubjectColorMap.keys + "aruz") { hid -> h.subjectColor(app, hid) }
+            if (colors.isNotEmpty()) ir.konkur.planner.ui.theme.SubjectColors.host = colors
+        }
+        look
+    }.getOrNull()
+
+    /**
+     * the host app's Persian font as a planner font id («system», «vazirmatn», «estedad», «shabnam», or «file:/…» for «نون» / an
+     * imported font); null without a host or when it cannot be read
+     */
+    fun hostFontId(ctx: Context): String? = hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() }
+
+    /** true inside the host app (a [PlannerHost] is installed) */
+    fun hosted(ctx: Context): Boolean = runCatching { host(ctx) != null }.getOrDefault(false)
+
+    /**
+     * the Typeface every non-Compose planner surface (focus overlays, island preview, widgets) draws text with: the host
+     * app's Persian font (v58.3: the phone font when the app uses it), else the planner's own app font
+     */
+    fun appTypeface(ctx: Context, weight: Int): android.graphics.Typeface =
+        hostFontId(ctx)?.let { id -> runCatching { ir.konkur.planner.art.Fonts.get(ctx, id, weight) }.getOrNull() }
+            ?: ir.konkur.planner.art.Fonts.app(ctx, weight)
+
     /** tests / hosts that prefer code over manifest meta-data */
     fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
 
     fun host(ctx: Context): PlannerHost? {
+        installLessonNames(ctx)
         override?.let { return it }
         if (!resolvedOnce) synchronized(this) {
             if (!resolvedOnce) {
@@ -455,6 +494,25 @@ object PlannerSync {
         val found = runCatching { host.findLesson(ctx, ref) }.getOrNull()
         linkCache[key] = found ?: NONE
         return found
+    }
+
+    /**
+     * MyAppCfu: lesson names everywhere the planner names a session («درس ۱: کسب و کار و کارآفرینی») come from the host's
+     * «دروس» when the lesson is linked ([ir.konkur.planner.data.LessonName]). Never blocks a notification: only a link already
+     * looked up is used; a missing one is looked up in the background for the next time (the textbook title shows meanwhile).
+     */
+    @Volatile private var namesInstalled = false
+    fun installLessonNames(ctx: Context) {
+        if (namesInstalled) return
+        namesInstalled = true
+        val app = ctx.applicationContext ?: ctx
+        ir.konkur.planner.data.LessonName.hostTitle = { p ->
+            val ref = refOf(p)
+            if (ref == null) null else {
+                val c = linkCache["${ref.bookId}:${ref.lessonNo}"]
+                if (c == null) { scope.launch { runCatching { linkFor(app, p) } }; null } else (c as? HostLesson)?.title
+            }
+        }
     }
 
     /** the first linked host lesson among a block's portions */

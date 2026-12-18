@@ -49,27 +49,29 @@ import java.time.LocalDate
 /**
  * v10 display modes of the plan (the user 2026-12-04 «حالت‌های نمایش مختلف بزار», «شلوغ نباشه»): ONE mode at a time,
  * chosen with one switcher and remembered in [ir.konkur.planner.data.AppPrefs.planView].
- *  - «فهرست» list (the existing view, with its older styles فشرده / کارتی / تک‌درس / جدولی / عمودی / افقی in a menu)
- *  - «روز» hour track, blocks sized by their minutes, the current-time line
- *  - «هفته» 7 columns, blocks coloured by subject
- *  - «ماه» Jalali month heatmap of study minutes per day
+ * MyAppCfu 2026-12-11 (the user: «ردیفی، تکی، هفتگی، ماهانه»):
+ *  - «ردیفی» the day as rows with exact times, each break its own row (with its older styles فشرده / کارتی / ساعتی /
+ *    جدولی / عمودی / افقی in a menu; «ساعتی» is the former «روز» hour track)
+ *  - «تکی» one session at a time (the former «تک‌درس»), opening on the current or next one, with a «الان / بعدی» line
+ *  - «هفتگی» 7 columns in the app's «شروع هفته», blocks coloured by subject
+ *  - «ماهانه» Jalali month heatmap of study minutes per day
  * Every number shown comes from the stored engine blocks through [PlanTotals] (one sum, used by every mode).
  */
 object PlanModes {
     data class Mode(val id: String, val title: String, val icon: ImageVector)
     val MAIN = listOf(
-        Mode("list", "فهرست", Icons.Filled.FormatListBulleted),
-        Mode("day", "روز", Icons.Filled.ViewDay),
-        Mode("week", "هفته", Icons.Filled.CalendarViewWeek),
-        Mode("month", "ماه", Icons.Filled.CalendarViewMonth))
-    /** the list's styles kept from v6–v9 (nothing removed), reachable from the list's style menu */
+        Mode("list", "ردیفی", Icons.Filled.FormatListBulleted),
+        Mode("pager", "تکی", Icons.Filled.Fullscreen),
+        Mode("week", "هفتگی", Icons.Filled.CalendarViewWeek),
+        Mode("month", "ماهانه", Icons.Filled.CalendarViewMonth))
+    /** the row list's styles kept from v6–v10 (nothing removed), reachable from its style menu */
     val LIST_STYLES = listOf(
         Mode("list", "معمولی", Icons.Filled.ViewAgenda), Mode("compact", "فشرده", Icons.Filled.ViewHeadline),
-        Mode("cards", "کارتی", Icons.Filled.GridView), Mode("pager", "تک‌درس", Icons.Filled.Fullscreen),
+        Mode("cards", "کارتی", Icons.Filled.GridView), Mode("day", "ساعتی", Icons.Filled.ViewDay),
         Mode("table", "جدولی", Icons.Filled.TableChart), Mode("vtimeline", "عمودی", Icons.Filled.Timeline),
         Mode("htimeline", "افقی", Icons.Filled.ViewTimeline))
     /** stored [planView] → the switcher's main mode */
-    fun main(planView: String?): String = when (planView) { "day", "week", "month" -> planView; else -> "list" }
+    fun main(planView: String?): String = when (planView) { "pager", "week", "month" -> planView; else -> "list" }
 }
 
 /** the ONE place the plan's minute sums are made; each mode shows these, so every mode agrees with the engine blocks */
@@ -78,6 +80,8 @@ object PlanTotals {
     fun byDay(blocks: List<BlockEntity>): Map<Long, Int> = blocks.groupBy { it.epochDay }.mapValues { (_, v) -> dayMinutes(v) }
     fun rangeMinutes(blocks: List<BlockEntity>, from: Long, to: Long): Int = dayMinutes(blocks.filter { it.epochDay in from..to })
     fun saturdayOf(day: Long): Long = day - Fa.WEEK.indexOf(LocalDate.ofEpochDay(day).dayOfWeek)
+    /** the first day of [day]'s week in the host's «شروع هفته» (شنبه by default) — what every week view shows */
+    fun weekStartOf(day: Long): Long = ir.konkur.planner.data.WeekStart.startOf(day)
     /** the sentences each mode prints (tests compare them with the engine's sums) */
     fun dayLine(blocks: List<BlockEntity>): String =
         "${Fa.digits(blocks.size)} جلسه، ${Fa.duration(dayMinutes(blocks))}"
@@ -182,18 +186,19 @@ private fun TimelineTile(b: BlockEntity, name: String, modifier: Modifier) {
     val shape = RoundedCornerShape(14.dp)
     BoxWithConstraints(modifier.semantics { contentDescription = "$name، ${Fa.range(b.start, b.end)}" }) {
         val tall = maxHeight >= 54.dp
+        // calm: a light subject wash with a thin solid strip at the start, dark text (no colour run into black)
         Row(Modifier.fillMaxSize().clip(shape)
-            .background(Brush.horizontalGradient(listOf(c, lerp(c, Color.Black, 0.18f))))
-            .padding(horizontal = 10.dp, vertical = if (tall) 8.dp else 2.dp),
+            .background(calmTint(c))
+            .padding(end = 10.dp),
             verticalAlignment = if (tall) Alignment.Top else Alignment.CenterVertically) {
-            Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(if (tall) 22.dp else 16.dp), tint = Color.White)
+            Box(Modifier.width(4.dp).fillMaxHeight().background(c))
             Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = Color.White, singleLine = true)
+            Column(Modifier.weight(1f).padding(vertical = if (tall) 8.dp else 2.dp)) {
+                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, singleLine = true)
                 if (tall) AutoText("${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}", style = MaterialTheme.typography.labelSmall,
-                    color = Color.White, singleLine = true)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, singleLine = true)
             }
-            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.clip(CircleShape).background(Color.White).padding(2.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
+            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.padding(top = if (tall) 6.dp else 0.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
         }
     }
 }
@@ -203,7 +208,7 @@ private fun TimelineTile(b: BlockEntity, name: String, modifier: Modifier) {
 /** 7 columns (Saturday on the right), blocks coloured by subject, each column's minutes on top; tap a day → its day */
 @Composable
 fun WeekModeView(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onLog: (BlockEntity) -> Unit) {
-    val sat0 = PlanTotals.saturdayOf(anyDay)
+    val sat0 = PlanTotals.weekStartOf(anyDay)
     var weekStart by remember(sat0) { mutableLongStateOf(sat0) }
     val blocks by vm.blocksRange(weekStart, weekStart + 6).collectAsStateWithLifecycle(emptyList())
     WeekModeContent(weekStart, blocks, vm.today(), vm.holidays().keys, onPrev = { weekStart -= 7 }, onNext = { weekStart += 7 }, onDay = onDay, onLog = onLog)
@@ -224,15 +229,18 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
             for (i in 0..6) {
                 val d = weekStart + i
                 val isT = d == today
-                val red = d in holidays || Fa.WEEK[i] == java.time.DayOfWeek.FRIDAY
+                val wd = LocalDate.ofEpochDay(d).dayOfWeek
+                val red = d in holidays || wd == java.time.DayOfWeek.FRIDAY
+                // calm: today is a soft accent wash with accent text, not a gradient block with white text
+                val acc = MaterialTheme.colorScheme.primary
                 Column(Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (isT) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .background(if (isT) acc.copy(alpha = 0.10f) else Color.Transparent)
                     .clickable { onDay(d) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val fg = if (isT) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurface
-                    Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = fg)
+                    val fg = if (isT) acc else if (red) k.danger else MaterialTheme.colorScheme.onSurface
+                    Text(Fa.weekdayShort(wd), style = MaterialTheme.typography.labelMedium, color = fg)
                     Text(Fa.digits(JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = fg)
                     AutoText(PlanTotals.cellMinutes(mins[d] ?: 0), style = MaterialTheme.typography.labelSmall, singleLine = true, minScale = 0.7f,
-                        color = if (isT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = if (isT) acc else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -247,14 +255,14 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
                 for (i in 0..6) {
                     val d = weekStart + i
                     Box(Modifier.weight(1f).height(hourH * (endH - startH)).padding(horizontal = 1.5.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (d == today) k.grad1.copy(alpha = 0.07f) else MaterialTheme.colorScheme.surfaceContainer)) {
+                        .background(if (d == today) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surfaceContainerLow)) {
                         byDay[d].orEmpty().forEach { b ->
                             val c = subjectColor(b.subjectId)
                             Box(Modifier.offset(y = hourH * ((b.start - startH * 60) / 60f)).fillMaxWidth().height(hourH * (b.minutes / 60f))
                                 .padding(1.dp).clip(RoundedCornerShape(7.dp))
-                                .background(Brush.verticalGradient(listOf(c, lerp(c, Color.Black, 0.16f))))
+                                .background(calmTint(c, 0.32f))
                                 .clickable { onLog(b) }, contentAlignment = Alignment.Center) {
-                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = Color.White)
+                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = c.inkOn(calmTint(c, 0.32f)))
                             }
                         }
                     }
@@ -285,14 +293,14 @@ fun MonthModeContent(y: Int, m: Int, blocks: List<BlockEntity>, today: Long, hol
     val len = Jalali.monthLength(y, m)
     val mins = remember(blocks) { PlanTotals.byDay(blocks) }
     val max = (mins.values.maxOrNull() ?: 1).coerceAtLeast(1)
-    val offset = Fa.WEEK.indexOf(LocalDate.ofEpochDay(first).dayOfWeek)
+    val offset = ir.konkur.planner.data.WeekStart.monthOffset(first)
     val empty = MaterialTheme.colorScheme.surfaceContainerHigh
     val hot = k.grad1
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 100.dp)) {
         PeriodBar("${Fa.MONTHS[m - 1]} ${Fa.digits(y)}", PlanTotals.monthLine(blocks), onPrev, onNext)
         DepthCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), padding = 12.dp) {
             Row(Modifier.fillMaxWidth()) {
-                Fa.WEEK.forEach { Text(Fa.weekdayShort(it), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
+                ir.konkur.planner.data.WeekStart.order().forEach { Text(Fa.weekdayShort(it), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
                     color = if (it == java.time.DayOfWeek.FRIDAY) k.danger else MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             Spacer(Modifier.height(6.dp))
@@ -363,21 +371,23 @@ object HeatInk {
     }
 }
 
-/** the mode switcher: four equal segments, ≥ 48dp tall, the selected one on the accent gradient */
+/**
+ * the mode switcher: four equal segments, ≥ 48dp tall. calm (the user «دلگیر، شلوغ»): one compact segmented control — a
+ * light track, the chosen view a surface chip with accent text; no gradient block, no icons.
+ */
 @Composable
 fun ModeSwitcher(selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
-    val k = LocalK.current
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)) {
+    val dark = LocalK.current.dark
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = if (dark) 0.08f else 0.05f)).padding(4.dp)) {
         PlanModes.MAIN.forEach { m ->
             val sel = m.id == selected
-            Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (sel) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+            Row(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp))
+                .background(if (sel) MaterialTheme.colorScheme.surface else Color.Transparent)
                 .clickable { onSelect(m.id) }.semantics { contentDescription = "نمای ${m.title}" },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(m.icon, null, Modifier.size(18.dp), tint = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(4.dp))
                 AutoText(m.title, style = MaterialTheme.typography.labelLarge, singleLine = true, minScale = 0.7f,
-                    color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface)
+                    color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

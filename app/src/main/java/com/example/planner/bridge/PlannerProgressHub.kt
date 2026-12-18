@@ -30,6 +30,14 @@ object PlannerProgressHub {
     fun attach(vm: KonkoorViewModel) { vmRef = WeakReference(vm) }
     fun detach(vm: KonkoorViewModel) { if (vmRef?.get() === vm) vmRef = null }
 
+    /**
+     * lesson ids the app's live screen shows as complete (its ViewModel map: aliases remapped, cloud progress included);
+     * empty while no screen is attached. Thread-safe read of a StateFlow value.
+     */
+    fun appCompletedLessonIds(): Set<String> = runCatching {
+        vmRef?.get()?.uiState?.value?.lessonProgressMap?.values?.filter { it.isCompleted }?.map { it.lessonId }?.toSet()
+    }.getOrNull() ?: emptySet()
+
     /** how much of the lesson's textbook reading the planner has logged (0..100); 100 also completes the lesson */
     fun readShare(context: Context, lessonId: String): Int =
         context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE).getInt(lessonId, 0)

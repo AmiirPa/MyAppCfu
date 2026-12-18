@@ -701,8 +701,9 @@ fun IslandPreview(st: ir.konkur.planner.island.Island.Settings) {
         contentAlignment = Alignment.Center) {
         val wPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() }.toInt()
         androidx.compose.ui.viewinterop.AndroidView(factory = { c ->
-            // v58.3: the preview uses the same font as the real island (the phone font by default)
-            val fam = runCatching { ir.konkur.planner.notify.FontPick.family(ir.konkur.planner.data.FocusState.app(c)) }.getOrNull() ?: "system"
+            // v58.3: the preview uses the same font as the real island (the app's font; the phone font by default)
+            val fam = runCatching { ir.konkur.planner.notify.FontPick.family(ir.konkur.planner.data.FocusState.app(c)) }.getOrNull()
+                ?: ir.konkur.planner.bridge.PlannerSync.hostFontId(c) ?: "system"
             val tf = runCatching { ir.konkur.planner.art.Fonts.get(c, fam, 0) }.getOrDefault(android.graphics.Typeface.DEFAULT)
             val tfb = runCatching { ir.konkur.planner.art.Fonts.get(c, fam, 2) }.getOrDefault(android.graphics.Typeface.DEFAULT_BOLD)
             val dn = c.resources.displayMetrics.density

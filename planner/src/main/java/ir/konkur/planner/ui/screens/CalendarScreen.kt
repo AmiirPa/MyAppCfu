@@ -70,14 +70,15 @@ fun CalendarScreen(vm: MainViewModel, go: (String) -> Unit) {
                         }
                     }
                 } else {
-                    // week number of the شنبه that starts the selected day's week (epoch day 2 = Saturday 1970-01-03)
-                    val sat = selected - Fa.WEEK.indexOf(LocalDate.ofEpochDay(selected).dayOfWeek)
-                    val week = Math.floorDiv(sat - 2, 7L).toInt()
+                    // week number of the first day (the host's «شروع هفته», شنبه by default) of the selected day's week
+                    val anchor = ir.konkur.planner.data.WeekStart.anchor()
+                    val sat = ir.konkur.planner.data.WeekStart.startOf(selected)
+                    val week = Math.floorDiv(sat - anchor, 7L).toInt()
                     ir.konkur.planner.ui.components.StepPager(week, { w ->
                         selected += 7L * (w - week)
                         JalaliDate.ofEpochDay(selected).let { ym = it.year to it.month }
                     }, natural, Modifier.fillMaxWidth()) { w ->
-                        val ws = 2L + 7L * w
+                        val ws = anchor + 7L * w
                         Column(Modifier.fillMaxWidth()) { WeekStrip(vm, ws, selected, aggs, holidays, mockDays.keys, onStep = { st ->
                             selected += 7L * st; JalaliDate.ofEpochDay(selected).let { ym = it.year to it.month }
                         }) { selected = it; detail = it } }
@@ -128,7 +129,8 @@ private fun WeekStrip(vm: MainViewModel, ws: Long, selected: Long, aggs: Map<Lon
             .background(if (d == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable { onPick(d) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.width(80.dp)) {
-                Text(Fa.weekday(Fa.WEEK[i]), style = MaterialTheme.typography.labelLarge, color = if (holidays.containsKey(d) || i == 6) k.danger else MaterialTheme.colorScheme.onSurface)
+                val wd = LocalDate.ofEpochDay(d).dayOfWeek
+                Text(Fa.weekday(wd), style = MaterialTheme.typography.labelLarge, color = if (holidays.containsKey(d) || wd == java.time.DayOfWeek.FRIDAY) k.danger else MaterialTheme.colorScheme.onSurface)
                 Text(Fa.date(d, false), style = MaterialTheme.typography.labelSmall)
             }
             Column(Modifier.weight(1f)) {

@@ -78,7 +78,7 @@ fun TodayTabScreen(
             if (segment == TodaySegment.PLAN) {
                 holder.SaveableStateProvider("today_seg_plan") {
                     // برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)
-                    SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0)
+                    SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0, active = LocalTabPageVisible.current)
                 }
             } else {
                 holder.SaveableStateProvider("today_seg_mine") {

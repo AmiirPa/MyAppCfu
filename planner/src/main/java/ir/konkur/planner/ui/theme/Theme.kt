@@ -34,6 +34,8 @@ val Shabnam = FontFamily(Font(R.font.shabnam_regular, FontWeight.Normal), Font(R
     Font(R.font.shabnam_bold, FontWeight.Bold), Font(R.font.shabnam_bold, FontWeight.Black))
 val Sahel = FontFamily(Font(R.font.sahel_regular, FontWeight.Normal), Font(R.font.sahel_regular, FontWeight.Medium),
     Font(R.font.sahel_bold, FontWeight.Bold), Font(R.font.sahel_black, FontWeight.Black))
+val Estedad = FontFamily(Font(R.font.estedad_regular, FontWeight.Normal), Font(R.font.estedad_regular, FontWeight.Medium),
+    Font(R.font.estedad_bold, FontWeight.Bold), Font(R.font.estedad_bold, FontWeight.Black))
 val Samim = FontFamily(Font(R.font.samim_regular, FontWeight.Normal), Font(R.font.samim_regular, FontWeight.Medium),
     Font(R.font.samim_bold, FontWeight.Bold), Font(R.font.samim_bold, FontWeight.Black))
 /* v9: «اعداد انگلیسی» — the same fonts with Persian/Arabic digit code points drawn as Latin digits (tools: fontTools cmap
@@ -50,7 +52,17 @@ val SamimLD = FontFamily(Font(R.font.samim_ld_regular, FontWeight.Normal), Font(
 fun bundledFamily(id: String?, englishDigits: Boolean = false): FontFamily = if (id == "system") FontFamily.Default  // v58.3: the phone font
     else if (englishDigits)
     when (id) { "shabnam" -> ShabnamLD; "sahel" -> SahelLD; "samim" -> SamimLD; else -> VazirmatnLD }
-    else when (id) { "shabnam" -> Shabnam; "sahel" -> Sahel; "samim" -> Samim; else -> Vazirmatn }
+    else when (id) { "shabnam" -> Shabnam; "sahel" -> Sahel; "samim" -> Samim; "estedad" -> Estedad; else -> Vazirmatn }
+
+/**
+ * integration: the host app's Persian font as a Compose family for the planner's own windows outside the host's theme
+ * (the widget settings screen): a font file («file:/…»: «نون», an imported font) or one of the planner's bundled twins
+ */
+fun hostFamily(fontId: String?): FontFamily? {
+    if (fontId.isNullOrBlank()) return null
+    ir.konkur.planner.art.FontIds.pathOf(fontId)?.let { return customFamily(it) }
+    return bundledFamily(fontId)
+}
 
 /** v9: every Material text style carries the app font family (TypographyTest checks all 15) */
 fun appTypography(family: FontFamily): Typography {
@@ -226,10 +238,17 @@ val SubjectColorMap: Map<String, Color> = mapOf(
 object SubjectColors {
     /** subject id → ARGB chosen by the student (AppPrefs.subjectColors), set by the app and the widget renderer */
     @Volatile var overrides: Map<String, Int> = emptyMap()
+    /**
+     * integration: planner subject id → the HOST app's colour of the same subject (its lesson lists), so one subject has
+     * one colour across the app; filled by [ir.konkur.planner.bridge.PlannerSync.applyHostLook]. The student's own
+     * planner colour ([overrides]) still wins.
+     */
+    @Volatile var host: Map<String, Int> = emptyMap()
 }
 fun subjectColor(id: String?): Color {
     if (id == null || id == "all") return Color(0xFF5E6B7E)
     SubjectColors.overrides[id]?.let { return Color(it) }
+    SubjectColors.host[id]?.let { return Color(it) }
     SubjectColorMap[id]?.let { return it }
     val i = known.indexOf(id).takeIf { it >= 0 } ?: (id.hashCode() and 0x7fffffff)
     return SubjectPalette[i % SubjectPalette.size]
@@ -239,6 +258,17 @@ fun subjectArgb(id: String?): Int = subjectColor(id).toArgb()
 
 /** Accent pair as ARGB for widgets / notifications: Material You accents when dynamic colour is on (Android 12+). */
 fun accentArgb(ctx: android.content.Context, a: ir.konkur.planner.data.AppPrefs): Pair<Int, Int> {
+    // integration: inside the host the colour theme is the host's («ظاهر»: its palette or the wallpaper colours), so the
+    // widgets and notification cards carry the same colours as the app instead of the planner's old accent setting
+    val host = runCatching { ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx) }.getOrNull()
+    if (host != null) {
+        if (host.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31) {
+            val r = ctx.resources
+            return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
+        }
+        val h1 = host.accent
+        if (h1 != null) return h1 to (host.accent2 ?: h1)
+    }
     if (a.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31) {
         val r = ctx.resources
         return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
@@ -316,11 +346,18 @@ fun KonkurThemeHosted(status: Map<String, Int> = ir.konkur.planner.data.AppPrefs
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.5f
     val g1 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.primary.toArgb()))
-    val g2 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb()))
+    // the host's accent is one colour with only a hint of its tertiary (like its own progress bars / buttons), not a
+    // two-hue planner gradient; both ends stay dark enough for white text
+    val g2 = lerp(g1, Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb())), 0.22f)
     fun st(k: String) = Color(status[k] ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS[k] ?: 0xFF888888.toInt())
     val k = KColors(g1, g2, st("done"), st("partial"), st("missed"), cs.surfaceContainerLow, Color.Transparent, dark, false,
         st("running"), st("tested"), st("untested"), false)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalK provides k) { content() }
+    // every Text without a style of its own (and every BasicText / dialog that reads LocalTextStyle) gets the host app's
+    // Persian font — never the phone's default font
+    val appFamily = MaterialTheme.typography.bodyMedium.fontFamily
+    val base = LocalTextStyle.current
+    val textStyle = if (appFamily != null && base.fontFamily == null) base.copy(fontFamily = appFamily) else base
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalK provides k, LocalTextStyle provides textStyle) { content() }
 }
 
 /* v9 contrast helpers — every text/background pair ≥ 4.5:1 in light and dark (ContrastTest) */
