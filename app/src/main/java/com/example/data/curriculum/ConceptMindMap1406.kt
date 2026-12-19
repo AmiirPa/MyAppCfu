@@ -74,7 +74,23 @@ object ConceptMindMap1406 {
         return t.isNotBlank() && nonConceptTitleMarkers.none { t.contains(it) }
     }
 
+    private val builtCache = object : LinkedHashMap<String, Pair<ZeroLesson, ConceptMap>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<ZeroLesson, ConceptMap>>?): Boolean = size > 48
+    }
+
     fun build(lesson: ZeroLesson): ConceptMap {
+        synchronized(builtCache) {
+            val cached = builtCache[lesson.id]
+            if (cached != null && cached.first === lesson) return cached.second
+        }
+        val built = buildUncached(lesson)
+        synchronized(builtCache) {
+            builtCache[lesson.id] = lesson to built
+        }
+        return built
+    }
+
+    private fun buildUncached(lesson: ZeroLesson): ConceptMap {
         com.example.data.curriculum.conceptmap.ConceptMapData1406.forLesson(lesson.id)?.let { return fromHand(lesson, it) }
         val all = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
         val concept = all.filter { isConceptStep(it) }.ifEmpty { all }

@@ -1,0 +1,1167 @@
+package com.example.ui.mindmap
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.data.mindmap.MemoryCodeCard
+import com.example.data.mindmap.MindMapCatalog
+import com.example.data.mindmap.MindMapGroup
+import com.example.data.mindmap.SubjectMindMap
+import com.example.ui.calm.BackHeader
+import com.example.ui.calm.CalmCard
+import com.example.ui.calm.CalmSuccess
+import com.example.ui.calm.ModernSearchField
+import com.example.ui.calm.ScreenPadding
+import com.example.ui.calm.StatusPill
+import com.example.ui.calm.ThinProgress
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.faDigits
+import com.example.ui.calm.readableAccent
+import com.example.ui.calm.reading.ArabicAwareText as Text
+
+private const val MINDMAP_PREFS = "mindmap_coding_prefs"
+private const val KEY_MEMORIZED_CODES = "memorized_codes"
+
+/**
+ * ردیف آرام ورود به استودیو «مایند مپ و کدینگ معنادار» برای استفاده درون GroupCard.
+ */
+@Composable
+fun MindMapGroupRow(
+    onOpen: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current.applicationContext
+    val memorizedCount by androidx.compose.runtime.produceState(0, context) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                context.getSharedPreferences(MINDMAP_PREFS, 0)
+                    .getStringSet(KEY_MEMORIZED_CODES, emptySet()).orEmpty().size
+            }.getOrDefault(0)
+        }
+    }
+    val totalCodes = remember { MindMapCatalog.totalMemoryCodesCount }
+    val totalSubjects = remember { MindMapCatalog.maps.size }
+    val primaryAccent = readableAccent(MaterialTheme.colorScheme.primary)
+
+    com.example.ui.calm.GroupRow(
+        title = "مایند مپ و کدینگ معنادار",
+        subtitle = "${faDigits(totalSubjects)} درس · ${faDigits(totalCodes)} کدینگ کوتاه و ضرب‌المثلی",
+        icon = Icons.Outlined.Hub,
+        tint = primaryAccent,
+        trailingText = "${faDigits(memorizedCount)}/${faDigits(totalCodes)}",
+        onClick = { onOpen(null) },
+        modifier = modifier.testTag("mind_map_promo_banner")
+    )
+}
+
+/**
+ * کارت آرام و یکپارچهٔ ورود به استودیو «مایند مپ و کدینگ معنادار».
+ */
+@Composable
+fun MindMapPromoBanner(
+    onOpen: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    com.example.ui.calm.GroupCard(modifier = modifier) {
+        MindMapGroupRow(onOpen = onOpen)
+    }
+}
+
+/**
+ * استودیوی کامل مایند مپ و کدینگ معنادار برای همهٔ ۱۷ درس.
+ */
+@Composable
+fun MindMapStudioScreen(
+    initialMapId: String? = null,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences(MINDMAP_PREFS, 0) }
+    var memorizedIds by remember {
+        mutableStateOf(prefs.getStringSet(KEY_MEMORIZED_CODES, emptySet()).orEmpty().toSet())
+    }
+    var selectedMapId by rememberSaveable(initialMapId) { mutableStateOf(initialMapId) }
+    var activeQuizTitle by remember { mutableStateOf<String?>(null) }
+    var activeQuizMaps by remember { mutableStateOf<List<SubjectMindMap>>(emptyList()) }
+    var activeQuizOnlyUnmemorized by remember { mutableStateOf(false) }
+
+    fun toggleMemorized(codeId: String) {
+        val next = memorizedIds.toMutableSet().apply {
+            if (!add(codeId)) remove(codeId)
+        }
+        memorizedIds = next
+        prefs.edit().putStringSet(KEY_MEMORIZED_CODES, next).apply()
+    }
+
+    fun markMemorized(codeId: String) {
+        if (codeId in memorizedIds) return
+        val next = memorizedIds + codeId
+        memorizedIds = next
+        prefs.edit().putStringSet(KEY_MEMORIZED_CODES, next).apply()
+    }
+
+    if (activeQuizTitle != null && activeQuizMaps.isNotEmpty()) {
+        BackHandler { activeQuizTitle = null }
+        MindMapCodingQuizScreen(
+            title = activeQuizTitle.orEmpty(),
+            targetMaps = activeQuizMaps,
+            onlyUnmemorized = activeQuizOnlyUnmemorized,
+            memorizedIds = memorizedIds,
+            onMarkMemorized = ::markMemorized,
+            onBack = { activeQuizTitle = null }
+        )
+        return
+    }
+
+    val activeMap = selectedMapId?.let { MindMapCatalog.mapById(it) }
+    if (activeMap != null) {
+        BackHandler {
+            if (initialMapId != null && selectedMapId == initialMapId) onBack()
+            else selectedMapId = null
+        }
+        MindMapDetailView(
+            map = activeMap,
+            memorizedIds = memorizedIds,
+            onToggleMemorized = ::toggleMemorized,
+            onStartQuiz = { onlyUnmem ->
+                activeQuizMaps = listOf(activeMap)
+                activeQuizOnlyUnmemorized = onlyUnmem
+                activeQuizTitle = "آزمون حافظه: ${activeMap.shortTitle}"
+            },
+            onSelectMap = { selectedMapId = it },
+            onBack = {
+                if (initialMapId != null && selectedMapId == initialMapId) onBack()
+                else selectedMapId = null
+            }
+        )
+    } else {
+        BackHandler { onBack() }
+        MindMapOverviewView(
+            memorizedIds = memorizedIds,
+            onOpenMap = { selectedMapId = it },
+            onStartGlobalQuiz = { onlyUnmem ->
+                activeQuizMaps = MindMapCatalog.maps
+                activeQuizOnlyUnmemorized = onlyUnmem
+                activeQuizTitle = if (onlyUnmem) "آزمون کدینگ‌های حفظ‌نشده" else "آزمون جامع کدینگ ۲۹ درس"
+            },
+            onBack = onBack
+        )
+    }
+}
+
+@Composable
+private fun MindMapOverviewView(
+    memorizedIds: Set<String>,
+    onOpenMap: (String) -> Unit,
+    onStartGlobalQuiz: (Boolean) -> Unit,
+    onBack: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedGroup by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val filteredMaps = remember(searchQuery, selectedGroup) {
+        val searched = MindMapCatalog.search(searchQuery)
+        if (selectedGroup == null) searched
+        else searched.filter { it.group.name == selectedGroup }
+    }
+    val totalCodes = MindMapCatalog.totalMemoryCodesCount
+    val doneCodes = memorizedIds.size
+    val overallFraction = if (totalCodes == 0) 0f else (doneCodes.toFloat() / totalCodes).coerceIn(0f, 1f)
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val columns = if (maxWidth >= 680.dp) 2 else 1
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("mind_map_studio_overview"),
+            contentPadding = PaddingValues(bottom = 32.dp)
+        ) {
+            item(key = "header") {
+                BackHeader(
+                    title = "مایند مپ و کدینگ معنادار",
+                    subtitle = "${faDigits(MindMapCatalog.maps.size)} درس · ${faDigits(MindMapCatalog.totalBranchesCount)} شاخه · ${faDigits(totalCodes)} کدینگ فارسی",
+                    onBack = onBack
+                )
+            }
+
+            item(key = "summary_card") {
+                CalmCard(
+                    accentBorder = colors.primary.copy(alpha = 0.28f),
+                    contentPadding = PaddingValues(14.dp),
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Psychology,
+                                    contentDescription = "پیشرفت حفظ کدینگ‌ها",
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "پیشرفت حافظهٔ کدینگ‌ها",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSurface
+                                )
+                            }
+                            StatusPill(
+                                text = "${faDigits(doneCodes)} از ${faDigits(totalCodes)}",
+                                color = if (doneCodes > 0) CalmSuccess else colors.primary
+                            )
+                        }
+                        ThinProgress(
+                            fraction = overallFraction,
+                            height = 6.dp,
+                            barColor = if (doneCodes == totalCodes && totalCodes > 0) CalmSuccess else colors.primary
+                        )
+                        Text(
+                            text = "تمام ۲۹ درس برنامه با کدینگ‌های معنادار و ضرب‌المثل پوشش داده شده‌اند؛ برای تبدیل حفظیات به تسلط واقعی، هر کدینگ را با «آزمون بازیابی فعال» بسنج و کنار آن آزمون‌های زمان‌دار واقعی کنکور و نهایی را در بخش آزمون حل کن.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        // تفکیک زندهٔ پیشرفت در هر ۴ گروه درسی
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            MindMapGroup.entries.forEach { grp ->
+                                val grpMaps = MindMapCatalog.mapsByGroup(grp)
+                                val grpTotal = grpMaps.sumOf { it.memoryCodes.size }
+                                val grpDone = grpMaps.sumOf { m -> m.memoryCodes.count { it.id in memorizedIds } }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = grp.shortLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onSurfaceVariant,
+                                        modifier = Modifier.width(96.dp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    ThinProgress(
+                                        fraction = if (grpTotal == 0) 0f else grpDone.toFloat() / grpTotal,
+                                        height = 4.dp,
+                                        barColor = if (grpDone == grpTotal && grpTotal > 0) CalmSuccess else colors.primary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "${faDigits(grpDone)}/${faDigits(grpTotal)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.onSurface
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { onStartGlobalQuiz(false) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("mind_map_global_quiz_btn")
+                            ) {
+                                Icon(Icons.Outlined.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("آزمون ۲۹ درس", maxLines = 1, softWrap = false)
+                            }
+                            if (doneCodes in 1 until totalCodes) {
+                                OutlinedButton(
+                                    onClick = { onStartGlobalQuiz(true) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("mind_map_unmemorized_quiz_btn")
+                                ) {
+                                    Text("مرور حفظ‌نشده‌ها", maxLines = 1, softWrap = false)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "search") {
+                ModernSearchField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = "جستجو در درس، شاخه، کدینگ یا عبارت کلیدی…",
+                    modifier = Modifier
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                        .testTag("mind_map_search_input")
+                )
+            }
+
+            item(key = "group_filters") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterPill(
+                        label = "همه (${faDigits(MindMapCatalog.maps.size)})",
+                        selected = selectedGroup == null,
+                        accent = colors.primary,
+                        onClick = { selectedGroup = null },
+                        tag = "mind_map_filter_all"
+                    )
+                    MindMapGroup.entries.forEach { grp ->
+                        val count = MindMapCatalog.mapsByGroup(grp).size
+                        FilterPill(
+                            label = "${grp.shortLabel} (${faDigits(count)})",
+                            selected = selectedGroup == grp.name,
+                            accent = colors.primary,
+                            onClick = { selectedGroup = grp.name },
+                            tag = "mind_map_filter_${grp.name}"
+                        )
+                    }
+                }
+            }
+
+            if (filteredMaps.isEmpty()) {
+                item(key = "empty") {
+                    CalmCard(
+                        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "درسی یا کدینگی با این عبارت پیدا نشد. عبارت کوتاه‌تری جستجو کن.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            } else if (columns == 1) {
+                items(filteredMaps, key = { it.id }) { map ->
+                    SubjectMindMapRowCard(
+                        map = map,
+                        memorizedIds = memorizedIds,
+                        onClick = { onOpenMap(map.id) },
+                        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp)
+                    )
+                }
+            } else {
+                val rows = filteredMaps.chunked(2)
+                items(rows, key = { r -> r.joinToString("+") { it.id } }) { row ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = ScreenPadding, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        row.forEach { map ->
+                            SubjectMindMapRowCard(
+                                map = map,
+                                memorizedIds = memorizedIds,
+                                onClick = { onOpenMap(map.id) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubjectMindMapRowCard(
+    map: SubjectMindMap,
+    memorizedIds: Set<String>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val accent = readableAccent(Color(map.colorHex))
+    val done = remember(map.id, memorizedIds) { map.memoryCodes.count { it.id in memorizedIds } }
+    val total = map.memoryCodes.size
+    val frac = if (total == 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
+    val leafCount = remember(map.id) { map.branches.sumOf { it.leaves.size } }
+
+    CalmCard(
+        onClick = onClick,
+        accentBorder = accent.copy(alpha = if (done == total && total > 0) 0.55f else 0.28f),
+        contentPadding = PaddingValues(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("mind_map_subject_card_${map.id}")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accent.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Hub,
+                        contentDescription = map.title,
+                        tint = accent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = map.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = map.booksCovered.ifBlank { "${map.group.shortLabel} · ${map.centerSubLabel}" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "ورود به نقشهٔ ${map.shortTitle}",
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(text = "${faDigits(map.branches.size)} شاخه", color = accent)
+                StatusPill(text = "${faDigits(leafCount)} نکته", color = colors.secondary)
+                StatusPill(
+                    text = "${faDigits(done)}/${faDigits(total)} کدینگ",
+                    color = if (done == total && total > 0) CalmSuccess else accent
+                )
+            }
+            ThinProgress(
+                fraction = frac,
+                height = 5.dp,
+                barColor = if (done == total && total > 0) CalmSuccess else accent
+            )
+        }
+    }
+}
+
+@Composable
+private fun MindMapDetailView(
+    map: SubjectMindMap,
+    memorizedIds: Set<String>,
+    onToggleMemorized: (String) -> Unit,
+    onStartQuiz: (Boolean) -> Unit,
+    onSelectMap: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val accent = readableAccent(Color(map.colorHex))
+    var activeTab by rememberSaveable(map.id) { mutableIntStateOf(0) } // 0 = مایند مپ, 1 = کدینگ‌ها
+    var showFullOutline by rememberSaveable(map.id) { mutableStateOf(false) }
+    var selectedBranchId by rememberSaveable(map.id) {
+        mutableStateOf(map.branches.firstOrNull()?.id.orEmpty())
+    }
+    var expandedCodeId by rememberSaveable(map.id) {
+        mutableStateOf(map.memoryCodes.firstOrNull()?.id.orEmpty())
+    }
+    var selectedBookFilter by rememberSaveable(map.id) { mutableStateOf<String?>(null) }
+    var onlyUnmemorized by rememberSaveable(map.id) { mutableStateOf(false) }
+    val nextMap = remember(map.id) { MindMapCatalog.nextMapAfter(map.id) }
+    val doneInMap = remember(map.id, memorizedIds) { map.memoryCodes.count { it.id in memorizedIds } }
+    val bookTags = remember(map.id) {
+        map.memoryCodes.map { it.bookTag }.filter { it.isNotBlank() }.distinct()
+    }
+    val visibleCodes = remember(map.id, selectedBookFilter, onlyUnmemorized, memorizedIds) {
+        map.memoryCodes.filter { card ->
+            val matchesBook = selectedBookFilter == null || card.bookTag == selectedBookFilter
+            val matchesDone = !onlyUnmemorized || card.id !in memorizedIds
+            matchesBook && matchesDone
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("mind_map_detail_${map.id}"),
+        contentPadding = PaddingValues(bottom = 36.dp)
+    ) {
+        item(key = "header") {
+            BackHeader(
+                title = map.title,
+                subtitle = listOfNotNull(
+                    map.booksCovered.takeIf { it.isNotBlank() } ?: map.group.label,
+                    "${faDigits(doneInMap)}/${faDigits(map.memoryCodes.size)} کدینگ حفظ‌شده"
+                ).joinToString(" · "),
+                onBack = onBack
+            )
+        }
+
+        // سوییچر تب اصلی: مایند مپ | کدینگ‌ها
+        item(key = "tabs") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colors.surfaceContainerHigh)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StudioTabButton(
+                    label = "مایند مپ (${faDigits(map.branches.size)})",
+                    icon = Icons.Outlined.Hub,
+                    selected = activeTab == 0,
+                    accent = accent,
+                    onClick = { activeTab = 0 },
+                    modifier = Modifier.weight(1f).testTag("mind_map_tab_graph")
+                )
+                StudioTabButton(
+                    label = "کدینگ‌ها (${faDigits(map.memoryCodes.size)})",
+                    icon = Icons.Outlined.AutoAwesome,
+                    selected = activeTab == 1,
+                    accent = accent,
+                    onClick = { activeTab = 1 },
+                    modifier = Modifier.weight(1f).testTag("mind_map_tab_codes")
+                )
+            }
+        }
+
+        if (activeTab == 0) {
+            item(key = "view_mode_toggle") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterPill(
+                        label = "نقشهٔ گرافیکی",
+                        selected = !showFullOutline,
+                        accent = accent,
+                        onClick = { showFullOutline = false },
+                        tag = "mind_map_mode_canvas"
+                    )
+                    FilterPill(
+                        label = "نمای درختی کامل",
+                        selected = showFullOutline,
+                        accent = accent,
+                        onClick = { showFullOutline = true },
+                        tag = "mind_map_mode_outline"
+                    )
+                }
+            }
+
+            item(key = "map_body") {
+                AnimatedContent(
+                    targetState = showFullOutline,
+                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
+                    label = "mind_map_view_mode",
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)
+                ) { outline ->
+                    if (outline) {
+                        FullOutlineMindMapView(
+                            map = map,
+                            onOpenBranchInGraph = { branchId ->
+                                selectedBranchId = branchId
+                                showFullOutline = false
+                            }
+                        )
+                    } else {
+                        MindMapInteractiveGraph(
+                            map = map,
+                            selectedBranchId = selectedBranchId,
+                            onSelectBranch = { selectedBranchId = it }
+                        )
+                    }
+                }
+            }
+
+            item(key = "jump_to_codes") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { activeTab = 1 },
+                        colors = ButtonDefaults.buttonColors(containerColor = accent),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("mind_map_jump_to_codes_btn")
+                    ) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("${faDigits(map.memoryCodes.size)} کدینگ", maxLines = 1, softWrap = false)
+                    }
+                    OutlinedButton(
+                        onClick = { onStartQuiz(false) },
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(hairline(), accent.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("mind_map_subject_quiz_btn")
+                    ) {
+                        Icon(Icons.Outlined.Quiz, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("آزمون این درس", color = colors.onSurface, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        } else {
+            item(key = "codes_intro") {
+                CalmCard(
+                    accentBorder = accent.copy(alpha = 0.3f),
+                    contentPadding = PaddingValues(12.dp),
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Outlined.School, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                        Text(
+                            text = "هر کدینگ کوتاه و معنادار است و با ضرب‌المثل یا شعرک شیرین فارسی گره خورده تا یک‌باره در ذهنت بنشیند.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            if (bookTags.size > 1 || doneInMap > 0) {
+                item(key = "codes_filters") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = ScreenPadding, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterPill(
+                            label = "همه (${faDigits(map.memoryCodes.size)})",
+                            selected = selectedBookFilter == null && !onlyUnmemorized,
+                            accent = accent,
+                            onClick = {
+                                selectedBookFilter = null
+                                onlyUnmemorized = false
+                            },
+                            tag = "codes_filter_all"
+                        )
+                        if (doneInMap > 0) {
+                            FilterPill(
+                                label = "حفظ‌نشده‌ها (${faDigits(map.memoryCodes.size - doneInMap)})",
+                                selected = onlyUnmemorized,
+                                accent = Color(0xFFD97706),
+                                onClick = { onlyUnmemorized = !onlyUnmemorized },
+                                tag = "codes_filter_unmemorized"
+                            )
+                        }
+                        bookTags.forEach { tagLabel ->
+                            FilterPill(
+                                label = tagLabel,
+                                selected = selectedBookFilter == tagLabel,
+                                accent = accent,
+                                onClick = {
+                                    selectedBookFilter = if (selectedBookFilter == tagLabel) null else tagLabel
+                                },
+                                tag = "codes_filter_book_${tagLabel.hashCode()}"
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (visibleCodes.isEmpty()) {
+                item(key = "codes_empty") {
+                    CalmCard(
+                        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = "آفرین! در این فیلتر همهٔ کدینگ‌ها حفظ شده‌اند یا موردی باقی نمانده.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CalmSuccess,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            } else {
+                items(visibleCodes, key = { it.id }) { card ->
+                    MemoryCodeItemCard(
+                        card = card,
+                        accent = accent,
+                        isMemorized = card.id in memorizedIds,
+                        isExpanded = expandedCodeId == card.id,
+                        onToggleExpand = {
+                            expandedCodeId = if (expandedCodeId == card.id) "" else card.id
+                        },
+                        onToggleMemorized = { onToggleMemorized(card.id) },
+                        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+
+        // دکمهٔ رفتن به درس بعدی
+        if (nextMap != null) {
+            item(key = "next_subject") {
+                OutlinedButton(
+                    onClick = { onSelectMap(nextMap.id) },
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(hairline(), accent.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 14.dp)
+                        .heightIn(min = 48.dp)
+                        .testTag("mind_map_next_subject_btn")
+                ) {
+                    Icon(Icons.Outlined.AccountTree, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "درس بعدی: ${nextMap.title}",
+                        color = colors.onSurface,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MemoryCodeItemCard(
+    card: MemoryCodeCard,
+    accent: Color,
+    isMemorized: Boolean,
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onToggleMemorized: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val borderColor = when {
+        isMemorized -> CalmSuccess.copy(alpha = 0.58f)
+        isExpanded -> accent.copy(alpha = 0.58f)
+        else -> colors.outlineVariant.copy(alpha = 0.48f)
+    }
+
+    CalmCard(
+        accentBorder = borderColor,
+        contentPadding = PaddingValues(0.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("memory_code_card_${card.id}")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // سرکارت همیشه نمایش داده می‌شود تا کاربر کل کدینگ‌ها را سریع مرور کند
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleExpand)
+                    .heightIn(min = 64.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isMemorized) CalmSuccess else accent.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isMemorized) Icons.Filled.CheckCircle else Icons.Outlined.AutoAwesome,
+                        contentDescription = if (isMemorized) "حفظ‌شده" else "کدینگ حافظه",
+                        tint = if (isMemorized) Color.White else accent,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = card.topicTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (card.bookTag.isNotBlank()) {
+                            Surface(
+                                color = accent.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = card.bookTag,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = accent,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = "رمز: «${card.codeWord}»",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isMemorized) CalmSuccess else accent,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(
+                    imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = if (isExpanded) "بستن کدینگ" else "باز کردن کدینگ",
+                    tint = colors.onSurfaceVariant
+                )
+            }
+
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // کادر برجستهٔ عبارت کدینگ معنادار
+                    Surface(
+                        color = accent.copy(alpha = 0.11f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.42f)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = "عبارت کدینگ معنادار",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = accent
+                            )
+                            Text(
+                                text = card.codeWord,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurface
+                            )
+                        }
+                    }
+
+                    // رمزگشایی جفت‌های کلید ← معنی
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        card.decodedPairs.forEach { (key, value) ->
+                            Surface(
+                                color = colors.surfaceContainerLow,
+                                border = BorderStroke(hairline(), colors.outlineVariant.copy(alpha = 0.6f)),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = key,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = accent
+                                    )
+                                    Text(
+                                        text = "←",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = value,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // ضرب‌المثل، شعرک یا جملهٔ شیرین برای ماندگاری بیشتر
+                    if (card.proverbOrRhyme.isNotBlank()) {
+                        val goldAccent = Color(0xFFB45309)
+                        Surface(
+                            color = goldAccent.copy(alpha = 0.11f),
+                            border = BorderStroke(hairline(), goldAccent.copy(alpha = 0.45f)),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Icon(Icons.Outlined.FormatQuote, contentDescription = null, tint = goldAccent, modifier = Modifier.size(19.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("ضرب‌المثل و شیرین‌سازی درس", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = goldAccent)
+                                    Text(card.proverbOrRhyme, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                                }
+                            }
+                        }
+                    }
+
+                    // داستان / قلاب ذهنی
+                    Surface(
+                        color = colors.surfaceContainerHighest.copy(alpha = 0.55f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(Icons.Outlined.Psychology, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("تصویرسازی و دلیل ماندگاری", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = colors.secondary)
+                                Text(card.storyHook, style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
+                            }
+                        }
+                    }
+
+                    // نکتهٔ امتحانی / کنکوری
+                    Surface(
+                        color = CalmSuccess.copy(alpha = 0.10f),
+                        border = BorderStroke(hairline(), CalmSuccess.copy(alpha = 0.35f)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = CalmSuccess, modifier = Modifier.size(18.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("نکتهٔ کنکوری و امتحانی", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = CalmSuccess)
+                                Text(card.examHint, style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
+                            }
+                        }
+                    }
+
+                    // دکمهٔ حفظ شدم (ذخیره‌شده در SharedPreferences)
+                    if (isMemorized) {
+                        OutlinedButton(
+                            onClick = onToggleMemorized,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("memory_code_toggle_${card.id}")
+                        ) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = CalmSuccess, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("حفظ شده‌ام · لغو نشان")
+                        }
+                    } else {
+                        Button(
+                            onClick = onToggleMemorized,
+                            colors = ButtonDefaults.buttonColors(containerColor = accent),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("memory_code_toggle_${card.id}")
+                        ) {
+                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("حفظ شدم! ثبت در حافظه")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudioTabButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(11.dp),
+        color = if (selected) accent else Color.Transparent,
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) Color.White else colors.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) Color.White else colors.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilterPill(
+    label: String,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+    tag: String
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) accent else colors.surfaceContainerLow,
+        border = BorderStroke(hairline(), if (selected) accent else colors.outlineVariant.copy(alpha = 0.6f)),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag(tag)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) Color.White else colors.onSurface,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package com.example.ui.calm
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -8,9 +9,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -147,8 +150,8 @@ data class LookSkin(
     /** پهنای نوار کنار بلوک در قاب EDGE_BAR. */
     val edgeBar: Dp = 3.dp
 ) {
-    val cardShape: Shape get() = RoundedCornerShape(cardRadius)
-    val buttonShape: Shape get() = if (kind == SkinKind.TILES) RoundedCornerShape(percent = 50) else RoundedCornerShape(buttonRadius)
+    val cardShape: Shape = RoundedCornerShape(cardRadius)
+    val buttonShape: Shape = if (kind == SkinKind.TILES) RoundedCornerShape(percent = 50) else RoundedCornerShape(buttonRadius)
 }
 
 private val PageSkin = LookSkin(SkinKind.PAGE, cardRadius = 6.dp, cardBorder = 1.dp, cardShadow = 0.dp, buttonRadius = 10.dp, bodySize = 19f, bodyLine = 36f, titleSize = 24f)
@@ -1069,20 +1072,25 @@ fun SkinSegmentSwitch(items: List<Triple<Int, String, String>>, selected: Int, o
     ) {
         items.forEach { (idx, label, tag) ->
             val isSel = idx == selected
-            val bg = when {
+            val targetBg = when {
                 !isSel || skin.kind == SkinKind.PAGE -> Color.Transparent
                 skin.kind == SkinKind.TILES -> c.surfaceContainerLowest
                 else -> c.primary
             }
-            val fg = when {
+            val targetFg = when {
                 isSel && skin.kind == SkinKind.BOLD -> c.onPrimary
                 isSel -> c.primary
                 else -> c.onSurfaceVariant
             }
+            val animSpec = if (transitionsEnabled()) tween<Color>(com.example.ui.calm.ds.Motion.SHORT) else tween(0)
+            val bg by animateColorAsState(targetBg, animSpec, label = "skinSegBg")
+            val fg by animateColorAsState(targetFg, animSpec, label = "skinSegFg")
+            val interaction = remember { MutableInteractionSource() }
             Box(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
+                    .pressScale(interaction, 0.975f)
                     .keypadFocusRing(innerShape)
                     .clip(innerShape)
                     .background(bg)
@@ -1091,7 +1099,9 @@ fun SkinSegmentSwitch(items: List<Triple<Int, String, String>>, selected: Int, o
                             drawRect(c.tertiary, Offset(size.width * 0.2f, size.height - 3.dp.toPx()), Size(size.width * 0.6f, 3.dp.toPx()))
                         } else Modifier
                     )
-                    .clickable(role = Role.Tab) { if (!isSel) onSelect(idx) }
+                    .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Tab) {
+                        if (!isSel) onSelect(idx)
+                    }
                     .semantics { this.selected = isSel }
                     .testTag(tag)
                     .padding(horizontal = 8.dp, vertical = 10.dp),

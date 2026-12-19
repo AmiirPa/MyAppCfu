@@ -62,6 +62,10 @@ private class KonkoorDeps(
     companion object {
         fun build(appContext: Context): KonkoorDeps {
             com.example.data.ai.AppCheckSetup.install(appContext)
+            runCatching { com.example.ui.theme.SystemFontMigration.runOnce(appContext) }
+            runCatching { com.example.ui.calm.reading.ArabicFontStore.get(appContext) }
+            runCatching { com.example.ui.calm.reading.FigureFontStore.get(appContext) }
+            runCatching { com.example.ui.calm.AppLookState.init(appContext) }
             val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
             // Per-account local data: the signed-in uid gets its own store (guest = null).
             // App-wide singletons (memorised items, lesson marks) read the active account too.
@@ -122,6 +126,36 @@ private fun prewarmSharedPreferences(appContext: Context) {
     }
 }
 
+private fun prewarmSecondaryCatalogsAndBanners(appContext: Context) {
+    Thread({
+        runCatching { com.example.ui.calm.prewarmBannerBitmaps(appContext) }
+        runCatching {
+            com.example.data.mindmap.MindMapCatalog.maps
+            com.example.data.mindmap.MindMapCatalog.totalMemoryCodesCount
+            com.example.data.mindmap.MindMapCatalog.totalProverbsCount
+            com.example.data.mindmap.MindMapCatalog.totalBranchesCount
+        }
+        runCatching {
+            com.example.data.ensaniprereq.EnsaniPrereqCatalog.stages
+            com.example.data.ensaniprereq.EnsaniPrereqCatalog.totalTopicsCount
+        }
+        runCatching { com.example.data.rootschool.RootSchoolData.lessons }
+        runCatching {
+            com.example.data.farhangian.FarhangianPowerData.interviewQuestions
+            com.example.data.farhangian.FarhangianPowerStore.get(appContext)
+        }
+        runCatching {
+            com.example.data.zeroacademy.ZeroAcademyCatalog.modules
+            com.example.data.zeroacademy.ZeroAcademyCatalog.totalExamplesCount
+            com.example.data.zeroacademy.zeroAcademyStoreFor(appContext)
+        }
+    }, "secondary-catalog-warmup").apply {
+        priority = Thread.MIN_PRIORITY + 1
+        isDaemon = true
+        start()
+    }
+}
+
 class MainActivity : ComponentActivity() {
 
     /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
@@ -138,6 +172,7 @@ class MainActivity : ComponentActivity() {
         // the UI thread (settings, planner, Arabic font, backgrounds…), which StrictMode reports as disk reads.
         // Opening them here starts the parse early, so by the first frame the UI thread finds them in memory.
         prewarmSharedPreferences(applicationContext)
+        prewarmSecondaryCatalogsAndBanners(applicationContext)
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
@@ -220,7 +255,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(currentUser?.uid) {
                 val user = currentUser
                 val repo = if (user != null) {
-                    try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+                    withContext(Dispatchers.IO) {
+                        try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+                    }
                 } else null
                 activityViewModel.onAuthChanged(user?.uid, repo)
             }

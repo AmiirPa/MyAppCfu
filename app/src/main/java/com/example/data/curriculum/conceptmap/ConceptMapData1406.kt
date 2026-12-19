@@ -8,43 +8,48 @@ object ConceptMapData1406 {
     const val MAP_COUNT = 476
 
     val maps: Map<String, HandConceptMap> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        (ConceptMapDataFarsiB1.maps +
-            ConceptMapDataFarsiB2.maps +
-            ConceptMapDataSociologyB1.maps +
-            ConceptMapDataFonoonB1.maps +
-            ConceptMapDataMathB1.maps +
-            ConceptMapDataSociologyB2.maps +
-            ConceptMapDataMathB2.maps +
-            ConceptMapDataFarsiB3.maps +
-            ConceptMapDataFonoonB2.maps +
-            ConceptMapDataFarsiB4.maps +
-            ConceptMapDataMathB3.maps +
-            ConceptMapDataSociologyB3.maps +
-            ConceptMapDataDiniB1.maps +
-            ConceptMapDataEconomicsB1.maps +
-            ConceptMapDataHistoryB1.maps +
-            ConceptMapDataPsychologyB1.maps +
-            ConceptMapDataGeographyB1.maps +
-            ConceptMapDataFarsiB5.maps +
-            ConceptMapDataDiniB2.maps +
-            ConceptMapDataMathB4.maps +
-            ConceptMapDataSociologyB4.maps +
-            ConceptMapDataHistoryB2.maps +
-            ConceptMapDataPsychologyB2.maps +
-            ConceptMapDataMathB5.maps +
-            ConceptMapDataHistoryB3.maps +
-            ConceptMapDataGeographyB2.maps +
-            ConceptMapDataFarsiB6.maps +
-            ConceptMapDataDiniB3.maps +
-            ConceptMapDataSociologyB5.maps +
-            ConceptMapDataFonoonB3.maps +
-            ConceptMapDataFarsiB7.maps +
-            ConceptMapDataDiniB4.maps +
-            ConceptMapDataGeographyB3.maps +
-            ConceptMapDataHistoryB4.maps +
-            ConceptMapDataFonoonB4.maps +
-            ConceptMapDataDiniB5.maps +
-            ConceptMapDataLogicB1.maps).associateBy { it.lessonId }
+        buildMap(MAP_COUNT) {
+            fun addAll(items: List<HandConceptMap>) {
+                for (item in items) put(item.lessonId, item)
+            }
+            addAll(ConceptMapDataFarsiB1.maps)
+            addAll(ConceptMapDataFarsiB2.maps)
+            addAll(ConceptMapDataSociologyB1.maps)
+            addAll(ConceptMapDataFonoonB1.maps)
+            addAll(ConceptMapDataMathB1.maps)
+            addAll(ConceptMapDataSociologyB2.maps)
+            addAll(ConceptMapDataMathB2.maps)
+            addAll(ConceptMapDataFarsiB3.maps)
+            addAll(ConceptMapDataFonoonB2.maps)
+            addAll(ConceptMapDataFarsiB4.maps)
+            addAll(ConceptMapDataMathB3.maps)
+            addAll(ConceptMapDataSociologyB3.maps)
+            addAll(ConceptMapDataDiniB1.maps)
+            addAll(ConceptMapDataEconomicsB1.maps)
+            addAll(ConceptMapDataHistoryB1.maps)
+            addAll(ConceptMapDataPsychologyB1.maps)
+            addAll(ConceptMapDataGeographyB1.maps)
+            addAll(ConceptMapDataFarsiB5.maps)
+            addAll(ConceptMapDataDiniB2.maps)
+            addAll(ConceptMapDataMathB4.maps)
+            addAll(ConceptMapDataSociologyB4.maps)
+            addAll(ConceptMapDataHistoryB2.maps)
+            addAll(ConceptMapDataPsychologyB2.maps)
+            addAll(ConceptMapDataMathB5.maps)
+            addAll(ConceptMapDataHistoryB3.maps)
+            addAll(ConceptMapDataGeographyB2.maps)
+            addAll(ConceptMapDataFarsiB6.maps)
+            addAll(ConceptMapDataDiniB3.maps)
+            addAll(ConceptMapDataSociologyB5.maps)
+            addAll(ConceptMapDataFonoonB3.maps)
+            addAll(ConceptMapDataFarsiB7.maps)
+            addAll(ConceptMapDataDiniB4.maps)
+            addAll(ConceptMapDataGeographyB3.maps)
+            addAll(ConceptMapDataHistoryB4.maps)
+            addAll(ConceptMapDataFonoonB4.maps)
+            addAll(ConceptMapDataDiniB5.maps)
+            addAll(ConceptMapDataLogicB1.maps)
+        }
     }
 
     fun forLesson(lessonId: String): HandConceptMap? = maps[lessonId]

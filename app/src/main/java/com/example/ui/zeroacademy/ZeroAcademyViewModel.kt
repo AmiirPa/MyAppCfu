@@ -9,6 +9,7 @@ import com.example.data.zeroacademy.ZeroAcademyModule
 import com.example.data.zeroacademy.ZeroAcademyProgressSnapshot
 import com.example.data.zeroacademy.ZeroAcademyStore
 import com.example.data.zeroacademy.ZeroTrack
+import com.example.data.zeroacademy.ZeroTrackGroup
 import com.example.data.zeroacademy.zeroAcademyStoreFor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +27,7 @@ enum class ZeroModuleFilter(val label: String) {
 
 @Immutable
 private data class ZeroAcademyInteractionState(
+    val selectedGroup: ZeroTrackGroup? = null,
     val selectedTrack: ZeroTrack = ZeroTrack.MATH,
     val selectedModuleId: String? = null,
     val searchQuery: String = "",
@@ -38,6 +40,7 @@ private data class ZeroAcademyInteractionState(
 
 @Immutable
 data class ZeroAcademyUiState(
+    val selectedGroup: ZeroTrackGroup? = null,
     val selectedTrack: ZeroTrack = ZeroTrack.MATH,
     val selectedModuleId: String? = null,
     val searchQuery: String = "",
@@ -48,6 +51,9 @@ data class ZeroAcademyUiState(
     val submittedChecks: Set<String> = emptySet(),
     val progress: ZeroAcademyProgressSnapshot = ZeroAcademyProgressSnapshot()
 ) {
+    val visibleTracks: List<ZeroTrack>
+        get() = selectedGroup?.let { ZeroAcademyCatalog.tracksIn(it) } ?: ZeroAcademyCatalog.tracks
+
     val activeModule: ZeroAcademyModule?
         get() = ZeroAcademyCatalog.moduleById(selectedModuleId)
 
@@ -69,8 +75,13 @@ data class ZeroAcademyUiState(
                 if (cleanQuery.isEmpty()) return@filter true
                 mod.title.contains(cleanQuery, ignoreCase = true) ||
                     mod.oneLinePromise.contains(cleanQuery, ignoreCase = true) ||
+                    mod.minusZeroStart.contains(cleanQuery, ignoreCase = true) ||
                     mod.everydayAnalogy.contains(cleanQuery, ignoreCase = true) ||
                     mod.goldenRule.contains(cleanQuery, ignoreCase = true) ||
+                    mod.cheatSheet.any { (trigger, action) ->
+                        trigger.contains(cleanQuery, ignoreCase = true) ||
+                            action.contains(cleanQuery, ignoreCase = true)
+                    } ||
                     mod.examples.any { ex ->
                         ex.prompt.contains(cleanQuery, ignoreCase = true) ||
                             ex.takeaway.contains(cleanQuery, ignoreCase = true)
@@ -91,6 +102,7 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
         store.snapshot
     ) { ui, progress ->
         ZeroAcademyUiState(
+            selectedGroup = ui.selectedGroup,
             selectedTrack = ui.selectedTrack,
             selectedModuleId = ui.selectedModuleId,
             searchQuery = ui.searchQuery,
@@ -112,9 +124,27 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
         if (lastAppliedRouteTrack == trackId) return
         lastAppliedRouteTrack = trackId
         val target = ZeroTrack.fromId(trackId)
-        interactionState.update {
-            it.copy(
+        interactionState.update { cur ->
+            val keepGroup = if (cur.selectedGroup == null || cur.selectedGroup == target.group) cur.selectedGroup else target.group
+            cur.copy(
+                selectedGroup = keepGroup,
                 selectedTrack = target,
+                selectedModuleId = null,
+                exampleTagFilter = TAG_ALL
+            )
+        }
+    }
+
+    fun selectGroup(group: ZeroTrackGroup?) {
+        interactionState.update { cur ->
+            val nextTrack = if (group == null || cur.selectedTrack.group == group) {
+                cur.selectedTrack
+            } else {
+                ZeroAcademyCatalog.tracksIn(group).firstOrNull() ?: cur.selectedTrack
+            }
+            cur.copy(
+                selectedGroup = group,
+                selectedTrack = nextTrack,
                 selectedModuleId = null,
                 exampleTagFilter = TAG_ALL
             )
@@ -134,8 +164,10 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
     fun openModule(moduleId: String) {
         val mod = ZeroAcademyCatalog.moduleById(moduleId) ?: return
         store.recordVisited(moduleId)
-        interactionState.update {
-            it.copy(
+        interactionState.update { cur ->
+            val nextGroup = if (cur.selectedGroup == null || cur.selectedGroup == mod.track.group) cur.selectedGroup else mod.track.group
+            cur.copy(
+                selectedGroup = nextGroup,
                 selectedTrack = mod.track,
                 selectedModuleId = mod.id,
                 exampleTagFilter = TAG_ALL
@@ -214,8 +246,10 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
         val next = ZeroAcademyCatalog.nextModuleAfter(moduleId)
         if (next != null) {
             store.recordVisited(next.id)
-            interactionState.update {
-                it.copy(
+            interactionState.update { cur ->
+                val nextGroup = if (cur.selectedGroup == null || cur.selectedGroup == next.track.group) cur.selectedGroup else next.track.group
+                cur.copy(
+                    selectedGroup = nextGroup,
                     selectedTrack = next.track,
                     selectedModuleId = next.id,
                     exampleTagFilter = TAG_ALL

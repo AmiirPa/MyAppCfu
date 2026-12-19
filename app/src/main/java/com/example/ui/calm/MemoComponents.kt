@@ -544,18 +544,23 @@ internal fun MemoStandaloneCard(
     }
 }
 
-/** کارت ورودی «حفظ‌کردنی‌های این درس» در بخش هر درس (SubjectDetailScreen). */
+data class SubjectMemoSummary(
+    val subjectId: String,
+    val title: String,
+    val subtitle: String,
+    val trailing: String,
+    val accent: Color,
+    val totalCount: Int
+)
+
 @Composable
-fun SubjectMemorizablesCard(
+fun rememberSubjectMemoSummary(
     subjectId: String,
-    lessons: List<ZeroLesson>,
-    nav: CalmNavigator,
-    modifier: Modifier = Modifier
-) {
+    lessons: List<ZeroLesson>
+): SubjectMemoSummary? {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val store = rememberMemorizedStore()
     val accent = readableAccent(meta.color)
-    val c = MaterialTheme.colorScheme
     val bookEntries = remember(subjectId) { MemoBank.forSubject(subjectId) }
     val bookCount = bookEntries.size
     val essCount = remember(subjectId) {
@@ -570,83 +575,59 @@ fun SubjectMemorizablesCard(
         val keys = allKeys ?: return@remember 0
         LessonMemo.countMemorizedKeys(keys, store.keys)
     }
-    if (totalCount <= 0) return
+    if (totalCount <= 0) return null
 
-    val dark = c.background.red < 0.5f
-    Surface(
-        onClick = { nav.push(Route.Memorize(subjectId)) },
-        shape = RoundedCornerShape(22.dp),
-        color = meta.color.copy(alpha = if (dark) 0.16f else 0.08f).compositeOver(c.surfaceContainerLow),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = ScreenPadding, vertical = 10.dp)
-            .testTag("subject_memorizables_card_$subjectId")
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(accent.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "حفظ‌کردنی‌های ${meta.shortTitle}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = c.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        StatusPill(text = "${faDigits(totalCount)} مورد", color = accent)
-                    }
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = buildString {
-                            if (bookCount > 0) append("${faDigits(bookCount)} جدول و نکته کتاب")
-                            if (essCount > 0) {
-                                if (isNotEmpty()) append(" • ")
-                                append("${faDigits(essCount)} نکته قطعی")
-                            }
-                            if (flashCount > 0) {
-                                if (isNotEmpty()) append(" • ")
-                                append("${faDigits(flashCount)} فلش‌کارت")
-                            }
-                            if (doneCount > 0) {
-                                if (isNotEmpty()) append(" • ")
-                                append("${faDigits(doneCount)} حفظ شده")
-                            } else if (isEmpty()) {
-                                append("فرمول‌ها، تعاریف، واژه‌ها و نکات امتحانی")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            if (doneCount > 0 && totalCount > 0) {
-                Spacer(Modifier.height(10.dp))
-                ThinProgress(doneCount.toFloat() / totalCount, height = 5.dp, barColor = accent)
-            }
+    val subtitle = buildString {
+        if (bookCount > 0) append("${faDigits(bookCount)} جدول و نکته")
+        if (essCount > 0) {
+            if (isNotEmpty()) append(" · ")
+            append("${faDigits(essCount)} نکته قطعی")
         }
+        if (flashCount > 0) {
+            if (isNotEmpty()) append(" · ")
+            append("${faDigits(flashCount)} فلش‌کارت")
+        }
+        if (isEmpty()) append("فرمول‌ها، تعاریف و نکات امتحانی")
+    }
+    val trailing = if (doneCount > 0) "${faDigits(doneCount)}/${faDigits(totalCount)}" else "${faDigits(totalCount)} مورد"
+    return SubjectMemoSummary(
+        subjectId = subjectId,
+        title = "حفظ‌کردنی‌های ${meta.shortTitle}",
+        subtitle = subtitle,
+        trailing = trailing,
+        accent = accent,
+        totalCount = totalCount
+    )
+}
+
+@Composable
+fun SubjectMemorizablesGroupRow(
+    summary: SubjectMemoSummary,
+    nav: CalmNavigator,
+    modifier: Modifier = Modifier
+) {
+    GroupRow(
+        title = summary.title,
+        subtitle = summary.subtitle,
+        icon = Icons.Filled.Lightbulb,
+        tint = summary.accent,
+        trailingText = summary.trailing,
+        onClick = { nav.push(Route.Memorize(summary.subjectId)) },
+        modifier = modifier.testTag("subject_memorizables_card_${summary.subjectId}")
+    )
+}
+
+/** کارت ورودی «حفظ‌کردنی‌های این درس» در بخش هر درس (SubjectDetailScreen). */
+@Composable
+fun SubjectMemorizablesCard(
+    subjectId: String,
+    lessons: List<ZeroLesson>,
+    nav: CalmNavigator,
+    modifier: Modifier = Modifier
+) {
+    val summary = rememberSubjectMemoSummary(subjectId, lessons) ?: return
+    GroupCard(modifier = modifier.padding(vertical = 6.dp)) {
+        SubjectMemorizablesGroupRow(summary = summary, nav = nav)
     }
 }
 

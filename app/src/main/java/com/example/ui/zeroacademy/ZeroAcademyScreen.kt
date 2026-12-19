@@ -30,10 +30,21 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +53,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +75,7 @@ import com.example.data.zeroacademy.ZeroAcademyCatalog
 import com.example.data.zeroacademy.ZeroAcademyModule
 import com.example.data.zeroacademy.ZeroAcademyProgressSnapshot
 import com.example.data.zeroacademy.ZeroTrack
+import com.example.data.zeroacademy.ZeroTrackGroup
 import com.example.ui.calm.BackHeader
 import com.example.ui.calm.CalmCard
 import com.example.ui.calm.CalmNavigator
@@ -78,6 +93,15 @@ import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
 import com.example.ui.calm.readableAccent
 import com.example.ui.calm.reading.ArabicAwareText as Text
+import com.example.ui.zeroacademy.labs.MasteryLabPromoCard
+import com.example.ui.zeroacademy.labs.MasteryLabScreen
+import com.example.ui.zeroacademy.labs.MasteryLabTab
+import com.example.data.farhangian.FarhangianPowerTab
+import com.example.ui.farhangian.FarhangianPowerBanner
+import com.example.ui.farhangian.FarhangianPowerScreen
+import com.example.data.rootschool.RootSubject
+import com.example.ui.rootschool.RootSchoolHeroBanner
+import com.example.ui.rootschool.RootSchoolScreen
 
 @Composable
 fun ZeroAcademyScreen(
@@ -90,22 +114,52 @@ fun ZeroAcademyScreen(
     }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val activeModule = uiState.activeModule
+    var activeLabTab by remember { mutableStateOf<MasteryLabTab?>(null) }
+    var activeFarhangianTab by remember { mutableStateOf<FarhangianPowerTab?>(null) }
+    var activeRootSubject by remember { mutableStateOf<RootSubject?>(null) }
 
-    if (activeModule != null) {
-        BackHandler { vm.closeModule() }
-        ZeroAcademyModuleStudio(
-            mod = activeModule,
-            uiState = uiState,
-            onBackToTrack = { vm.closeModule() },
-            onOpenSubjectCurriculum = { subjectId -> nav.push(Route.Subject(subjectId)) },
-            vm = vm
-        )
-    } else {
-        ZeroAcademyOverview(
-            uiState = uiState,
-            onBack = { nav.pop() },
-            vm = vm
-        )
+    when {
+        activeRootSubject != null -> {
+            BackHandler { activeRootSubject = null }
+            RootSchoolScreen(
+                initialSubject = activeRootSubject ?: RootSubject.MATH,
+                onBack = { activeRootSubject = null }
+            )
+        }
+        activeFarhangianTab != null -> {
+            BackHandler { activeFarhangianTab = null }
+            FarhangianPowerScreen(
+                initialTab = activeFarhangianTab ?: FarhangianPowerTab.COMMAND,
+                onBack = { activeFarhangianTab = null }
+            )
+        }
+        activeLabTab != null -> {
+            BackHandler { activeLabTab = null }
+            MasteryLabScreen(
+                initialTab = activeLabTab ?: MasteryLabTab.ARABIC_SIGHA,
+                onBack = { activeLabTab = null }
+            )
+        }
+        activeModule != null -> {
+            BackHandler { vm.closeModule() }
+            ZeroAcademyModuleStudio(
+                mod = activeModule,
+                uiState = uiState,
+                onBackToTrack = { vm.closeModule() },
+                onOpenSubjectCurriculum = { subjectId -> nav.push(Route.Subject(subjectId)) },
+                vm = vm
+            )
+        }
+        else -> {
+            ZeroAcademyOverview(
+                uiState = uiState,
+                onBack = { nav.pop() },
+                onOpenLab = { tab -> activeLabTab = tab },
+                onOpenFarhangian = { tab -> activeFarhangianTab = tab },
+                onOpenRootSchool = { subj -> activeRootSubject = subj },
+                vm = vm
+            )
+        }
     }
 }
 
@@ -113,6 +167,9 @@ fun ZeroAcademyScreen(
 private fun ZeroAcademyOverview(
     uiState: ZeroAcademyUiState,
     onBack: () -> Unit,
+    onOpenLab: (MasteryLabTab) -> Unit,
+    onOpenFarhangian: (FarhangianPowerTab) -> Unit,
+    onOpenRootSchool: (RootSubject) -> Unit,
     vm: ZeroAcademyViewModel
 ) {
     val colors = MaterialTheme.colorScheme
@@ -132,8 +189,8 @@ private fun ZeroAcademyOverview(
     ) {
         item(key = "back_hdr") {
             BackHeader(
-                title = "آموزش از صفرِ مطلق",
-                subtitle = "۵ درس پایه · توضیح خودمانی و بیش از ۱۵۰ مثال گام‌به‌گام",
+                title = "آموزش از صفرِ منفی صفر",
+                subtitle = "${faDigits(ZeroAcademyCatalog.tracks.size)} درس · ${faDigits(ZeroAcademyCatalog.modules.size)} مبحث و ${faDigits(ZeroAcademyCatalog.totalExamplesCount)} مثال گام‌به‌گام",
                 onBack = onBack
             )
         }
@@ -148,6 +205,17 @@ private fun ZeroAcademyOverview(
             )
         }
 
+        item(key = "academy_complements") {
+            com.example.ui.calm.SectionHeader("ابزارهای تکمیلی پایه")
+            com.example.ui.calm.GroupCard {
+                com.example.ui.rootschool.RootSchoolGroupRow(onOpen = onOpenRootSchool)
+                com.example.ui.calm.GroupDivider()
+                com.example.ui.zeroacademy.labs.MasteryLabGroupRow(onOpenTab = onOpenLab)
+                com.example.ui.calm.GroupDivider()
+                com.example.ui.farhangian.FarhangianPowerGroupRow(onOpenTab = onOpenFarhangian)
+            }
+        }
+
         item(key = "search") {
             ModernSearchField(
                 value = uiState.searchQuery,
@@ -160,6 +228,61 @@ private fun ZeroAcademyOverview(
         }
 
         if (uiState.searchQuery.isBlank()) {
+            item(key = "group_switcher") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding, vertical = 4.dp)
+                        .testTag("zero_academy_group_row"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = uiState.selectedGroup == null,
+                        onClick = { vm.selectGroup(null) },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("zero_group_chip_all"),
+                        label = {
+                            Text(
+                                text = "همهٔ ${faDigits(ZeroAcademyCatalog.tracks.size)} درس",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = colors.primary,
+                            selectedLabelColor = colors.onPrimary
+                        )
+                    )
+                    ZeroTrackGroup.entries.forEach { group ->
+                        val selected = uiState.selectedGroup == group
+                        FilterChip(
+                            selected = selected,
+                            onClick = { vm.selectGroup(group) },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("zero_group_chip_${group.name.lowercase()}"),
+                            label = {
+                                Text(
+                                    text = "${group.shortLabel} (${faDigits(ZeroAcademyCatalog.tracksIn(group).size)})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.primary,
+                                selectedLabelColor = colors.onPrimary
+                            )
+                        )
+                    }
+                }
+            }
+
             item(key = "track_switcher") {
                 Row(
                     modifier = Modifier
@@ -169,7 +292,7 @@ private fun ZeroAcademyOverview(
                         .testTag("zero_academy_track_row"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ZeroTrack.entries.forEach { t ->
+                    uiState.visibleTracks.forEach { t ->
                         val selected = t == track
                         val tAccent = readableAccent(t.accentColor)
                         val doneCount = progress.trackCompletedCount(t)
@@ -573,12 +696,16 @@ private fun ZeroModuleStepCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatusPill(
-                        text = "${faDigits(mod.examples.size)} مثال گام‌به‌گام",
+                        text = "${faDigits(mod.examples.size)} مثال",
                         color = accent
                     )
                     StatusPill(
                         text = "${faDigits(passedChecks)}/${faDigits(mod.checks.size)} سنجش",
                         color = if (passedChecks == mod.checks.size) success else colors.onSurfaceVariant
+                    )
+                    StatusPill(
+                        text = "${faDigits(mod.estimatedMinutes)} دقیقه",
+                        color = colors.onSurfaceVariant
                     )
                     if (savedExamples > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -617,4 +744,15 @@ internal fun iconForTrack(track: ZeroTrack): ImageVector = when (track) {
     ZeroTrack.AROOZ -> Icons.Outlined.GraphicEq
     ZeroTrack.ARABIC -> Icons.Outlined.Translate
     ZeroTrack.ENGLISH -> Icons.Outlined.Language
+    ZeroTrack.PHILOSOPHY -> Icons.Outlined.Lightbulb
+    ZeroTrack.SOCIOLOGY -> Icons.Outlined.Groups
+    ZeroTrack.HISTORY -> Icons.Outlined.HistoryEdu
+    ZeroTrack.GEOGRAPHY -> Icons.Outlined.Public
+    ZeroTrack.PSYCHOLOGY -> Icons.Outlined.Psychology
+    ZeroTrack.ECONOMICS -> Icons.Outlined.TrendingUp
+    ZeroTrack.FARSI -> Icons.Outlined.AutoStories
+    ZeroTrack.DINI -> Icons.Outlined.VolunteerActivism
+    ZeroTrack.FARHANGIAN -> Icons.Outlined.School
+    ZeroTrack.SOCIAL_IDENTITY -> Icons.Outlined.Badge
+    ZeroTrack.HEALTH -> Icons.Outlined.HealthAndSafety
 }

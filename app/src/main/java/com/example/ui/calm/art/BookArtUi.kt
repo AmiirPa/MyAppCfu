@@ -123,7 +123,7 @@ fun BookHero(
 ) {
     val c = MaterialTheme.colorScheme
     val accent = remember(subjectId, grade) { bookArtSpec(subjectId, grade).c1 }
-    MinimalHeroSurface(modifier = modifier, tag = "book_hero_${subjectId}_${grade.name}") {
+    MinimalHeroSurface(modifier = modifier, accent = readableAccent(accent), tag = "book_hero_${subjectId}_${grade.name}") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 GlassIconButton(onClick = onBack, description = "بازگشت")

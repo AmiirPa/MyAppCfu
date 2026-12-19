@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -1374,11 +1375,16 @@ fun SubjectSvgBadge(
 ) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val tint = readableAccent(meta.color)
+    val shape = RoundedCornerShape(size * 0.28f)
+    val sheen = androidx.compose.runtime.remember(tint) {
+        Brush.verticalGradient(listOf(tint.copy(alpha = 0.17f), tint.copy(alpha = 0.08f)))
+    }
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.28f))
-            .background(tint.copy(alpha = 0.12f)),
+            .clip(shape)
+            .background(sheen)
+            .border(0.5.dp, tint.copy(alpha = 0.20f), shape),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -1402,11 +1408,15 @@ fun GemTile(
     content: @Composable () -> Unit
 ) {
     val tint = readableAccent(accent)
+    val sheen = androidx.compose.runtime.remember(tint) {
+        Brush.verticalGradient(listOf(tint.copy(alpha = 0.17f), tint.copy(alpha = 0.08f)))
+    }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(tint.copy(alpha = 0.12f)),
+            .background(sheen)
+            .border(0.5.dp, tint.copy(alpha = 0.18f), shape),
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
@@ -1439,17 +1449,21 @@ fun SvgIconBox(
     }
     // looks-10 «بی‌حواس‌پرتی»: آیکون‌ها بی‌رنگ (رنگ متن فرعی)
     val iconTint = if (LocalLookSkin.current?.icons == false) MaterialTheme.colorScheme.onSurfaceVariant else readableAccent(tint)
-    val boxColor = when (skinKind) {
-        SkinKind.BOLD -> MaterialTheme.colorScheme.primary
-        SkinKind.PAGE -> androidx.compose.ui.graphics.Color.Transparent
-        SkinKind.TILES -> iconTint.copy(alpha = 0.16f)
-        null -> iconTint.copy(alpha = 0.12f)
+    val bgMod = when (skinKind) {
+        SkinKind.BOLD -> Modifier.background(MaterialTheme.colorScheme.primary)
+        SkinKind.PAGE -> Modifier
+        SkinKind.TILES -> Modifier
+            .background(Brush.verticalGradient(listOf(iconTint.copy(alpha = 0.20f), iconTint.copy(alpha = 0.11f))))
+            .border(0.5.dp, iconTint.copy(alpha = 0.20f), shape)
+        null -> Modifier
+            .background(Brush.verticalGradient(listOf(iconTint.copy(alpha = 0.17f), iconTint.copy(alpha = 0.08f))))
+            .border(0.5.dp, iconTint.copy(alpha = 0.18f), shape)
     }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(boxColor),
+            .then(bgMod),
         contentAlignment = Alignment.Center
     ) {
         Icon(

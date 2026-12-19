@@ -102,7 +102,6 @@ fun ProfileScreen(
             accent = colors.secondary,
             titleLarge = false,
             artSize = 96.dp,
-            minHeight = 150.dp,
             tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
             footer = {
@@ -181,7 +180,7 @@ fun SavedLessonsScreen(
     uiState: KonkoorUiState,
     nav: CalmNavigator
 ) {
-    val saved = uiState.bookmarkedLessons
+    val saved = remember(uiState.allLessons, uiState.lessonProgressMap) { uiState.bookmarkedLessons }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()

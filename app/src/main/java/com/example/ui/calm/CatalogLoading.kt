@@ -49,6 +49,7 @@ fun isSubjectLoading(subjectId: String, source: List<ZeroLesson>): Boolean =
 /** پیش‌بارگذاری درس [subjectId] وقتی این جزء ساخته (دیده) شد. */
 @Composable
 fun PrefetchSubjectWhenVisible(subjectId: String) {
+    if (FlashcardAndQuizBank.lessonsForSubjectIfReady(subjectId) != null) return
     // صفحهٔ کناریِ از پیش ساخته‌شدهٔ pager (نادیده) پیش‌بارگذاری نمی‌کند؛ فقط صفحهٔ دیده‌شده.
     val pageVisible = com.example.ui.calm.art.LocalArtMotionActive.current
     LaunchedEffect(subjectId, pageVisible) {
@@ -57,10 +58,13 @@ fun PrefetchSubjectWhenVisible(subjectId: String) {
 }
 
 /** پیش‌بارگذاری درس [subjectId] به‌محض پایین آمدن انگشت (پیش از کلیک)؛ رویداد را مصرف نمی‌کند. */
-fun Modifier.prefetchSubjectOnPress(subjectId: String): Modifier = pointerInput(subjectId) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        FlashcardAndQuizBank.prefetchSubject(subjectId)
+fun Modifier.prefetchSubjectOnPress(subjectId: String): Modifier {
+    if (FlashcardAndQuizBank.lessonsForSubjectIfReady(subjectId) != null) return this
+    return pointerInput(subjectId) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            FlashcardAndQuizBank.prefetchSubject(subjectId)
+        }
     }
 }
 

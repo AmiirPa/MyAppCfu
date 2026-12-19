@@ -107,9 +107,9 @@ class LocalKonkoorStore(context: Context, accountId: String? = null) {
                 }
                 legacy.getStringSet(KEY_ROADMAP_STEPS, null)?.let { editor.putStringSet(KEY_ROADMAP_STEPS, HashSet(it)); copied = true }
                 if (legacy.getBoolean(KEY_SEEDED, false)) editor.putBoolean(KEY_SEEDED, true)
-                if (copied) legacy.edit().putString(KEY_ADOPTED_BY, account).commit()
+                if (copied) legacy.edit().putString(KEY_ADOPTED_BY, account).apply()
             }
-            editor.putBoolean(KEY_ACCOUNT_INITIALIZED, true).commit()
+            editor.putBoolean(KEY_ACCOUNT_INITIALIZED, true).apply()
         }
         return scoped
     }

@@ -227,11 +227,16 @@ fun CollapsiblePartCard(
     }
     var open by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
     val reduce = com.example.ui.calm.art.reduceMotion()
-    val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "partChevron")
+    val turn by animateFloatAsState(
+        targetValue = if (open) 180f else 0f,
+        animationSpec = if (reduce) tween(0) else androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 460f),
+        label = "partChevron"
+    )
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
     val shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         modifier
             .fillMaxWidth()
@@ -247,7 +252,12 @@ fun CollapsiblePartCard(
             subtitle = subtitle,
             accent = accent,
             modifier = Modifier
-                .clickable(role = Role.Button) { open = !open }
+                .pressScale(interaction, 0.988f)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    role = Role.Button
+                ) { open = !open }
                 .semantics { stateDescription = if (open) "باز" else "بسته" }
                 .padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             trailing = {
@@ -266,8 +276,8 @@ fun CollapsiblePartCard(
         )
         AnimatedVisibility(
             visible = open,
-            enter = if (reduce) fadeIn(tween(0)) else fadeIn(tween(220)) + expandVertically(tween(260)),
-            exit = if (reduce) fadeOut(tween(0)) else fadeOut(tween(160)) + shrinkVertically(tween(200))
+            enter = if (reduce) fadeIn(tween(0)) else fadeIn(tween(220)) + expandVertically(androidx.compose.animation.core.spring(dampingRatio = 0.88f, stiffness = 420f)),
+            exit = if (reduce) fadeOut(tween(0)) else fadeOut(tween(150)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 480f))
         ) {
             Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, bottom = 16.dp), content = content)
         }

@@ -112,13 +112,13 @@ fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit
                 Text(
                     s.label,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
+                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (sel) c.onSecondaryContainer else c.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier
                         .clip(RoundedCornerShape(percent = 50))
-                        .background(if (sel) c.secondaryContainer else c.surfaceContainerHigh)
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .background(if (sel) c.secondaryContainer else c.surfaceContainerHigh.copy(alpha = 0.45f))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
         }

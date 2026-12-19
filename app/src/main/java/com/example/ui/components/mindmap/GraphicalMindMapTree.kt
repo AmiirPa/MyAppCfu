@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -236,7 +237,7 @@ private fun ZoomButton(label: String, description: String, accent: Color, onClic
         onClick = onClick,
         shape = CircleShape,
         color = accent.copy(alpha = 0.14f),
-        modifier = Modifier.size(34.dp).semantics { contentDescription = description }
+        modifier = Modifier.minimumInteractiveComponentSize().size(34.dp).semantics { contentDescription = description }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -284,6 +285,7 @@ private fun MindMapCanvas(
         }
     }
     val description = remember(layout) { layout.nodes.joinToString("؛ ") { MindMapLayout.labelText(it.node).replace('\n', ' ') } }
+    val reusablePath = remember(layout) { Path() }
     val density = LocalDensity.current
     val wPx = layout.width * zoom
     val hPx = layout.height * zoom
@@ -318,7 +320,7 @@ private fun MindMapCanvas(
                 }
         ) {
             scale(zoom, pivot = Offset.Zero) {
-                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, false)
+                drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, false, reusablePath)
             }
         }
     }
@@ -333,7 +335,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMindLayout(
     dark: Boolean,
     reveal: Float,
     flow: Float,
-    animateFlow: Boolean
+    animateFlow: Boolean,
+    reusablePath: Path
 ) {
     val n = layout.nodes.size
     fun local(i: Int): Float = ((reveal * (n + 3)) - i).div(3f).coerceIn(0f, 1f)
@@ -341,8 +344,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMindLayout(
     layout.nodes.forEachIndexed { i, p ->
         if (p.parent < 0) return@forEachIndexed
         val parent = layout.nodes[p.parent]
-        val path = if (layout.balanced) balancedConnector(parent, p, leftOf(parent), leftOf(p))
-        else connectorPath(parent, p, leftOf(parent), leftOf(p), rtl, layout.horizontal)
+        val path = if (layout.balanced) balancedConnector(parent, p, leftOf(parent), leftOf(p), reusablePath)
+        else connectorPath(parent, p, leftOf(parent), leftOf(p), rtl, layout.horizontal, reusablePath)
         // شاخه‌های اصلی ضخیم‌تر از برگ‌ها (حس شاخهٔ درخت)
         val w = if (layout.balanced && p.kind == MindNodeKind.BRANCH) 3.8f else 2.6f
         connector(path, Color(p.node.colorArgb), local(i), (flow + i * 0.13f) % 1f, w * density, animateFlow)
@@ -353,8 +356,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMindLayout(
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.connectorPath(
-    parent: PlacedNode, child: PlacedNode, pl: Float, cl: Float, rtl: Boolean, horizontal: Boolean
-): Path = Path().apply {
+    parent: PlacedNode, child: PlacedNode, pl: Float, cl: Float, rtl: Boolean, horizontal: Boolean, out: Path
+): Path = out.apply {
+    reset()
     val cy = child.y + child.h / 2f
     if (horizontal) {
         val py = parent.y + parent.h / 2f
@@ -375,7 +379,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.connectorPath(
 }
 
 /** اتصال بزیهٔ نرم در نمای شعاعی: از لبهٔ رو به فرزندِ والد تا لبهٔ رو به والدِ فرزند (در هر دو جهت). */
-private fun balancedConnector(parent: PlacedNode, child: PlacedNode, pl: Float, cl: Float): Path = Path().apply {
+private fun balancedConnector(parent: PlacedNode, child: PlacedNode, pl: Float, cl: Float, out: Path): Path = out.apply {
+    reset()
     val py = parent.y + parent.h / 2f
     val cy = child.y + child.h / 2f
     val childOnRight = cl + child.w / 2f > pl + parent.w / 2f
