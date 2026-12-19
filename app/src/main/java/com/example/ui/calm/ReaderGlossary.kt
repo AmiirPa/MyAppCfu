@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,10 @@ import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -337,26 +342,53 @@ fun PrerequisiteBox(
                 }
             }
             if (keyTerms.isNotEmpty()) {
+                val allTerms = remember(keyTerms) { keyTerms.take(10) }
+                var showAllTerms by androidx.compose.runtime.remember(ownerLessonId, allTerms.size) {
+                    androidx.compose.runtime.mutableStateOf(false)
+                }
+                val visibleTerms = if (showAllTerms || allTerms.size <= 4) allTerms else allTerms.take(4)
                 Spacer(Modifier.height(Space.m))
                 Text("اصطلاح‌های این درس (لمس کن تا معنی ساده‌اش را ببینی):", style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer.copy(alpha = 0.85f))
                 Spacer(Modifier.height(Space.xs))
                 val arabicFamily = com.example.ui.calm.reading.currentArabicFont().family
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                    keyTerms.take(10).forEach { t ->
-                        // اصطلاح عربی (مثل «حَرَكَة») با فونت عربی انتخابی؛ فارسی با قلم برنامه
+                    visibleTerms.forEach { t ->
                         val isArabic = com.example.ui.calm.reading.ArabicScript.hasArabic(t.term)
-                        Text(
-                            t.term,
-                            style = MaterialTheme.typography.labelLarge.merge(
-                                TextStyle(fontWeight = FontWeight.SemiBold, fontFamily = if (isArabic) arabicFamily else null)
-                            ),
-                            color = c.onSurface,
+                        androidx.compose.foundation.layout.Box(
                             modifier = Modifier
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(Radius.xs))
                                 .clickable { onTerm(t) }
                                 .background(c.surface.copy(alpha = 0.75f))
-                                .padding(horizontal = Space.m, vertical = Space.xs + 2.dp)
-                        )
+                                .padding(horizontal = Space.m, vertical = Space.xs + 2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                t.term,
+                                style = MaterialTheme.typography.labelLarge.merge(
+                                    TextStyle(fontWeight = FontWeight.SemiBold, fontFamily = if (isArabic) arabicFamily else null)
+                                ),
+                                color = c.onSurface
+                            )
+                        }
+                    }
+                    if (!showAllTerms && allTerms.size > 4) {
+                        androidx.compose.foundation.layout.Box(
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(Radius.xs))
+                                .clickable { showAllTerms = true }
+                                .background(c.primaryContainer.copy(alpha = 0.65f))
+                                .padding(horizontal = Space.m, vertical = Space.xs + 2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "+ ${faDigits(allTerms.size - 4)} اصطلاح دیگر",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = c.onPrimaryContainer
+                            )
+                        }
                     }
                 }
             }

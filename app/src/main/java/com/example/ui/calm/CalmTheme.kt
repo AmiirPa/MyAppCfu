@@ -271,11 +271,18 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val arabicFontConfig = arabicFontStore.config
     // «همان فونت برنامه» (پیش‌فرض): عبارت‌های عربی همان قلم برنامه را می‌گیرند، مگر کاربر فونت عربی جدا انتخاب کند
     val arabicFontSpec = remember(arabicFontConfig, fontFamily) { arabicFontStore.spec(arabicFontConfig, fontFamily) }
+    val reduceMotion = com.example.ui.calm.art.computeReduceMotion()
+    val transitionsOn = ui.transitionMotion && !reduceMotion
+    val densityFactorVal = if (appLook == AppLook.CALM || appLook == AppLook.TEXT_ONLY) ui.density.factor else appLook.cardPadding
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
         LocalAppLook provides appLook,
         LocalLookSkin provides lookSkin,
+        com.example.ui.calm.art.LocalReduceMotionOverride provides reduceMotion,
+        LocalTransitionsEnabled provides transitionsOn,
+        LocalHapticsEnabled provides ui.hapticsEnabled,
+        LocalDensityFactor provides densityFactorVal,
         // looks-10 «شب کم‌نور»: همیشه تیره، پس متن درس رنگ‌های حالت تیره را می‌گیرد
         com.example.ui.calm.LocalReaderDark provides (if (lookSkin?.alwaysDark == true) true else com.example.ui.calm.LocalReaderDark.current),
         com.example.ui.calm.ds.LocalMinimalModern provides true,

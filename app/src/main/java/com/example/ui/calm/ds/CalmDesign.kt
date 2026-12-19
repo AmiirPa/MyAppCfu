@@ -71,8 +71,10 @@ object Motion {
 
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
-    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.92f, stiffness = Spring.StiffnessMedium)
-    fun <T> snappySpring() = spring<T>(dampingRatio = 0.85f, stiffness = 500f)
+    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium)
+    fun <T> softSpring() = spring<T>(dampingRatio = 0.86f, stiffness = 420f)
+    fun <T> tactileSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 620f)
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.82f, stiffness = 520f)
 }
 
 enum class CalmPalette(val title: String, val swatch: Color) {
@@ -324,8 +326,8 @@ object Minimal {
     val buttonHeight = 50.dp
     val pill = RoundedCornerShape(percent = 50)
 
-    fun <T> pressSpring() = spring<T>(dampingRatio = 0.85f, stiffness = 700f)
-    fun <T> tabSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 550f)
+    fun <T> pressSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 680f)
+    fun <T> tabSpring() = spring<T>(dampingRatio = 0.84f, stiffness = 520f)
 }
 
 fun ColorScheme.minimalHeroColor(dark: Boolean): Color =

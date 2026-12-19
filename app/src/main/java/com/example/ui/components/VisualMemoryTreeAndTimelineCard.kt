@@ -67,6 +67,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -986,9 +987,9 @@ private fun StepByStepComposeGrammarAnimator(
                                 isAutoPlaying = false
                                 currentFrameIdx = if (safeFrameIdx > 0) safeFrameIdx - 1 else activeScenario.frames.lastIndex
                             },
-                            modifier = Modifier.size(32.dp).testTag("grammar_anim_prev_btn")
+                            modifier = Modifier.testTag("grammar_anim_prev_btn")
                         ) {
-                            Icon(Icons.Default.SkipPrevious, contentDescription = "گام قبلی", tint = activeScenario.accentColor)
+                            Icon(Icons.Default.SkipPrevious, contentDescription = "گام قبلی", tint = activeScenario.accentColor, modifier = Modifier.size(20.dp))
                         }
 
                         Surface(
@@ -1022,9 +1023,9 @@ private fun StepByStepComposeGrammarAnimator(
                                 isAutoPlaying = false
                                 currentFrameIdx = (safeFrameIdx + 1) % activeScenario.frames.size
                             },
-                            modifier = Modifier.size(32.dp).testTag("grammar_anim_next_btn")
+                            modifier = Modifier.testTag("grammar_anim_next_btn")
                         ) {
-                            Icon(Icons.Default.SkipNext, contentDescription = "گام بعدی", tint = activeScenario.accentColor)
+                            Icon(Icons.Default.SkipNext, contentDescription = "گام بعدی", tint = activeScenario.accentColor, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -1050,6 +1051,7 @@ private fun StepByStepComposeGrammarAnimator(
                             color = pillColor,
                             modifier = Modifier
                                 .weight(1f)
+                                .minimumInteractiveComponentSize()
                                 .height(26.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {

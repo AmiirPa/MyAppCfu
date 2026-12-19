@@ -53,6 +53,12 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.firebase.CloudLessonProgress
+import androidx.activity.compose.BackHandler
+import com.example.data.ensaniprereq.PrereqPhase
+import com.example.ui.ensaniprereq.EnsaniPrereqGroupRow
+import com.example.ui.ensaniprereq.EnsaniPrereqScreen
+import com.example.ui.mindmap.MindMapGroupRow
+import com.example.ui.mindmap.MindMapStudioScreen
 import com.example.ui.KonkoorUiState
 import com.example.ui.calm.art.HeroBar
 import com.example.ui.calm.art.HeroStats
@@ -192,7 +198,32 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
     }
 
     var selectedTab by rememberSaveable { mutableStateOf(FoundationTab.ALL) }
+    var showEnsaniPrereq by remember { mutableStateOf(false) }
+    var ensaniPrereqPhase by remember { mutableStateOf<PrereqPhase?>(null) }
+    var showMindMapStudio by remember { mutableStateOf(false) }
+    var mindMapInitialId by remember { mutableStateOf<String?>(null) }
     val colors = MaterialTheme.colorScheme
+
+    if (showMindMapStudio) {
+        BackHandler { showMindMapStudio = false }
+        MindMapStudioScreen(
+            initialMapId = mindMapInitialId,
+            onBack = { showMindMapStudio = false }
+        )
+        return
+    }
+    if (showEnsaniPrereq) {
+        BackHandler { showEnsaniPrereq = false }
+        EnsaniPrereqScreen(
+            initialPhase = ensaniPrereqPhase,
+            onOpenZeroTrack = { trackId ->
+                showEnsaniPrereq = false
+                nav.push(Route.ZeroAcademy(trackId))
+            },
+            onBack = { showEnsaniPrereq = false }
+        )
+        return
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("foundations_screen"),
@@ -243,12 +274,32 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
-        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
-            item(key = "zero_academy_showcase") {
-                com.example.ui.zeroacademy.ZeroAcademyShowcaseCard(
-                    onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
+        item(key = "foundations_complements") {
+            SectionHeader("نقشه‌ها و ابزارهای مکمل")
+            GroupCard {
+                EnsaniPrereqGroupRow(
+                    onOpen = { phase ->
+                        ensaniPrereqPhase = phase
+                        showEnsaniPrereq = true
+                    }
                 )
+                GroupDivider()
+                MindMapGroupRow(
+                    onOpen = { mapId ->
+                        mindMapInitialId = mapId
+                        showMindMapStudio = true
+                    }
+                )
+                if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
+                    GroupDivider()
+                    com.example.ui.zeroacademy.ZeroAcademyGroupRow(
+                        onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
+                    )
+                }
             }
+        }
+
+        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
             item(key = "sec_zero_hdr") {
                 SectionHeader("۱) مسیر پایه از صفر مطلق (${faDigits(zeroTotal)} گام)")
             }
@@ -512,70 +563,48 @@ private fun FoundationRow(title: String, subtitle: String?, read: Boolean, accen
 }
 
 @Composable
-fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
+fun FoundationsGroupRow(uiState: KonkoorUiState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val all = uiState.allLessons
     val progressMap = uiState.lessonProgressMap
-    // perf: گراف پیش‌نیاز فقط با تغییر کاتالوگ و بیرون از ترد UI ساخته می‌شود؛ با تغییر پیشرفت فقط شمارش انجام می‌شود
     val data = rememberFoundationsData(all)
     val counts = remember(data, progressMap) {
         val ids = data?.allIds.orEmpty()
         ids.count { progressMap[it]?.isCompleted == true } to ids.size
     }
-    val c = MaterialTheme.colorScheme
-    val isDark = c.background.red < 0.5f
-    Surface(
+    GroupRow(
+        title = "پایه‌ها و شروع از صفر",
+        subtitle = "مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم",
+        icon = Icons.Outlined.Foundation,
+        tint = MaterialTheme.colorScheme.tertiary,
+        trailingText = "${faDigits(counts.first)}/${faDigits(counts.second)}",
         onClick = onClick,
-        shape = skinCardShape(RoundedCornerShape(Minimal.card)),
-        color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
-        border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
-        shadowElevation = skinCardShadow(),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            SvgIconBox(icon = Icons.Outlined.Foundation, tint = c.tertiary, size = 44.dp, iconSize = 22.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("پایه‌ها و شروع از صفر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم",
-                    style = MaterialTheme.typography.bodySmall.atLeast14(),
-                    color = c.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            MaterialTheme(colorScheme = c, shapes = MaterialTheme.shapes, typography = MaterialTheme.typography.atLeast14()) {
-                StatusPill("${faDigits(counts.first)}/${faDigits(counts.second)}", color = c.tertiary)
-            }
-        }
+        modifier = modifier.testTag("foundations_entry")
+    )
+}
+
+@Composable
+fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
+    GroupCard(modifier = Modifier.padding(vertical = 4.dp)) {
+        FoundationsGroupRow(uiState = uiState, onClick = onClick)
     }
 }
 
 @Composable
-fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    IllustratedHero(
-        title = "دانشگاه فرهنگیان ۱۴۰۶",
-        eyebrow = "مسیر ویژه",
+fun FarhangianGroupRow(summary: SubjectSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    GroupRow(
+        title = "دروس دانشگاه فرهنگیان ۱۴۰۶",
         subtitle = "قرائتی، هوش و استعداد معلمی، مصاحبه و دینی فرهنگیان",
-        accent = summary.meta.color,
+        icon = CalmSvgIcons.forSubject("farhangian"),
+        tint = readableAccent(summary.meta.color),
+        trailingText = "${faDigits(summary.done)}/${faDigits(summary.total)} درس",
         onClick = onClick,
-        titleLarge = false,
-        tag = "farhangian_hero",
-        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
-        footer = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = c.onSurfaceVariant
-                )
-                Spacer(Modifier.width(12.dp))
-                HeroBar(summary.fraction, Modifier.weight(1f))
-            }
-        }
+        modifier = modifier.testTag("farhangian_hero")
     )
+}
+
+@Composable
+fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
+    GroupCard(modifier = Modifier.padding(vertical = 4.dp)) {
+        FarhangianGroupRow(summary = summary, onClick = onClick)
+    }
 }

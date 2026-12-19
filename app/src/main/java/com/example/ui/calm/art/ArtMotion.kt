@@ -33,10 +33,15 @@ fun systemAnimationsOff(): Boolean {
     }
 }
 
+val LocalReduceMotionOverride = compositionLocalOf<Boolean?> { null }
+
 @Composable
-fun reduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff() ||
+fun computeReduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff() ||
     // «حالت هانوفر / گوشی دکمه‌ای»: حرکت کمتر (فقط وقتی روشن است)
     com.example.ui.keypad.keypadModeActive()
+
+@Composable
+fun reduceMotion(): Boolean = LocalReduceMotionOverride.current ?: computeReduceMotion()
 
 @Composable
 fun rememberLoop(
