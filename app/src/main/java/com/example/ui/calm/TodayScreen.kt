@@ -1,10 +1,13 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -169,40 +174,39 @@ fun TodayScreen(
     }
 
     val homeSections = LocalHomeSections.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val twoColumns = maxWidth >= 680.dp
-        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
-            contentPadding = PaddingValues(bottom = Space.xxxl)
-        ) {
-            item(key = "hdr", contentType = "hdr") { header() }
-            // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
-            homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
-            if (twoColumns) {
-                item(key = "cols", contentType = "cols") {
-                    Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1.1f).staggerIn(0)) {
-                            todayPlan()
-                            next()
-                            mozareReview()
-                            foundation()
-                        }
-                        Column(Modifier.weight(1f).staggerIn(2)) {
-                            week()
-                            more()
-                        }
+    val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val twoColumns = availWidthDp >= 680
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
+        contentPadding = PaddingValues(bottom = Space.xxxl)
+    ) {
+        item(key = "hdr", contentType = "hdr") { header() }
+        // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
+        homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
+        if (twoColumns) {
+            item(key = "cols", contentType = "cols") {
+                Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1.1f).staggerIn(0)) {
+                        todayPlan()
+                        next()
+                        mozareReview()
+                        foundation()
+                    }
+                    Column(Modifier.weight(1f).staggerIn(2)) {
+                        week()
+                        more()
                     }
                 }
-            } else {
-                if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(0)) { todayPlan() } }
-                item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
-                item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
-                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
-                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
-                item(key = "more", contentType = "more") { Column(Modifier.staggerIn(3)) { more() } }
             }
+        } else {
+            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(0)) { todayPlan() } }
+            item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+            item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
+            if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
+            item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
+            item(key = "more", contentType = "more") { Column(Modifier.staggerIn(3)) { more() } }
         }
     }
 }
@@ -219,13 +223,16 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val pct = "${faDigits((fraction * 100).toInt())}٪"
+    val warmAccent = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.22f) }
+    val ringInteraction = remember { MutableInteractionSource() }
     MinimalHeroSurface(
         tag = "today_hero",
+        accent = warmAccent,
         modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                MinimalEyebrow(greetingFor(hour), c.primary)
+                MinimalEyebrow(greetingFor(hour), warmAccent)
                 Spacer(Modifier.height(Space.s))
                 Row(
                     verticalAlignment = Alignment.Bottom,
@@ -258,10 +265,12 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
             Spacer(Modifier.width(Space.m))
             Surface(
                 onClick = onRing,
+                interactionSource = ringInteraction,
                 shape = CircleShape,
                 color = Color.Transparent,
                 modifier = Modifier
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .pressScale(ringInteraction, 0.94f)
                     .semantics { contentDescription = "پیشرفت کلی $pct؛ مسیر ۱ تا ۱۰۰" }
                     .testTag("today_header_progress_ring")
             ) {
@@ -274,6 +283,7 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
 @Composable
 internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) {
     val c = MaterialTheme.colorScheme
+    val motion = transitionsEnabled()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.xs),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
@@ -281,11 +291,21 @@ internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) 
     ) {
         StartLevel.entries.forEach { l ->
             val selected = l == (level ?: StartLevel.FROM_ZERO)
+            val interaction = remember { MutableInteractionSource() }
+            val bg by animateColorAsState(
+                targetValue = if (selected) c.primaryContainer else c.surfaceContainerHigh,
+                animationSpec = if (motion) tween(com.example.ui.calm.ds.Motion.SHORT) else tween(0),
+                label = "startLevelBg"
+            )
             Surface(
                 onClick = { onChange(l) },
+                interactionSource = interaction,
                 shape = RoundedCornerShape(Radius.s),
-                color = if (selected) c.primaryContainer else c.surfaceContainerHigh,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("start_level_${l.name.lowercase()}")
+                color = bg,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .pressScale(interaction, 0.97f)
+                    .testTag("start_level_${l.name.lowercase()}")
             ) {
                 Text(
                     text = if (l == StartLevel.FROM_ZERO) "شروع از صفر" else "پایه‌ها را بلدم",
@@ -325,7 +345,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                 color = c.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            StatusPill(kindLabel, color = c.onSurfaceVariant, containerColor = c.surfaceContainer)
+            StatusPill(kindLabel, color = accent, containerColor = accent.copy(alpha = 0.12f))
         }
         Spacer(Modifier.height(Space.s))
         CalmCard(
@@ -486,10 +506,21 @@ private fun WeekCardBody(
         }
         Spacer(Modifier.height(Space.l))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            val motion = transitionsEnabled()
             week.forEach { d ->
                 val studied = d in days
                 val isToday = d == today
                 val idx = (((d + 4) % 7 + 7) % 7).toInt()
+                val pillBg by animateColorAsState(
+                    targetValue = if (studied) c.primary else Color.Transparent,
+                    animationSpec = if (motion) tween(com.example.ui.calm.ds.Motion.MEDIUM) else tween(0),
+                    label = "weekDayBg"
+                )
+                val pillScale by animateFloatAsState(
+                    targetValue = if (studied || isToday) 1.06f else 1f,
+                    animationSpec = if (motion) com.example.ui.calm.ds.Motion.softSpring() else tween(0),
+                    label = "weekDayScale"
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.semantics {
@@ -506,8 +537,12 @@ private fun WeekCardBody(
                     Box(
                         modifier = Modifier
                             .size(28.dp)
+                            .graphicsLayer {
+                                scaleX = pillScale
+                                scaleY = pillScale
+                            }
                             .clip(CircleShape)
-                            .background(if (studied) c.primary else Color.Transparent)
+                            .background(pillBg)
                             .then(
                                 when {
                                     studied -> Modifier

@@ -1,8 +1,20 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -74,8 +87,23 @@ fun TodayTabScreen(
     val holder = rememberSaveableStateHolder()
     Column(Modifier.fillMaxSize().testTag("today_tab")) {
         TodaySegmentSwitch(selected = segment, onSelect = onSegment)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (segment == TodaySegment.PLAN) {
+        val anim = transitionsEnabled()
+        AnimatedContent(
+            targetState = segment,
+            transitionSpec = {
+                if (!anim) (EnterTransition.None togetherWith ExitTransition.None).using(null)
+                else {
+                    val forward = targetState > initialState
+                    val slideInSpec = tween<androidx.compose.ui.unit.IntOffset>(240, easing = com.example.ui.calm.ds.Motion.Emphasized)
+                    val slideOutSpec = tween<androidx.compose.ui.unit.IntOffset>(180, easing = com.example.ui.calm.ds.Motion.Standard)
+                    (slideInHorizontally(slideInSpec) { if (forward) -it / 10 else it / 10 } + fadeIn(tween(220))) togetherWith
+                        (slideOutHorizontally(slideOutSpec) { if (forward) it / 14 else -it / 14 } + fadeOut(tween(150)))
+                }
+            },
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            label = "todaySegment"
+        ) { seg ->
+            if (seg == TodaySegment.PLAN) {
                 holder.SaveableStateProvider("today_seg_plan") {
                     // برنامه‌ریز کنکور (اندروید ۸ به بالا) یا برنامهٔ قبلی ۳ بخشی (زیر اندروید ۸)
                     SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0, active = LocalTabPageVisible.current)
@@ -113,16 +141,31 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
             .padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp, bottom = 2.dp)
             .testTag("today_segment_switch")
     ) {
+        val anim = transitionsEnabled()
+        val haptic = rememberHaptic()
         Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             items.forEach { (idx, label, tag) ->
                 val isSel = idx == selected
+                val interaction = remember { MutableInteractionSource() }
+                val bgColor by animateColorAsState(
+                    targetValue = if (isSel) c.primaryContainer else Color.Transparent,
+                    animationSpec = tween(if (anim) 190 else 0),
+                    label = "segBg"
+                )
+                val txtColor by animateColorAsState(
+                    targetValue = if (isSel) c.onPrimaryContainer else c.onSurfaceVariant,
+                    animationSpec = tween(if (anim) 190 else 0),
+                    label = "segTxt"
+                )
                 Surface(
-                    onClick = { if (!isSel) onSelect(idx) },
+                    onClick = { if (!isSel) { haptic(); onSelect(idx) } },
+                    interactionSource = interaction,
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isSel) c.primaryContainer else Color.Transparent,
+                    color = bgColor,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
+                        .pressScale(interaction, 0.975f)
                         .keypadFocusRing(RoundedCornerShape(12.dp))
                         .semantics { role = Role.Tab; this.selected = isSel }
                         .testTag(tag)
@@ -132,7 +175,7 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
                             text = label,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSel) c.onPrimaryContainer else c.onSurfaceVariant,
+                            color = txtColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -235,7 +278,8 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
     // صفحهٔ باریک (هانوفر ۳۲۰dp): بی آیکون تا هر سه در یک ردیف جا شوند
-    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+    val narrow = (LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp) < 360
+    val haptic = rememberHaptic()
     Row(
         Modifier
             .fillMaxWidth()
@@ -245,14 +289,17 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         links.forEach { l ->
+            val interaction = remember { MutableInteractionSource() }
             Surface(
-                onClick = l.onClick,
+                onClick = { haptic(); l.onClick() },
+                interactionSource = interaction,
                 shape = skinCardShape(RoundedCornerShape(14.dp)),
                 color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
                 border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
                 shadowElevation = if (LocalLookSkin.current?.kind == SkinKind.TILES) 2.dp else 0.dp,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
+                    .pressScale(interaction, 0.97f)
                     .keypadFocusRing(skinCardShape(RoundedCornerShape(14.dp)))
                     .testTag(l.tag)
             ) {
@@ -282,12 +329,15 @@ fun LinkRow(
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    val haptic = rememberHaptic()
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .pressScale(interaction, 0.988f)
             .keypadFocusRing(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current) { haptic(); onClick() }
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically

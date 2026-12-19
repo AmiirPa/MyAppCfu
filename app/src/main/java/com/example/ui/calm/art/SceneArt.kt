@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,11 +39,28 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) = Unit
 @Composable
 fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
     val c = MaterialTheme.colorScheme
-    Box(modifier, contentAlignment = Alignment.Center) {
+    val warmFlame = Color(0xFFD97706)
+    Box(
+        modifier = modifier.then(
+            if (lit) Modifier.drawBehind {
+                val r = size.minDimension * 0.72f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(warmFlame.copy(alpha = 0.24f), Color.Transparent),
+                        center = center,
+                        radius = r
+                    ),
+                    radius = r,
+                    center = center
+                )
+            } else Modifier
+        ),
+        contentAlignment = Alignment.Center
+    ) {
         Icon(
             imageVector = Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = if (lit) Color(0xFFD97706) else c.onSurfaceVariant.copy(alpha = 0.45f),
+            tint = if (lit) warmFlame else c.onSurfaceVariant.copy(alpha = 0.45f),
             modifier = Modifier.fillMaxSize(0.82f)
         )
     }

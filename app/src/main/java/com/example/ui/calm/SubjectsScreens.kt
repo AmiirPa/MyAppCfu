@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,20 +65,75 @@ import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.calm.ds.contrastOn
+import androidx.activity.compose.BackHandler
+import com.example.data.farhangian.FarhangianPowerTab
+import com.example.ui.farhangian.FarhangianPowerGroupRow
+import com.example.ui.farhangian.FarhangianPowerScreen
+import com.example.data.rootschool.RootSubject
+import com.example.ui.rootschool.RootSchoolGroupRow
+import com.example.ui.rootschool.RootSchoolScreen
+import com.example.data.ensaniprereq.PrereqPhase
+import com.example.ui.ensaniprereq.EnsaniPrereqGroupRow
+import com.example.ui.ensaniprereq.EnsaniPrereqScreen
+import com.example.ui.mindmap.MindMapGroupRow
+import com.example.ui.mindmap.MindMapStudioScreen
 
 /**
  * فهرست دسته‌بندی‌شده و مدرن دروس با آیکون و رنگ اختصاصی هر درس — بدون پنجرهٔ بازشو.
  */
 @Composable
 fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
-    val allSummaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
+    val allSummaries = rememberComputedOffMain("subjects_summaries", uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
         buildSubjectSummaries(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap)
-    }
+    } ?: emptyList()
     // فرهنگیان فقط یک جا دارد: کارت برجستهٔ بالای همین صفحه (نه در فهرست گروه‌ها).
     val farhangianSummary = remember(allSummaries) { allSummaries.firstOrNull { it.meta.id == "farhangian" } }
     val summaries = remember(allSummaries) { allSummaries.filter { it.meta.id != "farhangian" } }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
+    var activeFarhangianTab by remember { mutableStateOf<FarhangianPowerTab?>(null) }
+    var activeRootSubject by remember { mutableStateOf<RootSubject?>(null) }
+    var showEnsaniPrereq by remember { mutableStateOf(false) }
+    var ensaniPrereqInitialPhase by remember { mutableStateOf<PrereqPhase?>(null) }
+    var showMindMapStudio by remember { mutableStateOf(false) }
+    var mindMapInitialId by remember { mutableStateOf<String?>(null) }
+
+    if (showMindMapStudio) {
+        BackHandler { showMindMapStudio = false }
+        MindMapStudioScreen(
+            initialMapId = mindMapInitialId,
+            onBack = { showMindMapStudio = false }
+        )
+        return
+    }
+    if (showEnsaniPrereq) {
+        BackHandler { showEnsaniPrereq = false }
+        EnsaniPrereqScreen(
+            initialPhase = ensaniPrereqInitialPhase,
+            onOpenZeroTrack = { trackId ->
+                showEnsaniPrereq = false
+                nav.push(Route.ZeroAcademy(trackId))
+            },
+            onBack = { showEnsaniPrereq = false }
+        )
+        return
+    }
+    if (activeRootSubject != null) {
+        BackHandler { activeRootSubject = null }
+        RootSchoolScreen(
+            initialSubject = activeRootSubject ?: RootSubject.MATH,
+            onBack = { activeRootSubject = null }
+        )
+        return
+    }
+    if (activeFarhangianTab != null) {
+        BackHandler { activeFarhangianTab = null }
+        FarhangianPowerScreen(
+            initialTab = activeFarhangianTab ?: FarhangianPowerTab.COMMAND,
+            onBack = { activeFarhangianTab = null }
+        )
+        return
+    }
 
     val cleanQuery = searchQuery.trim()
     val subjectSort = currentSubjectSort()
@@ -122,8 +178,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         summaries.count { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
     }
 
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columns = if (maxWidth >= 680.dp) 2 else 1
+    val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val columns = if (availWidthDp >= 680) 2 else 1
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -133,7 +189,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "درس‌ها",
-                subtitle = "دبستان تا دوازدهم و پایه از صفر · کنکور ۱۴۰۶ و نهایی"
+                subtitle = "دبستان تا دوازدهم و پایه از صفر"
             )
         }
 
@@ -154,20 +210,42 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
         item(key = "subject_sort") { SubjectSortBar() }
 
-        // ── فرهنگیان (جایگاه اصلی و برجسته) + «پایه‌های لازم» ──
+        // ── مسیرهای ویژه، پایه و ابزارهای مکمل در دو گروه آرام ──
         if (cleanQuery.isEmpty()) {
-            farhangianSummary?.let { fs ->
-                item(key = "farhangian_hero") {
-                    FarhangianHeroCard(fs, onClick = { nav.push(Route.Subject(fs.meta.id)) })
+            item(key = "farhangian_hub") {
+                SectionHeader("دانشگاه فرهنگیان")
+                GroupCard {
+                    if (farhangianSummary != null) {
+                        FarhangianGroupRow(
+                            summary = farhangianSummary,
+                            onClick = { nav.push(Route.Subject(farhangianSummary.meta.id)) }
+                        )
+                        GroupDivider()
+                    }
+                    FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
                 }
             }
-            item(key = "foundations_entry") {
-                FoundationsEntryCard(uiState, onClick = { nav.push(Route.Foundations) })
-            }
-            item(key = "zero_academy_entry") {
-                com.example.ui.zeroacademy.ZeroAcademyShowcaseCard(
-                    onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
-                )
+            item(key = "foundations_and_maps_hub") {
+                SectionHeader("پایه‌ها، پیش‌نیاز و نقشهٔ ذهنی")
+                GroupCard {
+                    FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
+                    GroupDivider()
+                    EnsaniPrereqGroupRow(onOpen = { phase ->
+                        ensaniPrereqInitialPhase = phase
+                        showEnsaniPrereq = true
+                    })
+                    GroupDivider()
+                    com.example.ui.zeroacademy.ZeroAcademyGroupRow(
+                        onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
+                    )
+                    GroupDivider()
+                    RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
+                    GroupDivider()
+                    MindMapGroupRow(onOpen = { mapId ->
+                        mindMapInitialId = mapId
+                        showMindMapStudio = true
+                    })
+                }
             }
         }
 
@@ -280,7 +358,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 OptionalLibraryEntryRow(onClick = { nav.push(Route.OptionalLibrary(null)) })
             }
         }
-    }
     }
 }
 
@@ -411,6 +488,17 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         }
     }
     val accent = readableAccent(meta.color)
+    var showSubjectMindMap by remember(subjectId) { mutableStateOf(false) }
+    var subjectMindMapId by remember(subjectId) { mutableStateOf<String?>(null) }
+
+    if (showSubjectMindMap) {
+        BackHandler { showSubjectMindMap = false }
+        MindMapStudioScreen(
+            initialMapId = subjectMindMapId,
+            onBack = { showSubjectMindMap = false }
+        )
+        return
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("subject_detail_screen_$subjectId"),
@@ -469,18 +557,39 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             item(key = "subject_loading", contentType = "loading") { CatalogLoadingSkeleton() }
             return@LazyColumn
         }
-        item(key = "subject_memorizables", contentType = "memo_entry") {
-            SubjectMemorizablesCard(
-                subjectId = subjectId,
-                lessons = lessons,
-                nav = nav
-            )
-        }
-        item(key = "subject_zero_academy", contentType = "zero_academy_banner") {
-            com.example.ui.zeroacademy.SubjectZeroAcademyBanner(
-                subjectId = subjectId,
-                onOpenTrack = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
-            )
+        item(key = "subject_tools_group", contentType = "subject_tools") {
+            val memoSummary = rememberSubjectMemoSummary(subjectId, lessons)
+            val zeroTracks = remember(subjectId) { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }
+            val mindMaps = remember(subjectId) { com.example.ui.mindmap.subjectMindMapsFor(subjectId) }
+            if (memoSummary != null || zeroTracks.isNotEmpty() || mindMaps.isNotEmpty()) {
+                SectionHeader("ابزارهای این درس")
+                GroupCard {
+                    var hasAbove = false
+                    if (memoSummary != null) {
+                        SubjectMemorizablesGroupRow(summary = memoSummary, nav = nav)
+                        hasAbove = true
+                    }
+                    if (zeroTracks.isNotEmpty()) {
+                        com.example.ui.zeroacademy.SubjectZeroAcademyGroupRows(
+                            tracks = zeroTracks,
+                            onOpenTrack = { trackId -> nav.push(Route.ZeroAcademy(trackId)) },
+                            showLeadingDivider = hasAbove
+                        )
+                        hasAbove = true
+                    }
+                    if (mindMaps.isNotEmpty()) {
+                        com.example.ui.mindmap.SubjectMindMapGroupRows(
+                            subjectId = subjectId,
+                            maps = mindMaps,
+                            onOpenMap = { mapId ->
+                                subjectMindMapId = mapId
+                                showSubjectMindMap = true
+                            },
+                            showLeadingDivider = hasAbove
+                        )
+                    }
+                }
+            }
         }
         // ── ۱) پایه از صفر ──
         if (zeroLessons.isNotEmpty()) {
@@ -563,13 +672,17 @@ private fun BookShelfCard(
     val dark = c.background.red < 0.5f
     val accent = readableAccent(SubjectCatalog.getSubjectById(subjectId).color)
     val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.card)
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = interaction,
         shape = skinCardShape(shape),
         color = skinCardColor(if (dark) c.surfaceContainerLow else c.surfaceContainerLowest),
         border = skinCardBorder(BorderStroke(com.example.ui.calm.ds.hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f))),
         shadowElevation = skinCardShadow(),
-        modifier = modifier.width(156.dp)
+        modifier = modifier
+            .width(156.dp)
+            .pressScale(interaction, 0.972f)
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1161,31 +1274,32 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
     }
 }
 
-/** سرتیتر مصوّر «پایه از صفر»: مسیر سنگ‌چین با گام‌های طی‌شده. */
+/** سرتیتر آرام «پایه از صفر»: بدون کادر تکراری، با خط پیشرفت باریک. */
 @Composable
 private fun FromZeroPathBanner(done: Int, total: Int, rawColor: Color, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val accent = readableAccent(rawColor)
-    CalmCard(
-        modifier = modifier.fillMaxWidth().testTag("from_zero_banner"),
-        accentBorder = accent.copy(alpha = 0.4f),
-        contentPadding = PaddingValues(16.dp)
-    ) {
+    Column(modifier = modifier.fillMaxWidth().padding(top = 6.dp).testTag("from_zero_banner")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("پایه از صفر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = accent)
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    "اگر این درس برایت تازه است از اینجا شروع کن؛ هیچ پیش‌زمینه‌ای لازم نیست.",
+                    "برای شروع بی‌نیاز از پیش‌زمینه",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(12.dp))
-            StatusPill("${faDigits(done)} از ${faDigits(total)} گام", color = accent)
+            Text(
+                "${faDigits(done)} از ${faDigits(total)} گام",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = accent
+            )
         }
         if (total > 0) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             ThinProgress(done.toFloat() / total, height = 4.dp, barColor = accent)
         }
     }

@@ -213,13 +213,22 @@ class KonkoorViewModel(
     fun onAuthChanged(userId: String?, repository: KonkoorCloudRepository?) {
         // داده‌های محلی هر حساب جداست (نه یک انبار مشترک local_offline_user برای همه).
         // همین کار برای تاریخچهٔ تطبیقی، جلسه‌های تمرکز، «حفظ شد»ها و نکته‌های درس (بدون ازدست‌رفتن داده).
-        adaptiveEngine?.switchAccount(userId)
-        focusStore?.switchAccount(userId)
-        com.example.data.local.ActiveAccount.set(userId)
-        localStore?.let { store ->
-            val before = store.accountId
-            store.switchAccount(userId)
-            if (store.accountId != before) _completedRoadmapSteps.value = store.getCompletedRoadmapSteps()
+        val targetUid = userId?.takeIf { it.isNotBlank() }
+        if (com.example.data.local.ActiveAccount.uid != targetUid ||
+            (localStore != null && localStore.accountId != targetUid)
+        ) {
+            viewModelScope.launch(Dispatchers.IO) {
+                adaptiveEngine?.switchAccount(targetUid)
+                focusStore?.switchAccount(targetUid)
+                com.example.data.local.ActiveAccount.set(targetUid)
+                localStore?.let { store ->
+                    val before = store.accountId
+                    store.switchAccount(targetUid)
+                    if (store.accountId != before) {
+                        _completedRoadmapSteps.value = store.getCompletedRoadmapSteps()
+                    }
+                }
+            }
         }
         val previous = _cloudSession.value
         when (

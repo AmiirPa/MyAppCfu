@@ -119,6 +119,38 @@ internal fun ZeroAcademyModuleStudio(
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (mod.minusZeroStart.isNotBlank()) {
+                    CalmCard(
+                        tonal = true,
+                        accentBorder = colors.tertiary.copy(alpha = 0.45f),
+                        contentPadding = PaddingValues(16.dp),
+                        modifier = Modifier.testTag("zero_minus_zero_card")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "۰) شروع از منفی صفر (اول فقط این را بفهم!)",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.tertiary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatusPill(
+                                text = "حدود ${faDigits(mod.estimatedMinutes)} دقیقه",
+                                color = colors.tertiary
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = mod.minusZeroStart,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurface
+                        )
+                    }
+                }
+
                 CalmCard(
                     tonal = true,
                     accentBorder = accent.copy(alpha = 0.35f),
@@ -164,6 +196,48 @@ internal fun ZeroAcademyModuleStudio(
                         fontWeight = FontWeight.Medium,
                         color = colors.onSurface
                     )
+                }
+
+                if (mod.cheatSheet.isNotEmpty()) {
+                    CalmCard(
+                        tonal = true,
+                        accentBorder = CalmSuccess.copy(alpha = 0.4f),
+                        contentPadding = PaddingValues(16.dp),
+                        modifier = Modifier.testTag("zero_cheat_sheet_card")
+                    ) {
+                        Text(
+                            text = "تقلب‌نامهٔ یک‌نگاهی (اگه اینو دیدی ⟶ این کارو بکن)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = CalmSuccess
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            mod.cheatSheet.forEach { (trigger, action) ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = colors.surface,
+                                    border = BorderStroke(hairline(), CalmSuccess.copy(alpha = 0.28f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                                        Text(
+                                            text = trigger,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent
+                                        )
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(
+                                            text = "⟶ $action",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = colors.onSurface
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

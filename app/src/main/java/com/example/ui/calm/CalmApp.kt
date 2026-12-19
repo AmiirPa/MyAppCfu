@@ -113,6 +113,7 @@ enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: I
  * holds its dialogs until its page is really shown.
  */
 val LocalTabPageVisible = androidx.compose.runtime.compositionLocalOf { true }
+val LocalScreenWidthDp = androidx.compose.runtime.compositionLocalOf<Int?> { null }
 
 /** بخش‌های تب «امروز». */
 object TodaySegment {
@@ -406,7 +407,7 @@ private fun CalmAppRootBody(
                     if (kotlin.math.abs(t.ordinal - from) > 1) {
                         pagerState.scrollToPage(if (t.ordinal > from) t.ordinal - 1 else t.ordinal + 1)
                     }
-                    pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+                    pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.90f, stiffness = 460f))
                 } finally {
                     if (jumpTarget == t) jumpTarget = null
                 }
@@ -539,7 +540,8 @@ private fun CalmAppRootBody(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        val useNavigationRail = maxWidth >= 600.dp
+        val windowMaxWidth = maxWidth
+        val useNavigationRail = windowMaxWidth >= 600.dp
         // اندازهٔ پنجره (گوشی کوچک/بزرگ، تاشو، تبلت، افقی): نوار پایین در Compact، ریل کناری از ۶۰۰dp،
         // و ستون محتوای حداکثر ۸۴۰dp وسط‌چین روی صفحه‌های پهن تا خطوط خیلی بلند نشوند.
         val widthClass = com.example.ui.theme.WindowWidthClass.fromWidth(maxWidth.value.toInt())
@@ -556,8 +558,8 @@ private fun CalmAppRootBody(
                 if (!useNavigationRail && !homeList) {
                     AnimatedVisibility(
                         visible = !immersive,
-                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(240)),
-                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(200)) { it } + fadeOut(tween(160))
+                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.90f, stiffness = 420f)) { it } + fadeIn(tween(220)),
+                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180, easing = com.example.ui.calm.ds.Motion.Exit)) { it } + fadeOut(tween(150))
                     ) {
                         CalmBottomBar(selected = selectedTab) { t -> selectTab(t) }
                     }
@@ -665,21 +667,25 @@ private fun CalmAppRootBody(
                                 } else {
                                     val inSpec = tween<Float>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
                                     val outSpec = tween<Float>(NAV_EXIT_MS, easing = com.example.ui.calm.ds.Motion.Exit)
-                                    val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
+                                    val slideInSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
+                                    val slideOutSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_EXIT_MS, easing = com.example.ui.calm.ds.Motion.Standard)
                                     val targetImmersive = targetState.route.isImmersive()
                                     val initialImmersive = initialState.route.isImmersive()
                                     when {
                                         targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(slideSpec) { it / 20 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
+                                            (slideInVertically(slideInSpec) { it / 14 } + fadeIn(inSpec)) togetherWith
+                                                fadeOut(outSpec)
                                         targetState.depth < initialState.depth && initialImmersive ->
                                             fadeIn(inSpec) togetherWith
-                                                (slideOutVertically(tween(NAV_EXIT_MS)) { it / 20 } + fadeOut(outSpec))
-                                        // جلو رفتن در RTL: صفحهٔ تازه کمی از سمت چپ می‌آید.
+                                                (slideOutVertically(slideOutSpec) { it / 14 } + fadeOut(outSpec))
+                                        // جلو رفتن در RTL: صفحهٔ تازه از چپ سر می‌خورد و صفحهٔ قبلی نرم به راست می‌لغزد.
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(slideSpec) { -it / 12 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
+                                            (slideInHorizontally(slideInSpec) { -it / 6 } + fadeIn(inSpec)) togetherWith
+                                                (slideOutHorizontally(slideOutSpec) { it / 14 } + fadeOut(outSpec))
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(slideSpec) { it / 12 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
-                                        else -> fadeIn(tween(180)) togetherWith fadeOut(tween(NAV_EXIT_MS))
+                                            (slideInHorizontally(slideInSpec) { it / 14 } + fadeIn(inSpec)) togetherWith
+                                                (slideOutHorizontally(slideOutSpec) { -it / 6 } + fadeOut(outSpec))
+                                        else -> fadeIn(tween(200)) togetherWith fadeOut(tween(NAV_EXIT_MS))
                                     }.using(null)
                                 }
                             },
@@ -689,9 +695,12 @@ private fun CalmAppRootBody(
                           // فریم‌های گذار فقط صرف جابه‌جایی صفحه شوند؛ پس از نشستن صفحه از همان فاز ادامه می‌دهند.
                           val navSettled = transition.currentState == transition.targetState &&
                               transition.targetState == androidx.compose.animation.EnterExitState.Visible
+                          val contentMaxW = (windowMaxWidth - (if (useNavigationRail && !immersive && !homeList) 80.dp else 0.dp)).value.toInt()
+                              .let { w -> if (maxReadableWidth != Dp.Unspecified) minOf(w, maxReadableWidth.value.toInt()) else w }
                           androidx.compose.runtime.CompositionLocalProvider(
                             com.example.ui.calm.art.LocalNavAnimatedScope provides this,
-                            com.example.ui.calm.art.LocalArtMotionActive provides navSettled
+                            com.example.ui.calm.art.LocalArtMotionActive provides navSettled,
+                            LocalScreenWidthDp provides contentMaxW
                           ) {
                             val route = s.route
                             if (route == null) {
@@ -847,6 +856,6 @@ internal fun CalmTabPage(
     }
 }
 
-/** گذار ناوبری: کوتاه و ارزان (crash-jank-fix). */
-private const val NAV_ENTER_MS = 220
-private const val NAV_EXIT_MS = 120
+/** گذار ناوبری: روان، سریع و هم‌جهت با حرکت دست. */
+private const val NAV_ENTER_MS = 270
+private const val NAV_EXIT_MS = 190

@@ -2,9 +2,9 @@ package com.example.ui.calm.art
 
 import com.example.ui.calm.focusUnit
 import com.example.ui.calm.flatDivider
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import com.example.ui.calm.ds.Motion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,9 +44,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -103,6 +106,7 @@ fun IllustratedHero(
     MinimalHeroSurface(
         // «تمرکز»: سرصفحهٔ درس هم یک تکه است (بیرون از خوانندهٔ درس بی‌اثر)
         modifier = modifier.focusUnit(),
+        accent = readableAccent(accent),
         onClick = onClick,
         minHeight = minHeight,
         tag = tag
@@ -143,6 +147,7 @@ fun IllustratedHero(
 @Composable
 fun MinimalHeroSurface(
     modifier: Modifier = Modifier,
+    accent: Color = MaterialTheme.colorScheme.primary,
     onClick: (() -> Unit)? = null,
     minHeight: Dp = 0.dp,
     tag: String? = null,
@@ -178,14 +183,39 @@ fun MinimalHeroSurface(
         com.example.ui.calm.SkinHeroSurface(clickableMod.heightIn(min = minHeight), contentPadding, content)
         return
     }
+    val borderTint = remember(c.outlineVariant, accent, isDark) {
+        lerp(c.outlineVariant, accent, 0.16f).copy(alpha = if (isDark) 0.72f else 0.82f)
+    }
+    val glowAlpha = if (isDark) 0.14f else 0.08f
     Surface(
         modifier = clickableMod.heightIn(min = minHeight),
         shape = shape,
-        color = if (flat) androidx.compose.ui.graphics.Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = if (flat) null else BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        color = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = if (flat) null else BorderStroke(hairline(), borderTint),
         shadowElevation = 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(
+                    if (flat) Modifier
+                    else Modifier.drawBehind {
+                        val r = (size.maxDimension * 0.78f).coerceAtLeast(120f)
+                        val cx = if (layoutDirection == LayoutDirection.Rtl) size.width * 0.12f else size.width * 0.88f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent),
+                                center = Offset(cx, size.height * 0.08f),
+                                radius = r
+                            ),
+                            radius = r,
+                            center = Offset(cx, size.height * 0.08f)
+                        )
+                    }
+                )
+                .padding(contentPadding),
+            content = content
+        )
     }
 }
 
@@ -219,6 +249,7 @@ fun GlassIconButton(onClick: () -> Unit, description: String, modifier: Modifier
         color = c.surfaceContainerHigh,
         border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = 0.7f)),
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .size(40.dp)
             .semantics { contentDescription = description }
             .testTag("hero_back")
@@ -240,9 +271,11 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 5.dp, label: String
     val reduce = reduceMotion()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduce) tween(0) else tween(380, easing = FastOutSlowInEasing),
+        animationSpec = if (reduce) tween(0) else tween(480, easing = Motion.Emphasized),
         label = "heroRing"
     )
+    val tip = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.34f) }
+    val ringBrush = remember(c.primary, tip) { Brush.linearGradient(listOf(c.primary, tip)) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
@@ -250,7 +283,7 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 5.dp, label: String
             val tl = Offset(w / 2, w / 2)
             drawArc(c.surfaceContainerHigh, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             if (animated > 0.005f) {
-                drawArc(c.primary, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                drawArc(ringBrush, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
             }
         }
         if (label != null) {
@@ -270,9 +303,11 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
     val reduce = reduceMotion()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduce) tween(0) else tween(360, easing = FastOutSlowInEasing),
+        animationSpec = if (reduce) tween(0) else tween(460, easing = Motion.Emphasized),
         label = "heroBar"
     )
+    val tip = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.30f) }
+    val barBrush = remember(c.primary, tip) { Brush.horizontalGradient(listOf(c.primary, tip)) }
     Box(
         modifier
             .fillMaxWidth()
@@ -284,7 +319,7 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
                     val wpx = size.width * animated
                     val left = if (layoutDirection == LayoutDirection.Rtl) size.width - wpx else 0f
                     drawRoundRect(
-                        c.primary,
+                        brush = barBrush,
                         topLeft = Offset(left, 0f),
                         size = Size(wpx, size.height),
                         cornerRadius = CornerRadius(size.height / 2, size.height / 2)
