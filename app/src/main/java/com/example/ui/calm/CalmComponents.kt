@@ -80,6 +80,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -242,10 +243,14 @@ private class PressScaleNode(
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
-            placeable.placeWithLayer(0, 0) {
-                val s = scale.value
-                scaleX = s
-                scaleY = s
+            val s = scale.value
+            if (s >= 0.999f) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    scaleX = s
+                    scaleY = s
+                }
             }
         }
     }
@@ -309,10 +314,14 @@ private class StaggerInNode(var index: Int) :
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
-            placeable.placeWithLayer(0, 0) {
-                val p = progress.value
-                alpha = 0.18f + 0.82f * p
-                translationY = (1f - p) * 12.dp.toPx()
+            val p = progress.value
+            if (p >= 0.999f) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    alpha = 0.18f + 0.82f * p
+                    translationY = (1f - p) * 12.dp.toPx()
+                }
             }
         }
     }
@@ -398,17 +407,18 @@ fun CalmCard(
     val divider = colors.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
     val warmthWash = if (!flat && skin == null && (tonal || accentBorder != null)) {
         val glowColor = accentBorder ?: colors.primary
-        Modifier.drawBehind {
-            val r = size.maxDimension * 0.72f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(glowColor.copy(alpha = if (isDark) 0.12f else 0.06f), Color.Transparent),
-                    center = Offset(size.width * 0.92f, 0f),
-                    radius = r
-                ),
-                radius = r,
-                center = Offset(size.width * 0.92f, 0f)
+        val glowAlpha = if (isDark) 0.12f else 0.06f
+        Modifier.drawWithCache {
+            val r = (size.maxDimension * 0.72f).coerceAtLeast(1f)
+            val center = Offset(size.width * 0.92f, 0f)
+            val brush = Brush.radialGradient(
+                colors = listOf(glowColor.copy(alpha = glowAlpha), Color.Transparent),
+                center = center,
+                radius = r
             )
+            onDrawBehind {
+                drawCircle(brush = brush, radius = r, center = center)
+            }
         }
     } else Modifier
     Surface(

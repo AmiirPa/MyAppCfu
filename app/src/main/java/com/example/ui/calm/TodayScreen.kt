@@ -1,7 +1,6 @@
 package com.example.ui.calm
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +27,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -38,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +67,8 @@ import com.example.ui.calm.art.StreakFlame
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
 import com.example.ui.calm.reading.ArabicAwareText as Text
+import com.example.ui.PomodoroState
+import com.example.ui.sharedPomodoroTimer
 import com.example.ui.theme.LocalAppThemeController
 import com.example.util.StreakCalculator
 import java.util.Calendar
@@ -107,8 +115,8 @@ fun TodayScreen(
     val pick = today?.second
     val foundationHint = today?.third
     val streak = remember(uiState.completedStudyDays) { StreakCalculator.currentStreak(uiState.completedStudyDays) }
-    // read on every recomposition (a cached SharedPreferences read): a date changed in the planner shows here at once
-    val daysLeft = daysUntilKonkoor1406(androidx.compose.ui.platform.LocalContext.current)
+    val todayCtx = androidx.compose.ui.platform.LocalContext.current
+    val daysLeft = remember(todayCtx) { daysUntilKonkoor1406(todayCtx) }
 
     val header: @Composable () -> Unit = {
         TodayHeader(daysLeft = daysLeft, fraction = path.fraction, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
@@ -123,6 +131,7 @@ fun TodayScreen(
                 pick = pick,
                 done = path.doneLessons,
                 total = path.totalLessons,
+                focusMinutes = focusMinutes,
                 onOpen = { nav.openLesson(pick.lesson.id) }
             )
         }
@@ -169,7 +178,15 @@ fun TodayScreen(
             days = uiState.completedStudyDays,
             streak = streak,
             minutes = focusMinutes,
-            goal = controller.dailyStudyGoalMinutes
+            goal = controller.dailyStudyGoalMinutes,
+            onOpenProgress = { nav.push(Route.Progress) }
+        )
+    }
+    val quickAccess: @Composable () -> Unit = {
+        TodayQuickAccessRow(
+            onFoundations = { nav.push(Route.Foundations) },
+            onMindMaps = { nav.push(Route.MindMapStudio) },
+            onExams = { nav.push(Route.Practice) }
         )
     }
 
@@ -189,8 +206,9 @@ fun TodayScreen(
             item(key = "cols", contentType = "cols") {
                 Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1.1f).staggerIn(0)) {
-                        todayPlan()
                         next()
+                        quickAccess()
+                        todayPlan()
                         mozareReview()
                         foundation()
                     }
@@ -201,8 +219,9 @@ fun TodayScreen(
                 }
             }
         } else {
-            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(0)) { todayPlan() } }
-            item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+            item(key = "next", contentType = "next") { Box(Modifier.staggerIn(0)) { next() } }
+            item(key = "quick_access", contentType = "quick_access") { Box(Modifier.staggerIn(0)) { quickAccess() } }
+            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(1)) { todayPlan() } }
             item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
             if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
             item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
@@ -256,8 +275,10 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
                         modifier = Modifier.padding(bottom = Space.xs)
                     )
                 }
+                val headerCtx = androidx.compose.ui.platform.LocalContext.current
+                val dateLine = remember(headerCtx) { konkoor1406DateLine(headerCtx) }
                 Text(
-                    konkoor1406DateLine(androidx.compose.ui.platform.LocalContext.current),
+                    dateLine,
                     style = MaterialTheme.typography.labelSmall,
                     color = c.onSurfaceVariant
                 )
@@ -320,7 +341,90 @@ internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) 
 }
 
 @Composable
-private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () -> Unit) {
+private fun TodayQuickAccessRow(
+    onFoundations: () -> Unit,
+    onMindMaps: () -> Unit,
+    onExams: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen, vertical = Space.xs)
+            .testTag("today_quick_access_row"),
+        horizontalArrangement = Arrangement.spacedBy(Space.s)
+    ) {
+        TodayShortcutTile(
+            label = "مبانی از صفر",
+            icon = Icons.Outlined.AccountTree,
+            tint = readableAccent(c.primary),
+            tag = "today_shortcut_foundations",
+            onClick = onFoundations,
+            modifier = Modifier.weight(1f)
+        )
+        TodayShortcutTile(
+            label = "مایند مپ",
+            icon = Icons.Outlined.Hub,
+            tint = readableAccent(c.tertiary),
+            tag = "today_shortcut_mindmaps",
+            onClick = onMindMaps,
+            modifier = Modifier.weight(1f)
+        )
+        TodayShortcutTile(
+            label = "آزمون‌ها",
+            icon = Icons.Outlined.Quiz,
+            tint = CalmSuccess,
+            tag = "today_shortcut_exams",
+            onClick = onExams,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun TodayShortcutTile(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Radius.m),
+        color = tint.copy(alpha = 0.10f),
+        modifier = modifier
+            .heightIn(min = 52.dp)
+            .testTag(tag)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = Space.s, vertical = Space.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = c.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun NextLessonCard(
+    pick: TodayPick,
+    done: Int,
+    total: Int,
+    focusMinutes: Int,
+    onOpen: () -> Unit
+) {
     val c = MaterialTheme.colorScheme
     val lesson = pick.lesson
     val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
@@ -339,7 +443,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
     Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "درس بعدی",
+                "تسک اصلی امروز",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = c.onBackground,
@@ -351,6 +455,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
         CalmCard(
             modifier = Modifier.testTag("today_next_lesson_card"),
             onClick = onOpen,
+            accentBorder = accent,
             contentPadding = PaddingValues(Space.xl)
         ) {
             Row(
@@ -391,7 +496,9 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant
             )
-            Spacer(Modifier.height(Space.xl))
+            Spacer(Modifier.height(Space.l))
+            QuickFocusTimerRow(accent = accent, focusMinutes = focusMinutes)
+            Spacer(Modifier.height(Space.l))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -411,6 +518,106 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                     onClick = onOpen,
                     modifier = Modifier.testTag("today_start_button")
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Isolated live Pomodoro quick timer strip bound to [sharedPomodoroTimer].
+ * Kept in its own composable scope so the 1-second tick only recomposes this strip,
+ * keeping TodayScreen scrolling smooth and jank-free.
+ */
+@Composable
+private fun QuickFocusTimerRow(accent: Color, focusMinutes: Int) {
+    val c = MaterialTheme.colorScheme
+    val timer by sharedPomodoroTimer.state.collectAsStateWithLifecycle()
+    val clockText = remember(timer.secondsLeft) {
+        val m = timer.secondsLeft / 60
+        val s = timer.secondsLeft % 60
+        faDigits("%02d:%02d".format(m, s))
+    }
+    val totalForPhase = if (timer.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
+    val elapsed = (1f - (timer.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
+    val timerTint = when {
+        timer.isBreak -> CalmSuccess
+        timer.isRunning -> c.error
+        else -> accent
+    }
+    Surface(
+        shape = RoundedCornerShape(Radius.m),
+        color = timerTint.copy(alpha = 0.08f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("today_quick_timer_strip")
+    ) {
+        Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Timer,
+                    contentDescription = null,
+                    tint = timerTint,
+                    modifier = Modifier.size(18.dp)
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = when {
+                            timer.isBreak -> "استراحت سریع"
+                            timer.isRunning -> "تمرکز در حال اجرا"
+                            else -> "تایمر سریع مطالعه"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = c.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "امروز: ${faDigits(focusMinutes)} دقیقه",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Text(
+                    text = clockText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = timerTint,
+                    maxLines = 1
+                )
+                IconButton(
+                    onClick = { sharedPomodoroTimer.toggle() },
+                    modifier = Modifier.testTag("today_quick_timer_toggle")
+                ) {
+                    Icon(
+                        imageVector = if (timer.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = if (timer.isRunning) "مکث تایمر" else "شروع تایمر",
+                        tint = timerTint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                if (elapsed > 0f || timer.isRunning) {
+                    IconButton(
+                        onClick = { sharedPomodoroTimer.reset() },
+                        modifier = Modifier.testTag("today_quick_timer_reset")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = "بازنشانی تایمر",
+                            tint = c.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+            if (elapsed > 0f) {
+                Spacer(Modifier.height(Space.xs))
+                ThinProgress(fraction = elapsed, height = 3.dp, barColor = timerTint)
             }
         }
     }
@@ -458,13 +665,13 @@ private val persianWeekInitials = listOf("ی", "د", "س", "چ", "پ", "ج", "ش
 private val persianWeekNames = listOf("یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه")
 
 @Composable
-private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
+private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int, onOpenProgress: () -> Unit) {
     val today = remember { StreakCalculator.todayEpochDay() }
     val week = remember(today) { (6 downTo 0).map { today - it } }
     val goalFraction = if (goal <= 0) 0f else (minutes.toFloat() / goal).coerceIn(0f, 1f)
     val milestone = streak in streakMilestones
-    SectionHeader("هفتهٔ من")
-    WeekCardBody(days, streak, minutes, goal, today, week, goalFraction, milestone)
+    SectionHeader("هفتهٔ من", action = "پیشرفت و نقاط ضعف", onAction = onOpenProgress)
+    WeekCardBody(days, streak, minutes, goal, today, week, goalFraction, milestone, onOpenProgress)
 }
 
 private val streakMilestones = setOf(3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365)
@@ -472,10 +679,14 @@ private val streakMilestones = setOf(3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 36
 @Composable
 private fun WeekCardBody(
     days: Set<Long>, streak: Int, minutes: Int, goal: Int,
-    today: Long, week: List<Long>, goalFraction: Float, milestone: Boolean
+    today: Long, week: List<Long>, goalFraction: Float, milestone: Boolean,
+    onOpenProgress: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    CalmCard(modifier = Modifier.padding(horizontal = Space.screen).testTag("today_week_card")) {
+    CalmCard(
+        modifier = Modifier.padding(horizontal = Space.screen).testTag("today_week_card"),
+        onClick = onOpenProgress
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
                 ProgressRing(fraction = goalFraction, size = 60.dp, stroke = 6.dp, label = null)
@@ -506,21 +717,15 @@ private fun WeekCardBody(
         }
         Spacer(Modifier.height(Space.l))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val motion = transitionsEnabled()
             week.forEach { d ->
                 val studied = d in days
                 val isToday = d == today
                 val idx = (((d + 4) % 7 + 7) % 7).toInt()
-                val pillBg by animateColorAsState(
-                    targetValue = if (studied) c.primary else Color.Transparent,
-                    animationSpec = if (motion) tween(com.example.ui.calm.ds.Motion.MEDIUM) else tween(0),
-                    label = "weekDayBg"
-                )
-                val pillScale by animateFloatAsState(
-                    targetValue = if (studied || isToday) 1.06f else 1f,
-                    animationSpec = if (motion) com.example.ui.calm.ds.Motion.softSpring() else tween(0),
-                    label = "weekDayScale"
-                )
+                val pillBg = when {
+                    studied -> c.primary
+                    isToday -> c.primaryContainer.copy(alpha = 0.55f)
+                    else -> Color.Transparent
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.semantics {
@@ -536,18 +741,14 @@ private fun WeekCardBody(
                     Spacer(Modifier.height(Space.xs))
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
-                            .graphicsLayer {
-                                scaleX = pillScale
-                                scaleY = pillScale
-                            }
+                            .size(if (studied || isToday) 30.dp else 28.dp)
                             .clip(CircleShape)
                             .background(pillBg)
                             .then(
                                 when {
                                     studied -> Modifier
                                     isToday -> Modifier.border(2.dp, c.primary, CircleShape)
-                                    else -> Modifier.border(1.5.dp, c.outlineVariant, CircleShape)
+                                    else -> Modifier.border(1.dp, c.outlineVariant.copy(alpha = 0.7f), CircleShape)
                                 }
                             ),
                         contentAlignment = Alignment.Center

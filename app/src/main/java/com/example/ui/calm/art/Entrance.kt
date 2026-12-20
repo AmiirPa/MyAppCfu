@@ -100,10 +100,14 @@ private class StaggeredEntranceNode(
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
-            placeable.placeWithLayer(0, 0) {
-                val p = progress.value
-                alpha = 0.2f + 0.8f * p
-                translationY = (1f - p) * distance.toPx()
+            val p = progress.value
+            if (p >= 0.999f) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    alpha = 0.2f + 0.8f * p
+                    translationY = (1f - p) * distance.toPx()
+                }
             }
         }
     }

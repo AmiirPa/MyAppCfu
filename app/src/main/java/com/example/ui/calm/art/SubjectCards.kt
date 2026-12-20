@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -100,18 +101,18 @@ fun IllustratedSubjectCard(
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
                 .then(
-                    if (skin == null && !flat) Modifier.drawBehind {
+                    if (skin == null && !flat) Modifier.drawWithCache {
                         val cx = if (layoutDirection == LayoutDirection.Rtl) size.width * 0.92f else size.width * 0.08f
-                        val r = size.height * 1.45f
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(tint.copy(alpha = if (dark) 0.11f else 0.055f), Color.Transparent),
-                                center = Offset(cx, size.height * 0.5f),
-                                radius = r
-                            ),
-                            radius = r,
-                            center = Offset(cx, size.height * 0.5f)
+                        val r = (size.height * 1.45f).coerceAtLeast(1f)
+                        val center = Offset(cx, size.height * 0.5f)
+                        val brush = Brush.radialGradient(
+                            colors = listOf(tint.copy(alpha = if (dark) 0.11f else 0.055f), Color.Transparent),
+                            center = center,
+                            radius = r
                         )
+                        onDrawBehind {
+                            drawCircle(brush = brush, radius = r, center = center)
+                        }
                     } else Modifier
                 )
                 .padding(horizontal = 16.dp, vertical = 14.dp),
