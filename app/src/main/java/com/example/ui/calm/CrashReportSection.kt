@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
  * خواندن فایل روی Dispatchers.IO است؛ اگر گزارشی نباشد فقط یک خط کوتاه نشان داده می‌شود.
  */
 @Composable
-fun CrashReportSection() {
+fun CrashReportSection(includeHeader: Boolean = true) {
     val context = LocalContext.current.applicationContext
     var reloadTick by remember { mutableIntStateOf(0) }
     val report by produceState<String?>(null, reloadTick) {
@@ -57,11 +57,15 @@ fun CrashReportSection() {
     }
     val clipboard = LocalClipboardManager.current
     val c = MaterialTheme.colorScheme
-    SectionHeader("گزارش آخرین خطا")
+    if (includeHeader) SectionHeader("گزارش آخرین خطا")
     CalmCard(
-        modifier = Modifier.padding(horizontal = Space.screen).testTag("settings_crash_report"),
+        modifier = Modifier.padding(horizontal = Space.screen).padding(top = if (includeHeader) 0.dp else Space.s).testTag("settings_crash_report"),
         contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)
     ) {
+        if (!includeHeader) {
+            Text("گزارش آخرین خطا", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onSurface)
+            Spacer(Modifier.height(4.dp))
+        }
         val text = report
         when {
             text == null -> Text("در حال خواندن…", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)

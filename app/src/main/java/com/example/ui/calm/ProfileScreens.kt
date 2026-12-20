@@ -109,7 +109,7 @@ fun ProfileScreen(
                     listOf(
                         faDigits(uiState.completedLessonsCount) to "درس",
                         faDigits(streak) to "روز پیوسته",
-                        faDigits(uiState.examResults.size) to "آزمون",
+                        faDigits(uiState.examResultsTotalCount) to "آزمون",
                         faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
                     )
                 )
@@ -126,6 +126,15 @@ fun ProfileScreen(
                 trailingText = faDigits(uiState.bookmarkedLessonsCount),
                 onClick = { nav.push(Route.Saved) },
                 modifier = Modifier.testTag("profile_saved_tile")
+            )
+            GroupDivider()
+            GroupRow(
+                title = "پیشرفت درس‌ها",
+                subtitle = "وضعیت مطالعه به تفکیک هر درس و نکته‌های مطالعه",
+                icon = Icons.AutoMirrored.Filled.MenuBook,
+                tint = Tone.primary,
+                onClick = { nav.push(Route.Progress) },
+                modifier = Modifier.testTag("profile_all_progress_tile")
             )
             GroupDivider()
             GroupRow(
@@ -151,18 +160,11 @@ fun ProfileScreen(
             )
         }
 
-        // declutter: «سطح شروع» از پایین صفحهٔ امروز به این‌جا آمد (همان تنظیم)
-        SectionHeader("سطح شروع")
-        Box(Modifier.testTag("profile_start_level")) {
-            val calmPrefs = LocalCalmPrefs.current
-            StartLevelChip(level = calmPrefs.startLevel, onChange = { calmPrefs.updateStartLevel(it) })
-        }
-
         SectionHeader("برنامه")
         GroupCard {
             GroupRow(
                 title = "تنظیمات",
-                subtitle = "ظاهر، متن، مطالعه، صفحهٔ امروز و حساب",
+                subtitle = "ظاهر، متن، سطح شروع، مطالعه و حساب",
                 icon = Icons.Filled.Settings,
                 tint = colors.onSurfaceVariant,
                 onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },

@@ -421,17 +421,8 @@ private fun CalmAppRootBody(
     }
     nav.onPlanSelect = openPlan
 
-    // perf-jank: the pager pre-builds the tabs next to the visible one (beyondViewportPageCount = 1). At start that put
-    // «برنامه‌ی امروز» (the whole Konkur planner) into the very first frames next to «امروز». The neighbours are now
-    // pre-built a moment after the lesson list is ready (4 s at most), so the first frames only build «امروز»;
-    // swiping later is exactly as before.
-    var pagerNeighbours by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (pagerNeighbours) return@LaunchedEffect
-        kotlinx.coroutines.withTimeoutOrNull(4_000) { viewModel.uiState.first { it.allLessons.isNotEmpty() } }
-        kotlinx.coroutines.delay(350)
-        pagerNeighbours = true
-    }
+    // perf-emulator: neighbouring tabs stay lazy (beyondViewportPageCount = 0) so heavy tabs
+    // like SUBJECTS are only composed when the user actually navigates or swipes to them.
 
     // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
     LaunchedEffect(pagerState) {
@@ -708,7 +699,7 @@ private fun CalmAppRootBody(
                                     HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
-                                        beyondViewportPageCount = if (pagerNeighbours) 1 else 0,
+                                        beyondViewportPageCount = 0,
                                         userScrollEnabled = !homeList,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -785,8 +776,6 @@ private fun CalmAppRootBody(
             )
         }
 
-        // ── اولین اجرا روی گوشی دکمه‌ای / صفحهٔ کوچک: پیشنهاد یک‌بارهٔ «حالت هانوفر» ──
-        com.example.ui.keypad.KeypadFirstLaunchOffer(ready = calmPrefs.startLevel != null)
     }
 }
 

@@ -227,8 +227,6 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         val nav = CalmNavigator()
         tabPage(CalmTab.SUBJECTS, nav)
         press(nav, "subjects_link_library", Route.Resources)
-        press(nav, "subjects_link_progress", Route.Progress)
-        press(nav, "subjects_link_saved", Route.Saved)
         press(nav, "foundations_entry", Route.Foundations)
         // last row of the long subject list: scroll the list to it first
         rule.onNodeWithTag("calm_subjects_screen").performScrollToNode(hasTestTag("optional_library_entry"))
@@ -239,12 +237,10 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun library_keepsEveryResourceDoor() {
         val nav = CalmNavigator()
         host { RouteContent(Route.Resources, vm, state, nav, null, null, {}, {}) }
-        press(nav, "res_mnemonic_lab", Route.Tool(ToolId.LABS, "0"))
-        press(nav, "res_jargon", Route.Tool(ToolId.JARGON, "all"))
         press(nav, "res_library", Route.Tool(ToolId.LIBRARY))
         press(nav, "res_all_lessons", Route.Tool(ToolId.ALL_LESSONS))
-        press(nav, "res_staged_path", Route.Tool(ToolId.STAGED_PATH))
         press(nav, "res_labs", Route.Tool(ToolId.LABS))
+        press(nav, "res_jargon", Route.Tool(ToolId.JARGON, "all"))
         press(nav, "res_lexicon", Route.Tool(ToolId.LEXICON))
         press(nav, "res_history", Route.Tool(ToolId.HISTORY_VAULT))
     }
@@ -256,14 +252,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         tabPage(CalmTab.ME, nav)
         press(nav, "profile_counseling_tile", Route.Tool(ToolId.COUNSELING))
         press(nav, "profile_saved_tile", Route.Saved)
+        press(nav, "profile_all_progress_tile", Route.Progress)
         press(nav, "profile_progress_tile", Route.Tool(ToolId.PROGRESS_REPORT))
         press(nav, "profile_settings_tile", Route.Tool(ToolId.ADVANCED_SETTINGS))
-        waitTag("profile_start_level")
-        assertTrue(exists("start_level_from_zero"))
-        assertTrue(exists("start_level_knows_basics"))
+        assertTrue("start level lives only inside Settings", !exists("profile_start_level"))
     }
 
-    // ── old Today cards: summary stays, lists move to درس‌ها › پیشرفت ──
+    // ── old Today cards: summary stays, progress lives exclusively in «من» ──
     @Test
     fun today_keepsSummary_andOneAllLink() {
         val nav = CalmNavigator()
@@ -274,7 +269,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         assertTrue("per-subject list must not be on Today", !exists("today_subject_progress"))
         assertTrue("insights must not be on Today", !exists("today_insights"))
         assertTrue("memorize card moved to تمرین", !exists("today_memorizables_card"))
-        press(nav, "today_all_link", Route.Progress)
+        press(nav, "today_paths_link", Route.Paths)
     }
 
     @Test

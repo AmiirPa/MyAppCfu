@@ -55,10 +55,20 @@ import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.firebase.CloudLessonProgress
 import androidx.activity.compose.BackHandler
 import com.example.data.ensaniprereq.PrereqPhase
+import com.example.data.rootschool.RootSubject
+import com.example.data.zeroacademy.ZeroAcademyCatalog
 import com.example.ui.ensaniprereq.EnsaniPrereqGroupRow
 import com.example.ui.ensaniprereq.EnsaniPrereqScreen
-import com.example.ui.mindmap.MindMapGroupRow
-import com.example.ui.mindmap.MindMapStudioScreen
+import com.example.ui.rootschool.RootSchoolGroupRow
+import com.example.ui.rootschool.RootSchoolScreen
+import com.example.ui.zeroacademy.ZeroAcademyGroupRow
+import com.example.ui.zeroacademy.ZeroConceptBasicsGroupRow
+import com.example.ui.zeroacademy.ZeroConceptBasicsScreen
+import com.example.ui.zeroacademy.ZeroFivePillarPlanGroupRow
+import com.example.ui.zeroacademy.ZeroFivePillarPlanScreen
+import com.example.ui.zeroacademy.labs.MasteryLabGroupRow
+import com.example.ui.zeroacademy.labs.MasteryLabScreen
+import com.example.ui.zeroacademy.labs.MasteryLabTab
 import com.example.ui.KonkoorUiState
 import com.example.ui.calm.art.HeroBar
 import com.example.ui.calm.art.HeroStats
@@ -69,7 +79,7 @@ import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.reading.ArabicAwareText as Text
 
 private enum class FoundationTab(val label: String) {
-    ALL("همه"),
+    ALL("نمای کلی"),
     FROM_ZERO("پایه از صفر"),
     GRADES_1_TO_9("دبستان تا نهم"),
     TENTH_PREREQ("پیش‌نیاز دهم")
@@ -198,17 +208,51 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
     }
 
     var selectedTab by rememberSaveable { mutableStateOf(FoundationTab.ALL) }
+    var showFivePillarPlan by remember { mutableStateOf(false) }
+    var showConceptBasics by remember { mutableStateOf(false) }
     var showEnsaniPrereq by remember { mutableStateOf(false) }
     var ensaniPrereqPhase by remember { mutableStateOf<PrereqPhase?>(null) }
-    var showMindMapStudio by remember { mutableStateOf(false) }
-    var mindMapInitialId by remember { mutableStateOf<String?>(null) }
+    var activeRootSubject by remember { mutableStateOf<RootSubject?>(null) }
+    var activeLabTab by remember { mutableStateOf<MasteryLabTab?>(null) }
     val colors = MaterialTheme.colorScheme
 
-    if (showMindMapStudio) {
-        BackHandler { showMindMapStudio = false }
-        MindMapStudioScreen(
-            initialMapId = mindMapInitialId,
-            onBack = { showMindMapStudio = false }
+    if (showFivePillarPlan) {
+        BackHandler { showFivePillarPlan = false }
+        ZeroFivePillarPlanScreen(
+            onBack = { showFivePillarPlan = false },
+            onOpenModule = { moduleId ->
+                val trackId = ZeroAcademyCatalog.moduleById(moduleId)?.track?.id
+                showFivePillarPlan = false
+                nav.push(Route.ZeroAcademy(trackId))
+            }
+        )
+        return
+    }
+    if (showConceptBasics) {
+        BackHandler { showConceptBasics = false }
+        ZeroConceptBasicsScreen(
+            onBack = { showConceptBasics = false },
+            onOpenModule = { moduleId ->
+                val trackId = ZeroAcademyCatalog.moduleById(moduleId)?.track?.id
+                showConceptBasics = false
+                nav.push(Route.ZeroAcademy(trackId))
+            }
+        )
+        return
+    }
+    if (activeRootSubject != null) {
+        BackHandler { activeRootSubject = null }
+        RootSchoolScreen(
+            initialSubject = activeRootSubject ?: RootSubject.MATH,
+            onBack = { activeRootSubject = null }
+        )
+        return
+    }
+    if (activeLabTab != null) {
+        BackHandler { activeLabTab = null }
+        MasteryLabScreen(
+            initialTab = activeLabTab ?: MasteryLabTab.ARABIC_SIGHA,
+            onBack = { activeLabTab = null }
         )
         return
     }
@@ -231,8 +275,8 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
     ) {
         item(key = "hdr") {
             IllustratedHero(
-                title = "پایه‌ها و شروع از صفر",
-                subtitle = "مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم برای یازدهم و دوازدهم",
+                title = "شروع از صفر و پایه‌ها",
+                subtitle = "همهٔ برنامه‌ها، درسنامه‌های ساده، آکادمی منفی صفر، مدرسهٔ ریشه‌ای و پیش‌نیازها یکجا",
                 accent = colors.tertiary,
                 onBack = { nav.pop() },
                 tag = "foundations_hero",
@@ -247,7 +291,7 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
                     )
                 }
             )
-            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("پایه‌ها و شروع از صفر", null)))
+            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("شروع از صفر و پایه‌ها", null)))
         }
 
         item(key = "filter_tabs") {
@@ -274,27 +318,30 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
-        item(key = "foundations_complements") {
-            SectionHeader("نقشه‌ها و ابزارهای مکمل")
-            GroupCard {
-                EnsaniPrereqGroupRow(
-                    onOpen = { phase ->
-                        ensaniPrereqPhase = phase
-                        showEnsaniPrereq = true
-                    }
-                )
-                GroupDivider()
-                MindMapGroupRow(
-                    onOpen = { mapId ->
-                        mindMapInitialId = mapId
-                        showMindMapStudio = true
-                    }
-                )
-                if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
+        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
+            item(key = "foundations_complements") {
+                SectionHeader("برنامه و آموزش مفهومی از صفر")
+                GroupCard {
+                    ZeroFivePillarPlanGroupRow(onOpen = { showFivePillarPlan = true })
                     GroupDivider()
-                    com.example.ui.zeroacademy.ZeroAcademyGroupRow(
+                    ZeroConceptBasicsGroupRow(onOpen = { showConceptBasics = true })
+                    GroupDivider()
+                    EnsaniPrereqGroupRow(
+                        onOpen = { phase ->
+                            ensaniPrereqPhase = phase
+                            showEnsaniPrereq = true
+                        }
+                    )
+                }
+                SectionHeader("آکادمی، مدرسهٔ ریشه‌ای و آزمایشگاه")
+                GroupCard {
+                    ZeroAcademyGroupRow(
                         onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
                     )
+                    GroupDivider()
+                    RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
+                    GroupDivider()
+                    MasteryLabGroupRow(onOpenTab = { tab -> activeLabTab = tab })
                 }
             }
         }
@@ -572,8 +619,8 @@ fun FoundationsGroupRow(uiState: KonkoorUiState, onClick: () -> Unit, modifier: 
         ids.count { progressMap[it]?.isCompleted == true } to ids.size
     }
     GroupRow(
-        title = "پایه‌ها و شروع از صفر",
-        subtitle = "مسیر از صفر مطلق، دروس اول تا نهم و پیش‌نیازهای دهم",
+        title = "شروع از صفر و پایه‌ها",
+        subtitle = "آکادمی منفی صفر، برنامه ۸ هفته‌ای، درسنامه‌های ساده، مدرسه ریشه‌ای و پیش‌نیازها",
         icon = Icons.Outlined.Foundation,
         tint = MaterialTheme.colorScheme.tertiary,
         trailingText = "${faDigits(counts.first)}/${faDigits(counts.second)}",

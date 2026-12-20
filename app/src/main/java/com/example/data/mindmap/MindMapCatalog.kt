@@ -1,13 +1,15 @@
 package com.example.data.mindmap
 
 object MindMapCatalog {
-    val maps: List<SubjectMindMap> = buildList {
-        addAll(MindMapProverbsMap.enrichCore(MindMapCoreData.maps))
-        addAll(MindMapProverbsMap.enrichCore(MindMapHumanitiesData.maps))
-        addAll(MindMapProverbsMap.enrichCore(MindMapGeneralData.maps))
-        addAll(MindMapFoundationsData.maps)
-        addAll(MindMapElectivesData.maps)
-    }
+    val maps: List<SubjectMindMap> = MindMapFamousCodingsExpansion.enrichAll(
+        buildList {
+            addAll(MindMapProverbsMap.enrichCore(MindMapCoreData.maps))
+            addAll(MindMapProverbsMap.enrichCore(MindMapHumanitiesData.maps))
+            addAll(MindMapProverbsMap.enrichCore(MindMapGeneralData.maps))
+            addAll(MindMapFoundationsData.maps)
+            addAll(MindMapElectivesData.maps)
+        }
+    )
 
     val totalBranchesCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
         maps.sumOf { it.branches.size }

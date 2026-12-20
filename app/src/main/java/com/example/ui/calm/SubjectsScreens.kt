@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Foundation
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.FilterChip
@@ -69,12 +70,6 @@ import androidx.activity.compose.BackHandler
 import com.example.data.farhangian.FarhangianPowerTab
 import com.example.ui.farhangian.FarhangianPowerGroupRow
 import com.example.ui.farhangian.FarhangianPowerScreen
-import com.example.data.rootschool.RootSubject
-import com.example.ui.rootschool.RootSchoolGroupRow
-import com.example.ui.rootschool.RootSchoolScreen
-import com.example.data.ensaniprereq.PrereqPhase
-import com.example.ui.ensaniprereq.EnsaniPrereqGroupRow
-import com.example.ui.ensaniprereq.EnsaniPrereqScreen
 import com.example.ui.mindmap.MindMapGroupRow
 import com.example.ui.mindmap.MindMapStudioScreen
 
@@ -92,9 +87,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
     var activeFarhangianTab by remember { mutableStateOf<FarhangianPowerTab?>(null) }
-    var activeRootSubject by remember { mutableStateOf<RootSubject?>(null) }
-    var showEnsaniPrereq by remember { mutableStateOf(false) }
-    var ensaniPrereqInitialPhase by remember { mutableStateOf<PrereqPhase?>(null) }
     var showMindMapStudio by remember { mutableStateOf(false) }
     var mindMapInitialId by remember { mutableStateOf<String?>(null) }
 
@@ -103,26 +95,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         MindMapStudioScreen(
             initialMapId = mindMapInitialId,
             onBack = { showMindMapStudio = false }
-        )
-        return
-    }
-    if (showEnsaniPrereq) {
-        BackHandler { showEnsaniPrereq = false }
-        EnsaniPrereqScreen(
-            initialPhase = ensaniPrereqInitialPhase,
-            onOpenZeroTrack = { trackId ->
-                showEnsaniPrereq = false
-                nav.push(Route.ZeroAcademy(trackId))
-            },
-            onBack = { showEnsaniPrereq = false }
-        )
-        return
-    }
-    if (activeRootSubject != null) {
-        BackHandler { activeRootSubject = null }
-        RootSchoolScreen(
-            initialSubject = activeRootSubject ?: RootSubject.MATH,
-            onBack = { activeRootSubject = null }
         )
         return
     }
@@ -204,14 +176,31 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             )
         }
 
-        // declutter: میان‌برهای «پیشرفت» (قبلاً کارت‌های امروز)، «کتابخانه» (منابع، قبلاً در ابزارها)، «نشان‌شده‌ها»
-        if (cleanQuery.isEmpty()) item(key = "subjects_quick_links") { SubjectsQuickLinks(nav) }
-
         // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
         item(key = "subject_sort") { SubjectSortBar() }
 
-        // ── مسیرهای ویژه، پایه و ابزارهای مکمل در دو گروه آرام ──
+        // ── مسیر یکپارچهٔ شروع از صفر، ابزارهای مشترک و دانشگاه فرهنگیان (بدون تکرار) ──
         if (cleanQuery.isEmpty()) {
+            item(key = "foundations_and_maps_hub") {
+                SectionHeader("شروع از صفر و ابزارهای مشترک")
+                GroupCard {
+                    FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
+                    GroupDivider()
+                    MindMapGroupRow(onOpen = { mapId ->
+                        mindMapInitialId = mapId
+                        showMindMapStudio = true
+                    })
+                    GroupDivider()
+                    GroupRow(
+                        title = "کتابخانه و منابع",
+                        subtitle = "کتاب‌های درسی، واژه‌نامه، آزمایشگاه و سلسله‌های تاریخ",
+                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                        tint = Tone.secondary,
+                        onClick = { nav.push(Route.Resources) },
+                        modifier = Modifier.testTag("subjects_link_library")
+                    )
+                }
+            }
             item(key = "farhangian_hub") {
                 SectionHeader("دانشگاه فرهنگیان")
                 GroupCard {
@@ -223,28 +212,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         GroupDivider()
                     }
                     FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
-                }
-            }
-            item(key = "foundations_and_maps_hub") {
-                SectionHeader("پایه‌ها، پیش‌نیاز و نقشهٔ ذهنی")
-                GroupCard {
-                    FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
-                    GroupDivider()
-                    EnsaniPrereqGroupRow(onOpen = { phase ->
-                        ensaniPrereqInitialPhase = phase
-                        showEnsaniPrereq = true
-                    })
-                    GroupDivider()
-                    com.example.ui.zeroacademy.ZeroAcademyGroupRow(
-                        onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
-                    )
-                    GroupDivider()
-                    RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
-                    GroupDivider()
-                    MindMapGroupRow(onOpen = { mapId ->
-                        mindMapInitialId = mapId
-                        showMindMapStudio = true
-                    })
                 }
             }
         }
@@ -561,20 +528,13 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             val memoSummary = rememberSubjectMemoSummary(subjectId, lessons)
             val zeroTracks = remember(subjectId) { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }
             val mindMaps = remember(subjectId) { com.example.ui.mindmap.subjectMindMapsFor(subjectId) }
-            if (memoSummary != null || zeroTracks.isNotEmpty() || mindMaps.isNotEmpty()) {
+            val hasZero = zeroLessons.isNotEmpty() || zeroTracks.isNotEmpty()
+            if (memoSummary != null || hasZero || mindMaps.isNotEmpty()) {
                 SectionHeader("ابزارهای این درس")
                 GroupCard {
                     var hasAbove = false
                     if (memoSummary != null) {
                         SubjectMemorizablesGroupRow(summary = memoSummary, nav = nav)
-                        hasAbove = true
-                    }
-                    if (zeroTracks.isNotEmpty()) {
-                        com.example.ui.zeroacademy.SubjectZeroAcademyGroupRows(
-                            tracks = zeroTracks,
-                            onOpenTrack = { trackId -> nav.push(Route.ZeroAcademy(trackId)) },
-                            showLeadingDivider = hasAbove
-                        )
                         hasAbove = true
                     }
                     if (mindMaps.isNotEmpty()) {
@@ -587,24 +547,25 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                             },
                             showLeadingDivider = hasAbove
                         )
+                        hasAbove = true
+                    }
+                    if (hasZero) {
+                        if (hasAbove) GroupDivider()
+                        val zeroDone = zeroLessons.count { progress[it.id]?.isCompleted == true }
+                        GroupRow(
+                            title = "پایه و شروع از صفر",
+                            subtitle = "همهٔ مباحث از صفر این درس یکجا در بخش واحد «شروع از صفر و پایه‌ها»",
+                            icon = Icons.Outlined.Foundation,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            trailingText = if (zeroLessons.isNotEmpty()) "${faDigits(zeroDone)}/${faDigits(zeroLessons.size)}" else null,
+                            onClick = { nav.push(Route.Foundations) },
+                            modifier = Modifier.testTag("subject_to_foundations_hub")
+                        )
                     }
                 }
             }
         }
-        // ── ۱) پایه از صفر ──
-        if (zeroLessons.isNotEmpty()) {
-            val zeroDone = zeroLessons.count { progress[it.id]?.isCompleted == true }
-            item(key = "zero_h", contentType = "section") {
-                FromZeroPathBanner(
-                    done = zeroDone,
-                    total = zeroLessons.size,
-                    rawColor = meta.color,
-                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = Gap.s)
-                )
-            }
-            lessonItems(zeroLessons, uiState, nav, meta.color, keyPrefix = "zero_")
-        }
-        // ── ۲) کتاب‌ها ──
+        // ── کتاب‌ها (درس‌های از صفر یکپارچه در بخش «شروع از صفر و پایه‌ها» قرار دارند) ──
         if (bookList.size == 1) {
             val only = bookList.first()
             item(key = "single_h", contentType = "section") {
