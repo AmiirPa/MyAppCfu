@@ -86,6 +86,7 @@ import com.example.ui.calm.ModernSearchField
 import com.example.ui.calm.ScreenPadding
 import com.example.ui.calm.StatusPill
 import com.example.ui.calm.ThinProgress
+import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
 import com.example.ui.calm.readableAccent
@@ -748,7 +749,7 @@ private fun MindMapDetailView(
                             FilterPill(
                                 label = "حفظ‌نشده‌ها (${faDigits(map.memoryCodes.size - doneInMap)})",
                                 selected = onlyUnmemorized,
-                                accent = Color(0xFFD97706),
+                                accent = readableAccent(colors.tertiary),
                                 onClick = { onlyUnmemorized = !onlyUnmemorized },
                                 tag = "codes_filter_unmemorized"
                             )
@@ -870,7 +871,7 @@ private fun MemoryCodeItemCard(
                     Icon(
                         imageVector = if (isMemorized) Icons.Filled.CheckCircle else Icons.Outlined.AutoAwesome,
                         contentDescription = if (isMemorized) "حفظ‌شده" else "کدینگ حافظه",
-                        tint = if (isMemorized) Color.White else accent,
+                        tint = if (isMemorized) contrastOn(CalmSuccess) else accent,
                         modifier = Modifier.size(19.dp)
                     )
                 }
@@ -911,6 +912,27 @@ private fun MemoryCodeItemCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (!isExpanded && card.proverbOrRhyme.isNotBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FormatQuote,
+                                contentDescription = null,
+                                tint = readableAccent(colors.tertiary),
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = card.proverbOrRhyme,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
                 Icon(
                     imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
@@ -994,12 +1016,12 @@ private fun MemoryCodeItemCard(
                         }
                     }
 
-                    // ضرب‌المثل، شعرک یا جملهٔ شیرین برای ماندگاری بیشتر
+                    // ضرب‌المثل، مصرع معروف یا جملهٔ ماندگار
                     if (card.proverbOrRhyme.isNotBlank()) {
-                        val goldAccent = Color(0xFFB45309)
+                        val quoteAccent = readableAccent(colors.tertiary)
                         Surface(
-                            color = goldAccent.copy(alpha = 0.11f),
-                            border = BorderStroke(hairline(), goldAccent.copy(alpha = 0.45f)),
+                            color = quoteAccent.copy(alpha = 0.11f),
+                            border = BorderStroke(hairline(), quoteAccent.copy(alpha = 0.45f)),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -1008,9 +1030,9 @@ private fun MemoryCodeItemCard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Icon(Icons.Outlined.FormatQuote, contentDescription = null, tint = goldAccent, modifier = Modifier.size(19.dp))
+                                Icon(Icons.Outlined.FormatQuote, contentDescription = null, tint = quoteAccent, modifier = Modifier.size(19.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("ضرب‌المثل و شیرین‌سازی درس", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = goldAccent)
+                                    Text("ضرب‌المثل و جملهٔ ماندگار", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = quoteAccent)
                                     Text(card.proverbOrRhyme, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                                 }
                             }
@@ -1101,6 +1123,7 @@ private fun StudioTabButton(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val onAccent = contrastOn(accent)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(11.dp),
@@ -1115,7 +1138,7 @@ private fun StudioTabButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) Color.White else colors.onSurfaceVariant,
+                tint = if (selected) onAccent else colors.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(6.dp))
@@ -1123,7 +1146,7 @@ private fun StudioTabButton(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else colors.onSurfaceVariant,
+                color = if (selected) onAccent else colors.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
@@ -1141,6 +1164,7 @@ private fun FilterPill(
     tag: String
 ) {
     val colors = MaterialTheme.colorScheme
+    val onAccent = contrastOn(accent)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
@@ -1158,7 +1182,7 @@ private fun FilterPill(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else colors.onSurface,
+                color = if (selected) onAccent else colors.onSurface,
                 maxLines = 1,
                 softWrap = false
             )

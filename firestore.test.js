@@ -327,4 +327,44 @@ test("Batch writes, bounded queries, filtered indexed queries, and cursor pagina
     examsCol.where("subjectId", "==", "arooz").orderBy("createdAt", "desc").limit(20).get()
   );
   assert.equal(subjectExams.docs.length, 1);
+
+  // Completed lesson recency indexed query
+  const completedLessons = await assertSucceeds(
+    lessonsCol.where("isCompleted", "==", true).orderBy("updatedAt", "desc").limit(20).get()
+  );
+  assert.equal(completedLessons.docs.length, 2);
+
+  // Subject-filtered study tasks ordered by completion then recency
+  const mathTasks = await assertSucceeds(
+    tasksCol.where("subjectId", "==", "math").orderBy("isCompleted", "asc").orderBy("createdAt", "desc").limit(10).get()
+  );
+  assert.equal(mathTasks.docs.length, 3);
 });
+
+test("Hardened guards: rejects whitespace strings, malformed subjectId, forged scorePercent, and oversized list limits", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const now = new Date(Date.now() - 2000);
+  const tasksCol = aliceDb.collection("users").doc(ALICE_UID).collection("study_tasks");
+  const examsCol = aliceDb.collection("users").doc(ALICE_UID).collection("exam_results");
+
+  // Whitespace-only title & stageTag
+  await assertFails(tasksCol.doc("t_ws1").set(validTaskDoc(ALICE_UID, now, { title: "   " })));
+  await assertFails(tasksCol.doc("t_ws2").set(validTaskDoc(ALICE_UID, now, { stageTag: "   " })));
+
+  // Malformed subjectId
+  await assertFails(tasksCol.doc("t_bad_sub").set(validTaskDoc(ALICE_UID, now, { subjectId: "math bad!" })));
+
+  // Forged scorePercent inconsistent with correctCount / totalCount
+  await assertFails(
+    examsCol.doc("exam_forged").set(validExamDoc(ALICE_UID, now, { correctCount: 2, totalCount: 10, scorePercent: 95 }))
+  );
+  // Valid integer-division scorePercent (7 * 100 / 12 = 58)
+  await assertSucceeds(
+    examsCol.doc("exam_valid_div").set(validExamDoc(ALICE_UID, now, { correctCount: 7, totalCount: 12, scorePercent: 58 }))
+  );
+
+  // Lookahead max limit (201) succeeds; oversized limit (500) is denied
+  await assertSucceeds(tasksCol.limit(201).get());
+  await assertFails(tasksCol.limit(500).get());
+});
+

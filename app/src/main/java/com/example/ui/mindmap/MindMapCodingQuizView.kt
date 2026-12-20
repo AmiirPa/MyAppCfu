@@ -58,6 +58,7 @@ import com.example.ui.calm.CalmSuccess
 import com.example.ui.calm.ScreenPadding
 import com.example.ui.calm.StatusPill
 import com.example.ui.calm.ThinProgress
+import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
 import com.example.ui.calm.readableAccent
@@ -246,7 +247,7 @@ fun MindMapCodingQuizScreen(
         val pct = (correctCount * 100) / total.coerceAtLeast(1)
         val resultColor = when {
             pct >= 80 -> CalmSuccess
-            pct >= 55 -> Color(0xFFD97706)
+            pct >= 55 -> readableAccent(colors.tertiary)
             else -> colors.error
         }
         LazyColumn(
@@ -459,9 +460,9 @@ fun MindMapCodingQuizScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (answered && isOptCorrect) {
-                                    Icon(Icons.Filled.CheckCircle, contentDescription = "درست", tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.CheckCircle, contentDescription = "درست", tint = contrastOn(CalmSuccess), modifier = Modifier.size(16.dp))
                                 } else if (answered && picked) {
-                                    Icon(Icons.Filled.Close, contentDescription = "غلط", tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.Close, contentDescription = "غلط", tint = contrastOn(colors.error), modifier = Modifier.size(16.dp))
                                 } else {
                                     Text(
                                         text = faDigits(idx + 1),
@@ -503,7 +504,7 @@ fun MindMapCodingQuizScreen(
                             )
                             if (q.sourceCard.proverbOrRhyme.isNotBlank()) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
-                                    Icon(Icons.Outlined.FormatQuote, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Outlined.FormatQuote, contentDescription = null, tint = readableAccent(colors.tertiary), modifier = Modifier.size(16.dp))
                                     Text(q.sourceCard.proverbOrRhyme, style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
                                 }
                             }

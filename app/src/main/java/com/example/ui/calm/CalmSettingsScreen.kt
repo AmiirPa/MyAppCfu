@@ -185,9 +185,8 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     modifier = Modifier.testTag("settings_data")
                 )
             }
+            CrashReportSection(includeHeader = false)
         }
-
-        item(key = "crash_report") { CrashReportSection() }
 
         item(key = "ver") {
             Text(
@@ -471,9 +470,6 @@ private fun LookAndLayoutChooser(dynamicSupported: Boolean) {
             tag = "nav_mode_${m.name.lowercase()}"
         ) { AppLookState.updateNavMode(ctx, m) }
     }
-
-    SettingDivider()
-    LessonStyleRow()
 }
 
 @Composable

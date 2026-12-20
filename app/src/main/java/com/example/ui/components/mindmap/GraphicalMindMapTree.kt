@@ -236,11 +236,19 @@ private fun ZoomButton(label: String, description: String, accent: Color, onClic
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = accent.copy(alpha = 0.14f),
-        modifier = Modifier.minimumInteractiveComponentSize().size(34.dp).semantics { contentDescription = description }
+        color = Color.Transparent,
+        modifier = Modifier.size(48.dp).semantics { contentDescription = description }
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Surface(
+                shape = CircleShape,
+                color = accent.copy(alpha = 0.14f),
+                modifier = Modifier.size(36.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
         }
     }
 }
@@ -319,6 +327,18 @@ private fun MindMapCanvas(
                     }
                 }
         ) {
+            val dotCol = if (dark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.055f)
+            val step = 26.dp.toPx()
+            val dr = 1.dp.toPx()
+            var gx = step * 0.5f
+            while (gx < size.width) {
+                var gy = step * 0.5f
+                while (gy < size.height) {
+                    drawCircle(dotCol, dr, Offset(gx, gy))
+                    gy += step
+                }
+                gx += step
+            }
             scale(zoom, pivot = Offset.Zero) {
                 drawMindLayout(layout, texts, styles, rtl, dark, reveal.value, flow.value, false, reusablePath)
             }

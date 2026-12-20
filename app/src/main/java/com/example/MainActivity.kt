@@ -110,47 +110,18 @@ private class MissingDeps : RuntimeException()
 
 private fun prewarmSharedPreferences(appContext: Context) {
     Thread({
+        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+        runCatching { Thread.sleep(1500) }
         runCatching {
             val dir = java.io.File(appContext.applicationInfo.dataDir, "shared_prefs")
             dir.listFiles()?.forEach { f ->
                 if (f.isFile && f.name.endsWith(".xml")) {
-                    // getAll waits for this file's parse on this thread, one file after another.
                     runCatching { appContext.getSharedPreferences(f.name.removeSuffix(".xml"), Context.MODE_PRIVATE).all }
                 }
             }
         }
     }, "prefs-prewarm").apply {
-        priority = Thread.NORM_PRIORITY - 1
-        isDaemon = true
-        start()
-    }
-}
-
-private fun prewarmSecondaryCatalogsAndBanners(appContext: Context) {
-    Thread({
-        runCatching { com.example.ui.calm.prewarmBannerBitmaps(appContext) }
-        runCatching {
-            com.example.data.mindmap.MindMapCatalog.maps
-            com.example.data.mindmap.MindMapCatalog.totalMemoryCodesCount
-            com.example.data.mindmap.MindMapCatalog.totalProverbsCount
-            com.example.data.mindmap.MindMapCatalog.totalBranchesCount
-        }
-        runCatching {
-            com.example.data.ensaniprereq.EnsaniPrereqCatalog.stages
-            com.example.data.ensaniprereq.EnsaniPrereqCatalog.totalTopicsCount
-        }
-        runCatching { com.example.data.rootschool.RootSchoolData.lessons }
-        runCatching {
-            com.example.data.farhangian.FarhangianPowerData.interviewQuestions
-            com.example.data.farhangian.FarhangianPowerStore.get(appContext)
-        }
-        runCatching {
-            com.example.data.zeroacademy.ZeroAcademyCatalog.modules
-            com.example.data.zeroacademy.ZeroAcademyCatalog.totalExamplesCount
-            com.example.data.zeroacademy.zeroAcademyStoreFor(appContext)
-        }
-    }, "secondary-catalog-warmup").apply {
-        priority = Thread.MIN_PRIORITY + 1
+        priority = Thread.MIN_PRIORITY
         isDaemon = true
         start()
     }
@@ -167,12 +138,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // perf-jank: open every SharedPreferences file of the app on a background thread right away. The first read
-        // of a prefs file blocks the caller until the file is parsed; the screens read theirs during composition on
-        // the UI thread (settings, planner, Arabic font, backgrounds…), which StrictMode reports as disk reads.
-        // Opening them here starts the parse early, so by the first frame the UI thread finds them in memory.
+        // راه‌اندازی سبک: هیچ کاتالوگ فرعی یا بنر سنگینی در شروع برنامه بارگذاری نمی‌شود (فقط هنگام ورود به همان صفحه).
         prewarmSharedPreferences(applicationContext)
-        prewarmSecondaryCatalogsAndBanners(applicationContext)
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
@@ -229,9 +196,10 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerProgressHub.attach(activityViewModel)
         handlePlannerIntent(intent, activityViewModel)
         setContent {
-            // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
+            // شروع آرام و با تأخیرِ کوتاهِ بارگذاری پس‌زمینه تا اولین قاب‌ها بدون هیچ لگ یا فریز نمایش داده شوند.
             LaunchedEffect(Unit) {
                 androidx.compose.runtime.withFrameNanos { }
+                kotlinx.coroutines.delay(900)
                 com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
             }
             val context = LocalContext.current

@@ -93,15 +93,6 @@ import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
 import com.example.ui.calm.readableAccent
 import com.example.ui.calm.reading.ArabicAwareText as Text
-import com.example.ui.zeroacademy.labs.MasteryLabPromoCard
-import com.example.ui.zeroacademy.labs.MasteryLabScreen
-import com.example.ui.zeroacademy.labs.MasteryLabTab
-import com.example.data.farhangian.FarhangianPowerTab
-import com.example.ui.farhangian.FarhangianPowerBanner
-import com.example.ui.farhangian.FarhangianPowerScreen
-import com.example.data.rootschool.RootSubject
-import com.example.ui.rootschool.RootSchoolHeroBanner
-import com.example.ui.rootschool.RootSchoolScreen
 
 @Composable
 fun ZeroAcademyScreen(
@@ -114,52 +105,22 @@ fun ZeroAcademyScreen(
     }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val activeModule = uiState.activeModule
-    var activeLabTab by remember { mutableStateOf<MasteryLabTab?>(null) }
-    var activeFarhangianTab by remember { mutableStateOf<FarhangianPowerTab?>(null) }
-    var activeRootSubject by remember { mutableStateOf<RootSubject?>(null) }
 
-    when {
-        activeRootSubject != null -> {
-            BackHandler { activeRootSubject = null }
-            RootSchoolScreen(
-                initialSubject = activeRootSubject ?: RootSubject.MATH,
-                onBack = { activeRootSubject = null }
-            )
-        }
-        activeFarhangianTab != null -> {
-            BackHandler { activeFarhangianTab = null }
-            FarhangianPowerScreen(
-                initialTab = activeFarhangianTab ?: FarhangianPowerTab.COMMAND,
-                onBack = { activeFarhangianTab = null }
-            )
-        }
-        activeLabTab != null -> {
-            BackHandler { activeLabTab = null }
-            MasteryLabScreen(
-                initialTab = activeLabTab ?: MasteryLabTab.ARABIC_SIGHA,
-                onBack = { activeLabTab = null }
-            )
-        }
-        activeModule != null -> {
-            BackHandler { vm.closeModule() }
-            ZeroAcademyModuleStudio(
-                mod = activeModule,
-                uiState = uiState,
-                onBackToTrack = { vm.closeModule() },
-                onOpenSubjectCurriculum = { subjectId -> nav.push(Route.Subject(subjectId)) },
-                vm = vm
-            )
-        }
-        else -> {
-            ZeroAcademyOverview(
-                uiState = uiState,
-                onBack = { nav.pop() },
-                onOpenLab = { tab -> activeLabTab = tab },
-                onOpenFarhangian = { tab -> activeFarhangianTab = tab },
-                onOpenRootSchool = { subj -> activeRootSubject = subj },
-                vm = vm
-            )
-        }
+    if (activeModule != null) {
+        BackHandler { vm.closeModule() }
+        ZeroAcademyModuleStudio(
+            mod = activeModule,
+            uiState = uiState,
+            onBackToTrack = { vm.closeModule() },
+            onOpenSubjectCurriculum = { subjectId -> nav.push(Route.Subject(subjectId)) },
+            vm = vm
+        )
+    } else {
+        ZeroAcademyOverview(
+            uiState = uiState,
+            onBack = { nav.pop() },
+            vm = vm
+        )
     }
 }
 
@@ -167,9 +128,6 @@ fun ZeroAcademyScreen(
 private fun ZeroAcademyOverview(
     uiState: ZeroAcademyUiState,
     onBack: () -> Unit,
-    onOpenLab: (MasteryLabTab) -> Unit,
-    onOpenFarhangian: (FarhangianPowerTab) -> Unit,
-    onOpenRootSchool: (RootSubject) -> Unit,
     vm: ZeroAcademyViewModel
 ) {
     val colors = MaterialTheme.colorScheme
@@ -203,17 +161,6 @@ private fun ZeroAcademyOverview(
                 onContinue = { mod -> vm.openModule(mod.id) },
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
             )
-        }
-
-        item(key = "academy_complements") {
-            com.example.ui.calm.SectionHeader("ابزارهای تکمیلی پایه")
-            com.example.ui.calm.GroupCard {
-                com.example.ui.rootschool.RootSchoolGroupRow(onOpen = onOpenRootSchool)
-                com.example.ui.calm.GroupDivider()
-                com.example.ui.zeroacademy.labs.MasteryLabGroupRow(onOpenTab = onOpenLab)
-                com.example.ui.calm.GroupDivider()
-                com.example.ui.farhangian.FarhangianPowerGroupRow(onOpenTab = onOpenFarhangian)
-            }
         }
 
         item(key = "search") {

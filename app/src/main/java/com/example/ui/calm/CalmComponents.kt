@@ -331,20 +331,7 @@ fun LazyListScope.staggerItem(
 
 @Composable
 fun Modifier.shimmer(): Modifier {
-    val c = MaterialTheme.colorScheme
-    val anim = transitionsEnabled()
-    if (!anim) return this.background(c.surfaceContainerHigh)
-    val inf = rememberInfiniteTransition(label = "skeletonPulse")
-    val alpha by inf.animateFloat(
-        initialValue = 0.50f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "skeletonAlpha"
-    )
-    return this.background(c.surfaceContainerHigh.copy(alpha = alpha))
+    return this.background(MaterialTheme.colorScheme.surfaceContainerHigh)
 }
 
 @Composable

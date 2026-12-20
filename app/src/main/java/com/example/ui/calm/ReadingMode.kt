@@ -510,7 +510,7 @@ fun readerIsDark(): Boolean {
 /* ───────────── تنظیمات حالت خواندن (برگهٔ سبک و صفحهٔ تنظیمات) ───────────── */
 
 @Composable
-fun ReadingModeControls(modifier: Modifier = Modifier) {
+fun ReadingModeControls(modifier: Modifier = Modifier, showTextScaleControls: Boolean = true) {
     val ctx = LocalContext.current
     val m = rememberReadingModes()
     val calm = LocalCalmPrefs.current
@@ -524,18 +524,20 @@ fun ReadingModeControls(modifier: Modifier = Modifier) {
         RmModeSwitch("خط‌کش خواندن", "نوار روشن روی متن؛ لبهٔ صفحه را بکش یا لمس کن", m.ruler, "mode_ruler") { ReadingModeState.updateRuler(ctx, it) }
         RmModeLabel("کاغذ")
         RmSegmented(ReadingPaper.entries.map { it.label }, ReadingPaper.entries.indexOf(m.paper), "mode_paper") { ReadingModeState.updatePaper(ctx, ReadingPaper.entries[it]) }
-        RmStepper(
-            "اندازهٔ متن", "${faDigits((calm.readingScale * 100).roundToInt())}٪", "mode_text_size",
-            canDec = calm.readingScale > 0.86f, canInc = calm.readingScale < 1.29f,
-            onDec = { calm.updateReadingScale(((calm.readingScale - 0.05f) * 100).roundToInt() / 100f) },
-            onInc = { calm.updateReadingScale(((calm.readingScale + 0.05f) * 100).roundToInt() / 100f) }
-        )
-        RmStepper(
-            "فاصلهٔ سطرها", "${faDigits((m.lineSpacing * 100).roundToInt())}٪", "mode_line_spacing",
-            canDec = m.lineSpacing > ReadingModeState.MIN_SPACING + 0.01f, canInc = m.lineSpacing < ReadingModeState.MAX_SPACING - 0.01f,
-            onDec = { ReadingModeState.updateLineSpacing(ctx, m.lineSpacing - 0.1f) },
-            onInc = { ReadingModeState.updateLineSpacing(ctx, m.lineSpacing + 0.1f) }
-        )
+        if (showTextScaleControls) {
+            RmStepper(
+                "اندازهٔ متن", "${faDigits((calm.readingScale * 100).roundToInt())}٪", "mode_text_size",
+                canDec = calm.readingScale > 0.86f, canInc = calm.readingScale < 1.29f,
+                onDec = { calm.updateReadingScale(((calm.readingScale - 0.05f) * 100).roundToInt() / 100f) },
+                onInc = { calm.updateReadingScale(((calm.readingScale + 0.05f) * 100).roundToInt() / 100f) }
+            )
+            RmStepper(
+                "فاصلهٔ سطرها", "${faDigits((m.lineSpacing * 100).roundToInt())}٪", "mode_line_spacing",
+                canDec = m.lineSpacing > ReadingModeState.MIN_SPACING + 0.01f, canInc = m.lineSpacing < ReadingModeState.MAX_SPACING - 0.01f,
+                onDec = { ReadingModeState.updateLineSpacing(ctx, m.lineSpacing - 0.1f) },
+                onInc = { ReadingModeState.updateLineSpacing(ctx, m.lineSpacing + 0.1f) }
+            )
+        }
     }
 }
 

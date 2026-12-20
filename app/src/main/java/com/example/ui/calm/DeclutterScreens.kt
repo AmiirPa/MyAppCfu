@@ -186,19 +186,11 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
-/** پایین «امروز من»: تنها پیوند «همه» (پیشرفت همهٔ درس‌ها) و در «مسیر و نقشهٔ راه». */
+/** پایین «امروز من»: تنها پیوند به «مسیر و نقشهٔ راه» (پیشرفت درس‌ها فقط در تب «من» قرار دارد). */
 @Composable
 fun TodayMoreLinks(nav: CalmNavigator) {
     Column(Modifier.padding(top = 14.dp).testTag("today_more_links")) {
         GroupCard {
-            LinkRow(
-                title = "همهٔ درس‌ها و پیشرفت",
-                icon = Icons.Filled.Assessment,
-                tint = Tone.secondary,
-                tag = "today_all_link",
-                onClick = { nav.push(Route.Progress) }
-            )
-            GroupDivider()
             LinkRow(
                 title = "مسیر و نقشهٔ راه",
                 icon = Icons.Filled.Explore,
