@@ -151,7 +151,7 @@ fun ColumnScope.V7SettingsContent(app: AppPrefs, reviewLevel: String, onApp: ((A
         }
         Text("سایت‌ها: " + gs.domains.take(6).joinToString("، ") + if (gs.domains.size > 6) " و ${Fa.digits(gs.domains.size - 6)} سایت دیگه" else "",
             style = MaterialTheme.typography.bodySmall, color = dim)
-        TextButton({ go("permissions") }) { Text("اجازه‌ی دسترس‌پذیری و راهنمای سامسونگ") }
+        TextButton({ go("permissions") }) { Text("راهنمای اجازه‌ها و باتری سامسونگ") }
     }
     Spacer(Modifier.height(10.dp))
     SectionCard(title = "بیداری و خواب", icon = Icons.Filled.Alarm) {

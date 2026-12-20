@@ -626,13 +626,6 @@ fun PermissionsScreen(onBack: () -> Unit) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        SectionCard(title = "قفل تمرکز روی سامسونگ", icon = Icons.Filled.Shield) {
-            Text("تنظیمات ← دسترس‌پذیری ← برنامه‌های نصب‌شده ← «${ir.konkur.planner.focus.GuardStore.serviceLabel(ctx)}» ← روشن. " +
-                "اگه سامسونگ نوشت «تنظیم محدودشده»: تنظیمات ← برنامه‌ها ← برنامه‌ریز کنکور ← منوی سه‌نقطه‌ی بالا ← «اجازه به تنظیمات محدودشده»، بعد دوباره روشنش کن. " +
-                "برنامه فقط اسم برنامه‌ی جلوی صفحه و آدرس سایت توی مرورگر رو می‌بینه، چیزی ذخیره یا ارسال نمی‌شه.",
-                style = MaterialTheme.typography.bodyMedium)
-        }
-        Spacer(Modifier.height(8.dp))
         SectionCard(title = "گوشی‌های سامسونگ", icon = Icons.Filled.BatteryChargingFull) {
             Text("تنظیمات ← مراقبت از باتری ← محدودیت‌های مصرف ← «برنامه‌های هرگز در حالت خواب» ← برنامه‌ریز کنکور را اضافه کن. " +
                 "در تنظیمات اعلان‌ها هم سبک اعلان را «جزئیات» و «نمایش به‌صورت پنجره‌ی بازشو» بگذار تا اعلان‌ها حتی وقتی برنامه باز است بالای صفحه بیایند.",
@@ -671,9 +664,6 @@ object Permissions {
             P("آمار استفاده از گوشی", "برای گزارش زمان گوشی و هشدار برنامه‌های سرگرمی در جلسه، اختیاری", usageOk, false, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)),
             P("نمایش روی برنامه‌های دیگر", "برای یادآوری تمرکز روی برنامه‌ی سرگرمی، اختیاری", Settings.canDrawOverlays(ctx), false,
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$pkg"))),
-            // v7 blocker: the accessibility service sees which app / site is in front during a study block
-            P("قفل تمرکز (دسترس‌پذیری)", "برای بستن اینستاگرام، تلگرام، ایکس و چت‌جی‌پی‌تی فقط وسط جلسه", ir.konkur.planner.focus.GuardStore.accessibilityOn(ctx), false,
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)),
             P("قفل سخت: جلوگیری از حذف", "فقط اگه «قفل سخت» رو روشن کردی؛ خاموش کردنش ۲۴ ساعت طول می‌کشه", ir.konkur.planner.focus.GuardStore.adminOn(ctx), false,
                 ir.konkur.planner.focus.GuardStore.adminIntent(ctx))
         )
