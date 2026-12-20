@@ -28,6 +28,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.data.adaptive.AdaptiveEngine
@@ -108,25 +110,6 @@ private class KonkoorViewModelFactory(
 
 private class MissingDeps : RuntimeException()
 
-private fun prewarmSharedPreferences(appContext: Context) {
-    Thread({
-        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
-        runCatching { Thread.sleep(1500) }
-        runCatching {
-            val dir = java.io.File(appContext.applicationInfo.dataDir, "shared_prefs")
-            dir.listFiles()?.forEach { f ->
-                if (f.isFile && f.name.endsWith(".xml")) {
-                    runCatching { appContext.getSharedPreferences(f.name.removeSuffix(".xml"), Context.MODE_PRIVATE).all }
-                }
-            }
-        }
-    }, "prefs-prewarm").apply {
-        priority = Thread.MIN_PRIORITY
-        isDaemon = true
-        start()
-    }
-}
-
 class MainActivity : ComponentActivity() {
 
     /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
@@ -138,8 +121,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // راه‌اندازی سبک: هیچ کاتالوگ فرعی یا بنر سنگینی در شروع برنامه بارگذاری نمی‌شود (فقط هنگام ورود به همان صفحه).
-        prewarmSharedPreferences(applicationContext)
+        // راه‌اندازی سبک: هیچ کاتالوگ فرعی، پیش‌بارگذاری دیسک یا بنر سنگینی در شروع برنامه بارگذاری نمی‌شود.
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
@@ -204,10 +186,9 @@ class MainActivity : ComponentActivity() {
             }
             val context = LocalContext.current
             val themeController = remember { AppThemeController(context) }
-            val uiState by activityViewModel.uiState.collectAsStateWithLifecycle()
 
-            // Android 16 / 17 ProfilingManager & ART cold-start readiness signal
-            ReportDrawnWhen { uiState.allLessons.isNotEmpty() }
+            // Android 16 / 17 ProfilingManager & ART cold-start readiness signal (isolated so uiState changes never recompose the app root)
+            ReportDrawnWhenLessonsReady(activityViewModel)
 
             val authFlow = remember {
                 try { Firebase.auth.authStateFlow() } catch (_: Exception) { null }
@@ -321,4 +302,13 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) shownViewModel?.let { com.example.planner.bridge.PlannerProgressHub.detach(it) }
         super.onDestroy()
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun ReportDrawnWhenLessonsReady(viewModel: KonkoorViewModel) {
+    val readyFlow = remember(viewModel) {
+        viewModel.uiState.map { it.allLessons.isNotEmpty() }.distinctUntilChanged()
+    }
+    val ready by readyFlow.collectAsStateWithLifecycle(initialValue = false)
+    ReportDrawnWhen { ready }
 }

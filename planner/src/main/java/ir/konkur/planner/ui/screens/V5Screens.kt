@@ -645,10 +645,6 @@ object Permissions {
         val app = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
         val notifIntent = if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg) else app
         val studyCh = if (Build.VERSION.SDK_INT >= 26) nm.getNotificationChannel(ir.konkur.planner.notify.Notifications.CH_STUDY) else null
-        val usageOk = runCatching {
-            val ao = ctx.getSystemService(android.app.AppOpsManager::class.java)
-            @Suppress("DEPRECATION") ao.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), pkg) == android.app.AppOpsManager.MODE_ALLOWED
-        }.getOrDefault(false)
         return listOfNotNull(
             P("اعلان‌ها", "برای زنگ شروع و پایان جلسه، ثبت سریع و زمان‌سنج", nm.areNotificationsEnabled(), true, notifIntent),
             if (Build.VERSION.SDK_INT >= 26) P("اعلان شروع جلسه به‌صورت بازشو", "اهمیت کانال «شروع جلسه» باید «زیاد» باشد تا حتی داخل برنامه هم بالای صفحه بیاید",
@@ -660,12 +656,7 @@ object Permissions {
                 pm.isIgnoringBatteryOptimizations(pkg), true, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$pkg"))),
             if (Build.VERSION.SDK_INT >= 34) P("زنگ تمام‌صفحه", "برای زنگ قوی جلسه روی صفحه‌ی قفل", nm.canUseFullScreenIntent(), false,
                 Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$pkg"))) else null,
-            P("دسترسی مزاحم نشوید", "برای ساکت کردن گوشی در جلسه‌ی تمرکز، اختیاری", nm.isNotificationPolicyAccessGranted, false, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)),
-            P("آمار استفاده از گوشی", "برای گزارش زمان گوشی و هشدار برنامه‌های سرگرمی در جلسه، اختیاری", usageOk, false, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)),
-            P("نمایش روی برنامه‌های دیگر", "برای یادآوری تمرکز روی برنامه‌ی سرگرمی، اختیاری", Settings.canDrawOverlays(ctx), false,
-                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$pkg"))),
-            P("قفل سخت: جلوگیری از حذف", "فقط اگه «قفل سخت» رو روشن کردی؛ خاموش کردنش ۲۴ ساعت طول می‌کشه", ir.konkur.planner.focus.GuardStore.adminOn(ctx), false,
-                ir.konkur.planner.focus.GuardStore.adminIntent(ctx))
+            P("دسترسی مزاحم نشوید", "برای ساکت کردن گوشی در جلسه‌ی تمرکز، اختیاری", nm.isNotificationPolicyAccessGranted, false, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         )
     }
 }

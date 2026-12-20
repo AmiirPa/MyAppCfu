@@ -215,7 +215,7 @@ fun MindMapStudioScreen(
             onStartGlobalQuiz = { onlyUnmem ->
                 activeQuizMaps = MindMapCatalog.maps
                 activeQuizOnlyUnmemorized = onlyUnmem
-                activeQuizTitle = if (onlyUnmem) "آزمون کدینگ‌های حفظ‌نشده" else "آزمون جامع کدینگ ۲۹ درس"
+                activeQuizTitle = if (onlyUnmem) "آزمون کدینگ‌های حفظ‌نشده" else "آزمون جامع کدینگ ${faDigits(MindMapCatalog.maps.size)} درس"
             },
             onBack = onBack
         )
@@ -298,7 +298,7 @@ private fun MindMapOverviewView(
                             barColor = if (doneCodes == totalCodes && totalCodes > 0) CalmSuccess else colors.primary
                         )
                         Text(
-                            text = "تمام ۲۹ درس برنامه با کدینگ‌های معنادار و ضرب‌المثل پوشش داده شده‌اند؛ برای تبدیل حفظیات به تسلط واقعی، هر کدینگ را با «آزمون بازیابی فعال» بسنج و کنار آن آزمون‌های زمان‌دار واقعی کنکور و نهایی را در بخش آزمون حل کن.",
+                            text = "تمام ${faDigits(MindMapCatalog.maps.size)} درس برنامه با کدینگ‌های کوتاه، معنادار و ضرب‌المثل پوشش داده شده‌اند؛ هر کدینگ را با «آزمون بازیابی فعال» بسنج.",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -350,7 +350,7 @@ private fun MindMapOverviewView(
                             ) {
                                 Icon(Icons.Outlined.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("آزمون ۲۹ درس", maxLines = 1, softWrap = false)
+                                Text("آزمون ${faDigits(MindMapCatalog.maps.size)} درس", maxLines = 1, softWrap = false)
                             }
                             if (doneCodes in 1 until totalCodes) {
                                 OutlinedButton(
@@ -913,24 +913,32 @@ private fun MemoryCodeItemCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!isExpanded && card.proverbOrRhyme.isNotBlank()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        val quoteAccent = readableAccent(colors.tertiary)
+                        Surface(
+                            color = quoteAccent.copy(alpha = 0.10f),
+                            shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.FormatQuote,
-                                contentDescription = null,
-                                tint = readableAccent(colors.tertiary),
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = card.proverbOrRhyme,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.FormatQuote,
+                                    contentDescription = null,
+                                    tint = quoteAccent,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = card.proverbOrRhyme,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                            }
                         }
                     }
                 }

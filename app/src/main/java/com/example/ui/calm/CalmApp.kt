@@ -194,6 +194,8 @@ sealed interface Route {
     data class ZeroAcademy(val initialTrackId: String? = null) : Route {
         override val key get() = "zeroacademy/$initialTrackId"
     }
+    /** استودیوی مایند مپ و کدینگ معنادار (دسترسی مستقیم از صفحهٔ امروز و دروس). */
+    data object MindMapStudio : Route { override val key get() = "mindmapstudio" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -226,6 +228,7 @@ sealed interface Route {
             Progress -> "progress"
             Paths -> "paths"
             is ZeroAcademy -> listOf("zeroacademy", route.initialTrackId ?: NULL_TOKEN).joinToString(SEP)
+            MindMapStudio -> "mindmapstudio"
         }
 
         fun decode(raw: String): Route? {
@@ -265,6 +268,7 @@ sealed interface Route {
                 "progress" -> Progress
                 "paths" -> Paths
                 "zeroacademy" -> ZeroAcademy(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "mindmapstudio" -> MindMapStudio
                 else -> null
             }
         }
@@ -821,6 +825,9 @@ internal fun RouteContent(
         is Route.ZeroAcademy -> com.example.ui.zeroacademy.ZeroAcademyScreen(
             initialTrackId = route.initialTrackId,
             nav = nav
+        )
+        is Route.MindMapStudio -> com.example.ui.mindmap.MindMapStudioScreen(
+            onBack = { nav.pop() }
         )
     }
 }

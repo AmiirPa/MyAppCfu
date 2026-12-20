@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -199,18 +200,18 @@ fun MinimalHeroSurface(
                 .fillMaxWidth()
                 .then(
                     if (flat) Modifier
-                    else Modifier.drawBehind {
+                    else Modifier.drawWithCache {
                         val r = (size.maxDimension * 0.78f).coerceAtLeast(120f)
                         val cx = if (layoutDirection == LayoutDirection.Rtl) size.width * 0.12f else size.width * 0.88f
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent),
-                                center = Offset(cx, size.height * 0.08f),
-                                radius = r
-                            ),
-                            radius = r,
-                            center = Offset(cx, size.height * 0.08f)
+                        val center = Offset(cx, size.height * 0.08f)
+                        val brush = Brush.radialGradient(
+                            colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent),
+                            center = center,
+                            radius = r
                         )
+                        onDrawBehind {
+                            drawCircle(brush = brush, radius = r, center = center)
+                        }
                     }
                 )
                 .padding(contentPadding),
