@@ -306,6 +306,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             item(key = "shared_tools_and_libraries") {
                 SectionHeader("کتابخانه و منابع مشترک")
                 GroupCard {
+                    FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
+                    GroupDivider()
                     GroupRow(
                         title = "کتابخانه و منابع",
                         subtitle = "کتاب‌های درسی، واژه‌نامه، آزمایشگاه و سلسله‌های تاریخ",

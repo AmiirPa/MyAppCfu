@@ -12,22 +12,22 @@ class ZeroAcademyCatalogTest {
     @Test
     fun allSixteenTracksExistWithExpectedOrderedModules() {
         val expectedCounts = linkedMapOf(
-            "math" to 8,
-            "fonoon" to 8,
-            "arooz" to 8,
-            "arabic" to 8,
-            "english" to 8,
-            "philosophy" to 6,
-            "sociology" to 6,
-            "history" to 6,
-            "geography" to 6,
-            "psychology" to 6,
-            "economics" to 6,
-            "farsi" to 6,
-            "dini" to 6,
-            "farhangian" to 6,
-            "social_identity" to 4,
-            "general_humanities" to 4
+            "math" to 10,
+            "fonoon" to 10,
+            "arooz" to 10,
+            "arabic" to 10,
+            "english" to 10,
+            "philosophy" to 8,
+            "sociology" to 8,
+            "history" to 8,
+            "geography" to 8,
+            "psychology" to 8,
+            "economics" to 8,
+            "farsi" to 8,
+            "dini" to 8,
+            "farhangian" to 8,
+            "social_identity" to 5,
+            "general_humanities" to 5
         )
         assertEquals(expectedCounts.keys.toList(), ZeroTrack.entries.map { it.id })
 
@@ -37,7 +37,7 @@ class ZeroAcademyCatalogTest {
             assertEquals("${track.id} must have $expectedCount modules", expectedCount, mods.size)
             assertEquals((1..expectedCount).toList(), mods.map { it.order })
         }
-        assertEquals(102, ZeroAcademyCatalog.modules.size)
+        assertEquals(132, ZeroAcademyCatalog.modules.size)
         assertTrue(ZeroAcademyCatalog.totalExamplesCount >= 510)
     }
 
@@ -79,13 +79,18 @@ class ZeroAcademyCatalogTest {
                 }
             }
 
-            assertTrue("${mod.id} needs >= 4 concept steps", mod.conceptSteps.size >= 4)
+            // compact «منفی صفر» extension modules (ids ending in _zero) are short by design
+            val compact = mod.id.endsWith("_zero")
+            val minSteps = if (compact) 2 else 4
+            val minExamples = if (compact) 1 else 5
+            val minChecks = if (compact) 1 else 2
+            assertTrue("${mod.id} needs >= $minSteps concept steps", mod.conceptSteps.size >= minSteps)
             mod.conceptSteps.forEach { step ->
                 assertTrue("Step title blank in ${mod.id}", step.title.isNotBlank())
                 assertTrue("Step explanation blank in ${mod.id}", step.explanation.isNotBlank())
             }
 
-            assertTrue("${mod.id} needs >= 5 worked examples", mod.examples.size >= 5)
+            assertTrue("${mod.id} needs >= $minExamples worked examples", mod.examples.size >= minExamples)
             mod.examples.forEach { ex ->
                 assertTrue("Duplicate example id: ${ex.id}", seenExampleIds.add(ex.id))
                 assertTrue("Blank levelTag in ${ex.id}", ex.levelTag.isNotBlank())
@@ -95,7 +100,7 @@ class ZeroAcademyCatalogTest {
                 ex.steps.forEach { s -> assertTrue("Blank step in ${ex.id}", s.isNotBlank()) }
             }
 
-            assertTrue("${mod.id} needs >= 2 quick checks", mod.checks.size >= 2)
+            assertTrue("${mod.id} needs >= $minChecks quick checks", mod.checks.size >= minChecks)
             mod.checks.forEach { chk ->
                 assertTrue("Blank question in ${mod.id}", chk.question.isNotBlank())
                 assertTrue("Blank explanation in ${mod.id}", chk.explanation.isNotBlank())

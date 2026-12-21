@@ -226,10 +226,10 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun oldTools_resources_areInSubjectsLibrary() {
         val nav = CalmNavigator()
         tabPage(CalmTab.SUBJECTS, nav)
-        press(nav, "subjects_link_library", Route.Resources)
+        // the shared «کتابخانه و منابع مشترک» card is the last item of the long subject list: scroll to it first
+        rule.onNodeWithTag("calm_subjects_screen").performScrollToNode(hasTestTag("foundations_entry"))
         press(nav, "foundations_entry", Route.Foundations)
-        // last row of the long subject list: scroll the list to it first
-        rule.onNodeWithTag("calm_subjects_screen").performScrollToNode(hasTestTag("optional_library_entry"))
+        press(nav, "subjects_link_library", Route.Resources)
         press(nav, "optional_library_entry", Route.OptionalLibrary(null))
     }
 
