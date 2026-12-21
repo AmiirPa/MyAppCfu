@@ -360,7 +360,7 @@ private fun NextLessonCard(
     Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "تسک اصلی امروز",
+                "همین یک قدم امروز",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = c.onBackground,
