@@ -28,7 +28,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("کدام گزینه از نظر ترتیب S + V + O درست است؟", listOf("She every morning coffee drinks.", "She drinks coffee every morning.", "Drinks she coffee every morning.", "She coffee drinks every morning."), 1, "فاعل (She) + فعل (drinks) + مفعول (coffee) + قید زمان (every morning)."),
                 ZeroQuickCheck("قبل از کلمهٔ «honest» (صادق، که h خوانده نمی‌شود) کدام حرف تعریف می‌آید؟", listOf("a", "an", "هیچ‌کدام", "هر دو درست است"), 1, "چون حرف h خوانده نمی‌شود و صدا با «آ» (آنِست) شروع می‌شود، حتماً «an honest man» می‌گوییم.")
-            )
+            ),
+            minusZeroStart = "توی فارسی فعل میره آخر جمله («من کتاب می‌خوانم»)، ولی توی انگلیسی فعل همیشه می‌چسبه بغل فاعل («I read a book»)! همین ۱ قانون نیمی از ترس زبانت رو می‌ریزه.",
+            cheatSheet = listOf(
+                "ترتیب جمله‌های انگلیسی" to "اول فاعل + فوراً فعل + آخر مفعول (S + V + O)",
+                "a یا an؟" to "بر اساس «صدا» نه حرف! (an hour / an apple)",
+                "ترکیب‌های صوتی طلایی" to "sh = ش · ch = چ · ph = ف · th = ث/ذ"
+            ),
+            estimatedMinutes = 8
         ),
         ZeroAcademyModule(
             id = "za_eng_02_to_be",
@@ -56,7 +63,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("کدام گزینه درست است؟ «____ any apples in the basket?»", listOf("Is there", "Are there", "Does there", "There are"), 1, "چون «apples» جمع است باید از «are» استفاده کنیم، و چون سؤال است می‌آید اول جمله: Are there ...?"),
                 ZeroQuickCheck("پاسخ درست به سؤالِ «Where were you last Friday?» کدام است؟", listOf("I were in Shiraz.", "I am in Shiraz.", "I was in Shiraz.", "I did in Shiraz."), 2, "سؤال با «were» در گذشته پرسیده شده؛ برای پاسخ با فاعل «I» باید از «was» استفاده کنیم.")
-            )
+            ),
+            minusZeroStart = "انگلیسی جمله‌ای بدون فعل نداره! اگه تو فارسی گفتی «من خوشحالم»، تو انگلیسی باید «هستم» (am/is/are) رو حتماً بیاری: I am happy.",
+            cheatSheet = listOf(
+                "زمان حال (am / is / are)" to "I am · he/she/it is · you/we/they are",
+                "زمان گذشته (was / were)" to "I/he/she/it was · you/we/they were",
+                "سؤال ساختن" to "فقط am/is/are/was/were را بیار اول جمله!"
+            ),
+            estimatedMinutes = 8
         ),
         ZeroAcademyModule(
             id = "za_eng_03_present_tenses",
@@ -84,7 +98,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("شکل درستِ منفی «Ali lives in Tabriz» کدام است؟", listOf("Ali isn't live in Tabriz.", "Ali doesn't lives in Tabriz.", "Ali don't live in Tabriz.", "Ali doesn't live in Tabriz."), 3, "Ali = He است پس doesn't می‌خواهد، و وقتی doesn't آمد s از آخر live می‌افتد ⟶ Ali doesn't live..."),
                 ZeroQuickCheck("کدام جمله معنی «چکار داری می‌کنی (همین الان)؟» می‌دهد؟", listOf("What do you do?", "What are you doing?", "What did you do?", "What you doing?"), 1, "حال استمراریِ سؤالی = What + are + you + doing?")
-            )
+            ),
+            minusZeroStart = "اگه کاری «همیشه یا عادت» باشه = حال ساده (I play). اگه «همین الان وسط انجامش باشی» = حال استمراری (I am playing)!",
+            cheatSheet = listOf(
+                "he / she / it در حال ساده" to "آخر فعل s اضافه کن (She works)",
+                "وقتی doesn't یا does آمد" to "s از آخر فعل می‌افتد! (Does she work?)",
+                "نشانه حال استمراری" to "am/is/are + فعل‌ing (بدون am/is/are غلطه!)"
+            ),
+            estimatedMinutes = 9
         ),
         ZeroAcademyModule(
             id = "za_eng_04_past_future",
@@ -112,7 +133,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("کدام جمله از نظر گرامری کاملاً درست است؟", listOf("She didn't went to school yesterday.", "Did she went to school yesterday?", "Did she go to school yesterday?", "She doesn't went to school."), 2, "در سؤال گذشته با Did، فعلِ اصلی باید به شکل ساده (go) بیاید ⟶ Did she go...?"),
                 ZeroQuickCheck("می‌گوییم «تلفن دارد زنگ می‌خورد! الان جواب می‌دهم»: کدام درست‌تر است؟", listOf("I'll answer it.", "I answered it.", "I am going to answered it.", "I answering it."), 0, "تصمیم لحظه‌ای و واکنشِ آنی با «will ('ll)» بیان می‌شود.")
-            )
+            ),
+            minusZeroStart = "دیروز = گذشته ساده (ed یا شکل دوم بی‌قاعده). فردا = آینده با will (تصمیم آنی) یا going to (برنامه قبلی)!",
+            cheatSheet = listOf(
+                "did یا didn't در جمله" to "فعل اصلی برمی‌گردد به شکل خام! (Did you go?)",
+                "will + فعل ساده" to "تصمیم لحظه‌ای و پیش‌بینی",
+                "am/is/are going to + فعل ساده" to "برنامه‌ریزی از قبل"
+            ),
+            estimatedMinutes = 9
         ),
         ZeroAcademyModule(
             id = "za_eng_05_pronouns_prep",
@@ -140,7 +168,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("کدام ترکیب برای «بهترین بازیکن در تیم» درست است؟", listOf("the goodest player in the team", "the better player of the team", "the best player in the team", "most good player in the team"), 2, "شکلِ عالیِ (ـترین) صفتِ good می‌شود «the best»."),
                 ZeroQuickCheck("حرف اضافهٔ درست کدام است؟ «My birthday is ____ Tir (July).»", listOf("at", "on", "in", "to"), 2, "برای نامِ ماه‌ها بدون ذکرِ شمارهٔ روز، همیشه از «in» استفاده می‌کنیم.")
-            )
+            ),
+            minusZeroStart = "مثلث طلاییِ زمان (از بزرگ به کوچک): در ماه و سال = in · روی روز و تاریخ = on · راسِ ساعت دقیق = at!",
+            cheatSheet = listOf(
+                "in / on / at زمان" to "in (سال/ماه/فصل) · on (روز هفته) · at (ساعت)",
+                "مقایسه دو چیز" to "صفت کوتاه + er than | more + صفت بلند + than",
+                "برترین (ـترین)" to "the + صفت کوتاه + est | the most + صفت بلند"
+            ),
+            estimatedMinutes = 9
         ),
         ZeroAcademyModule(
             id = "za_eng_06_passive_cond_reading",
@@ -168,7 +203,14 @@ internal object ZeroAcademyEnglishData {
             checks = listOf(
                 ZeroQuickCheck("شکل مجهول درستِ «این نامه دیروز فرستاده شد» کدام است؟", listOf("This letter sent yesterday.", "This letter was send yesterday.", "This letter was sent yesterday.", "This letter is sent yesterday."), 2, "زمان گذشته (yesterday) + مفرد ⟶ «was» + شکل سوم فعل send یعنی «sent»."),
                 ZeroQuickCheck("جای خالی شرطی را پُر کن: «If it doesn't rain tomorrow, we ____ for a picnic.»", listOf("go", "went", "will go", "are gone"), 2, "بخش If حال ساده دارد (doesn't rain)؛ پس بخشِ نتیجه باید «will + فعل ساده» باشد ⟶ will go.")
-            )
+            ),
+            minusZeroStart = "درک مطلب (Reading) یعنی نیازی نیست همه لغت‌ها رو بفهمی! اول سؤال رو بخون، یک کلمهٔ کلیدی پیدا کن و همون خط رو توی متن اسکن کن.",
+            cheatSheet = listOf(
+                "مجهول (کار انجام شد)" to "am/is/are یا was/were + شکل سوم فعل (p.p)",
+                "شرطی نوع ۱ (احتمالی)" to "If + حال ساده  ⟶  will + فعل ساده",
+                "Although در اول جمله" to "وسط جمله فقط ویرگول بگذار؛ but نیاور!"
+            ),
+            estimatedMinutes = 10
         )
     )
 }

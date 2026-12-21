@@ -150,6 +150,11 @@ fun ProfileScreen(
         // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
         SectionHeader("راهنما")
         GroupCard {
+            AppZeroGuideGroupRow(
+                onClick = { nav.push(Route.AppGuide) },
+                modifier = Modifier.testTag("profile_app_guide_tile")
+            )
+            GroupDivider()
             GroupRow(
                 title = "مشاوره و روش مطالعه",
                 subtitle = "راهنمای مطالعه و مدیریت آزمون",

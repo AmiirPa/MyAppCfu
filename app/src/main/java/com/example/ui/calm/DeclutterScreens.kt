@@ -186,7 +186,7 @@ fun TodaySegmentSwitch(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
-/** پایین «امروز من»: تنها پیوند به «مسیر و نقشهٔ راه» (پیشرفت درس‌ها فقط در تب «من» قرار دارد). */
+/** پایین «امروز من»: تنها یک پیوند آرام به «مسیر و نقشهٔ راه» (راهنماها یک‌جا در تب «من» هستند). */
 @Composable
 fun TodayMoreLinks(nav: CalmNavigator) {
     Column(Modifier.padding(top = 14.dp).testTag("today_more_links")) {

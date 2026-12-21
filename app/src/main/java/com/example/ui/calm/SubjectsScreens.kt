@@ -87,17 +87,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
     var activeFarhangianTab by remember { mutableStateOf<FarhangianPowerTab?>(null) }
-    var showMindMapStudio by remember { mutableStateOf(false) }
-    var mindMapInitialId by remember { mutableStateOf<String?>(null) }
 
-    if (showMindMapStudio) {
-        BackHandler { showMindMapStudio = false }
-        MindMapStudioScreen(
-            initialMapId = mindMapInitialId,
-            onBack = { showMindMapStudio = false }
-        )
-        return
-    }
     if (activeFarhangianTab != null) {
         BackHandler { activeFarhangianTab = null }
         FarhangianPowerScreen(
@@ -179,43 +169,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
         item(key = "subject_sort") { SubjectSortBar() }
 
-        // ── مسیر یکپارچهٔ شروع از صفر، ابزارهای مشترک و دانشگاه فرهنگیان (بدون تکرار) ──
-        if (cleanQuery.isEmpty()) {
-            item(key = "foundations_and_maps_hub") {
-                SectionHeader("شروع از صفر و ابزارهای مشترک")
-                GroupCard {
-                    FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
-                    GroupDivider()
-                    MindMapGroupRow(onOpen = { mapId ->
-                        mindMapInitialId = mapId
-                        showMindMapStudio = true
-                    })
-                    GroupDivider()
-                    GroupRow(
-                        title = "کتابخانه و منابع",
-                        subtitle = "کتاب‌های درسی، واژه‌نامه، آزمایشگاه و سلسله‌های تاریخ",
-                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                        tint = Tone.secondary,
-                        onClick = { nav.push(Route.Resources) },
-                        modifier = Modifier.testTag("subjects_link_library")
-                    )
-                }
-            }
-            item(key = "farhangian_hub") {
-                SectionHeader("دانشگاه فرهنگیان")
-                GroupCard {
-                    if (farhangianSummary != null) {
-                        FarhangianGroupRow(
-                            summary = farhangianSummary,
-                            onClick = { nav.push(Route.Subject(farhangianSummary.meta.id)) }
-                        )
-                        GroupDivider()
-                    }
-                    FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
-                }
-            }
-        }
-
         // v7-ui: ردیف تراشه‌های گروه حذف شد (تکرار همان سرگروه‌های پایین فهرست و بریده‌شدن لبهٔ صفحه).
         if (matchingLessons.isNotEmpty()) {
             item {
@@ -288,16 +241,45 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             val optionalOnly = filteredSummaries.filter { it.group != SubjectGroup.FARHANGIAN && subjectStudyBadge(it.meta.id) == StudyBadge.OPTIONAL && it.group == SubjectGroup.FINAL_EXAM }
             val optionalIds = optionalOnly.mapTo(HashSet()) { it.meta.id }
             SubjectGroup.entries.forEach { group ->
-                val inGroup = byGroup[group].orEmpty().filter { it.meta.id !in optionalIds }
-                if (inGroup.isNotEmpty()) {
-                    item(key = "g_${group.name}") {
-                        CategorySectionHeader(
-                            title = "${group.title} (${faDigits(inGroup.size)})",
-                            icon = CalmSvgIcons.forCategory(group),
-                            accent = CalmSvgIcons.colorForCategory(group)
+                if (group == SubjectGroup.FARHANGIAN) {
+                    val showFarhangianSection = farhangianSummary != null && (
+                        cleanQuery.isEmpty() ||
+                            farhangianSummary.meta.shortTitle.contains(cleanQuery, ignoreCase = true) ||
+                            farhangianSummary.meta.title.contains(cleanQuery, ignoreCase = true) ||
+                            farhangianSummary.meta.subtitle.contains(cleanQuery, ignoreCase = true) ||
+                            farhangianSummary.lessons.any { it.title.contains(cleanQuery, ignoreCase = true) }
                         )
+                    if (showFarhangianSection && farhangianSummary != null) {
+                        item(key = "g_FARHANGIAN") {
+                            CategorySectionHeader(
+                                title = group.title,
+                                icon = CalmSvgIcons.forCategory(group),
+                                accent = CalmSvgIcons.colorForCategory(group)
+                            )
+                        }
+                        item(key = "farhangian_group_card") {
+                            GroupCard {
+                                FarhangianGroupRow(
+                                    summary = farhangianSummary,
+                                    onClick = { nav.push(Route.Subject(farhangianSummary.meta.id)) }
+                                )
+                                GroupDivider()
+                                FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
+                            }
+                        }
                     }
-                    subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                } else {
+                    val inGroup = byGroup[group].orEmpty().filter { it.meta.id !in optionalIds }
+                    if (inGroup.isNotEmpty()) {
+                        item(key = "g_${group.name}") {
+                            CategorySectionHeader(
+                                title = "${group.title} (${faDigits(inGroup.size)})",
+                                icon = CalmSvgIcons.forCategory(group),
+                                accent = CalmSvgIcons.colorForCategory(group)
+                            )
+                        }
+                        subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                    }
                 }
             }
             if (optionalOnly.isNotEmpty()) {
@@ -315,14 +297,34 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
 
         if (summaries.isEmpty()) {
             item { QuietNote("در حال آماده کردن درس‌ها…") }
-        } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty()) {
+        } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty() && (cleanQuery.isEmpty() || farhangianSummary == null || !farhangianSummary.meta.title.contains(cleanQuery, ignoreCase = true))) {
             item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         }
 
-        // ── کتابخانهٔ اختیاری (تنها ورودی؛ پایین تب دروس) ──
+        // ── کتابخانه‌های عمومی (مایند مپ و شروع از صفر داخل هر درس قرار دارند) ──
         if (cleanQuery.isEmpty()) {
-            item(key = "optional_library_entry") {
-                OptionalLibraryEntryRow(onClick = { nav.push(Route.OptionalLibrary(null)) })
+            item(key = "shared_tools_and_libraries") {
+                SectionHeader("کتابخانه و منابع مشترک")
+                GroupCard {
+                    GroupRow(
+                        title = "کتابخانه و منابع",
+                        subtitle = "کتاب‌های درسی، واژه‌نامه، آزمایشگاه و سلسله‌های تاریخ",
+                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                        tint = Tone.secondary,
+                        onClick = { nav.push(Route.Resources) },
+                        modifier = Modifier.testTag("subjects_link_library")
+                    )
+                    GroupDivider()
+                    GroupRow(
+                        title = com.example.data.catalog.OptionalLibrary1406.TITLE,
+                        subtitle = "دبستان، متوسطهٔ اول، نگارش، دفاعی، رسانه و نسخه‌های قبلی؛ خارج از مسیر کنکور و نهایی",
+                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                        tint = readableAccent(Color(0xFF6D5BD0)),
+                        trailingText = "اختیاری",
+                        onClick = { nav.push(Route.OptionalLibrary(null)) },
+                        modifier = Modifier.testTag("optional_library_entry")
+                    )
+                }
             }
         }
     }
@@ -436,11 +438,24 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     val loadingLessons = isSubjectLoading(subjectId, source)
     val lessons = remember(subjectId, source) { subjectLessonsInOrder(subjectId, source) }
     val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)) }
-    // «پایه از صفر» همیشه اول (کتاب SUB_ZERO یا درس‌های علامت‌خورده)، بعد کتاب‌های دهم/یازدهم/دوازدهم.
+    // هر کتاب دقیقاً جداگانه و سر جای خودش: پایه از صفر، دبستان، متوسطهٔ اول، دهم، یازدهم، دوازدهم.
     val zeroLessons = remember(lessons) { lessons.filter { it.isFromZeroFoundation() } }
-    val bookList = remember(books) {
+    val zeroBook = remember(subjectId, zeroLessons) {
+        if (zeroLessons.isEmpty()) null
+        else buildBooks(subjectId, zeroLessons, cacheable = false).firstOrNull()
+            ?: BookGroup(
+                key = com.example.data.curriculum.Grade.SUB_ZERO.name,
+                title = "پایه از صفر ${meta.shortTitle}",
+                caption = "${faDigits(zeroLessons.size)} درس پایه",
+                grade = com.example.data.curriculum.Grade.SUB_ZERO,
+                chapters = buildChapters(zeroLessons, alreadySorted = true),
+                lessons = zeroLessons
+            )
+    }
+    val nonZeroBooks = remember(books) {
         books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
     }
+    val zeroTracks = remember(subjectId) { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }
     val progress = uiState.lessonProgressMap
     val done = remember(lessons, progress) { lessons.count { progress[it.id]?.isCompleted == true } }
     val fraction = if (lessons.isEmpty()) 0f else done.toFloat() / lessons.size
@@ -524,13 +539,82 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             item(key = "subject_loading", contentType = "loading") { CatalogLoadingSkeleton() }
             return@LazyColumn
         }
+        // ── ۱) بخش اول: شروع از صفرِ همین درس (همهٔ محتوای پایه در یک کارت یکدست) ──
+        if (zeroBook != null || zeroTracks.isNotEmpty()) {
+            item(key = "subject_zero_section", contentType = "section") {
+                SectionHeader("۰) شروع از صفر ${meta.shortTitle}")
+            }
+            item(key = "subject_zero_unified_card", contentType = "books") {
+                val zDone = remember(zeroLessons, progress) { zeroLessons.count { progress[it.id]?.isCompleted == true } }
+                GroupCard {
+                    var hasRow = false
+                    zeroTracks.forEach { track ->
+                        if (hasRow) GroupDivider()
+                        GroupRow(
+                            title = track.title,
+                            subtitle = "آموزش پله‌پله و خیلی سادهٔ فقط همین درس",
+                            icon = Icons.Outlined.Foundation,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            onClick = { nav.push(Route.ZeroAcademy(track.id)) },
+                            modifier = Modifier.testTag("subject_zero_track_${track.id}")
+                        )
+                        hasRow = true
+                    }
+                    if (zeroBook != null) {
+                        if (hasRow) GroupDivider()
+                        GroupRow(
+                            title = "کتاب پایه از صفر ${meta.shortTitle}",
+                            subtitle = "${faDigits(zeroLessons.size)} درس پایه و پیش‌نیاز همین درس",
+                            icon = Icons.AutoMirrored.Outlined.MenuBook,
+                            tint = accent,
+                            trailingText = "${faDigits(zDone)}/${faDigits(zeroLessons.size)}",
+                            onClick = { nav.push(Route.Book(subjectId, com.example.data.curriculum.Grade.SUB_ZERO.name)) },
+                            modifier = Modifier.testTag("book_${subjectId}_SUB_ZERO")
+                        )
+                    }
+                }
+            }
+        }
+
+        // ── ۲) کتاب‌های رسمی این درس: هر کتاب جداگانه، تمام‌عرض و به ترتیب پایه ──
+        if (nonZeroBooks.isNotEmpty()) {
+            val groupedByStage = nonZeroBooks.groupBy { it.stage }
+            val stageOrder = listOf(SchoolStage.HIGH, SchoolStage.MIDDLE, SchoolStage.ELEMENTARY)
+            val orderedStages = stageOrder.filter { !groupedByStage[it].isNullOrEmpty() }
+            orderedStages.forEach { stage ->
+                val stageBooks = groupedByStage[stage].orEmpty()
+                val headerTitle = when (stage) {
+                    SchoolStage.HIGH -> "کتاب‌های درسی (هر پایه جداگانه)"
+                    SchoolStage.MIDDLE -> "پایه‌های متوسطهٔ اول (هفتم تا نهم)"
+                    SchoolStage.ELEMENTARY -> "پایه‌های دبستان (اول تا ششم)"
+                    SchoolStage.ZERO -> "پایه از صفر"
+                }
+                item(key = "books_stage_${stage.name}", contentType = "section") {
+                    SectionHeader(headerTitle)
+                }
+                items(stageBooks, key = { "book_row_${subjectId}_${it.key}" }, contentType = { "books" }) { b ->
+                    val bLessons = remember(b.key) { b.lessons.filterNot { it.isFromZeroFoundation() } }
+                    val bDone = remember(b.key, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
+                    BookFeatureCard(
+                        subjectId = subjectId,
+                        book = b,
+                        done = bDone,
+                        total = bLessons.size,
+                        onClick = { nav.push(Route.Book(subjectId, b.key)) },
+                        modifier = Modifier
+                            .padding(start = ScreenPadding, end = ScreenPadding, top = 5.dp, bottom = 5.dp)
+                            .testTag("book_${subjectId}_${b.key}")
+                    )
+                }
+            }
+        }
+
+        // ── ۳) ابزارهای کمکی همین درس (آرام و مرتب پایینِ کتاب‌ها) ──
         item(key = "subject_tools_group", contentType = "subject_tools") {
             val memoSummary = rememberSubjectMemoSummary(subjectId, lessons)
-            val zeroTracks = remember(subjectId) { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }
             val mindMaps = remember(subjectId) { com.example.ui.mindmap.subjectMindMapsFor(subjectId) }
-            val hasZero = zeroLessons.isNotEmpty() || zeroTracks.isNotEmpty()
-            if (memoSummary != null || hasZero || mindMaps.isNotEmpty()) {
-                SectionHeader("ابزارهای این درس")
+            if (memoSummary != null || mindMaps.isNotEmpty()) {
+                SectionHeader("مرور و نقشهٔ ذهنی ${meta.shortTitle}")
                 GroupCard {
                     var hasAbove = false
                     if (memoSummary != null) {
@@ -546,66 +630,6 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                                 showSubjectMindMap = true
                             },
                             showLeadingDivider = hasAbove
-                        )
-                        hasAbove = true
-                    }
-                    if (hasZero) {
-                        if (hasAbove) GroupDivider()
-                        val zeroDone = zeroLessons.count { progress[it.id]?.isCompleted == true }
-                        GroupRow(
-                            title = "پایه و شروع از صفر",
-                            subtitle = "همهٔ مباحث از صفر این درس یکجا در بخش واحد «شروع از صفر و پایه‌ها»",
-                            icon = Icons.Outlined.Foundation,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            trailingText = if (zeroLessons.isNotEmpty()) "${faDigits(zeroDone)}/${faDigits(zeroLessons.size)}" else null,
-                            onClick = { nav.push(Route.Foundations) },
-                            modifier = Modifier.testTag("subject_to_foundations_hub")
-                        )
-                    }
-                }
-            }
-        }
-        // ── کتاب‌ها (درس‌های از صفر یکپارچه در بخش «شروع از صفر و پایه‌ها» قرار دارند) ──
-        if (bookList.size == 1) {
-            val only = bookList.first()
-            item(key = "single_h", contentType = "section") {
-                // v8: هویت بصری کتاب — جلد اختصاصی همان کتاب کنار عنوانش
-                BookFeatureCard(
-                    subjectId = subjectId,
-                    book = only,
-                    done = remember(only.key, progress) { only.lessons.count { !it.isFromZeroFoundation() && progress[it.id]?.isCompleted == true } },
-                    total = remember(only.key) { only.lessons.count { !it.isFromZeroFoundation() } },
-                    onClick = { nav.push(Route.Book(subjectId, only.key)) },
-                    modifier = Modifier
-                        .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
-                        .testTag("book_${subjectId}_${only.key}")
-                )
-                SectionHeader("درس‌های کتاب")
-                StudyBadgePills(bookStudyBadges(subjectId, only.grade), Modifier.padding(horizontal = ScreenPadding))
-            }
-            bookLessonItems(only, uiState, nav, meta.color)
-        } else if (bookList.isNotEmpty()) {
-            item(key = "books_h", contentType = "section") { SectionHeader("کتاب‌ها") }
-            item(key = "books_g", contentType = "books") {
-                // v8: قفسهٔ کتاب — هر کتاب جلد دست‌ساز و اختصاصی خودش را دارد (ایستا، بدون انیمیشن در فهرست)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = ScreenPadding - 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    bookList.forEach { b ->
-                        val bLessons = remember(b.key) { b.lessons.filterNot { it.isFromZeroFoundation() } }
-                        val bDone = remember(b.key, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
-                        BookShelfCard(
-                            subjectId = subjectId,
-                            book = b,
-                            done = bDone,
-                            total = bLessons.size,
-                            badge = studyBadgesText(bookStudyBadges(subjectId, b.grade)),
-                            onClick = { nav.push(Route.Book(subjectId, b.key)) },
-                            modifier = Modifier.testTag("book_${subjectId}_${b.key}")
                         )
                     }
                 }
@@ -742,14 +766,30 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
     val book = remember(subjectId, bookKey, source) {
         val lessons = subjectLessonsInOrder(subjectId, source)
-        buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
+        if (bookKey == com.example.data.curriculum.Grade.SUB_ZERO.name) {
+            val zLessons = lessons.filter { it.isFromZeroFoundation() }
+            if (zLessons.isEmpty()) null
+            else BookGroup(
+                key = com.example.data.curriculum.Grade.SUB_ZERO.name,
+                title = "پایه از صفر ${meta.shortTitle}",
+                caption = "${faDigits(zLessons.size)} درس پایه",
+                grade = com.example.data.curriculum.Grade.SUB_ZERO,
+                chapters = buildChapters(zLessons, alreadySorted = true),
+                lessons = zLessons
+            )
+        } else {
+            buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
+        }
     }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
             if (book != null) {
                 // v8: قاب اختصاصی کتاب — هنر دست‌ساز همان کتاب و پایه با حرکت ظریف حلقهٔ مشترک
                 val progress = uiState.lessonProgressMap
-                val bookLessons = remember(book.key) { book.lessons.filterNot { it.isFromZeroFoundation() } }
+                val bookLessons = remember(book.key, book.lessons) {
+                    if (book.grade == com.example.data.curriculum.Grade.SUB_ZERO) book.lessons
+                    else book.lessons.filterNot { it.isFromZeroFoundation() }
+                }
                 val bDone = remember(book.key, progress) { bookLessons.count { progress[it.id]?.isCompleted == true } }
                 val frac = if (bookLessons.isEmpty()) 0f else bDone.toFloat() / bookLessons.size
                 com.example.ui.calm.art.BookHero(
@@ -791,8 +831,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
     nav: CalmNavigator,
     rawColor: Color
 ) {
-    // درس‌های «پایه از صفر» در بخش جداگانهٔ بالای صفحهٔ درس آمده‌اند؛ اینجا تکرار نمی‌شوند.
-    val nonZero = book.lessons.filterNot { l -> l.isFromZeroFoundation() }
+    val nonZero = if (book.grade == com.example.data.curriculum.Grade.SUB_ZERO) book.lessons
+        else book.lessons.filterNot { l -> l.isFromZeroFoundation() }
     val (main, extra) = splitMainAndExtra(nonZero)
     val mainIds = main.mapTo(HashSet()) { it.id }
     val chapters = book.chapters
