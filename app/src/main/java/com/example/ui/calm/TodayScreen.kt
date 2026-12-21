@@ -188,33 +188,38 @@ fun TodayScreen(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
-        contentPadding = PaddingValues(bottom = Space.xxxl)
+        verticalArrangement = Arrangement.spacedBy(Space.stack),
+        contentPadding = PaddingValues(top = Space.xs, bottom = Space.xxxl)
     ) {
         item(key = "hdr", contentType = "hdr") { header() }
         // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
         homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
         if (twoColumns) {
             item(key = "cols", contentType = "cols") {
-                Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1.1f).staggerIn(0)) {
+                Row(
+                    Modifier.fillMaxWidth().testTag("today_two_columns"),
+                    horizontalArrangement = Arrangement.spacedBy(Space.stack),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
                         next()
                         todayPlan()
                         mozareReview()
                         foundation()
                     }
-                    Column(Modifier.weight(1f).staggerIn(2)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
                         week()
                         more()
                     }
                 }
             }
         } else {
-            item(key = "next", contentType = "next") { Box(Modifier.staggerIn(0)) { next() } }
-            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(1)) { todayPlan() } }
+            item(key = "next", contentType = "next") { next() }
+            if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { todayPlan() }
             item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
-            if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
-            item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
-            item(key = "more", contentType = "more") { Column(Modifier.staggerIn(3)) { more() } }
+            if (foundationHint != null) item(key = "foundation", contentType = "foundation") { foundation() }
+            item(key = "week", contentType = "week") { week() }
+            item(key = "more", contentType = "more") { more() }
         }
     }
 }
