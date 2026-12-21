@@ -384,6 +384,166 @@ internal object LessonPracticeBank1406Farhangian {
             options = listOf("ادامه دادن با صدای بلندتر و تهدید به امتحان فوری", "خروج زودتر از کلاس و رها کردن تدریس", "تحقیر دانش‌آموزان به خاطر خمیازه کشیدن", "تغییر کوتاه روش تدریس با یک پرسش تعاملی یا مثال روزمره برای بازگرداندن توجه"),
             correctIndex = 3,
             explanation = "تنوع در شیوهٔ تدریس و درگیر کردن فعال دانش‌آموزان ساده‌ترین راه احیای تمرکز و نشاط کلاس است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 1,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در الگوی ۳، ۶، ۱۱، ۱۸، ۲۷، ____ کدام است؟",
+            options = listOf("۳۸", "۳۵", "۳۶", "۴۰"),
+            correctIndex = 0,
+            explanation = "اختلاف‌ها +۳، +۵، +۷، +۹ هستند؛ پس اختلاف بعدی +۱۱ است و ۲۷ + ۱۱ = ۳۸."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 2,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "اگر ۶ معلم هر کدام دقیقاً یک بار با بقیه دست بدهند، جمعاً چند بار دست داده می‌شود؟",
+            options = listOf("۱۲", "۱۸", "۱۵", "۳۰"),
+            correctIndex = 2,
+            explanation = "فرمول دست دادن n نفر برابر n×(n−1)÷2 است: ۶×۵÷۲ = ۱۵."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 3,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "پدری ۳۰ سال از پسرش بزرگ‌تر است و اکنون سن او ۴ برابر سن پسرش است. سن پسر چند سال است؟",
+            options = listOf("۸ سال", "۱۲ سال", "۱۵ سال", "۱۰ سال"),
+            correctIndex = 3,
+            explanation = "اختلاف سن همیشه ثابت است: ۴x − x = ۳x = ۳۰ پس x = ۱۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 4,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در دنبالهٔ فیبوناچی ۱، ۱، ۲، ۳، ۵، ۸، ۱۳، ____ کدام است؟",
+            options = listOf("۱۹", "۲۱", "۲۰", "۲۴"),
+            correctIndex = 1,
+            explanation = "در دنبالهٔ فیبوناچی هر عدد برابر جمع دو عدد قبلی است: ۸ + ۱۳ = ۲۱."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 5,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "زاویهٔ کوچک‌تر بین عقربهٔ ساعت‌شمار و دقیقه‌شمار در ساعت ۳:۰۰ چند درجه است؟",
+            options = listOf("۶۰ درجه", "۱۲۰ درجه", "۹۰ درجه", "۴۵ درجه"),
+            correctIndex = 2,
+            explanation = "هر فاصلهٔ ۱ ساعته روی ساعت برابر ۳۶۰ ÷ ۱۲ = ۳۰ درجه است؛ پس ۳ × ۳۰ = ۹۰ درجه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 6,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "در طول یک خیابان ۳۰ متری، می‌خواهیم در یک سمت آن با فاصله‌های ۵ متری درخت بکاریم (هر دو سر خیابان هم درخت باشد). چند درخت لازم است؟",
+            options = listOf("۷ درخت", "۵ درخت", "۶ درخت", "۸ درخت"),
+            correctIndex = 0,
+            explanation = "تعداد درخت = (طول ÷ فاصله) + ۱ = (۳۰ ÷ ۵) + ۱ = ۷."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 7,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در الگوی ۱۰، ۲، ۲۰، ۴، ۳۰، ۶، ____ کدام است؟",
+            options = listOf("۴۰", "۸", "۱۲", "۳۶"),
+            correctIndex = 0,
+            explanation = "این یک الگوی یکی در میان است: جمله‌های فرد ۱۰، ۲۰، ۳۰ و بعدی ۴۰ است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 8,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "اگر میانگین ۵ عدد برابر ۱۲ باشد، مجموع آن ۵ عدد چقدر است؟",
+            options = listOf("۵۰", "۵۵", "۶۰", "۶۵"),
+            correctIndex = 2,
+            explanation = "مجموع = میانگین × تعداد = ۱۲ × ۵ = ۶۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 1,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه هم‌گروه نیست؟ (میز، صندلی، کمد، سیب)",
+            options = listOf("میز", "سیب", "صندلی", "کمد"),
+            correctIndex = 1,
+            explanation = "میز، صندلی و کمد همه وسایل چوبی و مبلمان هستند اما سیب میوه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 2,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "رابطهٔ «پزشک : بیمارستان» شبیه کدام گزینه است؟",
+            options = listOf("کتاب : خواندن", "مداد : نوشتن", "باران : چتر", "معلم : مدرسه"),
+            correctIndex = 3,
+            explanation = "رابطهٔ «شغل : محل کار» است؛ پزشک در بیمارستان و معلم در مدرسه کار می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 3,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه متفاوت است؟ (دایره، مربع، مثلث، مکعب)",
+            options = listOf("دایره", "مربع", "مکعب", "مثلث"),
+            correctIndex = 2,
+            explanation = "دایره، مربع و مثلث شکل‌های دوبعدی (مسطح) هستند اما مکعب شکل سه‌بعدی (حجم) است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 4,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "اگر «همهٔ معلمان کتاب می‌خوانند» و «علی معلم است»، کدام نتیجه قطعی است؟",
+            options = listOf("علی کتاب می‌خواند", "فقط علی کتاب می‌خواند", "هیچ دانش‌آموزی کتاب نمی‌خواند", "همهٔ کتاب‌خوان‌ها معلم هستند"),
+            correctIndex = 0,
+            explanation = "این یک قیاس ساده است: چون علی عضو گروه معلمان است، ویژگی کل گروه دربارهٔ او صادق است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 5,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "رابطهٔ «شیرین : تلخ» شبیه کدام گزینه است؟",
+            options = listOf("آب : تشنگی", "قلم : کاغذ", "درخت : برگ", "روشن : تاریک"),
+            correctIndex = 3,
+            explanation = "رابطهٔ «تضاد معنایی» است؛ شیرین متضاد تلخ و روشن متضاد تاریک است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 6,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام عدد با بقیه از نظر نوع عدد متفاوت است؟ (۲، ۳، ۵، ۹)",
+            options = listOf("۲", "۹", "۳", "۵"),
+            correctIndex = 1,
+            explanation = "عددهای ۲، ۳ و ۵ عدد اول هستند اما ۹ مرکب است (۹ = ۳ × ۳)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 7,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "در جملهٔ «اگر باران ببارد، زمین خیس می‌شود»، اکنون «زمین خیس نیست». چه نتیجه‌ای درست است؟",
+            options = listOf("باران شدیدی باریده است", "باران نباریده است", "هوا قطعاً آفتابی است", "هیچ نتیجه‌ای نمی‌توان گرفت"),
+            correctIndex = 1,
+            explanation = "وقتی شرط برقرار باشد حتماً نتیجه رخ می‌دهد؛ پس نبودِ نتیجه (خیس نبودن زمین) یعنی شرط (باران) رخ نداده است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 8,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه هم‌دسته نیست؟ (ایران، عراق، ترکیه، تهران)",
+            options = listOf("ایران", "عراق", "ترکیه", "تهران"),
+            correctIndex = 3,
+            explanation = "ایران، عراق و ترکیه کشور هستند اما تهران نام یک شهر (پایتخت) است."
         )
     )
 }
