@@ -79,11 +79,9 @@ class ZeroAcademyCatalogTest {
                 }
             }
 
-            // compact «منفی صفر» extension modules (ids ending in _zero) are short by design
-            val compact = mod.id.endsWith("_zero")
-            val minSteps = if (compact) 2 else 4
-            val minExamples = if (compact) 1 else 5
-            val minChecks = if (compact) 1 else 2
+            val minSteps = 4
+            val minExamples = 5
+            val minChecks = 2
             assertTrue("${mod.id} needs >= $minSteps concept steps", mod.conceptSteps.size >= minSteps)
             mod.conceptSteps.forEach { step ->
                 assertTrue("Step title blank in ${mod.id}", step.title.isNotBlank())
