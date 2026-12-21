@@ -1,19 +1,25 @@
 package com.example.ui.zeroacademy
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,13 +54,22 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.zeroacademy.ZeroAcademyCatalog
 import com.example.data.zeroacademy.ZeroAcademyModule
@@ -69,6 +84,8 @@ import com.example.ui.calm.ScreenPadding
 import com.example.ui.calm.SecondaryAction
 import com.example.ui.calm.SectionHeader
 import com.example.ui.calm.StatusPill
+import com.example.ui.calm.art.SteppingPathArt
+import com.example.ui.calm.art.Vivid
 import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
@@ -94,24 +111,147 @@ internal fun ZeroAcademyModuleStudio(
         if (uiState.exampleTagFilter == TAG_ALL) mod.examples
         else mod.examples.filter { it.levelTag == uiState.exampleTagFilter }
     }
+    // پیش‌فرض «یکی‌یکی و خیلی آروم» تا کاربر با حجم زیاد متن خسته یا سردرگم نشود
+    var gentleMode by rememberSaveable(mod.id) { mutableStateOf(true) }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("zero_module_studio_${mod.id}"),
-        contentPadding = PaddingValues(bottom = 36.dp)
+            .testTag("zero_module_studio_${mod.id}")
     ) {
-        item(key = "hdr") {
-            BackHeader(
-                title = mod.title,
-                subtitle = "${mod.track.shortTitle} · ${mod.badge}",
-                onBack = onBackToTrack,
-                trailing = {
-                    if (completed) {
-                        StatusPill(text = "تکمیل شد ✓", color = CalmSuccess)
+        BackHeader(
+            title = mod.title,
+            subtitle = "${mod.track.shortTitle} · ${mod.badge}",
+            onBack = onBackToTrack,
+            trailing = {
+                if (completed) {
+                    StatusPill(text = "تکمیل شد ✓", color = CalmSuccess)
+                }
+            }
+        )
+        // انتخابگر سادهٔ حالت مطالعه: «یکی‌یکی (آروم)» یا «همه با هم»
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenPadding, vertical = 4.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(colors.surfaceContainerHigh)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val onAccent = contrastOn(accent)
+            Surface(
+                onClick = { gentleMode = true },
+                shape = RoundedCornerShape(10.dp),
+                color = if (gentleMode) accent else Color.Transparent,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag("zero_mode_gentle")
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text(
+                        text = "یکی‌یکی (آروم)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (gentleMode) FontWeight.Bold else FontWeight.Medium,
+                        color = if (gentleMode) onAccent else colors.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+            Surface(
+                onClick = { gentleMode = false },
+                shape = RoundedCornerShape(10.dp),
+                color = if (!gentleMode) accent else Color.Transparent,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag("zero_mode_all")
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text(
+                        text = "همه با هم",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (!gentleMode) FontWeight.Bold else FontWeight.Medium,
+                        color = if (!gentleMode) onAccent else colors.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+
+        if (gentleMode) {
+            GentleStepByStepReader(
+                mod = mod,
+                uiState = uiState,
+                accent = accent,
+                onSwitchToAllMode = { gentleMode = false },
+                onOpenSubjectCurriculum = onOpenSubjectCurriculum,
+                vm = vm,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 36.dp)
+            ) {
+                item(key = "hdr") {
+                    // نوار پیشرفت گرافیکی ۴ مرحله‌ای مبحث
+            val passedCount = mod.checks.indices.count { uiState.progress.isCheckPassed(mod.id, it) }
+            val stepDone = when {
+                completed -> 4
+                passedCount > 0 -> 3
+                else -> 1
+            }
+            val accent2 = remember(accent) { Vivid.hueShift(accent, 26f) }
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding, vertical = 4.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.12f), accent2.copy(alpha = 0.05f))))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "نقشهٔ یادگیری این مبحث",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = accent
+                        )
+                        StatusPill(
+                            text = "حدود ${faDigits(mod.estimatedMinutes)} دقیقه · ${faDigits(mod.examples.size)} مثال",
+                            color = accent
+                        )
+                    }
+                    SteppingPathArt(done = stepDone, total = 4, accent = accent)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        listOf("شروع ۰", "گام‌ها", "مثال‌ها", "سنجش").forEachIndexed { i, lbl ->
+                            Text(
+                                text = lbl,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (i < stepDone) FontWeight.Bold else FontWeight.Normal,
+                                color = if (i < stepDone) accent else colors.onSurfaceVariant
+                            )
+                        }
                     }
                 }
-            )
+            }
         }
 
         item(key = "analogy_and_rule") {
@@ -199,37 +339,121 @@ internal fun ZeroAcademyModuleStudio(
                 }
 
                 if (mod.cheatSheet.isNotEmpty()) {
-                    CalmCard(
-                        tonal = true,
-                        accentBorder = CalmSuccess.copy(alpha = 0.4f),
-                        contentPadding = PaddingValues(16.dp),
-                        modifier = Modifier.testTag("zero_cheat_sheet_card")
+                    val tableShape = RoundedCornerShape(16.dp)
+                    val successColor = CalmSuccess
+                    val gridColor = successColor.copy(alpha = 0.24f)
+                    val successEnd = remember(successColor) { Vivid.hueShift(successColor, 22f) }
+                    Surface(
+                        shape = tableShape,
+                        color = colors.surfaceContainerLowest,
+                        border = BorderStroke(1.dp, CalmSuccess.copy(alpha = 0.44f)),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("zero_cheat_sheet_card")
                     ) {
-                        Text(
-                            text = "تقلب‌نامهٔ یک‌نگاهی (اگه اینو دیدی ⟶ این کارو بکن)",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CalmSuccess
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            mod.cheatSheet.forEach { (trigger, action) ->
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            // عنوان جدول گرافیکی تقلب‌نامه
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Brush.horizontalGradient(listOf(CalmSuccess, successEnd)))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "تقلب‌نامهٔ جدولی یک‌نگاهی",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = contrastOn(CalmSuccess)
+                                )
+                                Spacer(Modifier.weight(1f))
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = colors.surface,
-                                    border = BorderStroke(hairline(), CalmSuccess.copy(alpha = 0.28f)),
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = CircleShape,
+                                    color = contrastOn(CalmSuccess).copy(alpha = 0.20f)
                                 ) {
-                                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                                    Text(
+                                        text = "${faDigits(mod.cheatSheet.size)} قانون سریع",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = contrastOn(CalmSuccess),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            // سرستون‌های جدول دوسطحی
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min)
+                                    .background(CalmSuccess.copy(alpha = 0.12f))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(0.42f)
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "اگه اینو دیدی",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = accent,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                                Box(Modifier.width(1.dp).fillMaxHeight().background(gridColor))
+                                Box(
+                                    modifier = Modifier
+                                        .weight(0.58f)
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "این کارو بکن",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = CalmSuccess,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                            // ردیف‌های جدول با راه‌راه ملایم و خط شبکه
+                            mod.cheatSheet.forEachIndexed { rIdx, (trigger, action) ->
+                                Box(Modifier.fillMaxWidth().height(1.dp).background(gridColor))
+                                val rowBg = if (rIdx % 2 == 1) CalmSuccess.copy(alpha = 0.045f) else colors.surface
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Min)
+                                        .background(rowBg),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(0.42f)
+                                            .fillMaxHeight()
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
                                         Text(
                                             text = trigger,
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = accent
                                         )
-                                        Spacer(Modifier.height(2.dp))
+                                    }
+                                    Box(Modifier.width(1.dp).fillMaxHeight().background(gridColor))
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(0.58f)
+                                            .fillMaxHeight()
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
                                         Text(
-                                            text = "⟶ $action",
+                                            text = action,
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = colors.onSurface
                                         )
@@ -246,11 +470,13 @@ internal fun ZeroAcademyModuleStudio(
             SectionHeader("۱) آموزش گام‌به‌گام (${faDigits(mod.conceptSteps.size)} پلهٔ ساده)")
         }
 
-        itemsIndexed(mod.conceptSteps, key = { idx, step -> "${mod.id}_step_${step.number}_$idx" }) { _, step ->
+        itemsIndexed(mod.conceptSteps, key = { idx, step -> "${mod.id}_step_${step.number}_$idx" }) { idx, step ->
             ConceptStepCard(
                 step = step,
+                isFirst = idx == 0,
+                isLast = idx == mod.conceptSteps.lastIndex,
                 accent = accent,
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp)
+                modifier = Modifier.padding(horizontal = ScreenPadding)
             )
         }
 
@@ -398,73 +624,133 @@ internal fun ZeroAcademyModuleStudio(
                 )
             }
         }
+            }
+        }
     }
 }
 
 @Composable
 private fun ConceptStepCard(
     step: ZeroConceptStep,
+    isFirst: Boolean,
+    isLast: Boolean,
     accent: Color,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    CalmCard(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp)
+    val accent2 = remember(accent) { Vivid.hueShift(accent, 24f) }
+    val onBadge = contrastOn(accent)
+    val railColor = accent.copy(alpha = 0.36f)
+    val dotColor = accent.copy(alpha = 0.14f)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (step.number > 0) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = faDigits(step.number),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accent
+        // ریل گرافیکی عمودی متصل‌کنندهٔ گام‌ها
+        Box(
+            modifier = Modifier
+                .width(34.dp)
+                .fillMaxHeight(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val cx = size.width / 2f
+                val nodeY = 26.dp.toPx()
+                if (!isFirst) {
+                    drawLine(railColor, Offset(cx, 0f), Offset(cx, nodeY), strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
+                }
+                if (!isLast) {
+                    drawLine(
+                        brush = Brush.verticalGradient(listOf(accent.copy(alpha = 0.45f), accent2.copy(alpha = 0.25f)), startY = nodeY, endY = size.height),
+                        start = Offset(cx, nodeY),
+                        end = Offset(cx, size.height),
+                        strokeWidth = 2.6.dp.toPx(),
+                        cap = StrokeCap.Round
                     )
                 }
-                Spacer(Modifier.width(10.dp))
             }
+            Box(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(accent, accent2)))
+                    .border(2.dp, colors.surface, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (step.number > 0) faDigits(step.number) else "•",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = onBadge
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        CalmCard(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 5.dp),
+            accentBorder = accent.copy(alpha = 0.28f),
+            contentPadding = PaddingValues(15.dp)
+        ) {
             Text(
                 text = step.title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = colors.onSurface
             )
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = step.explanation,
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.onSurface
-        )
-        if (step.visualPattern.isNotBlank()) {
-            Spacer(Modifier.height(10.dp))
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = accent.copy(alpha = 0.08f),
-                border = BorderStroke(hairline(), accent.copy(alpha = 0.25f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = step.visualPattern,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = step.explanation,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurface
+            )
+            if (step.visualPattern.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = accent.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .drawWithCache {
+                                val stepPx = 16.dp.toPx()
+                                val r = 1.dp.toPx()
+                                onDrawBehind {
+                                    var gx = stepPx * 0.5f
+                                    while (gx < size.width) {
+                                        var gy = stepPx * 0.5f
+                                        while (gy < size.height) {
+                                            drawCircle(dotColor, r, Offset(gx, gy))
+                                            gy += stepPx
+                                        }
+                                        gx += stepPx
+                                    }
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        Text(
+                            text = step.visualPattern,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = accent
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun WorkedExampleCard(
+internal fun WorkedExampleCard(
     indexNumber: Int,
     example: ZeroWorkedExample,
     revealedSteps: Int,
@@ -637,7 +923,7 @@ private fun WorkedExampleCard(
 }
 
 @Composable
-private fun QuickCheckCard(
+internal fun QuickCheckCard(
     checkIndex: Int,
     check: ZeroQuickCheck,
     selectedOption: Int?,
@@ -685,18 +971,26 @@ private fun QuickCheckCard(
                 val isSelected = selectedOption == optIdx
                 val showRight = submitted && optIdx == check.correctIndex
                 val showWrong = submitted && isSelected && optIdx != check.correctIndex
-                val bg = when {
-                    showRight -> CalmSuccess.copy(alpha = 0.14f)
-                    showWrong -> colors.error.copy(alpha = 0.14f)
-                    isSelected -> accent.copy(alpha = 0.14f)
-                    else -> colors.surfaceContainerLow
-                }
-                val border = when {
-                    showRight -> CalmSuccess
-                    showWrong -> colors.error
-                    isSelected -> accent
-                    else -> colors.outlineVariant.copy(alpha = 0.65f)
-                }
+                val bg by animateColorAsState(
+                    targetValue = when {
+                        showRight -> CalmSuccess.copy(alpha = 0.16f)
+                        showWrong -> colors.error.copy(alpha = 0.16f)
+                        isSelected -> accent.copy(alpha = 0.16f)
+                        else -> colors.surfaceContainerLow
+                    },
+                    animationSpec = tween(220),
+                    label = "chk_bg"
+                )
+                val border by animateColorAsState(
+                    targetValue = when {
+                        showRight -> CalmSuccess
+                        showWrong -> colors.error
+                        isSelected -> accent
+                        else -> colors.outlineVariant.copy(alpha = 0.65f)
+                    },
+                    animationSpec = tween(220),
+                    label = "chk_border"
+                )
                 Surface(
                     onClick = { onSelectOption(optIdx) },
                     shape = RoundedCornerShape(14.dp),
@@ -770,7 +1064,7 @@ private fun QuickCheckCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = (if (isCorrect) "آفرین! کاملاً درست است.\n" else "دوباره دقت کن:\n") + check.explanation,
+                        text = (if (isCorrect) "آفرین! کاملاً درست فهمیدی.\n" else "اشکالی نداره، اولش همینه! آروم این خط را بخوان:\n") + check.explanation,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurface,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)

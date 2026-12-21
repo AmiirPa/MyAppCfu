@@ -79,10 +79,10 @@ import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.reading.ArabicAwareText as Text
 
 private enum class FoundationTab(val label: String) {
-    ALL("نمای کلی"),
-    FROM_ZERO("پایه از صفر"),
-    GRADES_1_TO_9("دبستان تا نهم"),
-    TENTH_PREREQ("پیش‌نیاز دهم")
+    ALL("همه"),
+    FROM_ZERO("۱. از صفر تا دهم"),
+    GRADES_1_TO_9("۲. پایهٔ مدرسه (۱ تا ۹)"),
+    TENTH_PREREQ("۳. پیش‌نیاز و تمرین")
 }
 
 private data class ZeroTrackGroup(
@@ -207,7 +207,7 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
         LessonPrerequisites.progress(tenthSubjects, progressMap)
     }
 
-    var selectedTab by rememberSaveable { mutableStateOf(FoundationTab.ALL) }
+    var selectedTab by rememberSaveable { mutableStateOf(FoundationTab.FROM_ZERO) }
     var showFivePillarPlan by remember { mutableStateOf(false) }
     var showConceptBasics by remember { mutableStateOf(false) }
     var showEnsaniPrereq by remember { mutableStateOf(false) }
@@ -275,8 +275,8 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
     ) {
         item(key = "hdr") {
             IllustratedHero(
-                title = "شروع از صفر و پایه‌ها",
-                subtitle = "همهٔ برنامه‌ها، درسنامه‌های ساده، آکادمی منفی صفر، مدرسهٔ ریشه‌ای و پیش‌نیازها یکجا",
+                title = "شروع از صفر",
+                subtitle = "هر درس سر جای خودش: اول از صفر، بعد پایه ۱ تا ۹، بعد پیش‌نیاز دهم",
                 accent = colors.tertiary,
                 onBack = { nav.pop() },
                 tag = "foundations_hero",
@@ -291,7 +291,7 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
                     )
                 }
             )
-            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("شروع از صفر و پایه‌ها", null)))
+            Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("شروع از صفر", null)))
         }
 
         item(key = "filter_tabs") {
@@ -318,37 +318,20 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
+        // ── مرحله ۱: از صفر تا دهم (آکادمی منفی صفر + درسنامه‌های مفهومی + درس‌های از صفر) ──
         if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
-            item(key = "foundations_complements") {
-                SectionHeader("برنامه و آموزش مفهومی از صفر")
-                GroupCard {
-                    ZeroFivePillarPlanGroupRow(onOpen = { showFivePillarPlan = true })
-                    GroupDivider()
-                    ZeroConceptBasicsGroupRow(onOpen = { showConceptBasics = true })
-                    GroupDivider()
-                    EnsaniPrereqGroupRow(
-                        onOpen = { phase ->
-                            ensaniPrereqPhase = phase
-                            showEnsaniPrereq = true
-                        }
-                    )
-                }
-                SectionHeader("آکادمی، مدرسهٔ ریشه‌ای و آزمایشگاه")
+            item(key = "sec_zero_hdr") {
+                SectionHeader("۱) از صفر تا دهم (${faDigits(zeroTotal)} گام)")
+                QuietNote("برای شروع بدون هیچ پیش‌زمینه‌ای: آکادمی منفی صفر، درسنامه‌های مفهومی و درس‌های از صفرِ هر کتاب.")
+            }
+            item(key = "stage1_modules") {
                 GroupCard {
                     ZeroAcademyGroupRow(
                         onOpenAcademy = { trackId -> nav.push(Route.ZeroAcademy(trackId)) }
                     )
                     GroupDivider()
-                    RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
-                    GroupDivider()
-                    MasteryLabGroupRow(onOpenTab = { tab -> activeLabTab = tab })
+                    ZeroConceptBasicsGroupRow(onOpen = { showConceptBasics = true })
                 }
-            }
-        }
-
-        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
-            item(key = "sec_zero_hdr") {
-                SectionHeader("۱) مسیر پایه از صفر مطلق (${faDigits(zeroTotal)} گام)")
             }
             if (zeroTracks.isEmpty()) {
                 item(key = "sec_zero_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "درس «پایه از صفر» در حال آماده شدن است.") }
@@ -361,9 +344,16 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
+        // ── مرحله ۲: پایهٔ مدرسه (مدرسهٔ ریشه‌ای + دروس پایهٔ دبستان تا نهم) ──
         if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.GRADES_1_TO_9) {
             item(key = "sec_base_hdr") {
-                SectionHeader("۲) دروس پایه (دبستان تا نهم · ${faDigits(baseTotal)} درس)")
+                SectionHeader("۲) پایهٔ مدرسه — دبستان تا نهم (${faDigits(baseTotal)} درس)")
+                QuietNote("مفاهیم ریشه‌ای دبستان و راهنمایی همراه با فهرست کامل درس‌های پایهٔ ۱ تا ۹.")
+            }
+            item(key = "stage2_modules") {
+                GroupCard {
+                    RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
+                }
             }
             if (baseTracks.isEmpty()) {
                 item(key = "sec_base_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "هنوز درس دبستان تا نهم بارگذاری نشده است.") }
@@ -376,9 +366,25 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
+        // ── مرحله ۳: پیش‌نیاز دهم و ابزار تمرین (برنامه‌های استارت + آزمایشگاه شگردها + پیش‌نیازهای دهم) ──
         if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.TENTH_PREREQ) {
             item(key = "sec_tenth_hdr") {
-                SectionHeader("۳) پیش‌نیازهای دهم برای یازدهم و دوازدهم (${faDigits(tenthProgress.total)} درس)")
+                SectionHeader("۳) پیش‌نیاز و ابزار تمرین (${faDigits(tenthProgress.total)} درس)")
+                QuietNote("برنامه‌های شروع، آزمایشگاه تعاملی شگردها و درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم.")
+            }
+            item(key = "stage3_modules") {
+                GroupCard {
+                    EnsaniPrereqGroupRow(
+                        onOpen = { phase ->
+                            ensaniPrereqPhase = phase
+                            showEnsaniPrereq = true
+                        }
+                    )
+                    GroupDivider()
+                    ZeroFivePillarPlanGroupRow(onOpen = { showFivePillarPlan = true })
+                    GroupDivider()
+                    MasteryLabGroupRow(onOpenTab = { tab -> activeLabTab = tab })
+                }
             }
             if (tenthSubjects.isEmpty()) {
                 item(key = "sec_tenth_empty") { QuietNote(if (data == null) "در حال آماده کردن فهرست…" else "هنوز درس پایهٔ دهمی در برنامه نیست.") }
@@ -619,8 +625,8 @@ fun FoundationsGroupRow(uiState: KonkoorUiState, onClick: () -> Unit, modifier: 
         ids.count { progressMap[it]?.isCompleted == true } to ids.size
     }
     GroupRow(
-        title = "شروع از صفر و پایه‌ها",
-        subtitle = "آکادمی منفی صفر، برنامه ۸ هفته‌ای، درسنامه‌های ساده، مدرسه ریشه‌ای و پیش‌نیازها",
+        title = "شروع از صفر",
+        subtitle = "۳ مرحله منظم: از صفر تا دهم، پایهٔ مدرسه (۱ تا ۹)، پیش‌نیاز و ابزار تمرین",
         icon = Icons.Outlined.Foundation,
         tint = MaterialTheme.colorScheme.tertiary,
         trailingText = "${faDigits(counts.first)}/${faDigits(counts.second)}",

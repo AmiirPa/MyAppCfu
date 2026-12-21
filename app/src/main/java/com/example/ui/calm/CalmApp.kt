@@ -196,6 +196,10 @@ sealed interface Route {
     }
     /** استودیوی مایند مپ و کدینگ معنادار (دسترسی مستقیم از صفحهٔ امروز و دروس). */
     data object MindMapStudio : Route { override val key get() = "mindmapstudio" }
+    /** راهنمای کامل از زیر صفر: توضیح سادهٔ ۴ تب، ۳ مرحلهٔ شروع از صفر و فرق همهٔ بخش‌ها. */
+    data object AppGuide : Route { override val key get() = "appguide" }
+    /** راهنمای «چی حفظی است؟ چی فهمیدنی؟» از منفی صفر برای همهٔ دروس. */
+    data object StudyMethodMatrix : Route { override val key get() = "studymethodmatrix" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -229,6 +233,8 @@ sealed interface Route {
             Paths -> "paths"
             is ZeroAcademy -> listOf("zeroacademy", route.initialTrackId ?: NULL_TOKEN).joinToString(SEP)
             MindMapStudio -> "mindmapstudio"
+            AppGuide -> "appguide"
+            StudyMethodMatrix -> "studymethodmatrix"
         }
 
         fun decode(raw: String): Route? {
@@ -269,6 +275,8 @@ sealed interface Route {
                 "paths" -> Paths
                 "zeroacademy" -> ZeroAcademy(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "mindmapstudio" -> MindMapStudio
+                "appguide" -> AppGuide
+                "studymethodmatrix" -> StudyMethodMatrix
                 else -> null
             }
         }
@@ -829,6 +837,8 @@ internal fun RouteContent(
         is Route.MindMapStudio -> com.example.ui.mindmap.MindMapStudioScreen(
             onBack = { nav.pop() }
         )
+        is Route.AppGuide -> AppZeroGuideScreen(nav)
+        is Route.StudyMethodMatrix -> StudyMethodMatrixScreen(nav)
     }
 }
 

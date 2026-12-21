@@ -29,6 +29,7 @@ enum class ZeroModuleFilter(val label: String) {
 private data class ZeroAcademyInteractionState(
     val selectedGroup: ZeroTrackGroup? = null,
     val selectedTrack: ZeroTrack = ZeroTrack.MATH,
+    val scopedToTrack: Boolean = false,
     val selectedModuleId: String? = null,
     val searchQuery: String = "",
     val moduleFilter: ZeroModuleFilter = ZeroModuleFilter.ALL,
@@ -42,6 +43,7 @@ private data class ZeroAcademyInteractionState(
 data class ZeroAcademyUiState(
     val selectedGroup: ZeroTrackGroup? = null,
     val selectedTrack: ZeroTrack = ZeroTrack.MATH,
+    val scopedToTrack: Boolean = false,
     val selectedModuleId: String? = null,
     val searchQuery: String = "",
     val moduleFilter: ZeroModuleFilter = ZeroModuleFilter.ALL,
@@ -63,7 +65,7 @@ data class ZeroAcademyUiState(
     val visibleModules: List<ZeroAcademyModule>
         get() {
             val cleanQuery = searchQuery.trim()
-            val base = if (cleanQuery.isNotEmpty()) ZeroAcademyCatalog.modules else trackModules
+            val base = if (cleanQuery.isNotEmpty() && !scopedToTrack) ZeroAcademyCatalog.modules else trackModules
             return base.filter { mod ->
                 val filterMatch = when (moduleFilter) {
                     ZeroModuleFilter.ALL -> true
@@ -96,6 +98,7 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
     private val store: ZeroAcademyStore = zeroAcademyStoreFor(application)
     private val interactionState = MutableStateFlow(ZeroAcademyInteractionState())
     private var lastAppliedRouteTrack: String? = null
+    private var hasAppliedInitialRoute = false
 
     val uiState: StateFlow<ZeroAcademyUiState> = combine(
         interactionState,
@@ -104,6 +107,7 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
         ZeroAcademyUiState(
             selectedGroup = ui.selectedGroup,
             selectedTrack = ui.selectedTrack,
+            scopedToTrack = ui.scopedToTrack,
             selectedModuleId = ui.selectedModuleId,
             searchQuery = ui.searchQuery,
             moduleFilter = ui.moduleFilter,
@@ -120,16 +124,26 @@ class ZeroAcademyViewModel(application: Application) : AndroidViewModel(applicat
     )
 
     fun applyInitialTrack(trackId: String?) {
-        if (trackId.isNullOrBlank()) return
-        if (lastAppliedRouteTrack == trackId) return
-        lastAppliedRouteTrack = trackId
-        val target = ZeroTrack.fromId(trackId)
+        val normalized = trackId?.takeIf { it.isNotBlank() }
+        if (hasAppliedInitialRoute && lastAppliedRouteTrack == normalized) return
+        hasAppliedInitialRoute = true
+        lastAppliedRouteTrack = normalized
+        if (normalized == null) {
+            interactionState.update { cur ->
+                cur.copy(scopedToTrack = false)
+            }
+            return
+        }
+        val target = ZeroTrack.fromId(normalized)
         interactionState.update { cur ->
             val keepGroup = if (cur.selectedGroup == null || cur.selectedGroup == target.group) cur.selectedGroup else target.group
             cur.copy(
                 selectedGroup = keepGroup,
                 selectedTrack = target,
+                scopedToTrack = true,
                 selectedModuleId = null,
+                searchQuery = "",
+                moduleFilter = ZeroModuleFilter.ALL,
                 exampleTagFilter = TAG_ALL
             )
         }

@@ -143,8 +143,7 @@ fun TodayScreen(
                 lesson = f.lesson,
                 title = displayLessonTitle(f.lesson),
                 neededBy = f.neededBy.size,
-                onOpen = { nav.openLesson(f.lesson.id) },
-                onAll = { nav.push(Route.Foundations) }
+                onOpen = { nav.openLesson(f.lesson.id) }
             )
         }
     }
@@ -182,14 +181,6 @@ fun TodayScreen(
             onOpenProgress = { nav.push(Route.Progress) }
         )
     }
-    val quickAccess: @Composable () -> Unit = {
-        TodayQuickAccessRow(
-            onFoundations = { nav.push(Route.Foundations) },
-            onMindMaps = { nav.push(Route.MindMapStudio) },
-            onExams = { nav.push(Route.Practice) }
-        )
-    }
-
     val homeSections = LocalHomeSections.current
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     val twoColumns = availWidthDp >= 680
@@ -207,7 +198,6 @@ fun TodayScreen(
                 Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1.1f).staggerIn(0)) {
                         next()
-                        quickAccess()
                         todayPlan()
                         mozareReview()
                         foundation()
@@ -220,7 +210,6 @@ fun TodayScreen(
             }
         } else {
             item(key = "next", contentType = "next") { Box(Modifier.staggerIn(0)) { next() } }
-            item(key = "quick_access", contentType = "quick_access") { Box(Modifier.staggerIn(0)) { quickAccess() } }
             if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(1)) { todayPlan() } }
             item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
             if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
@@ -336,83 +325,6 @@ internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) 
                     modifier = Modifier.padding(horizontal = Space.m, vertical = Space.m)
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun TodayQuickAccessRow(
-    onFoundations: () -> Unit,
-    onMindMaps: () -> Unit,
-    onExams: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Space.screen, vertical = Space.xs)
-            .testTag("today_quick_access_row"),
-        horizontalArrangement = Arrangement.spacedBy(Space.s)
-    ) {
-        TodayShortcutTile(
-            label = "مبانی از صفر",
-            icon = Icons.Outlined.AccountTree,
-            tint = readableAccent(c.primary),
-            tag = "today_shortcut_foundations",
-            onClick = onFoundations,
-            modifier = Modifier.weight(1f)
-        )
-        TodayShortcutTile(
-            label = "مایند مپ",
-            icon = Icons.Outlined.Hub,
-            tint = readableAccent(c.tertiary),
-            tag = "today_shortcut_mindmaps",
-            onClick = onMindMaps,
-            modifier = Modifier.weight(1f)
-        )
-        TodayShortcutTile(
-            label = "آزمون‌ها",
-            icon = Icons.Outlined.Quiz,
-            tint = CalmSuccess,
-            tag = "today_shortcut_exams",
-            onClick = onExams,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun TodayShortcutTile(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-    tag: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(Radius.m),
-        color = tint.copy(alpha = 0.10f),
-        modifier = modifier
-            .heightIn(min = 52.dp)
-            .testTag(tag)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = Space.s, vertical = Space.s),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = c.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
@@ -635,9 +547,9 @@ private fun FinishedCard(onPractice: () -> Unit) {
 }
 
 @Composable
-private fun FoundationHintRow(lesson: com.example.data.curriculum.ZeroLesson, title: String, neededBy: Int, onOpen: () -> Unit, onAll: () -> Unit) {
+private fun FoundationHintRow(lesson: com.example.data.curriculum.ZeroLesson, title: String, neededBy: Int, onOpen: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    SectionHeader("پایهٔ لازم", action = "همهٔ پایه‌ها", onAction = onAll)
+    SectionHeader("پایهٔ لازم")
     CalmCard(
         modifier = Modifier.padding(horizontal = Space.screen).testTag("today_foundation_card"),
         onClick = onOpen,

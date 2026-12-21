@@ -3,6 +3,9 @@ package com.example.ui.mindmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -79,6 +82,8 @@ import com.example.data.mindmap.MemoryCodeCard
 import com.example.data.mindmap.MindMapCatalog
 import com.example.data.mindmap.MindMapGroup
 import com.example.data.mindmap.SubjectMindMap
+import com.example.R
+import com.example.ui.calm.AsyncBannerImage
 import com.example.ui.calm.BackHeader
 import com.example.ui.calm.CalmCard
 import com.example.ui.calm.CalmSuccess
@@ -86,6 +91,10 @@ import com.example.ui.calm.ModernSearchField
 import com.example.ui.calm.ScreenPadding
 import com.example.ui.calm.StatusPill
 import com.example.ui.calm.ThinProgress
+import com.example.ui.calm.art.CodeLetter
+import com.example.ui.calm.art.HeroRing
+import com.example.ui.calm.art.MnemonicCodeTiles
+import com.example.ui.calm.art.Vivid
 import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
@@ -194,6 +203,7 @@ fun MindMapStudioScreen(
         }
         MindMapDetailView(
             map = activeMap,
+            singleMapOnly = initialMapId != null,
             memorizedIds = memorizedIds,
             onToggleMemorized = ::toggleMemorized,
             onStartQuiz = { onlyUnmem ->
@@ -259,109 +269,172 @@ private fun MindMapOverviewView(
             }
 
             item(key = "summary_card") {
-                CalmCard(
-                    accentBorder = colors.primary.copy(alpha = 0.28f),
-                    contentPadding = PaddingValues(14.dp),
-                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
+                val isDark = colors.background.red < 0.5f
+                val groupColors = remember {
+                    listOf(Color(0xFF2563EB), Color(0xFF0D9488), Color(0xFF7C3AED), Color(0xFFD97706))
+                }
+                val pct = (overallFraction * 100).toInt()
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.34f)),
+                    shadowElevation = if (isDark) 0.dp else 3.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                    Box(Modifier.fillMaxWidth()) {
+                        // تصویر هنری اختصاصی مایند مپ با اسکریم گرادیانی نرم برای خوانایی کامل
+                        AsyncBannerImage(
+                            resId = R.drawable.img_mindmap_hero,
+                            contentDescription = "تصویر گرافیکی شبکهٔ مایند مپ",
+                            modifier = Modifier.matchParentSize()
+                        )
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        0f to colors.surface.copy(alpha = if (isDark) 0.72f else 0.78f),
+                                        0.45f to colors.surface.copy(alpha = if (isDark) 0.88f else 0.92f),
+                                        1f to colors.surface.copy(alpha = if (isDark) 0.95f else 0.97f)
+                                    )
+                                )
+                        )
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Psychology,
-                                    contentDescription = "پیشرفت حفظ کدینگ‌ها",
-                                    tint = colors.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "پیشرفت حافظهٔ کدینگ‌ها",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.onSurface
-                                )
-                            }
-                            StatusPill(
-                                text = "${faDigits(doneCodes)} از ${faDigits(totalCodes)}",
-                                color = if (doneCodes > 0) CalmSuccess else colors.primary
-                            )
-                        }
-                        ThinProgress(
-                            fraction = overallFraction,
-                            height = 6.dp,
-                            barColor = if (doneCodes == totalCodes && totalCodes > 0) CalmSuccess else colors.primary
-                        )
-                        Text(
-                            text = "تمام ${faDigits(MindMapCatalog.maps.size)} درس برنامه با کدینگ‌های کوتاه، معنادار و ضرب‌المثل پوشش داده شده‌اند؛ هر کدینگ را با «آزمون بازیابی فعال» بسنج.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
-                        // تفکیک زندهٔ پیشرفت در هر ۴ گروه درسی
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            MindMapGroup.entries.forEach { grp ->
-                                val grpMaps = MindMapCatalog.mapsByGroup(grp)
-                                val grpTotal = grpMaps.sumOf { it.memoryCodes.size }
-                                val grpDone = grpMaps.sumOf { m -> m.memoryCodes.count { it.id in memorizedIds } }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(28.dp)
+                                                .clip(RoundedCornerShape(9.dp))
+                                                .background(colors.primary.copy(alpha = 0.16f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Psychology,
+                                                contentDescription = "پیشرفت حفظ کدینگ‌ها",
+                                                tint = colors.primary,
+                                                modifier = Modifier.size(17.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = "داشبورد حافظهٔ کدینگ‌ها",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = colors.onSurface
+                                        )
+                                    }
                                     Text(
-                                        text = grp.shortLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.onSurfaceVariant,
-                                        modifier = Modifier.width(96.dp),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = "${faDigits(doneCodes)} از ${faDigits(totalCodes)} کدینگ در ذهن تو قفل شده",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.onSurfaceVariant
                                     )
-                                    ThinProgress(
-                                        fraction = if (grpTotal == 0) 0f else grpDone.toFloat() / grpTotal,
-                                        height = 4.dp,
-                                        barColor = if (grpDone == grpTotal && grpTotal > 0) CalmSuccess else colors.primary,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = "${faDigits(grpDone)}/${faDigits(grpTotal)}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = colors.onSurface
+                                    StatusPill(
+                                        text = "${faDigits(MindMapCatalog.maps.size)} نقشه · ${faDigits(MindMapCatalog.totalBranchesCount)} شاخه",
+                                        color = if (doneCodes > 0) CalmSuccess else colors.primary
                                     )
                                 }
+                                HeroRing(
+                                    fraction = overallFraction,
+                                    size = 70.dp,
+                                    stroke = 6.dp,
+                                    label = "${faDigits(pct)}٪"
+                                )
                             }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = { onStartGlobalQuiz(false) },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .testTag("mind_map_global_quiz_btn")
+
+                            // تفکیک رنگی زندهٔ پیشرفت در هر ۴ گروه درسی
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.surfaceContainerLow.copy(alpha = 0.88f),
+                                border = BorderStroke(hairline(), colors.outlineVariant.copy(alpha = 0.45f)),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(Icons.Outlined.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("آزمون ${faDigits(MindMapCatalog.maps.size)} درس", maxLines = 1, softWrap = false)
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    MindMapGroup.entries.forEachIndexed { idx, grp ->
+                                        val grpMaps = MindMapCatalog.mapsByGroup(grp)
+                                        val grpTotal = grpMaps.sumOf { it.memoryCodes.size }
+                                        val grpDone = grpMaps.sumOf { m -> m.memoryCodes.count { it.id in memorizedIds } }
+                                        val grpColor = readableAccent(groupColors[idx % groupColors.size])
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Box(
+                                                Modifier
+                                                    .size(8.dp)
+                                                    .clip(CircleShape)
+                                                    .background(grpColor)
+                                            )
+                                            Text(
+                                                text = grp.shortLabel,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = colors.onSurface,
+                                                modifier = Modifier.width(88.dp),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            ThinProgress(
+                                                fraction = if (grpTotal == 0) 0f else grpDone.toFloat() / grpTotal,
+                                                height = 6.dp,
+                                                barColor = if (grpDone == grpTotal && grpTotal > 0) CalmSuccess else grpColor,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text(
+                                                text = "${faDigits(grpDone)}/${faDigits(grpTotal)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = grpColor
+                                            )
+                                        }
+                                    }
+                                }
                             }
-                            if (doneCodes in 1 until totalCodes) {
-                                OutlinedButton(
-                                    onClick = { onStartGlobalQuiz(true) },
-                                    shape = RoundedCornerShape(12.dp),
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = { onStartGlobalQuiz(false) },
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .heightIn(min = 48.dp)
-                                        .testTag("mind_map_unmemorized_quiz_btn")
+                                        .testTag("mind_map_global_quiz_btn")
                                 ) {
-                                    Text("مرور حفظ‌نشده‌ها", maxLines = 1, softWrap = false)
+                                    Icon(Icons.Outlined.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("آزمون ${faDigits(MindMapCatalog.maps.size)} درس", maxLines = 1, softWrap = false)
+                                }
+                                if (doneCodes in 1 until totalCodes) {
+                                    OutlinedButton(
+                                        onClick = { onStartGlobalQuiz(true) },
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 48.dp)
+                                            .testTag("mind_map_unmemorized_quiz_btn")
+                                    ) {
+                                        Text("مرور حفظ‌نشده‌ها", maxLines = 1, softWrap = false)
+                                    }
                                 }
                             }
                         }
@@ -463,43 +536,46 @@ private fun SubjectMindMapRowCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = readableAccent(Color(map.colorHex))
+    val accent2 = remember(accent) { Vivid.hueShift(accent, 26f) }
     val done = remember(map.id, memorizedIds) { map.memoryCodes.count { it.id in memorizedIds } }
     val total = map.memoryCodes.size
     val frac = if (total == 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
     val leafCount = remember(map.id) { map.branches.sumOf { it.leaves.size } }
+    val isAllDone = done == total && total > 0
+    val ringColor = if (isAllDone) CalmSuccess else accent
 
     CalmCard(
         onClick = onClick,
-        accentBorder = accent.copy(alpha = if (done == total && total > 0) 0.55f else 0.28f),
+        accentBorder = ringColor.copy(alpha = if (isAllDone) 0.58f else 0.30f),
         contentPadding = PaddingValues(14.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("mind_map_subject_card_${map.id}")
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(accent.copy(alpha = 0.14f)),
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.24f), accent2.copy(alpha = 0.10f)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Hub,
                         contentDescription = map.title,
                         tint = accent,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = map.title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -512,12 +588,32 @@ private fun SubjectMindMapRowCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = "ورود به نقشهٔ ${map.shortTitle}",
-                    tint = colors.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
+                // حلقهٔ گرافیکی درصد حفظ‌شده روی هر کارت درس
+                Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val sw = 3.6.dp.toPx()
+                        val d = size.minDimension - sw
+                        val tl = Offset(sw / 2f, sw / 2f)
+                        drawArc(colors.surfaceContainerHigh, 0f, 360f, false, tl, androidx.compose.ui.geometry.Size(d, d), style = Stroke(sw))
+                        if (frac > 0.005f) {
+                            drawArc(
+                                brush = Brush.linearGradient(listOf(ringColor, accent2)),
+                                startAngle = -90f,
+                                sweepAngle = 360f * frac,
+                                useCenter = false,
+                                topLeft = tl,
+                                size = androidx.compose.ui.geometry.Size(d, d),
+                                style = Stroke(sw, cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+                    Text(
+                        text = "${faDigits((frac * 100).toInt())}٪",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = ringColor
+                    )
+                }
             }
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -527,13 +623,13 @@ private fun SubjectMindMapRowCard(
                 StatusPill(text = "${faDigits(leafCount)} نکته", color = colors.secondary)
                 StatusPill(
                     text = "${faDigits(done)}/${faDigits(total)} کدینگ",
-                    color = if (done == total && total > 0) CalmSuccess else accent
+                    color = ringColor
                 )
             }
             ThinProgress(
                 fraction = frac,
-                height = 5.dp,
-                barColor = if (done == total && total > 0) CalmSuccess else accent
+                height = 6.dp,
+                barColor = ringColor
             )
         }
     }
@@ -542,6 +638,7 @@ private fun SubjectMindMapRowCard(
 @Composable
 private fun MindMapDetailView(
     map: SubjectMindMap,
+    singleMapOnly: Boolean,
     memorizedIds: Set<String>,
     onToggleMemorized: (String) -> Unit,
     onStartQuiz: (Boolean) -> Unit,
@@ -799,8 +896,8 @@ private fun MindMapDetailView(
             }
         }
 
-        // دکمهٔ رفتن به درس بعدی
-        if (nextMap != null) {
+        // دکمهٔ رفتن به درس بعدی فقط در حالت نمای کلی همهٔ نقشه‌ها نمایش داده می‌شود
+        if (!singleMapOnly && nextMap != null) {
             item(key = "next_subject") {
                 OutlinedButton(
                     onClick = { onSelectMap(nextMap.id) },
@@ -837,11 +934,16 @@ private fun MemoryCodeItemCard(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val borderColor = when {
-        isMemorized -> CalmSuccess.copy(alpha = 0.58f)
-        isExpanded -> accent.copy(alpha = 0.58f)
-        else -> colors.outlineVariant.copy(alpha = 0.48f)
-    }
+    val accent2 = remember(accent) { Vivid.hueShift(accent, 26f) }
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isMemorized -> CalmSuccess.copy(alpha = 0.65f)
+            isExpanded -> accent.copy(alpha = 0.62f)
+            else -> colors.outlineVariant.copy(alpha = 0.48f)
+        },
+        animationSpec = tween(220),
+        label = "memory_code_border"
+    )
 
     CalmCard(
         accentBorder = borderColor,
@@ -960,69 +1062,58 @@ private fun MemoryCodeItemCard(
                         .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // کادر برجستهٔ عبارت کدینگ معنادار
+                    // بنر گرادیانی برجستهٔ عبارت کدینگ معنادار
                     Surface(
-                        color = accent.copy(alpha = 0.11f),
-                        border = BorderStroke(1.dp, accent.copy(alpha = 0.42f)),
-                        shape = RoundedCornerShape(14.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.48f)),
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                            modifier = Modifier
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(accent.copy(alpha = 0.20f), accent2.copy(alpha = 0.10f))
+                                    )
+                                )
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(
-                                text = "عبارت کدینگ معنادار",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = accent
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "عبارت کدینگ معنادار",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accent
+                                )
+                            }
                             Text(
                                 text = card.codeWord,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = colors.onSurface
                             )
                         }
                     }
 
-                    // رمزگشایی جفت‌های کلید ← معنی
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        card.decodedPairs.forEach { (key, value) ->
-                            Surface(
-                                color = colors.surfaceContainerLow,
-                                border = BorderStroke(hairline(), colors.outlineVariant.copy(alpha = 0.6f)),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = key,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = accent
-                                    )
-                                    Text(
-                                        text = "←",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = colors.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = value,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.onSurface
-                                    )
-                                }
-                            }
-                        }
+                    // نمایش جواهری و انیمیشنی جفت‌های کلید ← معنی با کاشی‌های گرافیکی
+                    val codeLetters = remember(card.id, card.decodedPairs) {
+                        card.decodedPairs.map { (k, v) -> CodeLetter(letter = k, meaning = v) }
                     }
+                    MnemonicCodeTiles(
+                        letters = codeLetters,
+                        base = accent,
+                        tag = "memory_code_tiles_${card.id}"
+                    )
 
                     // ضرب‌المثل، مصرع معروف یا جملهٔ ماندگار
                     if (card.proverbOrRhyme.isNotBlank()) {

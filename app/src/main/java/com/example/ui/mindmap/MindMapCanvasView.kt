@@ -1,15 +1,21 @@
 package com.example.ui.mindmap
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -57,11 +63,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -77,6 +87,7 @@ import com.example.data.mindmap.MindMapBranch
 import com.example.data.mindmap.SubjectMindMap
 import com.example.ui.calm.CalmCard
 import com.example.ui.calm.StatusPill
+import com.example.ui.calm.art.Vivid
 import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.faDigits
@@ -175,11 +186,24 @@ fun MindMapInteractiveGraph(
                         Text(
                             text = "${faDigits(branches.size)} شاخه · ${faDigits(branches.sumOf { it.leaves.size })} زیرشاخه",
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Surface(
+                            shape = CircleShape,
+                            color = mapAccent.copy(alpha = 0.14f),
+                            border = BorderStroke(hairline(), mapAccent.copy(alpha = 0.35f))
+                        ) {
+                            Text(
+                                text = "${faDigits((zoom * 100).roundToInt())}٪",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = mapAccent,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -258,11 +282,14 @@ fun MindMapInteractiveGraph(
                                 .heightIn(min = minBoardHeight)
                                 .onGloballyPositioned { rootCoordsRef[0] = it }
                         ) {
-                            // لایهٔ پس‌زمینهٔ نقطه‌ای + خطوط منحنی تمیز از لبه به لبه
+                            // لایهٔ پس‌زمینهٔ مهندسی + هالهٔ شعاعی + خطوط منحنی گرادیانی از لبه به لبه
+                            val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
+                            val leafDashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f) }
+                            val hubAccent2 = remember(mapAccent) { Vivid.hueShift(mapAccent, 28f) }
                             Canvas(modifier = Modifier.matchParentSize()) {
-                                // الگوی نقطه‌ای آرام شبیه تختهٔ طراحی مدرن
+                                // الگوی نقطه‌ای + تقاطع‌های ریز شبیه تختهٔ طراحی حرفه‌ای
                                 val step = 28.dp.toPx()
-                                val dotRadius = 1.15.dp.toPx()
+                                val dotRadius = 1.25.dp.toPx()
                                 var gx = step * 0.5f
                                 while (gx < size.width) {
                                     var gy = step * 0.5f
@@ -281,23 +308,32 @@ fun MindMapInteractiveGraph(
                                         bottom = size.height / 2f + 38.dp.toPx()
                                     )
                                 val hubCenter = hubRect.center
-                                val pulse = 0.22f
-                                val haloBase = maxOf(hubRect.width, hubRect.height) * 0.62f
+                                val haloBase = maxOf(hubRect.width, hubRect.height) * 0.65f
 
-                                // حلقه‌های ملایم دور هستهٔ مرکزی
+                                // هالهٔ شعاعی چندلایه و مدارهای ظریف دور هستهٔ مرکزی
                                 drawCircle(
-                                    color = mapAccent.copy(alpha = pulse * 0.24f),
-                                    radius = haloBase * 1.24f,
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(mapAccent.copy(alpha = 0.22f), hubAccent2.copy(alpha = 0.08f), Color.Transparent),
+                                        center = hubCenter,
+                                        radius = haloBase * 2.15f
+                                    ),
+                                    radius = haloBase * 2.15f,
                                     center = hubCenter
                                 )
                                 drawCircle(
                                     color = mapAccent.copy(alpha = 0.14f),
-                                    radius = haloBase * 1.05f,
+                                    radius = haloBase * 1.48f,
                                     center = hubCenter,
-                                    style = Stroke(width = 1.2.dp.toPx())
+                                    style = Stroke(width = 1.dp.toPx(), pathEffect = dashEffect)
                                 )
                                 drawCircle(
-                                    color = mapAccent.copy(alpha = pulse * 0.36f),
+                                    color = mapAccent.copy(alpha = 0.24f),
+                                    radius = haloBase * 1.12f,
+                                    center = hubCenter,
+                                    style = Stroke(width = 1.4.dp.toPx())
+                                )
+                                drawCircle(
+                                    color = mapAccent.copy(alpha = 0.12f),
                                     radius = haloBase * 0.90f,
                                     center = hubCenter
                                 )
@@ -329,47 +365,68 @@ fun MindMapInteractiveGraph(
                                     reusablePath.moveTo(start.x, start.y)
                                     reusablePath.cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y)
 
-                                    // سایهٔ خط ملایم فقط برای شاخهٔ انتخاب‌شده
+                                    val strokeBrush = Brush.linearGradient(
+                                        colors = listOf(mapAccent, branchColor),
+                                        start = start,
+                                        end = end
+                                    )
+
                                     if (isSelected) {
                                         drawPath(
                                             path = reusablePath,
-                                            color = branchColor.copy(alpha = 0.22f),
+                                            color = branchColor.copy(alpha = 0.24f),
                                             style = Stroke(
-                                                width = 8.dp.toPx(),
+                                                width = 10.dp.toPx(),
                                                 cap = StrokeCap.Round,
                                                 join = StrokeJoin.Round
                                             )
                                         )
-                                    }
-                                    drawPath(
-                                        path = reusablePath,
-                                        color = if (isSelected) branchColor else branchColor.copy(alpha = 0.46f),
-                                        style = Stroke(
-                                            width = if (isSelected) 3.2.dp.toPx() else 2.0.dp.toPx(),
-                                            cap = StrokeCap.Round,
-                                            join = StrokeJoin.Round
+                                        drawPath(
+                                            path = reusablePath,
+                                            brush = strokeBrush,
+                                            style = Stroke(
+                                                width = 3.6.dp.toPx(),
+                                                cap = StrokeCap.Round,
+                                                join = StrokeJoin.Round
+                                            )
                                         )
-                                    )
+                                    } else {
+                                        drawPath(
+                                            path = reusablePath,
+                                            color = branchColor.copy(alpha = 0.42f),
+                                            style = Stroke(
+                                                width = 2.0.dp.toPx(),
+                                                cap = StrokeCap.Round,
+                                                join = StrokeJoin.Round,
+                                                pathEffect = dashEffect
+                                            )
+                                        )
+                                    }
 
-                                    // نقطهٔ اتصال تمیز روی لبهٔ هسته و لبهٔ شاخه
+                                    // نقطه‌های اتصال دوحلقه‌ای تمیز
                                     drawCircle(
-                                        color = if (isSelected) branchColor else branchColor.copy(alpha = 0.65f),
-                                        radius = if (isSelected) 4.dp.toPx() else 2.6.dp.toPx(),
+                                        color = colors.surface,
+                                        radius = if (isSelected) 5.5.dp.toPx() else 3.8.dp.toPx(),
+                                        center = start
+                                    )
+                                    drawCircle(
+                                        color = if (isSelected) mapAccent else branchColor.copy(alpha = 0.65f),
+                                        radius = if (isSelected) 3.6.dp.toPx() else 2.2.dp.toPx(),
                                         center = start
                                     )
                                     drawCircle(
                                         color = colors.surface,
-                                        radius = if (isSelected) 5.5.dp.toPx() else 4.dp.toPx(),
+                                        radius = if (isSelected) 6.dp.toPx() else 4.2.dp.toPx(),
                                         center = end
                                     )
                                     drawCircle(
                                         color = if (isSelected) branchColor else branchColor.copy(alpha = 0.72f),
-                                        radius = if (isSelected) 3.6.dp.toPx() else 2.5.dp.toPx(),
+                                        radius = if (isSelected) 3.8.dp.toPx() else 2.4.dp.toPx(),
                                         center = end
                                     )
                                 }
 
-                                // شاخک‌های ریز منحنی از شاخهٔ انتخاب‌شده به کارتک‌های برگ روی بوم
+                                // شاخک‌های ریز منحنی خط‌چین از شاخهٔ انتخاب‌شده به کارتک‌های برگ روی بوم
                                 val selRect = nodeRects[selectedBranch.id]
                                 if (selRect != null) {
                                     val selColor = branchColors[selectedBranch.id] ?: mapAccent
@@ -387,18 +444,24 @@ fun MindMapInteractiveGraph(
                                         reusablePath.reset()
                                         reusablePath.moveTo(leafStart.x, leafStart.y)
                                         reusablePath.cubicTo(
-                                            leafStart.x + ldx * 0.45f,
+                                            leafStart.x + ldx * 0.48f,
                                             leafStart.y,
-                                            leafEnd.x - ldx * 0.45f,
+                                            leafEnd.x - ldx * 0.48f,
                                             leafEnd.y,
                                             leafEnd.x,
                                             leafEnd.y
                                         )
                                         drawPath(
                                             path = reusablePath,
-                                            color = selColor.copy(alpha = 0.62f),
-                                            style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
+                                            color = selColor.copy(alpha = 0.22f),
+                                            style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
                                         )
+                                        drawPath(
+                                            path = reusablePath,
+                                            color = selColor.copy(alpha = 0.85f),
+                                            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, pathEffect = leafDashEffect)
+                                        )
+                                        drawCircle(colors.surface, 4.5.dp.toPx(), leafEnd)
                                         drawCircle(selColor, 3.dp.toPx(), leafEnd)
                                     }
                                     drawCircle(trackColor, 1.dp.toPx(), hubCenter)
@@ -446,25 +509,29 @@ fun MindMapInteractiveGraph(
 
                                 Spacer(Modifier.width(baseColGap * zoom))
 
-                                // هستهٔ مرکزی نقشهٔ ذهنی
+                                // هستهٔ مرکزی نقشهٔ ذهنی با گرادیان جواهری و قاب دوحلقه‌ای
                                 val onHub = contrastOn(mapAccent)
+                                val hubEnd = remember(mapAccent) { Vivid.hueShift(mapAccent, 26f) }
+                                val hubShape = RoundedCornerShape(24.dp)
                                 Surface(
-                                    shape = RoundedCornerShape(22.dp),
-                                    color = mapAccent,
-                                    shadowElevation = 6.dp,
+                                    shape = hubShape,
+                                    color = Color.Transparent,
+                                    shadowElevation = 10.dp,
                                     border = BorderStroke(2.5.dp, colors.surface),
                                     modifier = Modifier
                                         .width(baseHubWidth * zoom)
-                                        .heightIn(min = 96.dp * zoom)
+                                        .heightIn(min = 102.dp * zoom)
                                         .onGloballyPositioned { coords ->
                                             recordRect(rootCoordsRef[0], coords, "__hub__", nodeRects)
                                         }
                                         .testTag("mind_map_center_hub")
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+                                        modifier = Modifier
+                                            .background(Brush.linearGradient(listOf(mapAccent, lerp(hubEnd, Color.Black, 0.14f))))
+                                            .padding(horizontal = 12.dp, vertical = 14.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                                        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
                                     ) {
                                         Box(
                                             modifier = Modifier
@@ -608,10 +675,13 @@ fun MindMapInteractiveGraph(
             }
         }
 
-        // کارت جزئیات شاخهٔ انتخاب‌شده
+        // کارت جزئیات شاخهٔ انتخاب‌شده با انیمیشن لغزش و محوشدن نرم
         AnimatedContent(
             targetState = selectedBranch,
-            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
+            transitionSpec = {
+                (fadeIn(tween(240)) + slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it / 10 }) togetherWith
+                    (fadeOut(tween(150)) + slideOutVertically(tween(160)) { -it / 12 })
+            },
             label = "branch_detail_transition"
         ) { branch ->
             val branchColor = readableAccent(Color(branch.colorHex))
@@ -819,24 +889,49 @@ private fun MindMapBranchNode(
 ) {
     val colors = MaterialTheme.colorScheme
     val bColor = readableAccent(Color(branch.colorHex))
+    val bColor2 = remember(bColor) { Vivid.hueShift(bColor, 22f) }
     val onBranch = contrastOn(bColor)
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.045f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "branch_node_scale"
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) bColor else colors.surface,
+        animationSpec = tween(220),
+        label = "branch_node_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) bColor2 else bColor.copy(alpha = 0.48f),
+        animationSpec = tween(220),
+        label = "branch_node_border"
+    )
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(15.dp),
-        color = if (selected) bColor else colors.surface,
+        shape = RoundedCornerShape(16.dp),
+        color = bgColor,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) bColor else bColor.copy(alpha = 0.48f)
+            color = borderColor
         ),
-        shadowElevation = if (selected) 4.dp else 1.dp,
+        shadowElevation = if (selected) 8.dp else 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 54.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .onGloballyPositioned(onPositioned)
             .testTag("mind_map_node_${branch.id}")
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            modifier = Modifier
+                .then(
+                    if (selected) Modifier.background(Brush.linearGradient(listOf(bColor, lerp(bColor2, Color.Black, 0.12f))))
+                    else Modifier.background(Brush.horizontalGradient(listOf(bColor.copy(alpha = 0.08f), colors.surface)))
+                )
+                .padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -895,15 +990,18 @@ fun FullOutlineMindMapView(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        // کارت ریشه
+        // کارت ریشه با گرادیان عمیق و نوار درخشان
+        val rootEnd = remember(mapAccent) { Vivid.hueShift(mapAccent, 28f) }
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = mapAccent,
-            shadowElevation = 3.dp,
+            shape = RoundedCornerShape(20.dp),
+            color = Color.Transparent,
+            shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier
+                    .background(Brush.linearGradient(listOf(mapAccent, lerp(rootEnd, Color.Black, 0.14f))))
+                    .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {

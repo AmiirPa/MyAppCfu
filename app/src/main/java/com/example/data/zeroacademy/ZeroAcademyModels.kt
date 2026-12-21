@@ -263,7 +263,10 @@ object ZeroAcademyCatalog {
             ZeroAcademyFarsiData.modules +
             ZeroAcademyDiniData.modules +
             ZeroAcademyFarhangianData.modules +
-            ZeroAcademyFinalExamsData.modules
+            ZeroAcademyFinalExamsData.modules +
+            ZeroAcademyMinusZeroCoreExtraData.modules +
+            ZeroAcademyHumanitiesExtraData.modules +
+            ZeroAcademyGeneralExtraData.modules
     }
 
     private val byId: Map<String, ZeroAcademyModule> by lazy {

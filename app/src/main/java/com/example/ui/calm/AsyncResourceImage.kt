@@ -90,7 +90,9 @@ fun prewarmBannerBitmaps(context: Context) {
         R.drawable.img_root_school_hero,
         R.drawable.img_farhangian_hero,
         R.drawable.img_zero_academy_hero,
-        R.drawable.img_mastery_labs_hero
+        R.drawable.img_mastery_labs_hero,
+        R.drawable.img_mindmap_hero,
+        R.drawable.img_zero_guide_hero
     )
     for (id in heroes) {
         runCatching { decodeSampledBannerBitmap(app, id, 720) }
