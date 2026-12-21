@@ -8,13 +8,13 @@ class RootSchoolDataTest {
     @Test
     fun rootSchoolLessonsCoverAllFiveSubjectsWithValidData() {
         val lessons = RootSchoolData.lessons
-        assertEquals(27, lessons.size)
-        assertEquals(27, lessons.map { it.id }.distinct().size)
-        assertEquals(8, lessons.count { it.subject == RootSubject.MATH })
-        assertEquals(5, lessons.count { it.subject == RootSubject.FARSI })
-        assertEquals(5, lessons.count { it.subject == RootSubject.ARABIC })
-        assertEquals(5, lessons.count { it.subject == RootSubject.ENGLISH })
-        assertEquals(4, lessons.count { it.subject == RootSubject.STUDY_SKILLS })
+        assertEquals(42, lessons.size)
+        assertEquals(42, lessons.map { it.id }.distinct().size)
+        assertEquals(11, lessons.count { it.subject == RootSubject.MATH })
+        assertEquals(8, lessons.count { it.subject == RootSubject.FARSI })
+        assertEquals(8, lessons.count { it.subject == RootSubject.ARABIC })
+        assertEquals(8, lessons.count { it.subject == RootSubject.ENGLISH })
+        assertEquals(7, lessons.count { it.subject == RootSubject.STUDY_SKILLS })
 
         lessons.forEach { lesson ->
             assertTrue(lesson.title.isNotBlank())
