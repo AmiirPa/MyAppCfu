@@ -34,9 +34,9 @@ object Space {
     val xl = 20.dp
     val xxl = 28.dp
     val xxxl = 40.dp
-    val screen = 20.dp
-    val section = 24.dp
-    val stack = 10.dp
+    val screen = 22.dp
+    val section = 28.dp
+    val stack = 12.dp
 }
 
 object Radius {
