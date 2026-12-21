@@ -24,8 +24,8 @@ android {
     // CI build number: every CI build gets a higher versionCode and a visible build tag,
     // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
     System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-        defaultConfig.versionCode = 583000 + build
-        defaultConfig.versionName = "58.3-b$build"
+        defaultConfig.versionCode = 660000 + build
+        defaultConfig.versionName = "66.0-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
