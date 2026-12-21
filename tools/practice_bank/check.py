@@ -8,7 +8,7 @@ if len(sys.argv)>1: idx={x['id']:x for x in json.load(open(sys.argv[1]))}
 seen={}; bad=0; tot=collections.Counter()
 for f in sorted(glob.glob(os.path.join(HERE,'*.py'))):
     n=os.path.basename(f)[:-3]
-    if n in ('gen','check'): continue
+    if n in ('gen','check') or n.startswith('verify_'): continue
     spec=importlib.util.spec_from_file_location(n,f); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     ids=set()
     for lid,tag,qs in m.LESSONS:
