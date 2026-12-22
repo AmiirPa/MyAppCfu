@@ -1,11 +1,17 @@
 import re,os
-SRC='/workspace/work/notif-icons'; R='/workspace/work/notif/planner/src/main'
+import sys
+SRC=sys.argv[1] if len(sys.argv)>1 else 'tools/glyphs/svg'; R=sys.argv[2] if len(sys.argv)>2 else 'planner/src/main'
 M=[('sigma','math-function'),('chart','chart-histogram'),('coins','coins'),('feather','feather'),('quill','writing'),('pencil','pencil'),('palette','palette'),
 ('arabic',None),('scroll','hourglass'),('globe','world'),('people','users-group'),('brain','brain'),('scales','scale'),('bulb','bulb'),('question','zoom-question'),
 ('crescent','building-mosque'),('quran','book'),('moon_stars','moon-stars'),('star','star'),('abc','language'),('heart','heartbeat'),('flag','flag'),('defense','shield'),
 ('plant','plant-2'),('tool','tool'),('puzzle','puzzle'),('school','school'),('target','target'),('microscope','microscope'),('atom','atom'),('flask','flask'),('dna','dna-2'),
 ('triangle','triangle-square-circle'),('book','books'),('test','checklist'),('exam','clipboard-check'),('review_book','cards'),('sun','sun'),('moon','moon'),('cup','coffee'),
-('pause','player-pause'),('shield','shield-check'),('bulb_off','bulb-off'),('calendar','calendar-event'),('calendar_time','calendar-time'),('inbox','inbox'),('calendar_x','calendar-x')]
+('pause','player-pause'),('shield','shield-check'),('bulb_off','bulb-off'),('calendar','calendar-event'),('calendar_time','calendar-time'),('inbox','inbox'),('calendar_x','calendar-x'),
+# activity types (engine TaskKind + rest / commute), each its own glyph (MyAppCfu 2026-12-22)
+('helper','notebook'),('test_konkur','list-check'),('mini_test','clipboard-list'),('tashrihi','edit'),('weekly_review','refresh'),
+('monthly_review','calendar-repeat'),('video','player-play'),('final_prep','certificate'),('institute_exam','building'),('prereq','stairs'),
+('analysis','report-analytics'),('skim','eye'),('drill','barbell'),('error_notebook','file-pencil'),('homework','home-edit'),('micro','bolt'),
+('commute','bus')]
 ARABIC=["M15.8,6.4C14.6,4.4 10.4,4.4 10.4,7.3C10.4,9.6 12.6,10.4 15.4,10.4C11.2,10.6 7,12.6 7,16.1C7,19.6 11.4,20.6 17,19.2"]
 def paths(n):
     s=open(f'{SRC}/{n}.svg').read()

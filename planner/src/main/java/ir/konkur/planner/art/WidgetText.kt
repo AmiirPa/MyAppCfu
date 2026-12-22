@@ -29,7 +29,7 @@ object WidgetText {
     fun rangeForms(range: String): List<String> {
         val (a, b) = parts(range)
         if (b == null) return listOf(a)
-        return listOf("$a${TA}$b", a)
+        return listOf("\u2068$a\u2069${TA}\u2068$b\u2069", a)
     }
 
     /** the widest range form that fits (the start clock when none does — it is the most important part) */

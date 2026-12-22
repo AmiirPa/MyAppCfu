@@ -57,7 +57,24 @@ object GlyphRes {
         "calendar_time" -> R.drawable.gl_calendar_time
         "inbox" -> R.drawable.gl_inbox
         "calendar_x" -> R.drawable.gl_calendar_x
+        "helper" -> R.drawable.gl_helper
+        "test_konkur" -> R.drawable.gl_test_konkur
+        "mini_test" -> R.drawable.gl_mini_test
+        "tashrihi" -> R.drawable.gl_tashrihi
+        "weekly_review" -> R.drawable.gl_weekly_review
+        "monthly_review" -> R.drawable.gl_monthly_review
+        "video" -> R.drawable.gl_video
+        "final_prep" -> R.drawable.gl_final_prep
+        "institute_exam" -> R.drawable.gl_institute_exam
+        "prereq" -> R.drawable.gl_prereq
+        "analysis" -> R.drawable.gl_analysis
+        "skim" -> R.drawable.gl_skim
+        "drill" -> R.drawable.gl_drill
+        "error_notebook" -> R.drawable.gl_error_notebook
+        "homework" -> R.drawable.gl_homework
+        "micro" -> R.drawable.gl_micro
+        "commute" -> R.drawable.gl_commute
         else -> R.drawable.gl_book
     }
-    val KEYS: List<String> = listOf("sigma", "chart", "coins", "feather", "quill", "pencil", "palette", "arabic", "scroll", "globe", "people", "brain", "scales", "bulb", "question", "crescent", "quran", "moon_stars", "star", "abc", "heart", "flag", "defense", "plant", "tool", "puzzle", "school", "target", "microscope", "atom", "flask", "dna", "triangle", "book", "test", "exam", "review_book", "sun", "moon", "cup", "pause", "shield", "bulb_off", "calendar", "calendar_time", "inbox", "calendar_x")
+    val KEYS: List<String> = listOf("sigma", "chart", "coins", "feather", "quill", "pencil", "palette", "arabic", "scroll", "globe", "people", "brain", "scales", "bulb", "question", "crescent", "quran", "moon_stars", "star", "abc", "heart", "flag", "defense", "plant", "tool", "puzzle", "school", "target", "microscope", "atom", "flask", "dna", "triangle", "book", "test", "exam", "review_book", "sun", "moon", "cup", "pause", "shield", "bulb_off", "calendar", "calendar_time", "inbox", "calendar_x", "helper", "test_konkur", "mini_test", "tashrihi", "weekly_review", "monthly_review", "video", "final_prep", "institute_exam", "prereq", "analysis", "skim", "drill", "error_notebook", "homework", "micro", "commute")
 }

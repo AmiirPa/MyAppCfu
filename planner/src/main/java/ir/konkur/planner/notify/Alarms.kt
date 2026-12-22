@@ -523,7 +523,7 @@ object BlockNotifs {
             Notifications.Btn("همه نخوندم", a.status("missed"), actionPi(ctx, "dayend_missed", day), icon = "missed"),
             Notifications.Btn("تک‌تک ثبت کن", a.status("running"), Notifications.openAppIntent(ctx, "plan"), icon = "partial"))
         // v9 row 56: status glyphs on the buttons and the «گزارش ندادی» mark as the colored large icon (icon "dayend")
-        Notifications.post(ctx, NotifIds.DAY_END, "review", Notifications.CH_INFO, title, lines.joinToString("، "), "plan", buttons, icon = "dayend")
+        Notifications.post(ctx, NotifIds.DAY_END, "review", Notifications.CH_INFO, title, lines.joinToString("\n"), "plan", buttons, icon = "dayend")
         Sounds.alert(ctx, "other", a)
     }
 

@@ -75,11 +75,11 @@ class NotifShotsTest {
                 cells = NotifCard.Cells("شروع ${SessionCard.clock(16 * 60 + 45)}", SessionCard.minutes(25), null, null, null, "ثبت نشد")),
             "11_morning_plan" to legacy(NotifCard.Kind.INFO, "برنامه‌ی امروز: ۶ جلسه", "اولی ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲: معادله", icon = "plan"),
             "12_evening_tomorrow" to legacy(NotifCard.Kind.INFO, "برنامه‌ی فردا", "اولی ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲: معادله", icon = "tomorrow", acts = listOf("دیدن برنامه فردا")),
-            "13_day_end_unreported" to legacy(NotifCard.Kind.INFO, "۲ جلسه‌ی امروز را گزارش ندادی", "۱۶:۴۵ تحلیل ۵ تست غلط اقتصاد دهم درس ۱، ۱۷:۲۰ ریاضی دهم درس ۲", icon = "dayend", acts = listOf("همه کامل", "همه نخوندم", "تک‌تک ثبت کن")),
+            "13_day_end_unreported" to legacy(NotifCard.Kind.INFO, "۲ جلسه‌ی امروز را گزارش ندادی", "${SessionCard.clock(16 * 60 + 45)} تحلیل ۵ تست غلط اقتصاد دهم درس ۱\n${SessionCard.clock(17 * 60 + 20)} ریاضی دهم درس ۲", icon = "dayend", acts = listOf("همه کامل", "همه نخوندم", "تک‌تک ثبت کن")),
             "14_wake" to legacy(NotifCard.Kind.WAKE, "وقت بیداری", "اولین جلسه ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
             "15_bed" to legacy(NotifCard.Kind.BED, "وقت آماده شدن برای خواب", "اولین جلسه‌ی فردا ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
             "16_lights_out" to legacy(NotifCard.Kind.LIGHTS_OUT, "وقت خاموشی؛ گوشی را کنار بگذار", "اولین جلسه‌ی فردا ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
-            "17_pause" to legacy(NotifCard.Kind.PAUSE, "برنامه تا ۱۸:۰۰ متوقف است", "بعد از آن از جلسه‌ی بعدی ادامه می‌دهد", acts = listOf("ادامه")),
+            "17_pause" to legacy(NotifCard.Kind.PAUSE, "برنامه تا ${SessionCard.clock(18 * 60)} متوقف است", "بعد از آن از جلسه‌ی بعدی ادامه می‌دهد", acts = listOf("ادامه")),
             "18_backlog" to legacy(NotifCard.Kind.INFO, "۳ جلسه عقب افتادی", "برای جلسه‌ی بعد، پنج دقیقه زودتر کتاب و دفتر را آماده کن تا با زنگ شروع شود", icon = "backlog", acts = listOf("تنظیم یادآوری"))
         )
     }

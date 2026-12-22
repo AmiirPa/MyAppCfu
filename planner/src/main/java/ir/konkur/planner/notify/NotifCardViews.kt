@@ -157,7 +157,7 @@ object NotifCardViews {
     fun leftValue(remainingMs: Long): String {
         val m = (remainingMs / 60_000L).coerceAtLeast(if (remainingMs > 0) 1L else 0L)
         return if (m < 60) "${Fa.digits(m.toInt())} دقیقه"
-        else "${Fa.LRI}${Fa.digits("${m / 60}:${(m % 60).toString().padStart(2, '0')}")}${Fa.PDI} ساعت"
+        else "${Fa.FSI}${Fa.digits("${m / 60}:${(m % 60).toString().padStart(2, '0')}")}${Fa.PDI} ساعت"
     }
 
     /** the LEFT cell as one bitmap: «۱۲ دقیقه مانده» on one line when it fits, else the value over its label */
@@ -232,6 +232,9 @@ object NotifCardViews {
 
         val (t1, t2) = titles(card)
         val meta = "$APP_FA · ${badge(card)}"
+        // the header keeps the mock's middle dot «صفر تا فرهنگیان · وضعیت» (the user liked it): the app name has no digit, so the
+        // dot cannot be read as «۰» there; only the state word goes through the usual «·» → «،» rule
+        val metaText = "\u200F$APP_FA · " + Notifications.rtl(badge(card)).removePrefix("\u200F")
         val cells = card.cells?.takeIf { it.start != null || it.length != null || it.leftTo != null || it.leftText != null }
         val next = if (card.what != null) card.next?.takeIf { it.isNotBlank() } else null
         val acts = when (prefs.buttons) { "none" -> emptyList(); "primary" -> card.actions.filter { it.primary }.take(1); else -> card.actions.take(3) }
@@ -268,7 +271,7 @@ object NotifCardViews {
                 return bmp.height
             }
             var colH = 0
-            colH += if (mode == 1 || mode == 2) put(R.id.nc_meta, fit(ctx, Notifications.rtl(meta), tfR, px(META_SP), px(META_SP) * 0.85f, colW, 2, "m"), meta, META, META_N)
+            colH += if (mode == 1 || mode == 2) put(R.id.nc_meta, fit(ctx, metaText, tfR, px(META_SP), px(META_SP) * 0.85f, colW, 2, "m"), meta, META, META_N)
                 else put(R.id.nc_meta, null, "", 0, 0)
             val tt = Notifications.rtl(t1)
             colH += put(R.id.nc_title, fit(ctx, tt, tfB, px(TITLE_SP).coerceAtLeast(minTitle), (px(TITLE_SP) * 0.8f).coerceAtLeast(minTitle), colW, titleLines, "t"), tt, FG, FG_N)
