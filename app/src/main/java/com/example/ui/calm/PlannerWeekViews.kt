@@ -302,7 +302,7 @@ private fun PlannerWeekScheduleCard(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = faDigits("\u2066" + ir.konkur.engine.Fa.clock(s.start) + "\u2069 تا \u2066" + ir.konkur.engine.Fa.clock(s.end) + "\u2069") +
+                                text = faDigits(ir.konkur.engine.Fa.range(s.start, s.end)) +
                                     (statusLabel(s.status)?.let { " • $it" } ?: ""),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,

@@ -33,7 +33,7 @@ object NotifWork {
         val e = minuteOf(endClock) ?: return null
         val m = Fa.latinDigits(minutes).trim().toIntOrNull() ?: return null
         val s = Fa.clock(e - m)
-        return if (endClock.contains('\u2066')) "\u2066$s\u2069" else s
+        return if (endClock.contains('\u2066') || endClock.contains('\u2068')) "\u2068$s\u2069" else s
     }
 
     private val PAGE_ABBR = Regex("(^|[\\s،·:])ص\\.?\\s*($D+)(?:\\s*(?:تا|–|-)\\s*($D+))?")

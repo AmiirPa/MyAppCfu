@@ -17,7 +17,7 @@ class SessionCardTest {
     private val start = 1_000_000_000_000L
     private val end = start + 10 * min
     private val what = "اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: کسب و کار"
-    private fun bare(s: String?) = s?.filter { it != Fa.LRI && it != Fa.PDI && it != Fa.RLI }?.replace('\u00A0', ' ')
+    private fun bare(s: String?) = s?.filter { it != Fa.LRI && it != Fa.FSI && it != Fa.PDI && it != Fa.RLI }?.replace('\u00A0', ' ')
 
     @Test fun stateFollowsTheClockAndTheConfirmedStart() {
         assertEquals(SessionCard.State.BEFORE, SessionCard.state(start - 5 * min, start, end, null))
@@ -66,7 +66,7 @@ class SessionCardTest {
         assertEquals(end, k.leftTo)
         assertEquals("تا ۱۶:۵۵", bare(k.leftText))
         // clocks are bidi-isolated so «:» and the digits never reorder in RTL
-        assertTrue(k.start!!.contains(Fa.LRI) && k.start!!.contains(Fa.PDI))
+        assertTrue(k.start!!.contains(Fa.FSI) && k.start!!.contains(Fa.PDI))
         // WHAT is the title alone; no state word glued to it, no clock in it
         assertEquals(what, c.headline); assertEquals(what, c.what)
         assertEquals("در حال خواندن", c.status)

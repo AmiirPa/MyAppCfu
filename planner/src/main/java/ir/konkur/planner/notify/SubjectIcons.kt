@@ -38,9 +38,16 @@ object SubjectIcons {
         "geometry" to "triangle", "hendese" to "triangle"
     )
     /** activity glyphs (only when there is no subject, e.g. a whole-syllabus mock exam, or a non-session card) */
-    private val KINDS = mapOf("test" to "test", "analysis" to "test", "exam" to "exam", "review" to "review_book",
-        "wake" to "sun", "bed" to "moon", "lights_out" to "bulb_off", "break" to "cup", "pause" to "pause",
-        "plan" to "calendar", "tomorrow" to "calendar_time", "backlog" to "inbox", "focus" to "shield", "dayend" to "calendar_x")
+    private val KINDS = mapOf("test" to "test", "analysis" to "analysis", "exam" to "exam", "review" to "review_book",
+        "wake" to "sun", "bed" to "moon", "lights_out" to "bulb_off", "break" to "cup", "rest" to "cup", "pause" to "pause",
+        "plan" to "calendar", "tomorrow" to "calendar_time", "backlog" to "inbox", "focus" to "shield", "dayend" to "calendar_x",
+        "mock" to "exam", "commute" to "commute",
+        // every engine TaskKind (lower-case name) has its own glyph — the same in notifications and the planner's lists
+        "read_textbook" to "book", "read_helper" to "helper", "test_talifi" to "test", "test_konkur" to "test_konkur",
+        "tashrihi" to "tashrihi", "weekly_review" to "weekly_review", "monthly_review" to "monthly_review", "video" to "video",
+        "final_prep" to "final_prep", "mock_exam" to "exam", "institute_exam" to "institute_exam", "prereq" to "prereq",
+        "skim" to "skim", "drill" to "drill", "mini_test" to "mini_test", "error_notebook" to "error_notebook",
+        "homework" to "homework", "micro" to "micro")
 
     /** the glyph key of a subject id («economy», «eqtesad10», «philosophy_logic» …); "book" when unknown */
     fun key(subject: String?): String {

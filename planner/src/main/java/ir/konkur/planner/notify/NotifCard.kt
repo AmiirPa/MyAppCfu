@@ -465,7 +465,7 @@ object NotifStd {
     private val DETAIL = Regex("\\s+(?:از\\s+)?(?:صفحه‌ی|صفحه|صفحات|دقیقه‌ی|فیلم:)\\s|\\s+از\\s+(?:کتاب|کمک|جزوه|آزمون)|\\s*[،·]\\s*")
 
     private fun bare(c: String) = c.filter { it != LRI && it != PDI && it != '\u2068' }
-    private fun iso(c: String) = "$LRI${bare(c)}$PDI"
+    private fun iso(c: String) = "\u2068${bare(c)}$PDI"
 
     /** «۱۷:۰۶ تا ۱۷:۴۰» that never breaks: one RTL isolate, LTR-isolated clocks, non-breaking spaces around «تا» */
     fun range(start: String?, end: String?): String? = when {

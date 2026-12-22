@@ -1030,7 +1030,7 @@ internal fun TimeBlockedSlotCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "\u2066${slot.startClock}\u2069 تا \u2066${slot.endClock}\u2069",
+                text = "\u2068${slot.startClock}\u2069 تا \u2068${slot.endClock}\u2069",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurfaceVariant

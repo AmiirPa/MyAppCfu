@@ -33,7 +33,7 @@ object Evening {
         }
         Notifications.cancel(ctx, NotifIds.NIGHT); Notifications.cancel(ctx, NotifIds.REPORT_DAY)
         // v15.1 (H widened): no «امروز: n جلسه، …» stats line — the title says what it is about, the line says tomorrow's start
-        // MyAppCfu 2026-12-22: «برنامه‌ی فردا» + «اولی ۰۷:۰۰–۰۷:۳۰: ریاضی دهم — درس ۲» (what + when), the subject's icon
+        // MyAppCfu 2026-12-22: «برنامه‌ی فردا» + «اولی ۰۷:۰۰ تا ۰۷:۳۰: ریاضی دهم — درس ۲» (what + when), the subject's icon
         Notifications.post(ctx, NotifIds.NIGHT, "report", Notifications.CH_INFO, "برنامه‌ی فردا", t1?.let {
             "اولی ${SessionCard.range(it.start, it.end)}: ${BlockNotifs.whatOf(it)}" } ?: tx.body, route, buttons, icon = "tomorrow")
         sp.edit().putString("last", EveningLine.key(tx)).apply()

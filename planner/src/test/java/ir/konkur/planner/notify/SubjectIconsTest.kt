@@ -38,4 +38,14 @@ class SubjectIconsTest {
         listOf("test", "review", "break", "bed", "wake", "lights_out", "plan", "backlog", "pause").forEach { assertNotEquals(it, null, SubjectIcons.activity(it)) }
         SubjectIcons.GLYPHS.forEach { org.junit.Assert.assertTrue(it, it in GlyphRes.KEYS) }
     }
+
+    /** every kind of work (engine TaskKind) has a vector glyph; kinds that are different work never share one */
+    @Test fun everyTaskKindHasItsOwnGlyph() {
+        val g = ir.konkur.engine.TaskKind.values().associateWith { SubjectIcons.activity(it.name.lowercase()) }
+        g.forEach { (k, v) -> org.junit.Assert.assertNotNull(k.name, v); org.junit.Assert.assertTrue(k.name, v!! in GlyphRes.KEYS) }
+        // only the same work under two names shares a glyph (تست تألیفی/تست = test, آزمون جامع = exam)
+        val shared = g.values.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+        org.junit.Assert.assertTrue("shared: $shared", shared.isEmpty())
+        listOf("commute", "rest", "mock").forEach { assertNotEquals(it, null, SubjectIcons.activity(it)) }
+    }
 }

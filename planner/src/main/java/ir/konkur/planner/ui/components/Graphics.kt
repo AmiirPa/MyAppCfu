@@ -74,11 +74,8 @@ object StateIcons {
         "read" -> Icons.Filled.TaskAlt
         "partial" -> Icons.Filled.Contrast
         "unread" -> Icons.Filled.RadioButtonUnchecked
-        "review" -> Icons.Filled.Autorenew
-        "test" -> Icons.Filled.Quiz
-        "mock" -> Icons.Filled.Timer
-        "rest" -> Icons.Filled.LocalCafe
-        "commute" -> Icons.Filled.DirectionsBus
+        // activities: the shared vector glyphs (same as the notifications)
+        "review", "test", "mock", "rest", "commute" -> Glyphs.of(ir.konkur.planner.notify.SubjectIcons.activity(state) ?: "book")
         else -> Icons.Filled.Circle
     }
     val ALL = listOf("read" to "خوانده", "partial" to "ناقص", "unread" to "نخوانده", "review" to "مرور", "test" to "تست", "mock" to "آزمون جامع", "rest" to "استراحت", "commute" to "رفت‌وآمد")
