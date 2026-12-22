@@ -164,6 +164,7 @@ fun StuckOnTopicSheet(
             runCatching { StuckResolver.chain(lesson, uiState.allLessons) }.getOrDefault(emptyList())
         }
     }
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
             Text("پیش‌نیازهای این مبحث", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)

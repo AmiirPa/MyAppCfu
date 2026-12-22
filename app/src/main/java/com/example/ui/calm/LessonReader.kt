@@ -490,6 +490,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── فهرست کامل بخش‌ها در برگهٔ پایینی (هر بخش با نشانه و رنگ نوع خودش) ──
         if (!finished && showOutline && sections.size > 1) {
+            com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
             androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOutline = false }) {
                 Text(
                     "بخش‌های این درس",

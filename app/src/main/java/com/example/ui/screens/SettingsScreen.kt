@@ -167,6 +167,7 @@ fun SettingsScreen(
     }
 
     if (showResetDialog) {
+        com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text("بازنشانی تنظیمات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
