@@ -359,6 +359,19 @@ private data class ScreenKey(val route: Route?, val depth: Int) {
 
 private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
 
+/**
+ * «حالت هانوفر»: روی کدام مسیرها میان‌برهای سراسری کلیدی (۱ تا ۹، ۰ / منو، * / #) کار نمی‌کنند؟ همهٔ مسیرهای تمام‌صفحه
+ * (درس، آزمون کوتاه، فلش‌کارت). ریشهٔ تب‌ها (null) و صفحه‌های فهرستی مجازند. لایه‌های تمام‌صفحهٔ داخل یک مسیر (شبیه‌ساز
+ * آزمون، دفترچهٔ کنکور، آزمون نقشهٔ ذهنی، خوانندهٔ آکادمی صفر) و پنجره‌ها / برگه‌ها خودشان قفل می‌گذارند.
+ */
+internal fun keypadShortcutsBlockedOn(route: Route?): Boolean = route.isImmersive()
+
+/** قفل مسیر بالای پشته برای [com.example.ui.keypad.KeypadShortcutGuard] (یک جا، در CalmApp). */
+@Composable
+internal fun KeypadRouteShortcutGuard(top: Route?) {
+    com.example.ui.keypad.BlockKeypadShortcuts(active = keypadShortcutsBlockedOn(top))
+}
+
 @Composable
 fun CalmAppRoot(
     viewModel: KonkoorViewModel,
@@ -523,6 +536,8 @@ private fun CalmAppRootBody(
         keyView.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
     }
     val keyRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    // میان‌برهای سراسری وسط درس / آزمون / فلش‌کارت کار نمی‌کنند؛ کلید مال همان صفحه است
+    KeypadRouteShortcutGuard(top)
     com.example.ui.keypad.RegisterRootKeys(
         enabled = keypadOn,
         rtl = keyRtl,
@@ -547,7 +562,7 @@ private fun CalmAppRootBody(
             }
             RootKeyAction.Consumed -> true
             RootKeyAction.FocusNavBar -> {
-                // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
+                // صفحه‌های تمام‌صفحه این کلید را اصلاً به این‌جا نمی‌رسانند (KeypadShortcutGuard)؛ احتیاط برای حالت گذار.
                 if (nav.stack.lastOrNull().isImmersive()) selectTab(tab)
                 scope.launch {
                     androidx.compose.runtime.withFrameNanos { }

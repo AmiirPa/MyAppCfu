@@ -337,13 +337,63 @@ object KeypadKeys {
             val rk = readerKeyOf(k)
             if (rk != null) return rd(rk)
         }
+        // صفحهٔ تمام‌صفحه / پنجره / برگهٔ باز: میان‌برهای سراسری (تب‌ها، ۶ تا ۹، ۰ / منو، * / #) کاری نمی‌کنند و کلید
+        // دست‌نخورده به خود صفحه (فوکوس Compose) می‌رسد. بازگشت / کلید نرم راست جدا و همیشگی است (MainActivity).
+        if (!KeypadShortcutGuard.allowed) return false
         return r(k)
     }
 }
 
-/** ثبت کلیدهای خوانندهٔ درس (تا وقتی خواننده در صفحه است). */
+/**
+ * نگهبان یگانهٔ میان‌برهای سراسری «حالت هانوفر» (۱ تا ۵ تب‌ها، ۶ حفظی‌ها، ۷ نشان‌شده‌ها، ۸ تنظیمات، ۹ جلسهٔ برنامه‌ریز،
+ * ۰ / منو نوار پایین، * / # تب قبلی/بعدی).
+ *
+ * هر صفحه یا لایه‌ای که تمام‌صفحه است (درس، آزمون کوتاه، فلش‌کارت، شبیه‌ساز آزمون، دفترچهٔ کنکور باز، آزمون نقشهٔ ذهنی،
+ * خوانندهٔ آکادمی صفر، هر خواننده‌ای که [RegisterReaderKeys] دارد) و هر پنجره / برگهٔ پایین، تا وقتی در صفحه است با
+ * [BlockKeypadShortcuts] یک «قفل» ثبت می‌کند. تا یک قفل هست میان‌برها اجرا نمی‌شوند و کلید به خود صفحه می‌رسد
+ * (کلیدهای خواننده مثل ۲ / ۸ پیمایش، ۴ / ۶ بخش، ۵ «متوجه شدم» مثل قبل کار می‌کنند). تایپ جدا در [KeypadKeys.typing] است.
+ * فقط از نخ اصلی (ترکیب و رویداد کلید) خوانده و نوشته می‌شود.
+ */
+object KeypadShortcutGuard {
+    private val blockers = LinkedHashSet<Any>()
+
+    /** تعداد قفل‌های فعلی (صفحه / لایه‌های بازِ تمام‌صفحه). */
+    val blockerCount: Int get() = synchronized(blockers) { blockers.size }
+
+    /** آیا میان‌برهای سراسری اکنون مجازند؟ */
+    val allowed: Boolean get() = keypadShortcutsAllowed(blockerCount)
+
+    fun block(token: Any) { synchronized(blockers) { blockers.add(token) } }
+    fun release(token: Any) { synchronized(blockers) { blockers.remove(token) } }
+
+    /** فقط برای آزمون‌ها. */
+    fun reset() { synchronized(blockers) { blockers.clear() } }
+}
+
+/** خالص (آزمون واحد): میان‌برها فقط وقتی هیچ صفحه / لایهٔ تمام‌صفحه‌ای قفل نگذاشته است. */
+fun keypadShortcutsAllowed(blockers: Int): Boolean = blockers <= 0
+
+/**
+ * تا وقتی این در ترکیب است و [active]، میان‌برهای سراسری کلیدی خاموش‌اند (نگاه کن: [KeypadShortcutGuard]).
+ * در حالت عادی (هانوفر خاموش) هم بی‌ضرر است: کلیدی گرفته نمی‌شود.
+ */
+@Composable
+fun BlockKeypadShortcuts(active: Boolean = true) {
+    DisposableEffect(active) {
+        if (!active) {
+            onDispose { }
+        } else {
+            val token = Any()
+            KeypadShortcutGuard.block(token)
+            onDispose { KeypadShortcutGuard.release(token) }
+        }
+    }
+}
+
+/** ثبت کلیدهای خوانندهٔ درس (تا وقتی خواننده در صفحه است). خواننده همیشه تمام‌صفحه است: میان‌برهای سراسری هم قفل می‌شوند. */
 @Composable
 fun RegisterReaderKeys(handler: (ReaderKey) -> Boolean) {
+    BlockKeypadShortcuts()
     val h by rememberUpdatedState(handler)
     DisposableEffect(Unit) {
         val f: (ReaderKey) -> Boolean = { h(it) }
@@ -392,7 +442,8 @@ val keypadShortcutHelp: List<Pair<String, String>> = listOf(
     "داخل درس: ۵" to "«متوجه شدم» (بخش بعد یا تمام)",
     "سبک کشویی / صفحه‌به‌صفحه / فهرست: ۴ / ۶ یا * / #" to "کارت یا صفحهٔ قبلی / بعدی (درس، فلش‌کارت، آزمون کوتاه)",
     "فلش‌کارت (همان سبک‌ها): ۵" to "نمایش پاسخ",
-    "آزمون کوتاه (همان سبک‌ها): ۵" to "دکمهٔ پایین (رد شو / سؤال بعدی)"
+    "آزمون کوتاه (همان سبک‌ها): ۵" to "دکمهٔ پایین (رد شو / سؤال بعدی)",
+    "وسط درس، آزمون، فلش‌کارت، پنجره یا برگهٔ باز" to "میان‌برهای ۰ تا ۹ و * / # برنامه کار نمی‌کنند؛ کلیدها مال همان صفحه‌اند (بازگشت مثل همیشه)"
 )
 
 /* ───────────── ظاهر ───────────── */
@@ -623,7 +674,7 @@ fun KeypadSettingsCard(modifier: Modifier = Modifier) {
                     }
                 }
                 Text(
-                    "میان‌برها وقتی در حال تایپ هستی کار نمی‌کنند.",
+                    "میان‌برها وقتی در حال تایپ هستی، یا وسط درس و آزمون و پنجره‌ها، کار نمی‌کنند.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = Space.xs)
@@ -641,6 +692,7 @@ fun KeypadFirstLaunchOffer(ready: Boolean) {
     val ctx = LocalContext.current
     KeypadModeState.init(ctx)
     if (!ready || KeypadModeState.offered || !KeypadModeState.autoTurnedOn || KeypadModeState.mode != KeypadMode.ON) return
+    BlockKeypadShortcuts()
     AlertDialog(
         onDismissRequest = { KeypadModeState.markOffered(ctx) },
         modifier = Modifier.testTag("keypad_offer"),

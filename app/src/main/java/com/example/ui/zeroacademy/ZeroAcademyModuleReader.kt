@@ -100,6 +100,8 @@ internal fun ZeroAcademyModuleStudio(
     onOpenSubjectCurriculum: (String) -> Unit,
     vm: ZeroAcademyViewModel
 ) {
+    // «حالت هانوفر»: خوانندهٔ درس آکادمی صفر تمام‌صفحه است؛ میان‌برهای سراسری کار نمی‌کنند
+    com.example.ui.keypad.BlockKeypadShortcuts()
     val colors = MaterialTheme.colorScheme
     val accent = readableAccent(mod.track.accentColor)
     val completed = uiState.progress.isModuleCompleted(mod.id)

@@ -118,7 +118,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
         item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
 
-                // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
+        // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
         item(key = "group_appearance") {
             ExpandableSettingsGroup(
                 title = "ظاهر، رنگ و حرکت",
