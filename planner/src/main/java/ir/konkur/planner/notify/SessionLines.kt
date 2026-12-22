@@ -20,7 +20,7 @@ object SessionLines {
         val t = Fa.digits(s).replace('\u00A0', ' ').replace(Regex(" {2,}"), " ").trim()
         return t.split('\n').joinToString("\n") { l -> if (l.startsWith(RLM)) l else RLM + l }
     }
-    fun clock(m: Int): String = LRI + Fa.digits("%02d:%02d".format((m / 60) % 24, m % 60)) + PDI
+    fun clock(m: Int): String = Fa.FSI + Fa.digits("%02d:%02d".format((m / 60) % 24, m % 60)) + PDI
     fun timeLine(start: Int, end: Int) = "ساعت ${clock(start)} تا ${clock(end)}"
 
     /** «فلان درس ۱ از صفحه‌ی ۱۰ تا ۱۳» → «فلان · درس ۱ · ص ۱۰–۱۳» (pages compact; never mixed with a clock) */

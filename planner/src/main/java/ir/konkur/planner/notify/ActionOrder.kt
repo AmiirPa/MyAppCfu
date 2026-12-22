@@ -17,7 +17,7 @@ object ActionOrder {
     /** text colour of the button title, null = the system default */
     fun color(a: NotifCard.Act): Int? = when (tone(a)) { Tone.PRIMARY -> GREEN; Tone.STOP -> RED; else -> null }
     /** label shown on the button («▶ شروع» for the primary start) */
-    fun label(a: NotifCard.Act): String = if (a.primary && a.what == "start") "▶ ${a.label}" else a.label
+    fun label(a: NotifCard.Act): String = a.label   // MyAppCfu 2026-12-22: the verb alone (no «▶» glyph)
 
     /** visual order right → left */
     fun visual(acts: List<NotifCard.Act>): List<NotifCard.Act> = acts.sortedBy { tone(it).ordinal }

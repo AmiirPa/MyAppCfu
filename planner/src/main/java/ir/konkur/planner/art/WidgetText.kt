@@ -24,11 +24,12 @@ object WidgetText {
         return r.substring(0, i).trim() to r.substring(i + 4).trim().ifBlank { null }
     }
 
-    /** the forms of a range, widest first, each one unbreakable (NBSP): full «a تا b», compact «a–b», start «a» */
+    /** the forms of a range, widest first, each one unbreakable (NBSP): full «a تا b», then the start «a» alone — never «a–b»
+     *  (MyAppCfu 2026-12-22, the user: a time range is always written with «تا») */
     fun rangeForms(range: String): List<String> {
         val (a, b) = parts(range)
         if (b == null) return listOf(a)
-        return listOf("$a${TA}$b", "$a–$b", a)
+        return listOf("\u2068$a\u2069${TA}\u2068$b\u2069", a)
     }
 
     /** the widest range form that fits (the start clock when none does — it is the most important part) */

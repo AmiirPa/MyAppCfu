@@ -50,7 +50,7 @@ fun NotifFontSection(vm: MainViewModel, a: AppPrefs) {
         // live preview: the collapsed card exactly as the shade draws it (same renderer, same lines)
         val fg = MaterialTheme.colorScheme.onSurface.toArgb()
         val wPx = with(LocalDensity.current) { 300.dp.roundToPx() }
-        val card = remember { NotifTexts.end("ریاضی و آمار دهم درس ۱ از صفحه‌ی ۱۰ تا ۱۳", null, "math", false, "\u2066۱۷:۰۶\u2069", "\u2066۱۷:۴۰\u2069",
+        val card = remember { NotifTexts.end("ریاضی و آمار دهم درس ۱ از صفحه‌ی ۱۰ تا ۱۳", null, "math", false, "\u2068۱۷:۰۶\u2069", "\u2068۱۷:۴۰\u2069",
             "مرور ریاضی و آمار دهم درس ۱ از صفحه‌ی ۱۰ تا ۱۳") }
         val bmp = remember(a.notifFont, a.appFont, a.customFontPath, a.notifFontScale, a.notifFontWeight, fg) {
             runCatching { NotifFace.preview(ctx, card, FontPick.family(a), FontPick.scale(a), FontPick.weight(a), wPx, fg) }.getOrNull()
