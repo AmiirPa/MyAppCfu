@@ -10,22 +10,55 @@ import org.junit.Test
 class ZeroAcademyCatalogTest {
 
     @Test
-    fun allFiveRequestedSubjectsExistWithSixOrderedModulesEach() {
-        val expectedIds = listOf("math", "fonoon", "arooz", "arabic", "english")
-        assertEquals(expectedIds, ZeroTrack.entries.map { it.id })
+    fun allSixteenTracksExistWithExpectedOrderedModules() {
+        val expectedCounts = linkedMapOf(
+            "math" to 10,
+            "fonoon" to 10,
+            "arooz" to 10,
+            "arabic" to 10,
+            "english" to 10,
+            "philosophy" to 8,
+            "sociology" to 8,
+            "history" to 8,
+            "geography" to 8,
+            "psychology" to 8,
+            "economics" to 8,
+            "farsi" to 8,
+            "dini" to 8,
+            "farhangian" to 8,
+            "social_identity" to 5,
+            "general_humanities" to 5
+        )
+        assertEquals(expectedCounts.keys.toList(), ZeroTrack.entries.map { it.id })
 
         ZeroTrack.entries.forEach { track ->
+            val expectedCount = expectedCounts.getValue(track.id)
             val mods = ZeroAcademyCatalog.modulesFor(track)
-            assertEquals("${track.id} must have 6 modules", 6, mods.size)
-            assertEquals(listOf(1, 2, 3, 4, 5, 6), mods.map { it.order })
+            assertEquals("${track.id} must have $expectedCount modules", expectedCount, mods.size)
+            assertEquals((1..expectedCount).toList(), mods.map { it.order })
         }
-        assertEquals(30, ZeroAcademyCatalog.modules.size)
+        assertEquals(132, ZeroAcademyCatalog.modules.size)
+        assertTrue(ZeroAcademyCatalog.totalExamplesCount >= 510)
+    }
+
+    @Test
+    fun trackGroupsPartitionAllSixteenTracksWithoutOverlap() {
+        val grouped = ZeroTrackGroup.entries.flatMap { ZeroAcademyCatalog.tracksIn(it) }
+        assertEquals(ZeroTrack.entries.size, grouped.size)
+        assertEquals(ZeroTrack.entries.toSet(), grouped.toSet())
     }
 
     @Test
     fun everyModuleHasAbundantExamplesConceptStepsAndValidChecks() {
         val seenModuleIds = HashSet<String>()
         val seenExampleIds = HashSet<String>()
+        val coreTracks = setOf(
+            ZeroTrack.MATH,
+            ZeroTrack.FONOON,
+            ZeroTrack.AROOZ,
+            ZeroTrack.ARABIC,
+            ZeroTrack.ENGLISH
+        )
 
         ZeroAcademyCatalog.modules.forEach { mod ->
             assertTrue("Duplicate module id: ${mod.id}", seenModuleIds.add(mod.id))
@@ -34,14 +67,30 @@ class ZeroAcademyCatalogTest {
             assertTrue("Blank analogy in ${mod.id}", mod.everydayAnalogy.isNotBlank())
             assertTrue("Blank goldenRule in ${mod.id}", mod.goldenRule.isNotBlank())
             assertTrue("Blank commonMistake in ${mod.id}", mod.commonMistake.isNotBlank())
+            assertTrue("estimatedMinutes must be > 0 in ${mod.id}", mod.estimatedMinutes > 0)
 
-            assertTrue("${mod.id} needs >= 4 concept steps", mod.conceptSteps.size >= 4)
+            val isNewModule = mod.track !in coreTracks || mod.order >= 7
+            if (isNewModule) {
+                assertTrue("New module ${mod.id} needs non-blank minusZeroStart", mod.minusZeroStart.isNotBlank())
+                assertTrue("New module ${mod.id} needs non-empty cheatSheet", mod.cheatSheet.isNotEmpty())
+                mod.cheatSheet.forEach { (trigger, action) ->
+                    assertTrue("Blank cheatSheet trigger in ${mod.id}", trigger.isNotBlank())
+                    assertTrue("Blank cheatSheet action in ${mod.id}", action.isNotBlank())
+                }
+            }
+
+            // compact «منفی صفر» extension modules (ids ending in _zero) are short by design
+            val compact = mod.id.endsWith("_zero")
+            val minSteps = if (compact) 2 else 4
+            val minExamples = if (compact) 1 else 5
+            val minChecks = if (compact) 1 else 2
+            assertTrue("${mod.id} needs >= $minSteps concept steps", mod.conceptSteps.size >= minSteps)
             mod.conceptSteps.forEach { step ->
                 assertTrue("Step title blank in ${mod.id}", step.title.isNotBlank())
                 assertTrue("Step explanation blank in ${mod.id}", step.explanation.isNotBlank())
             }
 
-            assertTrue("${mod.id} needs >= 5 worked examples", mod.examples.size >= 5)
+            assertTrue("${mod.id} needs >= $minExamples worked examples", mod.examples.size >= minExamples)
             mod.examples.forEach { ex ->
                 assertTrue("Duplicate example id: ${ex.id}", seenExampleIds.add(ex.id))
                 assertTrue("Blank levelTag in ${ex.id}", ex.levelTag.isNotBlank())
@@ -51,7 +100,7 @@ class ZeroAcademyCatalogTest {
                 ex.steps.forEach { s -> assertTrue("Blank step in ${ex.id}", s.isNotBlank()) }
             }
 
-            assertTrue("${mod.id} needs >= 2 quick checks", mod.checks.size >= 2)
+            assertTrue("${mod.id} needs >= $minChecks quick checks", mod.checks.size >= minChecks)
             mod.checks.forEach { chk ->
                 assertTrue("Blank question in ${mod.id}", chk.question.isNotBlank())
                 assertTrue("Blank explanation in ${mod.id}", chk.explanation.isNotBlank())
@@ -87,3 +136,4 @@ class ZeroAcademyCatalogTest {
         }
     }
 }
+

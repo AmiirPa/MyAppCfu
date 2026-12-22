@@ -224,67 +224,19 @@ fun FocusSettingsScreen(vm: MainViewModel, onLog: () -> Unit, onBack: () -> Unit
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tick++ }
         lifecycle.lifecycle.addObserver(obs); onDispose { lifecycle.lifecycle.removeObserver(obs) }
     }
-    val listener = remember(tick) { FocusController.hasListener(ctx) }
     val dnd = remember(tick) { FocusController.hasDndAccess(ctx) }
-    val overlay = remember(tick) { FocusController.hasOverlay(ctx) }
-    val screening = remember(tick) { Build.VERSION.SDK_INT >= 29 && ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true }
-    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
-    var picker by remember { mutableStateOf(false) }
     var explain by remember { mutableStateOf<String?>(null) }
-    var number by remember { mutableStateOf("") }
     SettingsPage("تمرکز و کنترل اعلان‌ها", onBack) {
         SectionCard(title = "حالت تمرکز", icon = Icons.Filled.CenterFocusStrong) {
-            SwitchRow("شروع خودکار تمرکز سر هر جلسه", "زمان‌سنج در نوار اعلان و هشدار برنامه‌های سرگرمی", a.focusEnabled) { on -> vm.updateApp { it.copy(focusEnabled = on) } }
+            SwitchRow("شروع خودکار تمرکز سر هر جلسه", "زمان‌سنج در نوار اعلان هنگام جلسه", a.focusEnabled) { on -> vm.updateApp { it.copy(focusEnabled = on) } }
             SwitchRow("حالت «مزاحم نشوید» هنگام جلسه", if (dnd) "زنگ و تماس مخاطبین ستاره‌دار و تماس‌های تکراری عبور می‌کنند" else "نیاز به اجازه", a.focusDnd && dnd) { on ->
                 if (!dnd) explain = "dnd" else vm.updateApp { it.copy(focusDnd = on) } }
-            SwitchRow("هشدار وقتی برنامه‌ی سرگرمی باز شود", if (Usage.hasAccess(ctx)) null else "نیاز به دسترسی آمار استفاده", a.focusUsageNudge) { on ->
-                if (!Usage.hasAccess(ctx)) Usage.openSettings(ctx) else vm.updateApp { it.copy(focusUsageNudge = on) } }
-            if (a.focusUsageNudge && !overlay) TextButton({ runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))) } }) { AutoText("اجازه‌ی نمایش هشدار روی برنامه‌ها") }
             SwitchRow("قفل صفحه در صفحه‌ی تمرکز", "دکمه‌ی «قفل صفحه» در صفحه‌ی تمرکز؛ خروج با نگه داشتن دکمه‌های برگشت و اخیر", a.pinDuringFocus) { on -> vm.updateApp { it.copy(pinDuringFocus = on) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        SectionCard(title = "فیلتر اعلان‌ها", icon = Icons.Filled.FilterAlt) {
-            Text("اعلان‌های غیرمهم پنهان و در «اعلان‌های نگه‌داشته» ذخیره می‌شوند تا بعداً ببینی؛ فقط برنامه‌های مجاز (مثلاً پیامک و تماس) نمایش داده می‌شوند.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!listener) {
-                Spacer(Modifier.height(6.dp))
-                Button({ explain = "listener" }) { AutoText("دادن اجازه‌ی دسترسی به اعلان‌ها") }
-            }
-            Spacer(Modifier.height(8.dp))
-            Segmented(listOf("off", "blocks", "always"), a.notifFilterMode, { when (it) { "off" -> "خاموش"; "blocks" -> "فقط هنگام جلسه"; else -> "همیشه" } }) { m ->
-                if (!listener && m != "off") explain = "listener" else vm.updateApp { it.copy(notifFilterMode = m) }
-            }
-            Spacer(Modifier.height(6.dp))
-            SwitchRow("پیامک همیشه نمایش داده شود", "برنامه‌ی پیش‌فرض پیامک گوشی", a.allowSmsApp) { on -> vm.updateApp { it.copy(allowSmsApp = on) } }
-            SwitchRow("تماس‌ها همیشه نمایش داده شوند", "برنامه‌ی تلفن", a.allowDialer) { on -> vm.updateApp { it.copy(allowDialer = on) } }
-            SettingRow("برنامه‌های مجاز دیگر", if (a.allowedApps.isEmpty()) "هیچ" else a.allowedApps.joinToString("، ") { Usage.appLabel(ctx, it) }, Icons.Filled.Apps, onClick = { picker = true })
             SettingRow("دیدن اعلان‌های نگه‌داشته", null, Icons.Filled.Inbox, onClick = onLog)
-            if (a.notifFilterMode == "off") SwitchRow("در حالت تمرکز هم اعلان‌ها پنهان شوند", null, a.focusHideNotifications) { on -> vm.updateApp { it.copy(focusHideNotifications = on) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        SectionCard(title = "تماس‌ها هنگام جلسه", icon = Icons.Filled.PhoneDisabled) {
-            if (Build.VERSION.SDK_INT >= 29 && !screening) Button({
-                ctx.getSystemService(RoleManager::class.java)?.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)?.let { roleLauncher.launch(it) }
-            }) { AutoText("اجازه‌ی مدیریت تماس") }
-            SwitchRow("رد کردن تماس‌ها هنگام جلسه", "به جز شماره‌های اضطراری زیر", a.focusBlockCalls && screening) { on -> vm.updateApp { it.copy(focusBlockCalls = on) } }
-            Text("فهرست اضطراری (همیشه وصل می‌شوند)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            a.allowedNumbers.forEach { n ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Fa.digits(n), Modifier.weight(1f)); IconButton({ vm.updateApp { it.copy(allowedNumbers = it.allowedNumbers - n) } }) { Icon(Icons.Outlined.Delete, "حذف") }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(number, { number = Fa.toLatinDigits(it).filter { c -> c.isDigit() || c == '+' } }, Modifier.weight(1f), label = { AutoText("شماره") }, singleLine = true,
-                    visualTransformation = PersianDigitsTransformation, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone))
-                IconButton({ if (number.length >= 4) { vm.updateApp { it.copy(allowedNumbers = (it.allowedNumbers + number).distinct()) }; number = "" } }) { Icon(Icons.Filled.Add, "افزودن") }
-            }
         }
     }
-    if (picker) AppPickerDialog(a.allowedApps.toSet(), { picker = false }) { set -> vm.updateApp { it.copy(allowedApps = set.toList()) }; picker = false }
-    when (explain) {
-        "listener" -> PermissionExplainDialog("دسترسی به اعلان‌ها", "برای اینکه در زمان مطالعه فقط اعلان‌های مهم (مثل پیامک) نمایش داده شوند و بقیه برای بعد نگه داشته شوند، برنامه باید اعلان‌ها را ببیند. هیچ اعلانی از گوشی خارج نمی‌شود. در صفحه‌ی بعد «برنامه‌ریز کنکور» را روشن کن.",
-            onConfirm = { runCatching { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }, onDismiss = { explain = null })
-        "dnd" -> PermissionExplainDialog("دسترسی «مزاحم نشوید»", "برای روشن کردن خودکار «مزاحم نشوید» در زمان جلسه و برگرداندنش بعد از جلسه، این اجازه لازم است.",
+    if (explain == "dnd") {
+        PermissionExplainDialog("دسترسی «مزاحم نشوید»", "برای روشن کردن خودکار «مزاحم نشوید» در زمان جلسه و برگرداندنش بعد از جلسه، این اجازه لازم است.",
             onConfirm = { runCatching { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } }, onDismiss = { explain = null })
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,15 +116,20 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         )
                     }
                     Spacer(Modifier.width(12.dp))
+                    val reviewInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = { nav.push(Route.Review) },
+                        interactionSource = reviewInteraction,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.primary,
                             contentColor = colors.onPrimary
                         ),
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-                        modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
+                        modifier = Modifier
+                            .heightIn(min = 46.dp)
+                            .pressScale(reviewInteraction, 0.965f)
+                            .testTag("practice_review_button")
                     ) {
                         Text(
                             text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",

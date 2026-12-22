@@ -4,8 +4,10 @@ import android.content.Context
 import com.example.R
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -36,6 +38,23 @@ data class LessonProgressWrite(
     val userNote: String,
     val masteryPercent: Int,
     val knownExists: Boolean? = null
+)
+
+/** Payload item for [KonkoorCloudRepository.batchUpdateFlashcards]. */
+data class FlashcardProgressWrite(
+    val cardId: String,
+    val subjectId: String,
+    val newBox: Int,
+    val currentReviews: Int,
+    val knownExists: Boolean? = null
+)
+
+/** Exact server-side counts obtained via Firestore count() aggregations. */
+data class CloudUserCounts(
+    val completedLessons: Long? = null,
+    val bookmarkedLessons: Long? = null,
+    val masteredFlashcards: Long? = null,
+    val examResults: Long? = null
 )
 
 class KonkoorCloudRepository(private val db: FirebaseFirestore) {
@@ -81,6 +100,110 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         return docRef.get().await().exists()
     }
 
+    /**
+     * Resolves existence for a batch of document IDs using local cache first (0 billed reads),
+     * then chunked `whereIn(FieldPath.documentId(), ...)` server queries (max 30 IDs per query)
+     * instead of N sequential single-document `get()` round-trips.
+     */
+    private suspend fun resolveExistingIds(
+        colRef: com.google.firebase.firestore.CollectionReference,
+        idsAndHints: List<Pair<String, Boolean?>>
+    ): Set<String> {
+        val existing = HashSet<String>()
+        val unknownIds = ArrayList<String>()
+        for ((id, hint) in idsAndHints) {
+            if (hint == true) {
+                existing.add(id)
+                continue
+            }
+            val cached = runCatching { colRef.document(id).get(Source.CACHE).await() }.getOrNull()
+            if (cached != null && cached.exists()) {
+                existing.add(id)
+            } else if (hint != false) {
+                unknownIds.add(id)
+            }
+        }
+        for (idChunk in unknownIds.distinct().chunked(MAX_WHERE_IN_IDS)) {
+            val snap = colRef.whereIn(FieldPath.documentId(), idChunk).get().await()
+            for (doc in snap.documents) existing.add(doc.id)
+        }
+        return existing
+    }
+
+    private fun <T> toCloudPage(
+        snapshot: com.google.firebase.firestore.QuerySnapshot,
+        clazz: Class<T>,
+        pageSize: Long
+    ): CloudPage<T> {
+        val sizeInt = pageSize.toInt()
+        val docs = snapshot.documents
+        val hasMore = docs.size > sizeInt
+        val pageDocs = if (hasMore) docs.take(sizeInt) else docs
+        val items = pageDocs.mapNotNull { doc ->
+            doc.toObject(clazz, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        }
+        return CloudPage(
+            items = items,
+            lastCursor = pageDocs.lastOrNull(),
+            hasMore = hasMore
+        )
+    }
+
+    /**
+     * `Query.snapshots()` wraps Firestore failures inside a `CancellationException`. Unwrap `.cause`
+     * down to `FirebaseFirestoreException` so permission/index errors are logged via
+     * [handleFirestoreError] while pure coroutine cancellations remain silent.
+     */
+    private fun handleSnapshotError(error: Throwable, userId: String, path: String) {
+        val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && error is CancellationException) return
+        val exceptionToLog = firestoreError ?: (error as? Exception) ?: return
+        if (auth.currentUser?.uid == userId) {
+            handleFirestoreError(exceptionToLog, OperationType.LIST, path)
+        }
+    }
+
+    /** Fetches exact aggregate counts via Firestore server aggregation (~1 read per 1,000 docs). */
+    suspend fun countUserStats(
+        userId: String,
+        includeLessons: Boolean,
+        includeFlashcards: Boolean,
+        includeExams: Boolean
+    ): Result<CloudUserCounts> {
+        val path = "users/$userId"
+        return try {
+            val safeUid = requireValidDocId(userId, MAX_UID_LEN, "userId")
+            val userDoc = db.collection("users").document(safeUid)
+            val completed = if (includeLessons) {
+                userDoc.collection("lesson_progress")
+                    .whereEqualTo("isCompleted", true)
+                    .count().get(AggregateSource.SERVER).await().count
+            } else null
+            val bookmarked = if (includeLessons) {
+                userDoc.collection("lesson_progress")
+                    .whereEqualTo("isBookmarked", true)
+                    .count().get(AggregateSource.SERVER).await().count
+            } else null
+            val mastered = if (includeFlashcards) {
+                userDoc.collection("flashcards")
+                    .whereGreaterThanOrEqualTo("leitnerBox", 4)
+                    .count().get(AggregateSource.SERVER).await().count
+            } else null
+            val exams = if (includeExams) {
+                userDoc.collection("exam_results")
+                    .count().get(AggregateSource.SERVER).await().count
+            } else null
+            Result.success(CloudUserCounts(completed, bookmarked, mastered, exams))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.LIST, path)
+            Result.failure(e)
+        }
+    }
+
     // -------------------------------------------------------------------------
     // 1. Lesson Progress (bounded live window + subject/bookmark + pagination)
     // -------------------------------------------------------------------------
@@ -94,27 +217,16 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_LESSONS_PAGE_SIZE
     ): Flow<CloudPage<CloudLessonProgress>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/lesson_progress"
         val effectiveLimit = limit.coerceIn(1L, MAX_QUERY_LIMIT)
         return db.collection("users").document(userId).collection("lesson_progress")
             .orderBy("updatedAt", Query.Direction.DESCENDING)
-            .limit(effectiveLimit)
+            .limit(effectiveLimit + 1L)
             .snapshots()
-            .map { snapshot ->
-                val docs = snapshot.documents
-                CloudPage(
-                    items = snapshot.toObjects(
-                        CloudLessonProgress::class.java,
-                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                    ),
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveLimit.toInt()
-                )
-            }
+            .map { snapshot -> toCloudPage(snapshot, CloudLessonProgress::class.java, effectiveLimit) }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -124,7 +236,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         subjectId: String,
         limit: Long = DEFAULT_LESSONS_PAGE_SIZE
     ): Flow<List<CloudLessonProgress>> {
-        if (userId.isBlank() || subjectId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId) || subjectId.isBlank()) return emptyFlow()
         val path = "users/$userId/lesson_progress"
         return db.collection("users").document(userId).collection("lesson_progress")
             .whereEqualTo("subjectId", subjectId)
@@ -138,8 +250,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
                 )
             }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -148,7 +259,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_LESSONS_PAGE_SIZE
     ): Flow<List<CloudLessonProgress>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/lesson_progress"
         return db.collection("users").document(userId).collection("lesson_progress")
             .whereEqualTo("isBookmarked", true)
@@ -162,8 +273,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
                 )
             }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -179,23 +289,12 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val effectiveSize = pageSize.coerceIn(1L, MAX_QUERY_LIMIT)
             var query: Query = db.collection("users").document(safeUid).collection("lesson_progress")
                 .orderBy("updatedAt", Query.Direction.DESCENDING)
-                .limit(effectiveSize)
+                .limit(effectiveSize + 1L)
             if (cursor != null) {
                 query = query.startAfter(cursor)
             }
             val snap = query.get().await()
-            val items = snap.toObjects(
-                CloudLessonProgress::class.java,
-                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-            )
-            val docs = snap.documents
-            Result.success(
-                CloudPage(
-                    items = items,
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveSize.toInt()
-                )
-            )
+            Result.success(toCloudPage(snap, CloudLessonProgress::class.java, effectiveSize))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -217,7 +316,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         return try {
             val uid = requireUserId()
             val safeLessonId = requireValidDocId(lessonId, MAX_ITEM_ID_LEN, "lessonId")
-            val safeSubjectId = requireBoundedText(subjectId, MAX_SUBJECT_ID_LEN, "subjectId")
+            val safeSubjectId = requireValidDocId(subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
             val docRef = db.collection("users").document(uid)
                 .collection("lesson_progress").document(safeLessonId)
             logPath = docRef.path
@@ -273,14 +372,22 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val colRef = db.collection("users").document(uid).collection("lesson_progress")
             logPath = colRef.path
             var written = 0
-            for (chunk in entries.chunked(MAX_BATCH_OPS)) {
-                val batch = db.batch()
-                for (entry in chunk) {
+            // Deduplicate by lessonId keeping the latest write in the batch.
+            val deduped = entries.associateBy { it.lessonId }.values.toList()
+            for (chunk in deduped.chunked(MAX_BATCH_OPS)) {
+                val validated = chunk.map { entry ->
                     val safeLessonId = requireValidDocId(entry.lessonId, MAX_ITEM_ID_LEN, "lessonId")
-                    val safeSubjectId = requireBoundedText(entry.subjectId, MAX_SUBJECT_ID_LEN, "subjectId")
+                    val safeSubjectId = requireValidDocId(entry.subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
+                    Triple(safeLessonId, safeSubjectId, entry)
+                }
+                val existingIds = resolveExistingIds(
+                    colRef,
+                    validated.map { (id, _, entry) -> id to entry.knownExists }
+                )
+                val batch = db.batch()
+                for ((safeLessonId, safeSubjectId, entry) in validated) {
                     val docRef = colRef.document(safeLessonId)
-                    val exists = isExistingDoc(docRef, entry.knownExists)
-                    if (exists) {
+                    if (safeLessonId in existingIds) {
                         batch.update(
                             docRef,
                             mapOf(
@@ -333,27 +440,16 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_FLASHCARDS_PAGE_SIZE
     ): Flow<CloudPage<CloudFlashcardProgress>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/flashcards"
         val effectiveLimit = limit.coerceIn(1L, MAX_QUERY_LIMIT)
         return db.collection("users").document(userId).collection("flashcards")
             .orderBy("updatedAt", Query.Direction.DESCENDING)
-            .limit(effectiveLimit)
+            .limit(effectiveLimit + 1L)
             .snapshots()
-            .map { snapshot ->
-                val docs = snapshot.documents
-                CloudPage(
-                    items = snapshot.toObjects(
-                        CloudFlashcardProgress::class.java,
-                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                    ),
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveLimit.toInt()
-                )
-            }
+            .map { snapshot -> toCloudPage(snapshot, CloudFlashcardProgress::class.java, effectiveLimit) }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -363,7 +459,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         subjectId: String,
         limit: Long = DEFAULT_FLASHCARDS_PAGE_SIZE
     ): Flow<List<CloudFlashcardProgress>> {
-        if (userId.isBlank() || subjectId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId) || subjectId.isBlank()) return emptyFlow()
         val path = "users/$userId/flashcards"
         return db.collection("users").document(userId).collection("flashcards")
             .whereEqualTo("subjectId", subjectId)
@@ -377,8 +473,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
                 )
             }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -394,23 +489,12 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val effectiveSize = pageSize.coerceIn(1L, MAX_QUERY_LIMIT)
             var query: Query = db.collection("users").document(safeUid).collection("flashcards")
                 .orderBy("updatedAt", Query.Direction.DESCENDING)
-                .limit(effectiveSize)
+                .limit(effectiveSize + 1L)
             if (cursor != null) {
                 query = query.startAfter(cursor)
             }
             val snap = query.get().await()
-            val items = snap.toObjects(
-                CloudFlashcardProgress::class.java,
-                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-            )
-            val docs = snap.documents
-            Result.success(
-                CloudPage(
-                    items = items,
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveSize.toInt()
-                )
-            )
+            Result.success(toCloudPage(snap, CloudFlashcardProgress::class.java, effectiveSize))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -430,21 +514,27 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         return try {
             val uid = requireUserId()
             val safeCardId = requireValidDocId(cardId, MAX_ITEM_ID_LEN, "cardId")
-            val safeSubjectId = requireBoundedText(subjectId, MAX_SUBJECT_ID_LEN, "subjectId")
+            val safeSubjectId = requireValidDocId(subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
             val docRef = db.collection("users").document(uid)
                 .collection("flashcards").document(safeCardId)
             logPath = docRef.path
 
             val safeBox = newBox.coerceIn(1, 5)
-            val safeReviews = (currentReviews + 1).coerceIn(0, 10000)
+            val safeReviews = (currentReviews + 1).coerceIn(0, MAX_REVIEW_COUNT)
 
-            // Server-side increment: the caller's count can be stale (card outside the paged live
-            // window, or a write still queued), and the rules reject a reviewCount that goes down.
-            val updatePayload = mapOf(
-                "leitnerBox" to safeBox,
-                "reviewCount" to FieldValue.increment(1),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
+            // Server-side increment unless already at rule ceiling (10000), preventing stuck outbox retries.
+            val updatePayload = if (currentReviews >= MAX_REVIEW_COUNT) {
+                mapOf(
+                    "leitnerBox" to safeBox,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            } else {
+                mapOf(
+                    "leitnerBox" to safeBox,
+                    "reviewCount" to FieldValue.increment(1),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            }
             val createPayload = mapOf(
                 "userId" to uid,
                 "cardId" to safeCardId,
@@ -477,6 +567,71 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         }
     }
 
+    /** Batch-upserts flashcard progress entries using cache-first + chunked `whereIn` existence lookup. */
+    suspend fun batchUpdateFlashcards(entries: List<FlashcardProgressWrite>): Result<Int> {
+        if (entries.isEmpty()) return Result.success(0)
+        var logPath = "users/unknown/flashcards"
+        return try {
+            val uid = requireUserId()
+            val colRef = db.collection("users").document(uid).collection("flashcards")
+            logPath = colRef.path
+            var written = 0
+            val deduped = entries.associateBy { it.cardId }.values.toList()
+            for (chunk in deduped.chunked(MAX_BATCH_OPS)) {
+                val validated = chunk.map { entry ->
+                    val safeCardId = requireValidDocId(entry.cardId, MAX_ITEM_ID_LEN, "cardId")
+                    val safeSubjectId = requireValidDocId(entry.subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
+                    Triple(safeCardId, safeSubjectId, entry)
+                }
+                val existingIds = resolveExistingIds(
+                    colRef,
+                    validated.map { (id, _, entry) -> id to entry.knownExists }
+                )
+                val batch = db.batch()
+                for ((safeCardId, safeSubjectId, entry) in validated) {
+                    val docRef = colRef.document(safeCardId)
+                    val safeBox = entry.newBox.coerceIn(1, 5)
+                    if (safeCardId in existingIds) {
+                        val payload = if (entry.currentReviews >= MAX_REVIEW_COUNT) {
+                            mapOf(
+                                "leitnerBox" to safeBox,
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        } else {
+                            mapOf(
+                                "leitnerBox" to safeBox,
+                                "reviewCount" to FieldValue.increment(1),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        }
+                        batch.update(docRef, payload)
+                    } else {
+                        batch.set(
+                            docRef,
+                            mapOf(
+                                "userId" to uid,
+                                "cardId" to safeCardId,
+                                "subjectId" to safeSubjectId,
+                                "leitnerBox" to safeBox,
+                                "reviewCount" to (entry.currentReviews + 1).coerceIn(0, MAX_REVIEW_COUNT),
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        )
+                    }
+                    written++
+                }
+                batch.commit().await()
+            }
+            Result.success(written)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, logPath)
+            Result.failure(e)
+        }
+    }
+
     // -------------------------------------------------------------------------
     // 3. Study Tasks (server-ordered, bounded, cursor-paginated & batch ops)
     // -------------------------------------------------------------------------
@@ -490,28 +645,17 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_TASKS_PAGE_SIZE
     ): Flow<CloudPage<CloudStudyTask>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/study_tasks"
         val effectiveLimit = limit.coerceIn(1L, MAX_QUERY_LIMIT)
         return db.collection("users").document(userId).collection("study_tasks")
             .orderBy("isCompleted", Query.Direction.ASCENDING)
             .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limit(effectiveLimit)
+            .limit(effectiveLimit + 1L)
             .snapshots()
-            .map { snapshot ->
-                val docs = snapshot.documents
-                CloudPage(
-                    items = snapshot.toObjects(
-                        CloudStudyTask::class.java,
-                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                    ),
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveLimit.toInt()
-                )
-            }
+            .map { snapshot -> toCloudPage(snapshot, CloudStudyTask::class.java, effectiveLimit) }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -520,7 +664,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_TASKS_PAGE_SIZE
     ): Flow<List<CloudStudyTask>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/study_tasks"
         return db.collection("users").document(userId).collection("study_tasks")
             .whereEqualTo("isCompleted", false)
@@ -534,8 +678,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
                 )
             }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -552,23 +695,12 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             var query: Query = db.collection("users").document(safeUid).collection("study_tasks")
                 .orderBy("isCompleted", Query.Direction.ASCENDING)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(effectiveSize)
+                .limit(effectiveSize + 1L)
             if (cursor != null) {
                 query = query.startAfter(cursor)
             }
             val snap = query.get().await()
-            val items = snap.toObjects(
-                CloudStudyTask::class.java,
-                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-            )
-            val docs = snap.documents
-            Result.success(
-                CloudPage(
-                    items = items,
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveSize.toInt()
-                )
-            )
+            Result.success(toCloudPage(snap, CloudStudyTask::class.java, effectiveSize))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -590,7 +722,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val uid = requireUserId()
             val safeTaskId = requireValidDocId(taskId, MAX_UID_LEN, "taskId")
             val safeTitle = requireBoundedText(title, MAX_TITLE_LEN, "title")
-            val safeSubjectId = requireBoundedText(subjectId, MAX_SUBJECT_ID_LEN, "subjectId")
+            val safeSubjectId = requireValidDocId(subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
             val safeStageTag = requireBoundedText(stageTag, MAX_STAGE_TAG_LEN, "stageTag")
             val docRef = db.collection("users").document(uid)
                 .collection("study_tasks").document(safeTaskId)
@@ -721,27 +853,16 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         userId: String,
         limit: Long = DEFAULT_EXAMS_PAGE_SIZE
     ): Flow<CloudPage<CloudExamResult>> {
-        if (userId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId)) return emptyFlow()
         val path = "users/$userId/exam_results"
         val effectiveLimit = limit.coerceIn(1L, MAX_QUERY_LIMIT)
         return db.collection("users").document(userId).collection("exam_results")
             .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limit(effectiveLimit)
+            .limit(effectiveLimit + 1L)
             .snapshots()
-            .map { snapshot ->
-                val docs = snapshot.documents
-                CloudPage(
-                    items = snapshot.toObjects(
-                        CloudExamResult::class.java,
-                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                    ),
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveLimit.toInt()
-                )
-            }
+            .map { snapshot -> toCloudPage(snapshot, CloudExamResult::class.java, effectiveLimit) }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -751,7 +872,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         subjectId: String,
         limit: Long = DEFAULT_EXAMS_PAGE_SIZE
     ): Flow<List<CloudExamResult>> {
-        if (userId.isBlank() || subjectId.isBlank()) return emptyFlow()
+        if (userId.isBlank() || !SAFE_ID_REGEX.matches(userId) || subjectId.isBlank()) return emptyFlow()
         val path = "users/$userId/exam_results"
         return db.collection("users").document(userId).collection("exam_results")
             .whereEqualTo("subjectId", subjectId)
@@ -765,8 +886,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
                 )
             }
             .catch { error ->
-                if (error is CancellationException) throw error
-                if (error is Exception) handleFirestoreError(error, OperationType.LIST, path)
+                handleSnapshotError(error, userId, path)
                 throw error
             }
     }
@@ -782,23 +902,12 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
             val effectiveSize = pageSize.coerceIn(1L, MAX_QUERY_LIMIT)
             var query: Query = db.collection("users").document(safeUid).collection("exam_results")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(effectiveSize)
+                .limit(effectiveSize + 1L)
             if (cursor != null) {
                 query = query.startAfter(cursor)
             }
             val snap = query.get().await()
-            val items = snap.toObjects(
-                CloudExamResult::class.java,
-                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-            )
-            val docs = snap.documents
-            Result.success(
-                CloudPage(
-                    items = items,
-                    lastCursor = docs.lastOrNull(),
-                    hasMore = docs.size >= effectiveSize.toInt()
-                )
-            )
+            Result.success(toCloudPage(snap, CloudExamResult::class.java, effectiveSize))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -819,7 +928,7 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         return try {
             val uid = requireUserId()
             val safeResultId = requireValidDocId(resultId, MAX_UID_LEN, "resultId")
-            val safeSubjectId = requireBoundedText(subjectId, MAX_SUBJECT_ID_LEN, "subjectId")
+            val safeSubjectId = requireValidDocId(subjectId.trim(), MAX_SUBJECT_ID_LEN, "subjectId")
             val safeTitle = requireBoundedText(subjectTitle, MAX_SUBJECT_TITLE_LEN, "subjectTitle")
             val docRef = db.collection("users").document(uid)
                 .collection("exam_results").document(safeResultId)
@@ -827,7 +936,8 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
 
             val safeTotal = totalCount.coerceIn(1, 200)
             val safeCorrect = correctCount.coerceIn(0, safeTotal)
-            val percent = ((safeCorrect * 100f) / safeTotal).toInt().coerceIn(0, 100)
+            // Integer division matches firestore.rules consistency check identically.
+            val percent = ((safeCorrect * 100) / safeTotal).coerceIn(0, 100)
 
             docRef.set(
                 mapOf(
@@ -914,6 +1024,8 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         const val DEFAULT_EXAMS_PAGE_SIZE = 20L
         private const val MAX_QUERY_LIMIT = 200L
         private const val MAX_BATCH_OPS = 450
+        private const val MAX_WHERE_IN_IDS = 30
+        private const val MAX_REVIEW_COUNT = 10000
 
         private const val MAX_UID_LEN = 128
         private const val MAX_ITEM_ID_LEN = 100

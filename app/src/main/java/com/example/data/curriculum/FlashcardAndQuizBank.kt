@@ -40,9 +40,12 @@ object FlashcardAndQuizBank {
      */
     private val warmUpDispatcher by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         java.util.concurrent.Executors.newSingleThreadExecutor { r ->
-            Thread(r, WARMUP_THREAD_NAME).apply {
+            Thread({
+                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+                r.run()
+            }, WARMUP_THREAD_NAME).apply {
                 isDaemon = true
-                priority = Thread.NORM_PRIORITY - 1
+                priority = Thread.MIN_PRIORITY
             }
         }.asCoroutineDispatcher()
     }
@@ -292,7 +295,7 @@ object FlashcardAndQuizBank {
             // بخش‌های جاافتادهٔ چند درس جمع‌بندی (LessonGapSteps1406): گام تازه فقط بعد از گام‌های خود درس افزوده می‌شود
             // پاک‌سازی نمایشی (MnemonicPurge1406): کد بدیهی/سرواژه/تشبیه/قالبی دیده نمی‌شود؛ متن در legacy می‌ماند
             MnemonicPurge1406.apply(
-                ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepDepth1406.apply(LessonStepFills1406.apply(LessonGapSteps1406.apply(lesson)))))
+                ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepDepth1406.apply(LessonStepFills1406.apply(LessonGoldenFormulasFill1406.apply(LessonGapSteps1406.apply(lesson))))))
             )
         }
     }
@@ -872,13 +875,13 @@ object FlashcardAndQuizBank {
         val collector = CatalogCollector()
         for (source in lessonSources) {
             if (sourceNeeded(source, null)) collector.add(source.load())
-            yield()
+            kotlinx.coroutines.delay(8)
         }
         val result = ArrayList<ZeroLesson>(collector.seenIds.size)
         for (subject in SubjectCatalog.subjects) {
             val group = collector.bySubject[subject.id] ?: continue
             result.addAll(buildSubjectLessons(group))
-            yield()
+            kotlinx.coroutines.delay(8)
         }
         return publishCatalog(result)
     }
@@ -1420,7 +1423,7 @@ object FlashcardAndQuizBank {
             backAnswer = "• کنش انسانی: آگاهانه، ارادی، هدفمند و معنادار است (مثل مطالعه کردن)؛ اما رفتار غیرارادی (مثل پلک زدن طبیعی) کنش نیست.\n• هویت اجتماعی: به ویژگی‌هایی اشاره دارد که از عضویت فرد در گروه‌ها و جامعه شکل می‌گیرد (ملیت، زبان، دین، طبقه).\n• بحران هویت: زمانی رخ می‌دهد که بین بخش‌های مختلف هویت فرد و ارزش‌های جامعه تضاد حل‌نشده ایجاد شود.",
             memoryTrickOrHook = "آگاهانه + ارادی + هدفدار = کنش | عضویت در گروه و ملت = هویت اجتماعی!"
         )
-    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + ArabicVocabFlashcards1406.flashcards + buildLessonFlashcards())
+    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + Konkoor1406DeepMasteryFlashcards.flashcards + ArabicVocabFlashcards1406.flashcards + buildLessonFlashcards())
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }
@@ -2072,7 +2075,7 @@ object FlashcardAndQuizBank {
             zeroLevelSolution = "کنش انسانی چهار ویژگیِ آگاهانه بودن، ارادی بودن، هدفمند بودن و معنادار بودن دارد؛ و هنگامی که با در نظر گرفتن دیگران انجام شود «کنش اجتماعی» نام می‌گیرد.",
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + Konkoor1406DeepMasteryQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
     }
 
     private val QUIZ_TEMPLATE_PREFIX_RE = Regex(

@@ -44,7 +44,7 @@ object AccountScopedPrefs {
         val fromKonkoor = app.getSharedPreferences(KONKOOR_PREFS, Context.MODE_PRIVATE)
             .getString(KEY_ADOPTED_BY, null)
         val owner = fromKonkoor ?: candidate?.takeIf { it.isNotBlank() } ?: return null
-        meta.edit().putString(KEY_LEGACY_OWNER, owner).commit()
+        meta.edit().putString(KEY_LEGACY_OWNER, owner).apply()
         return owner
     }
 
@@ -73,9 +73,9 @@ object AccountScopedPrefs {
                 }
                 copied = true
             }
-            if (copied) legacy.edit().putString(KEY_ADOPTED_BY, account).commit()
+            if (copied) legacy.edit().putString(KEY_ADOPTED_BY, account).apply()
         }
-        editor.putBoolean(KEY_ACCOUNT_INITIALIZED, true).commit()
+        editor.putBoolean(KEY_ACCOUNT_INITIALIZED, true).apply()
         return scoped
     }
 }

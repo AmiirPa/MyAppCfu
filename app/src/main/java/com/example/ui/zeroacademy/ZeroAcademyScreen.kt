@@ -30,10 +30,21 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -42,10 +53,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -57,10 +72,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.R
 import com.example.data.zeroacademy.ZeroAcademyCatalog
 import com.example.data.zeroacademy.ZeroAcademyModule
 import com.example.data.zeroacademy.ZeroAcademyProgressSnapshot
 import com.example.data.zeroacademy.ZeroTrack
+import com.example.data.zeroacademy.ZeroTrackGroup
+import com.example.ui.calm.AsyncBannerImage
 import com.example.ui.calm.BackHeader
 import com.example.ui.calm.CalmCard
 import com.example.ui.calm.CalmNavigator
@@ -103,6 +121,7 @@ fun ZeroAcademyScreen(
     } else {
         ZeroAcademyOverview(
             uiState = uiState,
+            singleTrackOnly = !initialTrackId.isNullOrBlank(),
             onBack = { nav.pop() },
             vm = vm
         )
@@ -112,6 +131,7 @@ fun ZeroAcademyScreen(
 @Composable
 private fun ZeroAcademyOverview(
     uiState: ZeroAcademyUiState,
+    singleTrackOnly: Boolean,
     onBack: () -> Unit,
     vm: ZeroAcademyViewModel
 ) {
@@ -131,28 +151,38 @@ private fun ZeroAcademyOverview(
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         item(key = "back_hdr") {
-            BackHeader(
-                title = "آموزش از صفرِ مطلق",
-                subtitle = "۵ درس پایه · توضیح خودمانی و بیش از ۱۵۰ مثال گام‌به‌گام",
-                onBack = onBack
-            )
+            if (singleTrackOnly) {
+                BackHeader(
+                    title = track.title,
+                    subtitle = "${faDigits(progress.trackCompletedCount(track))} از ${faDigits(progress.trackTotalCount(track))} مبحث · آموزش پله‌پله از صفر",
+                    onBack = onBack
+                )
+            } else {
+                BackHeader(
+                    title = "آموزش از صفرِ منفی صفر",
+                    subtitle = "${faDigits(ZeroAcademyCatalog.tracks.size)} درس · ${faDigits(ZeroAcademyCatalog.modules.size)} مبحث و ${faDigits(ZeroAcademyCatalog.totalExamplesCount)} مثال گام‌به‌گام",
+                    onBack = onBack
+                )
+            }
         }
 
-        item(key = "hero") {
-            ZeroAcademyHeroCard(
-                progress = progress,
-                activeTrack = track,
-                continueModule = lastVisited ?: nextSuggested,
-                onContinue = { mod -> vm.openModule(mod.id) },
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
-            )
+        if (!singleTrackOnly) {
+            item(key = "hero") {
+                ZeroAcademyHeroCard(
+                    progress = progress,
+                    activeTrack = track,
+                    continueModule = lastVisited ?: nextSuggested,
+                    onContinue = { mod -> vm.openModule(mod.id) },
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
+                )
+            }
         }
 
         item(key = "search") {
             ModernSearchField(
                 value = uiState.searchQuery,
                 onValueChange = { vm.updateSearchQuery(it) },
-                placeholder = "جستجو در مباحث، قانون طلایی و مثال‌ها…",
+                placeholder = if (singleTrackOnly) "جستجو در مباحث ${track.shortTitle}…" else "جستجو در مباحث، قانون طلایی و مثال‌ها…",
                 modifier = Modifier
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
                     .testTag("zero_academy_search_input")
@@ -160,51 +190,108 @@ private fun ZeroAcademyOverview(
         }
 
         if (uiState.searchQuery.isBlank()) {
-            item(key = "track_switcher") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
-                        .testTag("zero_academy_track_row"),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ZeroTrack.entries.forEach { t ->
-                        val selected = t == track
-                        val tAccent = readableAccent(t.accentColor)
-                        val doneCount = progress.trackCompletedCount(t)
-                        val totalCount = progress.trackTotalCount(t)
-                        Surface(
-                            onClick = { vm.selectTrack(t) },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (selected) tAccent else colors.surfaceContainerLow,
-                            border = BorderStroke(
-                                if (selected) 0.dp else hairline(),
-                                if (selected) Color.Transparent else colors.outlineVariant.copy(alpha = 0.7f)
-                            ),
+            if (!singleTrackOnly) {
+                item(key = "group_switcher") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = ScreenPadding, vertical = 4.dp)
+                            .testTag("zero_academy_group_row"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = uiState.selectedGroup == null,
+                            onClick = { vm.selectGroup(null) },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
-                                .testTag("zero_track_chip_${t.id}")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = iconForTrack(t),
-                                    contentDescription = null,
-                                    tint = if (selected) contrastOn(tAccent) else tAccent,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                .testTag("zero_group_chip_all"),
+                            label = {
                                 Text(
-                                    text = "${t.shortTitle} (${faDigits(doneCount)}/${faDigits(totalCount)})",
+                                    text = "همهٔ ${faDigits(ZeroAcademyCatalog.tracks.size)} درس",
                                     style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (selected) contrastOn(tAccent) else colors.onSurface,
                                     maxLines = 1,
                                     softWrap = false
                                 )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.primary,
+                                selectedLabelColor = colors.onPrimary
+                            )
+                        )
+                        ZeroTrackGroup.entries.forEach { group ->
+                            val selected = uiState.selectedGroup == group
+                            FilterChip(
+                                selected = selected,
+                                onClick = { vm.selectGroup(group) },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("zero_group_chip_${group.name.lowercase()}"),
+                                label = {
+                                    Text(
+                                        text = "${group.shortLabel} (${faDigits(ZeroAcademyCatalog.tracksIn(group).size)})",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = colors.primary,
+                                    selectedLabelColor = colors.onPrimary
+                                )
+                            )
+                        }
+                    }
+                }
+
+                item(key = "track_switcher") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                            .testTag("zero_academy_track_row"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.visibleTracks.forEach { t ->
+                            val selected = t == track
+                            val tAccent = readableAccent(t.accentColor)
+                            val doneCount = progress.trackCompletedCount(t)
+                            val totalCount = progress.trackTotalCount(t)
+                            Surface(
+                                onClick = { vm.selectTrack(t) },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (selected) tAccent else colors.surfaceContainerLow,
+                                border = BorderStroke(
+                                    if (selected) 0.dp else hairline(),
+                                    if (selected) Color.Transparent else colors.outlineVariant.copy(alpha = 0.7f)
+                                ),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("zero_track_chip_${t.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = iconForTrack(t),
+                                        contentDescription = null,
+                                        tint = if (selected) contrastOn(tAccent) else tAccent,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "${t.shortTitle} (${faDigits(doneCount)}/${faDigits(totalCount)})",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (selected) contrastOn(tAccent) else colors.onSurface,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
                             }
                         }
                     }
@@ -296,13 +383,34 @@ private fun ZeroAcademyHeroCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = readableAccent(activeTrack.accentColor)
+    val isDark = colors.background.red < 0.5f
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = colors.surfaceContainerLow,
-        border = BorderStroke(hairline(), accent.copy(alpha = 0.28f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
+        shadowElevation = if (isDark) 0.dp else 3.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Box {
+            AsyncBannerImage(
+                resId = R.drawable.img_zero_academy_hero,
+                contentDescription = "تصویر گرافیکی آکادمی منفی صفر",
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(22.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            0f to colors.surface.copy(alpha = if (isDark) 0.70f else 0.76f),
+                            0.55f to colors.surface.copy(alpha = if (isDark) 0.88f else 0.92f),
+                            1f to colors.surface.copy(alpha = if (isDark) 0.95f else 0.97f)
+                        )
+                    )
+            )
             Canvas(
                 modifier = Modifier
                     .matchParentSize()
@@ -320,13 +428,8 @@ private fun ZeroAcademyHeroCard(
                 }
                 drawPath(
                     path = path,
-                    color = accent.copy(alpha = 0.10f),
-                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                )
-                drawCircle(
-                    color = accent.copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.28f,
-                    center = Offset(size.width * 0.88f, size.height * 0.22f)
+                    color = accent.copy(alpha = 0.20f),
+                    style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
             Column(modifier = Modifier.padding(18.dp)) {
@@ -573,12 +676,16 @@ private fun ZeroModuleStepCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatusPill(
-                        text = "${faDigits(mod.examples.size)} مثال گام‌به‌گام",
+                        text = "${faDigits(mod.examples.size)} مثال",
                         color = accent
                     )
                     StatusPill(
                         text = "${faDigits(passedChecks)}/${faDigits(mod.checks.size)} سنجش",
                         color = if (passedChecks == mod.checks.size) success else colors.onSurfaceVariant
+                    )
+                    StatusPill(
+                        text = "${faDigits(mod.estimatedMinutes)} دقیقه",
+                        color = colors.onSurfaceVariant
                     )
                     if (savedExamples > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -617,4 +724,15 @@ internal fun iconForTrack(track: ZeroTrack): ImageVector = when (track) {
     ZeroTrack.AROOZ -> Icons.Outlined.GraphicEq
     ZeroTrack.ARABIC -> Icons.Outlined.Translate
     ZeroTrack.ENGLISH -> Icons.Outlined.Language
+    ZeroTrack.PHILOSOPHY -> Icons.Outlined.Lightbulb
+    ZeroTrack.SOCIOLOGY -> Icons.Outlined.Groups
+    ZeroTrack.HISTORY -> Icons.Outlined.HistoryEdu
+    ZeroTrack.GEOGRAPHY -> Icons.Outlined.Public
+    ZeroTrack.PSYCHOLOGY -> Icons.Outlined.Psychology
+    ZeroTrack.ECONOMICS -> Icons.Outlined.TrendingUp
+    ZeroTrack.FARSI -> Icons.Outlined.AutoStories
+    ZeroTrack.DINI -> Icons.Outlined.VolunteerActivism
+    ZeroTrack.FARHANGIAN -> Icons.Outlined.School
+    ZeroTrack.SOCIAL_IDENTITY -> Icons.Outlined.Badge
+    ZeroTrack.HEALTH -> Icons.Outlined.HealthAndSafety
 }

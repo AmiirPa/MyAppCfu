@@ -1453,23 +1453,26 @@ private fun IntroSection(
         titleLarge = false,
         titleMaxLines = 4,
         artSize = 92.dp,
-        minHeight = 150.dp,
         tag = "lesson_hero",
         footer = {
+            val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
+            val metaColor = MaterialTheme.colorScheme.onSurfaceVariant
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                Text(
+                    text = bookName,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("lesson_hero_book")
-                ) {
-                    com.example.ui.calm.art.GlassChip(bookName)
-                }
-                com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
-                com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
-                com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
+                )
+                Text(
+                    text = "· ${faDigits(sectionCount)} بخش · حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه · ${gradeCaption(lesson.grade)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = metaColor
+                )
             }
         }
     )

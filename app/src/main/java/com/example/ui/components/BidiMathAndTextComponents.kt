@@ -1,6 +1,6 @@
 package com.example.ui.components
 
-import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,11 +97,9 @@ object BidiFormatter {
     private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F\u2060]")
 
     private val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
-    private val memoCache: MutableMap<String, String> = Collections.synchronizedMap(
-        object : LinkedHashMap<String, String>(4096, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean = size > 4096
-        }
-    )
+    private const val MAX_MEMO_CACHE = 4096
+    private val memoCachePersian = ConcurrentHashMap<String, String>(2048)
+    private val memoCacheEnglish = ConcurrentHashMap<String, String>(512)
 
     var usePersianDigits by mutableStateOf(true)
         private set
@@ -109,7 +107,6 @@ object BidiFormatter {
     fun setDigitMode(persian: Boolean) {
         if (usePersianDigits != persian) {
             usePersianDigits = persian
-            memoCache.clear()
         }
     }
 
@@ -421,19 +418,19 @@ object BidiFormatter {
 
     fun formatMixedPersianText(raw: String, persianDigitsMode: Boolean = usePersianDigits): String {
         if (raw.isEmpty()) return raw
-        val cacheKey = "${if (persianDigitsMode) 'P' else 'E'}:$raw"
-        memoCache[cacheKey]?.let { return it }
+        val cache = if (persianDigitsMode) memoCachePersian else memoCacheEnglish
+        cache[raw]?.let { return it }
         // LaTeX (\( \) \[ \] $$ … $$ \begin…\end) goes through the central math engine: each formula is protected
         // from the prose pipeline below (no backslash/brace is ever touched) and comes back as an isolated LTR island.
-        if (com.example.ui.math.MathSegmenter.mayContainMath(raw) && com.example.ui.math.MathEngine.containsMath(raw)) {
-            val result = com.example.ui.math.MathEngine.formatPlain(raw, persianDigitsMode) { prose ->
+        val result = if (com.example.ui.math.MathSegmenter.mayContainMath(raw) && com.example.ui.math.MathEngine.containsMath(raw)) {
+            com.example.ui.math.MathEngine.formatPlain(raw, persianDigitsMode) { prose ->
                 if (prose.isBlank()) prose else formatProseWithoutLatex(prose, persianDigitsMode)
             }
-            memoCache[cacheKey] = result
-            return result
+        } else {
+            formatProseWithoutLatex(raw, persianDigitsMode)
         }
-        val result = formatProseWithoutLatex(raw, persianDigitsMode)
-        memoCache[cacheKey] = result
+        if (cache.size >= MAX_MEMO_CACHE) cache.clear()
+        cache.putIfAbsent(raw, result)
         return result
     }
 
@@ -1457,11 +1454,7 @@ private val IMPORTANT_EXAM_KEYWORDS = listOf(
     "معلول"
 )
 
-private val annotatedStringCache: MutableMap<String, AnnotatedString> = Collections.synchronizedMap(
-    object : LinkedHashMap<String, AnnotatedString>(2048, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AnnotatedString>?): Boolean = size > 2048
-    }
-)
+private val annotatedStringCache = ConcurrentHashMap<String, AnnotatedString>(512)
 
 private fun buildRichHighlightedPersianText(
     rawFormatted: String,
@@ -1741,6 +1734,7 @@ private fun buildRichHighlightedPersianText(
             }
         }
     }
+    if (annotatedStringCache.size > 1024) annotatedStringCache.clear()
     annotatedStringCache[cacheKey] = result
     return result
 }

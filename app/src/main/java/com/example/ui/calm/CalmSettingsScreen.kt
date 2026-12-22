@@ -1,5 +1,10 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +30,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -75,31 +85,72 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
     val dynamicSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
+    var openAppearance by rememberSaveable { mutableStateOf(false) }
+    var openReading by rememberSaveable { mutableStateOf(false) }
+    var openStudy by rememberSaveable { mutableStateOf(false) }
+    var openAccount by rememberSaveable { mutableStateOf(false) }
+
+    val themeModeText = when {
+        controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> "مشکی"
+        controller.themeMode == AppThemeMode.DARK -> "تیره"
+        controller.themeMode == AppThemeMode.LIGHT -> "روشن"
+        else -> "خودکار"
+    }
+    val readingSteps = listOf(0.9f, 1f, 1.12f, 1.25f)
+    val readingLabels = listOf("کوچک", "معمولی", "بزرگ", "خیلی بزرگ")
+    val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
+    val fontSummary = controller.customFontName ?: controller.selectedFontPreset.persianTitle
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("calm_settings_screen"),
         contentPadding = PaddingValues(bottom = Space.xxxl)
     ) {
-        item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
+        item(key = "hdr") {
+            BackHeader(
+                title = "تنظیمات",
+                subtitle = "همه‌چیز در ۴ گروه آرام و یکپارچه",
+                onBack = { nav.pop() }
+            )
+            QuietNote("هیچ تنظیمی حذف نشده؛ روی هر گروه بزن تا باز شود.")
+        }
 
         // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
         item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
 
-        // ───────── ظاهر و چیدمان (مدل کل برنامه + رنگ + حالت نمایش + چیدمان، با پیش‌نمایش زنده) ─────────
-        item(key = "appearance") {
-            SettingsGroup("ظاهر و چیدمان") {
+                // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
+        item(key = "group_appearance") {
+            ExpandableSettingsGroup(
+                title = "ظاهر، رنگ و حرکت",
+                summary = "${prefs.palette.title} · $themeModeText · کاهش حرکت ${if (controller.reduceMotionEnabled) "روشن" else "خاموش"}",
+                icon = Icons.Outlined.Palette,
+                tint = Tone.primary,
+                expanded = openAppearance,
+                tag = "settings_group_appearance",
+                onToggle = { openAppearance = !openAppearance }
+            ) {
                 LookAndLayoutChooser(dynamicSupported = dynamicSupported)
+                SettingDivider()
+                SettingLabel("حرکت و لمس")
+                SwitchRow("کاهش حرکت", "گذارهای صفحه ساده و بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
+                SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
             }
         }
 
-        // ───────── متن و خواندن ─────────
-        item(key = "reading") {
-            SettingsGroup("متن و خواندن") {
+        // ───────── گروه ۲: متن، فونت و سبک خواندن ─────────
+        item(key = "group_reading") {
+            ExpandableSettingsGroup(
+                title = "متن، فونت و سبک خواندن",
+                summary = "$fontSummary · اندازه ${readingLabels[rIdx]} · عربی و شکل‌ها",
+                icon = Icons.Outlined.MenuBook,
+                tint = Tone.secondary,
+                expanded = openReading,
+                tag = "settings_group_reading",
+                onToggle = { openReading = !openReading }
+            ) {
                 PersianFontRow()
                 SettingDivider()
                 SettingLabel("اندازهٔ متن درس")
-                val readingSteps = listOf(0.9f, 1f, 1.12f, 1.25f)
-                val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
-                Segmented(listOf("کوچک", "معمولی", "بزرگ", "خیلی بزرگ"), rIdx, "reading_size") { prefs.updateReadingScale(readingSteps[it]) }
+                Segmented(readingLabels, rIdx, "reading_size") { prefs.updateReadingScale(readingSteps[it]) }
                 SettingDivider()
                 SettingLabel("ضخامت متن")
                 Segmented(listOf("عادی", "نیمه‌پررنگ", "پررنگ"), controller.fontWeightLevel.coerceIn(0, 2), "font_weight") {
@@ -126,16 +177,24 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     checked = controller.usePersianDigits,
                     tag = "switch_persian_digits"
                 ) { controller.updatePersianDigits(it) }
+                SettingDivider()
+                ReadingStyleSettingsCard()
+                com.example.ui.calm.reading.ArabicFontSettingsCard()
+                com.example.ui.calm.reading.FigureFontSettingsCard()
             }
         }
 
-        item(key = "reading_style") { ReadingStyleSettingsCard() }
-        item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
-        item(key = "figure_font") { com.example.ui.calm.reading.FigureFontSettingsCard() }
-
-        // ───────── درس و مطالعه ─────────
-        item(key = "study") {
-            SettingsGroup("درس و مطالعه") {
+        // ───────── گروه ۳: درس، مطالعه و صفحه‌کلید ─────────
+        item(key = "group_study") {
+            ExpandableSettingsGroup(
+                title = "درس، مطالعه و صفحه‌کلید",
+                summary = "${if (prefs.fromZero) "از صفر" else "پایه‌ها را بلدم"} · هدف ${faDigits(controller.dailyStudyGoalMinutes)} دقیقه",
+                icon = Icons.Outlined.School,
+                tint = Tone.tertiary,
+                expanded = openStudy,
+                tag = "settings_group_study",
+                onToggle = { openStudy = !openStudy }
+            ) {
                 SettingLabel("نقطهٔ شروع")
                 Segmented(
                     listOf("از صفر", "پایه‌ها را بلدم"),
@@ -151,26 +210,25 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     range = 30f..300f,
                     steps = 17
                 ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
-                // «اعراب رنگی» برداشته شد: حرکت رنگی در اندروید از حرفش جدا رسم می‌شد.
                 SwitchRow("خط زیر نکته‌های مهم", "یک خط صاف و تمیز زیر مطالب خیلی مهم (بدون کادر رنگی پشتش)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
                 SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
                 SettingHint("نکته‌های من: روی هر خط درس انگشت را نگه دار تا علامت بخورد و ذخیره شود.")
+                // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات است (کارت keypad_mode)
             }
         }
 
-        // ───────── حرکت و لمس ─────────
-        item(key = "motion") {
-            SettingsGroup("حرکت و لمس") {
-                SwitchRow("کاهش حرکت", "گذارهای صفحه ساده و بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
-                SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
-            }
-        }
-
-        // ───────── حساب و داده ─────────
-        item(key = "account") {
-            SectionHeader("حساب و داده")
-            GroupCard {
+        // ───────── گروه ۴: حساب، پشتیبان و گزارش ─────────
+        item(key = "group_account") {
+            ExpandableSettingsGroup(
+                title = "حساب، داده و گزارش",
+                summary = "ورود اختیاری · پشتیبان‌گیری · گزارش خطا",
+                icon = Icons.Outlined.Storage,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                expanded = openAccount,
+                tag = "settings_group_account",
+                onToggle = { openAccount = !openAccount }
+            ) {
                 GroupRow(
                     title = "حساب و همگام‌سازی",
                     subtitle = "ورود اختیاری با گوگل؛ بدون ورود همه‌چیز روی دستگاه ذخیره می‌شود",
@@ -178,7 +236,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "legacy:ACCOUNT")) },
                     modifier = Modifier.testTag("settings_account")
                 )
-                GroupDivider()
+                SettingDivider()
                 GroupRow(
                     title = "داده، پشتیبان و عیب‌یابی",
                     subtitle = "حافظهٔ موقت، فایل نصبی، گزارش خطا و بازنشانی",
@@ -186,10 +244,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "legacy:DATA")) },
                     modifier = Modifier.testTag("settings_data")
                 )
+                CrashReportSection(includeHeader = false)
             }
         }
-
-        item(key = "crash_report") { CrashReportSection() }
 
         item(key = "ver") {
             Text(
@@ -199,6 +256,81 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = Space.xl)
             )
+        }
+    }
+}
+
+@Composable
+private fun ExpandableSettingsGroup(
+    title: String,
+    summary: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    expanded: Boolean,
+    tag: String,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    CalmCard(
+        modifier = Modifier
+            .padding(horizontal = Space.screen, vertical = 6.dp)
+            .testTag(tag),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 68.dp)
+                .clickable(onClick = onToggle)
+                .padding(horizontal = Space.l, vertical = Space.m),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(tint.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = title, tint = tint, modifier = Modifier.size(21.dp))
+            }
+            Spacer(Modifier.width(Space.m))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface
+                )
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.width(Space.s))
+            Icon(
+                imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = if (expanded) "بستن بخش" else "باز کردن بخش",
+                tint = c.onSurfaceVariant
+            )
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Space.l, end = Space.l, bottom = Space.l)
+            ) {
+                SettingDivider()
+                content()
+            }
         }
     }
 }
@@ -475,9 +607,6 @@ private fun LookAndLayoutChooser(dynamicSupported: Boolean) {
             tag = "nav_mode_${m.name.lowercase()}"
         ) { AppLookState.updateNavMode(ctx, m) }
     }
-
-    SettingDivider()
-    LessonStyleRow()
 }
 
 @Composable

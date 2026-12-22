@@ -46,6 +46,16 @@ fun ArabicAwareText(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
+    if (text.isEmpty()) {
+        M3Text(
+            text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
+            fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+            textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight,
+            overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines,
+            onTextLayout = onTextLayout, style = style
+        )
+        return
+    }
     val spec = currentArabicFont()
     // lesson-perf: نتیجه با کش سراسری؛ هر ردیف فهرست که دوباره دیده می‌شود (Lazy) یا هر صفحه که دوباره باز می‌شود،
     // تشخیص عربی (ArabicScript.fontRuns، تا سه بار برای هر متن) را از نو روی ترد UI اجرا نمی‌کند.
@@ -53,11 +63,11 @@ fun ArabicAwareText(
     val styled = remember(text, spec) { if (!ArabicFastPath.mayHaveArabic(text)) null else ArabicStyledCache.styledOrNull(text, spec) }
     if (styled == null) {
         M3Text(
-text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style
+            text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style
         )
     } else {
         M3Text(
-text = styled, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout ?: {}, style = style
+            text = styled, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout ?: EmptyTextLayout, style = style
         )
     }
 }
@@ -129,14 +139,17 @@ private object ArabicStyledCache {
  * کلمهٔ «پل» فقط بین دو کلمهٔ عربی است؛ پس متنی که هیچ‌کدام را ندارد قطعاً تکهٔ عربی ندارد.
  * false یعنی «قطعاً بی‌عربی»؛ true فقط یعنی «باید با ArabicScript بررسی شود».
  */
-internal object ArabicFastPath {
-    private const val ARABIC_ONLY = "\u0629\u064A\u0643\u0649\u0625\u0671"
+private val EmptyTextLayout: (TextLayoutResult) -> Unit = {}
 
+internal object ArabicFastPath {
     fun mayHaveArabic(text: CharSequence): Boolean {
-        for (i in 0 until text.length) {
+        val len = text.length
+        for (i in 0 until len) {
             val c = text[i]
             if (c < '\u0621') continue
-            if (ArabicScript.isHarakat(c) || ARABIC_ONLY.indexOf(c) >= 0) return true
+            if (c == '\u0629' || c == '\u064A' || c == '\u0643' || c == '\u0649' || c == '\u0625' || c == '\u0671' ||
+                ArabicScript.isHarakat(c)
+            ) return true
         }
         return false
     }

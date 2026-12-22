@@ -82,6 +82,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -1735,7 +1736,9 @@ fun InAppTextbookPdfViewerDialog(
                                     onClick = onDismiss,
                                     shape = CircleShape,
                                     color = Color.White.copy(alpha = 0.2f),
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(36.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
@@ -2573,10 +2576,9 @@ fun InAppTextbookPdfViewerDialog(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 IconButton(
-                                    onClick = { zoomScale = (zoomScale - 0.25f).coerceAtLeast(1f) },
-                                    modifier = Modifier.size(32.dp)
+                                    onClick = { zoomScale = (zoomScale - 0.25f).coerceAtLeast(1f) }
                                 ) {
-                                    Icon(Icons.Default.ZoomOut, contentDescription = "کوچک‌نمایی")
+                                    Icon(Icons.Default.ZoomOut, contentDescription = "کوچک‌نمایی", modifier = Modifier.size(20.dp))
                                 }
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("برگه چاپی ${currentPdfBitmapPage + 1} از ${pdfPageCount.coerceAtLeast(1)}"),
@@ -2585,10 +2587,9 @@ fun InAppTextbookPdfViewerDialog(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 IconButton(
-                                    onClick = { zoomScale = (zoomScale + 0.25f).coerceAtMost(2.25f) },
-                                    modifier = Modifier.size(32.dp)
+                                    onClick = { zoomScale = (zoomScale + 0.25f).coerceAtMost(2.25f) }
                                 ) {
-                                    Icon(Icons.Default.ZoomIn, contentDescription = "بزرگ‌نمایی")
+                                    Icon(Icons.Default.ZoomIn, contentDescription = "بزرگ‌نمایی", modifier = Modifier.size(20.dp))
                                 }
                             }
 

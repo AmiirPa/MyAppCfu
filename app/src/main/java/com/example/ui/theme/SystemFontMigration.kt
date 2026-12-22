@@ -37,7 +37,7 @@ object SystemFontMigration {
             val flag = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             if (flag.getBoolean(KEY_DONE, false)) { checked = true; return false }
             // پرچم اول: اگر چیزی در میانه دوباره صدا بزند (ساخت کنترلر/ویجت)، تکرار نمی‌شود
-            flag.edit().putBoolean(KEY_DONE, true).commit()
+            flag.edit().putBoolean(KEY_DONE, true).apply()
             checked = true
             runCatching { migrateTheme(app) }
             runCatching { migrateArabic(app) }
@@ -56,7 +56,7 @@ object SystemFontMigration {
         app.getSharedPreferences(AppThemeController.PREFS_NAME, Context.MODE_PRIVATE).edit()
             .putString(AppThemeController.KEY_FONT_PRESET, BuiltInFontPreset.DEFAULT.name)
             .putString(AppThemeController.KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.DEFAULT.name)
-            .commit()
+            .apply()
     }
 
     private fun migrateArabic(app: Context) {
@@ -78,6 +78,6 @@ object SystemFontMigration {
         if (keys.isEmpty()) return
         val e = sp.edit()
         keys.forEach { e.putString(it, WidgetFontChoice.DEFAULT.name) }
-        e.commit()
+        e.apply()
     }
 }

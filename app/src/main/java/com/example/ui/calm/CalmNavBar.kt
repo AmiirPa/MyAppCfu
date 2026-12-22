@@ -5,12 +5,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,7 +170,7 @@ private fun CleanNavItem(
             skinKind == SkinKind.TILES || skinKind == SkinKind.BOLD -> c.primary
             else -> c.primaryContainer
         },
-        animationSpec = tween(if (anim) 180 else 0),
+        animationSpec = tween(if (anim) 200 else 0),
         label = "navPill"
     )
     val iconColor by animateColorAsState(
@@ -176,8 +180,23 @@ private fun CleanNavItem(
             selected -> c.onPrimaryContainer
             else -> c.onSurfaceVariant
         },
-        animationSpec = tween(if (anim) 180 else 0),
+        animationSpec = tween(if (anim) 200 else 0),
         label = "navIconTint"
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (selected) c.primary else c.onSurfaceVariant,
+        animationSpec = tween(if (anim) 180 else 0),
+        label = "navLabelTint"
+    )
+    val pillScale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.72f,
+        animationSpec = if (anim) spring(dampingRatio = 0.74f, stiffness = 540f) else tween(0),
+        label = "navPillScale"
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.07f else 1f,
+        animationSpec = if (anim) spring(dampingRatio = 0.65f, stiffness = 520f) else tween(0),
+        label = "navIconScale"
     )
 
     Column(
@@ -186,7 +205,12 @@ private fun CleanNavItem(
             // «حالت هانوفر»: کلید ۰ / منو فوکوس را روی تب فعلی می‌آورد؛ حلقهٔ فوکوس فقط با ورودی کلیدی
             .then(if (selected) Modifier.focusRequester(com.example.ui.keypad.LocalKeypadNavFocus.current) else Modifier)
             .keypadFocusRing(RoundedCornerShape(16.dp))
-            .clickable(interactionSource = interaction, indication = null, role = Role.Tab) {
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(bounded = false, radius = 34.dp, color = c.primary),
+                role = Role.Tab
+            ) {
                 if (!selected) haptic()
                 onClick()
             }
@@ -201,20 +225,36 @@ private fun CleanNavItem(
             modifier = Modifier
                 .width(if (com.example.ui.calm.ds.CompactUi.on) 44.dp else 58.dp)
                 .height(if (com.example.ui.calm.ds.CompactUi.on) 26.dp else 30.dp)
-                .clip(if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape)
-                .background(pillColor)
-                .then(
-                    if (selected && skinKind == SkinKind.PAGE) Modifier.drawBehind {
-                        val t = 3.dp.toPx()
-                        drawRect(c.tertiary, androidx.compose.ui.geometry.Offset(size.width * 0.25f, size.height - t), androidx.compose.ui.geometry.Size(size.width * 0.5f, t))
-                    } else Modifier
-                )
         ) {
+            val pillShape = if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape
+            Box(
+                Modifier
+                    .width(if (com.example.ui.calm.ds.CompactUi.on) 44.dp else 58.dp)
+                    .height(if (com.example.ui.calm.ds.CompactUi.on) 26.dp else 30.dp)
+                    .graphicsLayer {
+                        scaleX = pillScale
+                        scaleY = if (selected) 1f else 0.9f
+                        alpha = if (selected) 1f else 0f
+                    }
+                    .clip(pillShape)
+                    .background(pillColor)
+                    .then(
+                        if (selected && skinKind == SkinKind.PAGE) Modifier.drawBehind {
+                            val t = 3.dp.toPx()
+                            drawRect(c.tertiary, androidx.compose.ui.geometry.Offset(size.width * 0.25f, size.height - t), androidx.compose.ui.geometry.Size(size.width * 0.5f, t))
+                        } else Modifier
+                    )
+            )
             Icon(
                 imageVector = if (selected) tab.selectedIcon else tab.icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(if (com.example.ui.calm.ds.CompactUi.on) 20.dp else 22.dp)
+                modifier = Modifier
+                    .size(if (com.example.ui.calm.ds.CompactUi.on) 20.dp else 22.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
             )
         }
         val showLabel = textOnly || when (labelMode) {
@@ -224,8 +264,8 @@ private fun CleanNavItem(
         }
         AnimatedVisibility(
             visible = showLabel,
-            enter = fadeIn(tween(140)),
-            exit = fadeOut(tween(100))
+            enter = fadeIn(tween(160)),
+            exit = fadeOut(tween(110))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 4.dp))
@@ -234,7 +274,7 @@ private fun CleanNavItem(
                     // declutter: ۴ تب، پس جا برای متن ۱۴sp (bodyMedium) هست؛ «حالت هانوفر» (۶۰dp برای هر تب): labelMedium
                     style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) c.primary else c.onSurfaceVariant,
+                    color = labelColor,
                     maxLines = 1,
                     softWrap = false,
                     modifier = if (textOnly && selected) Modifier.drawBehind {
