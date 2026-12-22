@@ -120,7 +120,8 @@ object AlarmScheduler {
                 val at = repo.millis(today, prefs.nightMinute.coerceAtLeast(20 * 60)) - 15 * 60_000L
                 if (at > now) arm(dayCode(today, T_DAYEND), at, intent(ctx, T_DAYEND, today), false)
             }
-            if (prefs.quoteNotify) runCatching { arm(399_000_001, nextQuoteTime(prefs, now), intent(ctx, T_QUOTE, 0), false, inexact = true) }
+            // MyAppCfu 2026-12-22 (the user: «اعلان‌های گنگ و بی‌هدف»): the «جمله‌ی روز» notification asked nothing and led nowhere —
+            // no longer armed (the quote widget and the quotes screen stay)
         }
         // 5) cancel only the alarms of the last arming that were not re-armed now (moved / deleted sessions)
         oldCodes.filter { it !in codes }.forEach { c ->
@@ -312,9 +313,10 @@ object BlockNotifs {
         val startMin = repo.minuteOf(startAt); val endMin = repo.minuteOf(endAt)
         @Suppress("UNUSED_VARIABLE") val unusedTitle = title
         val what = whatOf(b)
-        val nb = if (st == SessionCard.State.ENDED) nextOf(b) else null
+        // WHAT NEXT on every state (start, running, end): the break and the session after this one
+        val nb = nextOf(b)
         return SessionCard.card(st, what, startMin, endMin, startAt, endAt, b.subjectId, b.id,
-            next = if (st == SessionCard.State.ENDED) SessionCard.nextLine(endMin, nb?.let { whatOf(it) }, nb?.start, nb?.let { (it.epochDay - repo.today()).toInt() } ?: 0) else null, lastOfDay = st == SessionCard.State.ENDED && nb == null,
+            next = SessionCard.nextLine(endMin, nb?.let { whatOf(it) }, nb?.start, nb?.let { (it.epochDay - repo.today()).toInt() } ?: 0), lastOfDay = st == SessionCard.State.ENDED && nb == null,
             icon = iconFor(b), nextSubject = nb?.subjectId)
     }
 
@@ -365,9 +367,14 @@ object BlockNotifs {
     suspend fun suspect(ctx: Context, id: Long, v: ir.konkur.planner.data.ReportGate.Verdict) {
         val b = KonkurApp.repo.db.blocks().byId(id) ?: return
         val m = ir.konkur.planner.data.SuspectStore.get(ctx, id)
-        val card = NotifCard(NotifCard.Kind.BREAK, "${ir.konkur.planner.data.ReportGate.LABEL}؛ چند دقیقه خوندی؟",
-            m?.let { ir.konkur.planner.data.SuspectStore.why(it) } ?: "هنوز ${Fa.duration(v.elapsedMin.coerceAtLeast(0))} از شروع گذشته",
-            null, b.subjectId, actions = listOf(NotifCard.Act("ثبت دقیقه‌ی واقعی", "suspect", true), NotifCard.Act("نخواندم", "missed")))
+        // MyAppCfu 2026-12-22: which session (its name), why it was not counted, and the two ways out
+        val why = m?.let { ir.konkur.planner.data.SuspectStore.why(it) } ?: "هنوز ${Fa.duration(v.elapsedMin.coerceAtLeast(0))} از شروع گذشته"
+        val w = whatOf(b)
+        val card = NotifCard(NotifCard.Kind.BREAK, w, why, null, b.subjectId,
+            actions = listOf(NotifCard.Act("ثبت دقیقه‌ی واقعی", "suspect", true), NotifCard.Act("نخوندم", "missed")),
+            what = w, status = "${ir.konkur.planner.data.ReportGate.LABEL}؛ چند دقیقه خوندی؟", next = why, blockId = b.id,
+            cells = NotifCard.Cells("شروع ${SessionCard.clock(KonkurApp.repo.minuteOf(b.actualStart ?: KonkurApp.repo.millis(b.epochDay, b.start)))}",
+                SessionCard.minutes(b.minutes), null, null, null, "ثبت نشد"))
         Notifications.postCard(ctx, CHAIN_ID, card, Notifications.CH_INFO, "log/$id", resolver(ctx, id), force = true)
     }
 
@@ -386,9 +393,9 @@ object BlockNotifs {
         // session under it with the countdown to its start, «شروع کردم» to start early) — never a cup on a study card,
         // never praise lines instead of what comes next
         val logged = when (what) {
-            "done" -> "ثبت شد: کامل"
-            "partial_quick" -> "ثبت شد: نیمه‌کاره؛ بقیه‌اش در برنامه می‌آید"
-            else -> "ثبت شد: انجام نشد؛ دوباره در برنامه می‌آید"
+            "done" -> "ثبت شد: کامل خوندی"
+            "partial_quick" -> "ثبت شد: نصفه؛ بقیه‌اش در برنامه می‌آید"
+            else -> "ثبت شد: نخوندی؛ دوباره در برنامه می‌آید"
         }
         @Suppress("UNUSED_VARIABLE") val unusedTone = toneLine
         val now = System.currentTimeMillis()
@@ -409,7 +416,10 @@ object BlockNotifs {
     fun whatOf(b: BlockEntity): String {
         val repo = KonkurApp.repo
         val phrase = NotifStd.shortName(ShortText.clean(phraseOf(b, Titles.block(repo, b))))
-        return SessionCard.what(b.subjectId?.let { runCatching { repo.subjectTitle(it) }.getOrNull() }, phrase)
+        // MyAppCfu 2026-12-22: «اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: …» — the book (with its grade) once, then the task
+        val book = runCatching { NotifWork.mainPortion(repo.portions(b))?.let { NotifWork.book(it) } }.getOrNull()
+            ?.takeIf { it.isNotBlank() && phrase.contains(it) }
+        return SessionCard.what(book ?: b.subjectId?.let { runCatching { repo.subjectTitle(it) }.getOrNull() }, phrase)
     }
 
     suspend fun start(ctx: Context, id: Long, alert: Boolean = true, fullScreen: PendingIntent? = null) {
@@ -480,18 +490,19 @@ object BlockNotifs {
         // MyAppCfu: what / when / what to do — «امروز ۶ جلسه؛ اولی ساعت ۰۷:۰۰» + the first session in full
         val real = bs.filter { !it.optional }
         val first = real.minByOrNull { it.start }
+        // MyAppCfu 2026-12-22: title = which day and how many sessions; body = the first session (what + its time) — no fact twice
         val title = when {
-            bs.isEmpty() -> if (night) "برنامه‌ی فردا هنوز چیده نشده؛ برنامه را باز کن" else "امروز هنوز جلسه‌ای چیده نشده؛ برنامه را باز کن"
+            bs.isEmpty() -> if (night) "برنامه‌ی فردا خالی است" else "برنامه‌ی امروز خالی است"
             night && type.free && first == null -> "فردا ${type.fa}"
             first == null -> if (night) "برنامه‌ی فردا" else "برنامه‌ی امروز"
-            else -> "${if (night) "فردا" else "امروز"} ${Fa.digits(real.size)} جلسه؛ اولی ساعت ${Fa.clock(first.start)}"
+            else -> "${if (night) "برنامه‌ی فردا" else "برنامه‌ی امروز"}: ${Fa.digits(real.size)} جلسه"
         }
-        val body = first?.let { f -> "اولی: ${BlockNotifs.whatOf(f)} · ${Fa.clock(f.start)} تا ${Fa.clock(f.end)}" }.orEmpty()
+        val body = first?.let { f -> "اولی ${SessionCard.range(f.start, f.end)}: ${BlockNotifs.whatOf(f)}" } ?: if (bs.isEmpty()) "برای چیدن برنامه بزن" else ""
         val buttons = mutableListOf<Notifications.Btn>()
         if (night && a.checkins) CheckIn.question(a, day)?.let { q ->
             q.options.forEach { (label, value) -> buttons += Notifications.Btn(label, if (buttons.isEmpty()) a.status("running") else 0xFF6B7280.toInt(), actionPi(ctx, "checkin:${q.key}:$value", day)) }
         }
-        Notifications.post(ctx, if (night) NotifIds.NIGHT else NotifIds.MORNING, if (night) "review" else "review", Notifications.CH_INFO, title, body, "plan", buttons)
+        Notifications.post(ctx, if (night) NotifIds.NIGHT else NotifIds.MORNING, "review", Notifications.CH_INFO, title, body, "plan", buttons, subject = first?.subjectId)
         Sounds.alert(ctx, "other", a)
     }
 
@@ -508,9 +519,9 @@ object BlockNotifs {
         val lines = if (sus != null && sus != title) base.second + sus else base.second
         val a = FocusState.app(ctx)
         val buttons = listOf(
-            Notifications.Btn("ثبت گزارش", a.status("running"), Notifications.openAppIntent(ctx, "plan"), icon = "partial"),
             Notifications.Btn("همه کامل", a.status("done"), actionPi(ctx, "dayend_done", day), icon = "done"),
-            Notifications.Btn("نخواندم", a.status("missed"), actionPi(ctx, "dayend_missed", day), icon = "missed"))
+            Notifications.Btn("همه نخوندم", a.status("missed"), actionPi(ctx, "dayend_missed", day), icon = "missed"),
+            Notifications.Btn("تک‌تک ثبت کن", a.status("running"), Notifications.openAppIntent(ctx, "plan"), icon = "partial"))
         // v9 row 56: status glyphs on the buttons and the «گزارش ندادی» mark as the colored large icon (icon "dayend")
         Notifications.post(ctx, NotifIds.DAY_END, "review", Notifications.CH_INFO, title, lines.joinToString("، "), "plan", buttons, icon = "dayend")
         Sounds.alert(ctx, "other", a)
@@ -783,7 +794,10 @@ class ActionReceiver : BroadcastReceiver() {
                 "resume" -> {
                     val lines = PlanPause.resume(ctx)
                     Notifications.cancel(ctx, PauseNotif.ID)
-                    Notifications.post(ctx, BlockNotifs.CHAIN_ID, "pause", Notifications.CH_INFO, lines.first(), lines.drop(1).joinToString(" · "), "home")
+                    // MyAppCfu 2026-12-22: no «برنامه ادامه دارد» confirmation card (the tap was the user's own) — the session card
+                    // of now / next comes back in its place
+                    @Suppress("UNUSED_VARIABLE") val unusedLines = lines
+                    runCatching { Ongoing.update(ctx, force = true) }
                 }
                 "notyet" -> {
                     // «هنوز تموم نکردم» without a number: default +15

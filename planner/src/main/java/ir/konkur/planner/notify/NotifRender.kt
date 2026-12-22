@@ -301,8 +301,9 @@ object NotifRender {
         }
         return glyph to col
     }
-    fun largeIcon(ctx: Context, card: NotifCard, sizeDp: Float = 48f): android.graphics.Bitmap? {
-        val (glyph, col) = largeIconSpec(card)
+    fun largeIcon(ctx: Context, card: NotifCard, sizeDp: Float = 48f, accent: Int? = null): android.graphics.Bitmap? {
+        val (glyph, col0) = largeIconSpec(card)
+        val col = accent ?: col0
         val px = (sizeDp * ctx.resources.displayMetrics.density).toInt()
         val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(bmp)

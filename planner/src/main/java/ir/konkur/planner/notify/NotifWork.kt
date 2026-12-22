@@ -159,9 +159,12 @@ object NotifWork {
     }
 
     /** a whole block: its main portion, then «و ۸ تست» for the tests that come with it; [fallback] = the block title */
+    /** the portion a block is named after (main study, else tests, analysis, review) */
+    fun mainPortion(ps: List<Portion>): Portion? = ps.firstOrNull { it.kind.isMainStudy && !it.kind.isReview } ?: ps.firstOrNull { it.kind.isTest }
+        ?: ps.firstOrNull { it.kind == TaskKind.ANALYSIS } ?: ps.firstOrNull { it.kind.isReview } ?: ps.firstOrNull()
+
     fun phrase(ps: List<Portion>, fallback: String): String {
-        val main = ps.firstOrNull { it.kind.isMainStudy && !it.kind.isReview } ?: ps.firstOrNull { it.kind.isTest } ?: ps.firstOrNull { it.kind == TaskKind.ANALYSIS }
-            ?: ps.firstOrNull { it.kind.isReview } ?: ps.firstOrNull() ?: return phraseOfTitle(fallback)
+        val main = mainPortion(ps) ?: return phraseOfTitle(fallback)
         val base = phrase(main)
         if (book(main).isBlank() && main.lessonN == null && main.kind != TaskKind.MOCK_EXAM) return phraseOfTitle(fallback)
         val tests = ps.filter { it !== main && it.kind.isTest }.sumOf { it.tests ?: 0 }

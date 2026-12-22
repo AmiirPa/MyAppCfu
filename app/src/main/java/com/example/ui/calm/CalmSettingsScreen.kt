@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Storage
@@ -214,6 +215,16 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
                 SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
                 SettingHint("نکته‌های من: روی هر خط درس انگشت را نگه دار تا علامت بخورد و ذخیره شود.")
+                if (com.example.planner.bridge.PlannerLaunch.available) {
+                    SettingDivider()
+                    GroupRow(
+                        title = "تنظیمات اعلان",
+                        subtitle = "چیدمان اعلان جلسه، فونت، آیکون، صدا و اینکه کدام اعلان‌ها بیایند",
+                        icon = Icons.Outlined.Notifications,
+                        onClick = { com.example.planner.bridge.PlannerLaunch.openRoute("notif_layout") },
+                        modifier = Modifier.testTag("settings_notifications")
+                    )
+                }
                 // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات است (کارت keypad_mode)
             }
         }

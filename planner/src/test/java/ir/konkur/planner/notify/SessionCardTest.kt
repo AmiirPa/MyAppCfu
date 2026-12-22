@@ -1,65 +1,97 @@
 package ir.konkur.planner.notify
 
+import ir.konkur.engine.Fa
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** MyAppCfu 2026-12-11: the session card states, wording and order (the user's 16:37 / 16:42 / 16:56 shots) */
+/**
+ * MyAppCfu 2026-12-22 (the user's shot «جلسه تموم شد؛ خوندی؟ / تحلیل ۵ تست غلط تحلیل… · ۱۶:۴۵ تا ۱۶:۵۵»): every session card
+ * answers WHAT (subject + full lesson), WHEN (separate start / length / remaining parts) and WHAT NEXT, with no fact twice.
+ */
 class SessionCardTest {
     private val min = 60_000L
     private val start = 1_000_000_000_000L
-    private val end = start + 34 * min
+    private val end = start + 10 * min
+    private val what = "اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: کسب و کار"
+    private fun bare(s: String?) = s?.filter { it != Fa.LRI && it != Fa.PDI }
 
     @Test fun stateFollowsTheClockAndTheConfirmedStart() {
         assertEquals(SessionCard.State.BEFORE, SessionCard.state(start - 5 * min, start, end, null))
         assertEquals(SessionCard.State.DUE, SessionCard.state(start + 30_000, start, end, null))
-        assertEquals(SessionCard.State.LATE, SessionCard.state(start + 26 * min, start, end, null))
-        // «در حال انجام» only after «شروع کردم» — never because the clock passed the start
-        assertEquals(SessionCard.State.RUNNING, SessionCard.state(start + 26 * min, start, end, start + 20 * min))
+        assertEquals(SessionCard.State.LATE, SessionCard.state(start + 5 * min, start, end, null))
+        assertEquals(SessionCard.State.RUNNING, SessionCard.state(start + 5 * min, start, end, start + 2 * min))
         assertEquals(SessionCard.State.ENDED, SessionCard.state(end + 1, start, end, null))
         assertEquals(SessionCard.State.ENDED, SessionCard.state(end + 1, start, end, start))
     }
 
-    @Test fun actionsMatchTheStateAndNeverOpenTheApp() {
+    @Test fun buttonsSayWhatTheyDoAndNeverOpenTheApp() {
         val opensApp = setOf("partial", "focus", "pause_custom", "suspect", "fromnow")
         for (s in SessionCard.State.entries) {
             val acts = SessionCard.actions(s)
             assertTrue(acts.size in 1..3)
             assertTrue("$s ${acts.map { it.what }}", acts.none { it.what in opensApp })
+            assertEquals(1, acts.count { it.primary })
         }
+        assertEquals(listOf("شروع", "۱۰ دقیقه بعد", "رد کن"), SessionCard.actions(SessionCard.State.DUE).map { it.label })
         assertEquals(listOf("start", "snooze", "missed"), SessionCard.actions(SessionCard.State.LATE).map { it.what })
         assertEquals(listOf("done", "ext10", "stop"), SessionCard.actions(SessionCard.State.RUNNING).map { it.what })
-        assertEquals(listOf("کامل انجام دادم", "نیمه‌کاره", "انجام ندادم"), SessionCard.actions(SessionCard.State.ENDED).map { it.label })
+        assertEquals(listOf("کامل خوندم", "نصفه", "نخوندم"), SessionCard.actions(SessionCard.State.ENDED).map { it.label })
     }
 
-    @Test fun statusNamesWhatTheCountdownCounts() {
-        assertTrue(SessionCard.status(SessionCard.State.BEFORE, "۱۶:۱۵").endsWith(SessionCard.TO_START))
-        assertTrue(SessionCard.status(SessionCard.State.RUNNING, "۱۶:۱۵").endsWith(SessionCard.TO_END))
-        assertTrue(SessionCard.status(SessionCard.State.LATE, "۱۶:۱۵").contains("هنوز تأیید نکردی"))
-        assertFalse(SessionCard.status(SessionCard.State.LATE, "۱۶:۱۵").contains("در حال"))
-        assertEquals(start, SessionCard.countdownTo(SessionCard.State.BEFORE, start, end))
-        assertEquals(end, SessionCard.countdownTo(SessionCard.State.DUE, start, end))
-        assertNull(SessionCard.countdownTo(SessionCard.State.ENDED, start, end))
+    @Test fun whatIsTheBookOnceThenTheTask() {
+        assertEquals(what, SessionCard.what("اقتصاد دهم", "تحلیل ۵ تست غلط اقتصاد دهم درس ۱: کسب و کار"))
+        assertEquals("اقتصاد دهم — درس ۱ از صفحه‌ی ۱۰ تا ۱۳", SessionCard.what("اقتصاد دهم", "اقتصاد دهم درس ۱ از صفحه‌ی ۱۰ تا ۱۳"))
+        // only the subject title known: the grade the phrase gives stays with it
+        assertEquals("اقتصاد دهم — تحلیل ۵ تست غلط درس ۱", SessionCard.what("اقتصاد", "تحلیل ۵ تست غلط اقتصاد دهم درس ۱"))
+        assertEquals("اقتصاد — تحلیل ۵ تست غلط درس ۱", SessionCard.what("اقتصاد", "تحلیل ۵ تست غلط درس ۱"))
+        assertEquals("مرور", SessionCard.what(null, "مرور"))
+        // the head is never repeated
+        val w = SessionCard.what("عربی یازدهم", "مرور عربی یازدهم درس ۳")
+        assertEquals(1, Regex("عربی یازدهم").findAll(w).count())
     }
 
-    @Test fun cardIsWhatThenWhenThenStatus() {
-        val c = SessionCard.card(SessionCard.State.ENDED, "اقتصاد · تحلیل ۵ تست غلط درس ۱", 16 * 60 + 45, 16 * 60 + 55, start, end, "economy", 7L,
-            next = SessionCard.nextLine(16 * 60 + 55, "ریاضی ۱۰ درس ۲: معادله", 17 * 60 + 5, 0))
-        assertEquals("پایان: اقتصاد · تحلیل ۵ تست غلط درس ۱", c.headline)
-        val l = SessionCard.lines(c)
-        assertEquals(c.headline, l.title)
-        assertTrue(l.name, l.name.startsWith(c.whenRange!!))
-        assertTrue(l.name.endsWith("چقدر انجام شد؟"))
-        assertEquals(listOf("بعدی: استراحت ۱۰ دقیقه تا ۱۷:۰۵، بعد ریاضی ۱۰ درس ۲: معادله"), l.details)
+    @Test fun cellsAreSeparateAndExact() {
+        val c = SessionCard.card(SessionCard.State.RUNNING, what, 16 * 60 + 45, 16 * 60 + 55, start, end, "economy", 7L,
+            next = SessionCard.nextLine(16 * 60 + 55, "ریاضی دهم — درس ۲", 17 * 60 + 5, 0))
+        val k = c.cells!!
+        assertEquals("شروع ۱۶:۴۵", bare(k.start))
+        assertEquals("۱۰ دقیقه", k.length)
+        assertEquals("۱۶:۴۵–۱۶:۵۵", bare(k.range))
+        assertEquals("مانده", k.leftLabel)
+        assertEquals(end, k.leftTo)
+        assertEquals("تا ۱۶:۵۵", bare(k.leftText))
+        // clocks are bidi-isolated so «:» and the digits never reorder in RTL
+        assertTrue(k.start!!.contains(Fa.LRI) && k.start!!.contains(Fa.PDI))
+        // WHAT is the title alone; no state word glued to it, no clock in it
+        assertEquals(what, c.headline); assertEquals(what, c.what)
+        assertEquals("در حال خواندن", c.status)
+        assertEquals("بعدی: استراحت ۱۰ دقیقه تا ۱۷:۰۵، بعد ریاضی دهم — درس ۲", c.next)
         assertEquals(7L, c.blockId)
     }
 
-    @Test fun whatAddsTheSubjectOnlyWhenMissing() {
-        assertEquals("اقتصاد · تحلیل ۵ تست غلط درس ۱", SessionCard.what("اقتصاد", "تحلیل ۵ تست غلط درس ۱"))
-        assertEquals("اقتصاد دهم درس ۱: کسب و کار", SessionCard.what("اقتصاد", "اقتصاد دهم درس ۱: کسب و کار"))
-        assertEquals("مرور", SessionCard.what(null, "مرور"))
+    @Test fun noFactTwice() {
+        for (s in SessionCard.State.entries) {
+            val c = SessionCard.card(s, what, 16 * 60 + 45, 16 * 60 + 55, start, end, "economy", 1L, next = "بعدی: ساعت ۱۸:۰۰، ریاضی")
+            val l = SessionCard.lines(c)
+            val all = listOf(l.title, l.name) + l.details
+            assertEquals("$s $all", all.size, all.toSet().size)
+            assertFalse("$s title has a clock", Regex("[0-9۰-۹]{1,2}:[0-9۰-۹]{2}").containsMatchIn(l.title.substringAfter(":")))
+            // the status never repeats the minutes / clocks of the cells
+            assertFalse("$s ${c.status}", c.status!!.contains("دقیقه"))
+        }
+    }
+
+    @Test fun beforeCountsToTheStartEndedShowsTheEnd() {
+        val b = SessionCard.cells(SessionCard.State.BEFORE, 16 * 60 + 45, 16 * 60 + 55, start, end)
+        assertEquals("تا شروع", b.leftLabel); assertEquals(start, b.leftTo)
+        val e = SessionCard.cells(SessionCard.State.ENDED, 16 * 60 + 45, 16 * 60 + 55, start, end)
+        assertNull(e.leftTo); assertEquals("تمام شد ۱۶:۵۵", bare(e.leftText))
+        assertNull(SessionCard.countdownTo(SessionCard.State.ENDED, start, end))
+        assertEquals(SessionCard.status(SessionCard.State.ENDED, 0), "وقتش تمام شد؛ چقدر خوندی؟")
     }
 
     @Test fun nextLineSaysBreakTomorrowOrNothing() {
@@ -68,22 +100,34 @@ class SessionCardTest {
         assertEquals("برای امروز جلسه‌ی دیگری نمانده", SessionCard.nextLine(22 * 60, null, null, 0))
     }
 
-    @Test fun breakIsItsOwnCard() {
-        val b = SessionCard.breakCard("ثبت شد: کامل", "ریاضی ۱۰ درس ۲", 17 * 60 + 5, 17 * 60 + 40, start, 0, "math", 9L, nowMin = 16 * 60 + 56)
+    @Test fun breakIsItsOwnCardWithTheSameParts() {
+        val b = SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی دهم — درس ۲", 17 * 60 + 5, 17 * 60 + 40, start, 0, "math", 9L, nowMin = 16 * 60 + 56)
         assertEquals("استراحت تا ۱۷:۰۵", b.headline)
-        assertEquals("break", b.subject)
-        assertEquals(start, b.countdownTo)
+        assertEquals("break", b.subject)   // the cup only on a real break
         assertEquals(listOf("start"), b.actions.map { it.what })
-        assertTrue(b.next!!.startsWith("بعدی: ریاضی ۱۰ درس ۲"))
-        val far = SessionCard.breakCard("ثبت شد: کامل", "ریاضی", 20 * 60, 20 * 60 + 30, start, 0, "math", 9L, nowMin = 16 * 60)
-        assertEquals("جلسه‌ی بعدی ساعت ۲۰:۰۰", far.headline)
-        val over = SessionCard.breakCard("ثبت شد: کامل", null, null, null, null, 0, null, null)
+        assertEquals("شروع زودتر", b.actions.single().label)
+        assertEquals("بعدی ۱۷:۰۵", bare(b.cells!!.start)); assertEquals("۹ دقیقه", b.cells!!.length); assertEquals(start, b.cells!!.leftTo)
+        assertTrue(b.next!!.startsWith("بعدی: ریاضی دهم — درس ۲"))
+        val far = SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی", 20 * 60, 20 * 60 + 30, start, 0, "math", 9L, nowMin = 16 * 60)
+        assertEquals("جلسه‌ی بعدی: ریاضی", far.headline)
+        assertEquals("math", far.subject)  // the next lesson's icon, not a cup
+        assertEquals("۳۰ دقیقه", far.cells!!.length)
+        val tomorrow = SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی", 7 * 60, 7 * 60 + 30, start, 1, "math", 9L, nowMin = 22 * 60)
+        assertEquals("برنامه‌ی امروز تمام شد", tomorrow.headline)
+        assertEquals("فردا: ریاضی", tomorrow.next)
+        assertNull(tomorrow.countdownTo)
+        val over = SessionCard.breakCard("ثبت شد: کامل خوندی", null, null, null, null, 0, null, null)
         assertEquals("برنامه‌ی امروز تمام شد", over.headline)
-        assertNull(over.countdownTo)
+        assertNotNull(over.cells); assertNull(over.subject)
+    }
+
+    @Test fun fallbackLineKeepsThePartsInOrder() {
+        val c = SessionCard.card(SessionCard.State.ENDED, what, 16 * 60 + 45, 16 * 60 + 55, start, end, "economy", 1L)
+        assertEquals("شروع ۱۶:۴۵ · ۱۰ دقیقه · تمام شد ۱۶:۵۵", bare(SessionCard.line(c)))
     }
 
     @Test fun lateStartAlertIsDroppedNearTheEnd() {
-        assertTrue(SessionCard.startAlertUseful(end - 10 * min, end))
+        assertTrue(SessionCard.startAlertUseful(end - 5 * min, end))
         assertFalse(SessionCard.startAlertUseful(end - 2 * min, end))
     }
 }

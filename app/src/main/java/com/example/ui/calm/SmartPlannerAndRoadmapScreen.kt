@@ -917,6 +917,12 @@ private fun PlannerSectionSwitcher(
                             modifier = Modifier.heightIn(min = 48.dp).testTag("planner_menu_$idx")
                         )
                     }
+                    // «تنظیمات اعلان»: layout, font, icon, sound and type of every planner notification
+                    if (konkur && com.example.planner.bridge.PlannerLaunch.available) androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(text = "تنظیمات اعلان", style = MaterialTheme.typography.bodyLarge) },
+                        onClick = { menu = false; com.example.planner.bridge.PlannerLaunch.openRoute("notif_layout") },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("planner_menu_notif")
+                    )
                 }
             }
         }
