@@ -114,7 +114,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             QuietNote("هیچ تنظیمی حذف نشده؛ روی هر گروه بزن تا باز شود.")
         }
 
-        // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
+        // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
+        item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
+
+                // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
         item(key = "group_appearance") {
             ExpandableSettingsGroup(
                 title = "ظاهر، رنگ و حرکت",
@@ -211,8 +214,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
                 SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
                 SettingHint("نکته‌های من: روی هر خط درس انگشت را نگه دار تا علامت بخورد و ذخیره شود.")
-                SettingDivider()
-                com.example.ui.keypad.KeypadSettingsCard()
+                // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات است (کارت keypad_mode)
             }
         }
 
@@ -348,7 +350,9 @@ private fun PersianFontRow() {
         }
     }
     SettingLabel("قلم فارسی برنامه")
-    SettingHint("روی همهٔ صفحه‌ها، از جمله «امروز»، اثر می‌گذارد")
+    // «حالت هانوفر»: فقط قلم گوشی بار می‌شود (پیش‌نمایش‌ها هم)؛ انتخاب اینجا بعد از خاموش کردن آن حالت اعمال می‌شود
+    val keypadFonts = com.example.ui.keypad.LocalKeypadActive.current
+    SettingHint(if (keypadFonts) "در «حالت هانوفر» فقط فونت گوشی به کار می‌رود (سبک‌تر)؛ انتخابت بعد از خاموش کردن آن حالت اعمال می‌شود" else "روی همهٔ صفحه‌ها، از جمله «امروز»، اثر می‌گذارد")
     BuiltInFontPreset.entries.forEach { preset ->
         val selected = controller.customFontName == null && controller.selectedFontPreset == preset
         Row(
@@ -359,8 +363,8 @@ private fun PersianFontRow() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(preset.persianTitle, style = MaterialTheme.typography.titleSmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurface)
-                Text("${preset.persianSubtitle} · امروز ۴۵ دقیقه خواندم", style = MaterialTheme.typography.bodySmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(preset.persianTitle, style = MaterialTheme.typography.titleSmall.copy(fontFamily = if (keypadFonts) androidx.compose.ui.text.font.FontFamily.Default else preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurface)
+                Text("${preset.persianSubtitle} · امروز ۴۵ دقیقه خواندم", style = MaterialTheme.typography.bodySmall.copy(fontFamily = if (keypadFonts) androidx.compose.ui.text.font.FontFamily.Default else preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             RadioButton(selected = selected, onClick = null)
         }
@@ -429,7 +433,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perOption = maxWidth / options.size.coerceAtLeast(1)
-        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
+        val twoRows = (options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)) || (options.size == 3 && perOption < 64.dp)
         val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
         Column(
             Modifier

@@ -448,7 +448,7 @@ private fun StickyNote(title: String, items: List<String>, p: PagePalette, ty: P
     Surface(
         color = p.tipBg,
         shape = RoundedCornerShape(4.dp),
-        shadowElevation = 2.dp,
+        shadowElevation = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else 2.dp,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).rotate(-1f).testTag("page_sticky_note")
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -651,7 +651,7 @@ private fun IdeaCardBody(
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = p.card,
-        shadowElevation = if (p.dark) 0.dp else 1.dp,
+        shadowElevation = if (p.dark || com.example.ui.calm.ds.CompactUi.on) 0.dp else 1.dp,
         border = if (p.dark) BorderStroke(1.dp, p.outline) else null,
         modifier = Modifier.fillMaxWidth().heightIn(min = if (idea is Idea.RowIdea) 220.dp else 96.dp).testTag("page_idea_card")
     ) {

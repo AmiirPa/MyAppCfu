@@ -33,8 +33,18 @@ class DeclutterKeypadTest {
     }
 
     @Test
-    fun otherKeysAreLeftToTheScreen() {
-        listOf(KeypadKey.D6, KeypadKey.D7, KeypadKey.D8, KeypadKey.D9, KeypadKey.LEFT, KeypadKey.RIGHT).forEach {
+    fun keys6to9OpenTheSameScreensAsTouch() {
+        CalmTab.entries.forEach { from ->
+            assertEquals(RootKeyAction.Open(CalmTab.PRACTICE, Route.Memorize(null)), rootKeyAction(KeypadKey.D6, from))
+            assertEquals(RootKeyAction.Open(CalmTab.ME, Route.Saved), rootKeyAction(KeypadKey.D7, from))
+            assertEquals(RootKeyAction.Open(CalmTab.ME, Route.Tool(ToolId.ADVANCED_SETTINGS)), rootKeyAction(KeypadKey.D8, from))
+            assertEquals(RootKeyAction.StudySession, rootKeyAction(KeypadKey.D9, from))
+        }
+    }
+
+    @Test
+    fun arrowsAreLeftToFocus() {
+        listOf(KeypadKey.LEFT, KeypadKey.RIGHT).forEach {
             assertNull(it.name, rootKeyAction(it, CalmTab.TODAY))
         }
     }

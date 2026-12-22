@@ -59,6 +59,12 @@ interface PlannerUiKit {
     @Composable fun reduceMotion(): Boolean
 
     /**
+     * true when the host runs its small-screen / keypad-phone mode («حالت هانوفر»: 240dp, 2 GB RAM, Mali-T720): no shadows,
+     * no per-second clocks (minutes only), rings and big numbers fit 240dp. Default false (hosts that don't know it).
+     */
+    @Composable fun compact(): Boolean = false
+
+    /**
      * a tappable settings / list row (icon, title, subtitle, chevron) drawn as the host's own row; returns false when the
      * host has none, and the planner then draws its own
      */
@@ -76,6 +82,10 @@ interface PlannerUiKit {
     /** a loading placeholder drawn as the host's own; false = the planner draws its own */
     @Composable fun Skeleton(modifier: Modifier): Boolean = false
 }
+
+/** the host's small-screen / keypad-phone mode ([PlannerUiKit.compact]); false without a host kit */
+@Composable
+fun plannerCompact(): Boolean = LocalPlannerUi.current?.compact() ?: false
 
 /** the host's components while the planner section is shown inside the host; null = the planner's own look */
 val LocalPlannerUi = staticCompositionLocalOf<PlannerUiKit?> { null }
