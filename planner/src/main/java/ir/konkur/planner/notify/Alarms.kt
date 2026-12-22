@@ -370,7 +370,7 @@ object BlockNotifs {
         // MyAppCfu 2026-12-22: which session (its name), why it was not counted, and the two ways out
         val why = m?.let { ir.konkur.planner.data.SuspectStore.why(it) } ?: "هنوز ${Fa.duration(v.elapsedMin.coerceAtLeast(0))} از شروع گذشته"
         val w = whatOf(b)
-        val card = NotifCard(NotifCard.Kind.BREAK, w, why, null, b.subjectId,
+        val card = NotifCard(NotifCard.Kind.BREAK, w, why, subject = b.subjectId,
             actions = listOf(NotifCard.Act("ثبت دقیقه‌ی واقعی", "suspect", true), NotifCard.Act("نخوندم", "missed")),
             what = w, status = "${ir.konkur.planner.data.ReportGate.LABEL}؛ چند دقیقه خوندی؟", next = why, blockId = b.id,
             cells = NotifCard.Cells("شروع ${SessionCard.clock(KonkurApp.repo.minuteOf(b.actualStart ?: KonkurApp.repo.millis(b.epochDay, b.start)))}",
