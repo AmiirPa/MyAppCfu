@@ -154,7 +154,7 @@ data class UserProfile(
     val pdfBooks: Set<String> = emptySet(),
     /** v6: book locations are tracked (the student opened «کیف کتاب»); false = every book everywhere */
     val booksTracked: Boolean = false,
-    /** v4: سرباز معلم is the default life of the planner (the user); other roles are opt-in */
+    /** v4: سرباز معلم is the default role of the planner; other roles are opt-in */
     val role: Role = Role.SOLDIER_TEACHER,
     /** v3: fixed goal = Konkur انسانی + دفترچهٔ فرهنگیان (no goal question) */
     val target: Target = Target.BOTH,
@@ -281,7 +281,7 @@ data class UserProfile(
             Preset.EMPLOYED -> Role.EMPLOYED; Preset.GRADUATE -> Role.GRADUATE
         }
 
-        /** v3: the user's defaults — سرباز معلم, Konkur انسانی + فرهنگیان, ترمیم معدل (grade 12 + grade 11). All editable. */
+        /** v3: sample defaults — سرباز معلم, Konkur انسانی + فرهنگیان, ترمیم معدل (grade 12 + grade 11). All editable. */
         fun sarbazDefaults(base: UserProfile = UserProfile()): UserProfile =
             applyPreset(base, Preset.SOLDIER_TEACHER).copy(target = Target.BOTH, gpaImprovement = true, retakeGrade11 = true, studyLevel = base.studyLevel ?: StudyLevel.VERY_WEAK)
 
