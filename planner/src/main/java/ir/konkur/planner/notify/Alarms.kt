@@ -502,7 +502,7 @@ object BlockNotifs {
         if (night && a.checkins) CheckIn.question(a, day)?.let { q ->
             q.options.forEach { (label, value) -> buttons += Notifications.Btn(label, if (buttons.isEmpty()) a.status("running") else 0xFF6B7280.toInt(), actionPi(ctx, "checkin:${q.key}:$value", day)) }
         }
-        Notifications.post(ctx, if (night) NotifIds.NIGHT else NotifIds.MORNING, "review", Notifications.CH_INFO, title, body, "plan", buttons, subject = first?.subjectId)
+        Notifications.post(ctx, if (night) NotifIds.NIGHT else NotifIds.MORNING, "review", Notifications.CH_INFO, title, body, "plan", buttons, icon = if (night) "tomorrow" else "plan")
         Sounds.alert(ctx, "other", a)
     }
 
@@ -697,7 +697,7 @@ object Reports {
         }
         // the weekly «گزارش هفته آماده است · برای دیدن بزن» likewise (the report is in the app; no notification without a purpose)
         if (a.backlogNotify) runCatching { Backlog.check(repo) }.getOrNull()?.maxByOrNull { it.level }?.takeIf { it.level >= 2 }?.let { al ->
-            Notifications.post(ctx, NotifIds.BACKLOG, "backlog", Notifications.CH_INFO, al.title, al.text, al.action ?: "report_week")
+            Notifications.post(ctx, NotifIds.BACKLOG, "backlog", Notifications.CH_INFO, al.title, al.text, al.action ?: "report_week", icon = "backlog")
         }
     }
 }

@@ -17,7 +17,7 @@ class SessionCardTest {
     private val start = 1_000_000_000_000L
     private val end = start + 10 * min
     private val what = "اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: کسب و کار"
-    private fun bare(s: String?) = s?.filter { it != Fa.LRI && it != Fa.PDI }
+    private fun bare(s: String?) = s?.filter { it != Fa.LRI && it != Fa.PDI && it != Fa.RLI }?.replace('\u00A0', ' ')
 
     @Test fun stateFollowsTheClockAndTheConfirmedStart() {
         assertEquals(SessionCard.State.BEFORE, SessionCard.state(start - 5 * min, start, end, null))
@@ -60,7 +60,8 @@ class SessionCardTest {
         val k = c.cells!!
         assertEquals("شروع ۱۶:۴۵", bare(k.start))
         assertEquals("۱۰ دقیقه", k.length)
-        assertEquals("۱۶:۴۵–۱۶:۵۵", bare(k.range))
+        assertEquals("۱۶:۴۵ تا ۱۶:۵۵", bare(k.range))
+        assertFalse(k.range!!.contains('–') || k.range!!.contains('-'))
         assertEquals("مانده", k.leftLabel)
         assertEquals(end, k.leftTo)
         assertEquals("تا ۱۶:۵۵", bare(k.leftText))
@@ -69,7 +70,8 @@ class SessionCardTest {
         // WHAT is the title alone; no state word glued to it, no clock in it
         assertEquals(what, c.headline); assertEquals(what, c.what)
         assertEquals("در حال خواندن", c.status)
-        assertEquals("بعدی: استراحت ۱۰ دقیقه تا ۱۷:۰۵، بعد ریاضی دهم — درس ۲", c.next)
+        assertEquals("بعدی: استراحت ۱۰ دقیقه، بعد ریاضی دهم", bare(c.next))
+        assertEquals("در حال مطالعه", c.badge)
         assertEquals(7L, c.blockId)
     }
 
@@ -95,19 +97,19 @@ class SessionCardTest {
     }
 
     @Test fun nextLineSaysBreakTomorrowOrNothing() {
-        assertEquals("بعدی: ساعت ۱۹:۰۰، ریاضی", SessionCard.nextLine(17 * 60, "ریاضی", 19 * 60, 0))
-        assertEquals("بعدی: فردا ساعت ۰۷:۰۰، ریاضی", SessionCard.nextLine(22 * 60, "ریاضی", 7 * 60, 1))
+        assertEquals("بعدی: ساعت ۱۹:۰۰، ریاضی", bare(SessionCard.nextLine(17 * 60, "ریاضی", 19 * 60, 0)))
+        assertEquals("بعدی: فردا ساعت ۰۷:۰۰، ریاضی دهم", bare(SessionCard.nextLine(22 * 60, "ریاضی دهم — درس ۲: معادله", 7 * 60, 1)))
         assertEquals("برای امروز جلسه‌ی دیگری نمانده", SessionCard.nextLine(22 * 60, null, null, 0))
     }
 
     @Test fun breakIsItsOwnCardWithTheSameParts() {
         val b = SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی دهم — درس ۲", 17 * 60 + 5, 17 * 60 + 40, start, 0, "math", 9L, nowMin = 16 * 60 + 56)
-        assertEquals("استراحت تا ۱۷:۰۵", b.headline)
+        assertEquals("بعدی: ریاضی دهم — درس ۲", b.headline)
+        assertTrue(b.badge!!.startsWith("استراحت"))
         assertEquals("break", b.subject)   // the cup only on a real break
         assertEquals(listOf("start"), b.actions.map { it.what })
         assertEquals("شروع زودتر", b.actions.single().label)
-        assertEquals("بعدی ۱۷:۰۵", bare(b.cells!!.start)); assertEquals("۹ دقیقه", b.cells!!.length); assertEquals(start, b.cells!!.leftTo)
-        assertTrue(b.next!!.startsWith("بعدی: ریاضی دهم — درس ۲"))
+        assertEquals("شروع ۱۷:۰۵", bare(b.cells!!.start)); assertEquals("۹ دقیقه", b.cells!!.length); assertEquals(start, b.cells!!.leftTo)
         val far = SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی", 20 * 60, 20 * 60 + 30, start, 0, "math", 9L, nowMin = 16 * 60)
         assertEquals("جلسه‌ی بعدی: ریاضی", far.headline)
         assertEquals("math", far.subject)  // the next lesson's icon, not a cup
@@ -129,5 +131,21 @@ class SessionCardTest {
     @Test fun lateStartAlertIsDroppedNearTheEnd() {
         assertTrue(SessionCard.startAlertUseful(end - 5 * min, end))
         assertFalse(SessionCard.startAlertUseful(end - 2 * min, end))
+    }
+
+    @Test fun titleSplitsIntoSubjectActivityAndLessonWithoutRepeating() {
+        val (a, b) = SessionCard.splitTitle("اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: کسب و کار و کارآفرینی")
+        assertEquals("اقتصاد دهم — تحلیل ۵ تست غلط", a)
+        assertEquals("درس ۱: کسب و کار و کارآفرینی", b)
+        assertEquals("ریاضی دهم" to "درس ۲: معادله", SessionCard.splitTitle("ریاضی دهم — درس ۲: معادله"))
+        assertEquals("مرور" to null, SessionCard.splitTitle("مرور"))
+        assertEquals("درس ۱" to null, SessionCard.splitTitle("درس ۱"))
+        assertEquals("ریاضی دهم", SessionCard.headOf("ریاضی دهم — درس ۲: معادله‌ی درجه دوم"))
+    }
+
+    @Test fun noTimeRangeUsesADash() {
+        val r = SessionCard.range(21 * 60 + 30, 21 * 60 + 45)
+        assertEquals("۲۱:۳۰ تا ۲۱:۴۵", bare(r))
+        assertTrue(r.startsWith(Fa.RLI.toString()) && r.endsWith(Fa.PDI.toString()))
     }
 }

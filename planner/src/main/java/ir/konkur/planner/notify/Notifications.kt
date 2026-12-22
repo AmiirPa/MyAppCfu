@@ -402,11 +402,23 @@ object Notifications {
             ir.konkur.planner.art.TypoResolve.notifArColor(a.typo).takeIf { a.typo.nArColor != null || a.typo.wArColor != null })
         // MyAppCfu 2026-12-22: [custom] false = the plain system template (the retry after a failed custom post was the same
         // custom card before); a session card is drawn as its separate parts ([NotifLayoutViews]) in the chosen layout
+        // MyAppCfu 2026-12-22: the default layout is the user's chosen mock ([NotifCardViews]) for EVERY card type — header with
+        // the icon, title, lesson, three cells, «بعدی», coloured buttons inside the card. Below Android 12 it fills the whole
+        // notification (no system header / buttons); from 12 the system frames it. The other presets keep [NotifLayoutViews].
+        val cardLayout = np.layout == NotifPrefs.Layout.FOUR_PART
+        var ownButtons = false
         val faced = custom && family != null && runCatching {
+            if (cardLayout) {
+                val v = NotifCardViews.views(ctx, card.copy(meta = tidy.meta.ifBlank { card.meta }), family, FontPick.weight(a), np, accent, resolve)
+                if (Build.VERSION.SDK_INT >= 31) b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                b.setCustomContentView(v.small).setCustomBigContentView(v.big).setCustomHeadsUpContentView(v.headsUp)
+                ownButtons = true
+            } else {
             val (small, big) = if (session) NotifLayoutViews.views(ctx, card, family, FontPick.weight(a), np, accent)
                 else NotifFace.views(ctx, tidy, family, FontPick.scale(a) * np.scale(), FontPick.weight(a), listOfNotNull(left), lines, countdown?.takeIf { np.countdown })
             b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
             b.setCustomContentView(small).setCustomBigContentView(big).setCustomHeadsUpContentView(small)
+            }
         }.onFailure { e -> android.util.Log.e("Notif", "custom view failed", e); lastError = "view:" + e.javaClass.simpleName }.isSuccess
         if (!faced && session) {
             // the phone-font fallback: the same parts, each on its own line — title = what; start · length · end; status; next
@@ -423,7 +435,9 @@ object Notifications {
         // v13: [primary | neutral | stop] from RIGHT to left whatever the system direction; green «شروع», red «توقف»
         val sysRtl = android.content.res.Resources.getSystem().configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         val acts = when (np.buttons) { "none" -> emptyList(); "primary" -> card.actions.filter { it.primary }.take(1); else -> card.actions.take(3) }
-        ActionOrder.addOrder(acts, sysRtl).forEach { act ->
+        // the card layout draws its own buttons; below Android 12 the system never shows these (the custom views replace the
+        // template) but watches / car screens still get them; from 12 they would be drawn twice → none
+        if (!(ownButtons && Build.VERSION.SDK_INT >= 31)) ActionOrder.addOrder(acts, sysRtl).forEach { act ->
             resolve(act)?.let { pi ->
                 val t = android.text.SpannableString(rtl(ActionOrder.label(act)))
                 ActionOrder.color(act)?.let { c -> t.setSpan(android.text.style.ForegroundColorSpan(c), 0, t.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
@@ -434,7 +448,7 @@ object Notifications {
         // MyAppCfu 2026-12-22: no colorized background — the custom text is tinted for the normal shade and must stay readable
         // v9 row 57: colored large icon (static — the shade cannot animate it); the small status-bar icon above stays a
         // one-colour silhouette (Android draws it as a mask)
-        when (np.icon) {
+        if (!ownButtons) when (np.icon) {
             "none" -> {}
             "app" -> runCatching { appIcon(ctx) }.getOrNull()?.let { b.setLargeIcon(it) }
             else -> runCatching { NotifRender.largeIcon(ctx, card, accent = if (np.color == "app") appAccent else null) }.getOrNull()?.let { b.setLargeIcon(it) }
@@ -500,8 +514,11 @@ object Notifications {
     fun track(ctx: Context, card: NotifCard, channel: String, route: String?, resolve: (NotifCard.Act) -> PendingIntent?, ongoing: Boolean,
               deleteIntent: PendingIntent?, timeoutAfterMs: Long?, origin: Int = BlockNotifs.CHAIN_ID) {
         shown = Shown(card, channel, route, resolve, ongoing, deleteIntent, timeoutAfterMs?.takeIf { it > 0 }?.let { System.currentTimeMillis() + it }, origin)
-        // MyAppCfu: the countdown is a live Chronometer now; no once-a-minute re-post of a minute number
-        CountdownTick.stop()
+        // MyAppCfu 2026-12-22: the countdown is drawn in Persian digits ([NotifCardViews.leftValue], whole minutes) → re-drawn at
+        // each minute boundary while it runs; «اعداد انگلیسی» keeps the live Chronometer and needs no tick
+        val np = NotifPrefsStore.get(ctx)
+        val target = NotifLayoutViews.countdown(card, np)
+        if (target != null && !ChronoPick.live()) CountdownTick.arm(ctx, target) else CountdownTick.stop()
     }
 
     /**

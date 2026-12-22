@@ -10,7 +10,7 @@ import android.content.Context
  * The session card is made of four separate parts, never merged into one string:
  *  NAME   — the subject + the full lesson («اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: …»);
  *  START  — «شروع ۱۶:۴۵»;
- *  LENGTH — «۲۵ دقیقه» (or the range «۱۶:۴۵–۱۷:۱۰»);
+ *  LENGTH — «۲۵ دقیقه» (or the range «۱۶:۴۵ تا ۱۷:۱۰»);
  *  LEFT   — the live countdown «۰۹:۱۲ مانده» (system Chronometer), or a fixed word when there is nothing to count.
  * Each part: shown or hidden, its row (0 = a full-width line on top, 1 = a cell of the bottom row), its order and its
  * alignment (right / center / left). Presets fill the parts; «سفارشی» keeps the user's own.
@@ -37,7 +37,7 @@ data class NotifPrefs(
     val countdown: Boolean = true,
     /** «study» | «break» | «end» | «other» → «sound» | «vibrate» | «silent» (missing = «sound») */
     val alert: Map<String, String> = emptyMap(),
-    /** the range «۱۶:۴۵–۱۷:۱۰» instead of the minutes «۲۵ دقیقه» in the LENGTH part */
+    /** the range «۱۶:۴۵ تا ۱۷:۱۰» instead of the minutes «۲۵ دقیقه» in the LENGTH part */
     val lengthAsRange: Boolean = false
 ) {
     enum class Part(val fa: String) { NAME("نام درس"), START("ساعت شروع"), LENGTH("تایم جلسه"), LEFT("زمان مانده") }

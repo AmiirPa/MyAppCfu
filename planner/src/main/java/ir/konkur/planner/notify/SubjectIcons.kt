@@ -11,33 +11,36 @@ package ir.konkur.planner.notify
  */
 object SubjectIcons {
     private val MAP: Map<String, String> = linkedMapOf(
-        // انسانی (books.json konkur_subject) and their book-id prefixes
+        // انسانی (books.json konkur_subject), their book-id prefixes and the app's own subject ids (CalmSvgIcons / SubjectCatalog)
         "math" to "sigma", "riazi" to "sigma",
         "statistics" to "chart", "amar" to "chart",
-        "economy" to "coins", "eqtesad" to "coins",
-        "literature" to "feather", "fonoon" to "feather", "aruz" to "feather", "aroz" to "feather",
-        "farsi" to "quill", "negaresh" to "quill",
+        "economy" to "coins", "eqtesad" to "coins", "economics" to "coins",
+        "literature" to "feather", "fonoon" to "feather", "aruz" to "feather", "aroz" to "feather", "arooz" to "feather",
+        "farsi" to "quill", "negaresh" to "pencil", "honar" to "palette",
         "arabic" to "arabic", "arabi" to "arabic",
-        "history" to "scroll", "tarikh" to "scroll",
-        "geography" to "globe", "joghrafi" to "globe",
-        "sociology" to "people", "jameeh" to "people",
+        "history" to "scroll", "tarikh" to "scroll", "history_geo" to "scroll",
+        "geography" to "globe", "joghrafi" to "globe", "social_studies" to "globe",
+        "sociology" to "people", "jameeh" to "people", "social_psych_econ" to "people",
         "psychology" to "brain", "ravan" to "brain",
         "philosophy_logic" to "scales", "logic" to "scales", "mantegh" to "scales",
-        "philosophy" to "bulb", "falsafe" to "bulb",
-        "dini" to "crescent", "religion" to "crescent",
+        "philosophy" to "bulb", "falsafe" to "bulb", "tafakkor" to "question",
+        "dini" to "crescent", "religion" to "crescent", "quran" to "quran", "payam" to "moon_stars", "hedyeh" to "star",
         "english" to "abc",
-        "salamat" to "heart", "health" to "heart",
+        "salamat" to "heart", "health" to "heart", "general_humanities" to "heart",
+        "social_identity" to "flag", "defa" to "defense", "media_environment" to "plant", "karfan" to "tool",
         // فرهنگیان
-        "hoosh_moallemi" to "school", "talim_tarbiat" to "school",
+        "hoosh_moallemi" to "puzzle", "talim_tarbiat" to "school", "farhangian" to "school", "study_methods" to "target",
         // other streams (when a profile has them)
+        "science" to "microscope",
         "physics" to "atom", "fizik" to "atom",
         "chemistry" to "flask", "shimi" to "flask",
-        "biology" to "leaf", "zist" to "leaf",
+        "biology" to "dna", "zist" to "dna",
         "geometry" to "triangle", "hendese" to "triangle"
     )
-    /** activity glyphs (only when there is no subject, e.g. a whole-syllabus mock exam) */
+    /** activity glyphs (only when there is no subject, e.g. a whole-syllabus mock exam, or a non-session card) */
     private val KINDS = mapOf("test" to "test", "analysis" to "test", "exam" to "exam", "review" to "review_book",
-        "wake" to "sun", "bed" to "moon", "break" to "cup", "pause" to "pause")
+        "wake" to "sun", "bed" to "moon", "lights_out" to "bulb_off", "break" to "cup", "pause" to "pause",
+        "plan" to "calendar", "tomorrow" to "calendar_time", "backlog" to "inbox", "focus" to "shield", "dayend" to "calendar_x")
 
     /** the glyph key of a subject id («economy», «eqtesad10», «philosophy_logic» …); "book" when unknown */
     fun key(subject: String?): String {
@@ -54,4 +57,10 @@ object SubjectIcons {
 
     /** every subject id the planner's data uses must have its own glyph (checked by the test) */
     val KNOWN: Set<String> get() = MAP.keys
+    /** every glyph key this mapping can return (each must exist in [GlyphRes]) */
+    val GLYPHS: Set<String> get() = (MAP.values + KINDS.values + "book").toSet()
+    /** every activity id with its own glyph */
+    val ACTIVITIES: Set<String> get() = KINDS.keys
+    /** the glyph of an activity id (null when unknown) */
+    fun activity(id: String?): String? = id?.let { KINDS[it] }
 }

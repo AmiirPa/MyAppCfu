@@ -61,8 +61,41 @@ object SessionCard {
 
     /** «۱۶:۴۵» as a bidi-safe unit (left-to-right isolate) */
     fun clock(m: Int): String = Fa.clockIso(m)
-    /** «۱۶:۴۵–۱۷:۱۰», start on the right in RTL */
-    fun range(startMin: Int, endMin: Int): String = "${clock(startMin)}–${clock(endMin)}"
+    /**
+     * «۱۶:۴۵ تا ۱۷:۱۰» (the user 2026-12-22: never a dash between two times): one right-to-left isolate holding two
+     * left-to-right-isolated clocks and «تا» between non-breaking spaces — start on the right, never flipped next to a «:»,
+     * never broken across lines
+     */
+    fun range(startMin: Int, endMin: Int): String = "${Fa.RLI}${clock(startMin)}\u00A0تا\u00A0${clock(endMin)}${Fa.PDI}"
+
+    /** the short state word of the card header («صفر تا فرهنگیان · …») */
+    fun badge(s: State): String = when (s) {
+        State.BEFORE -> "یادآور جلسه"
+        State.DUE -> "وقت شروع"
+        State.LATE -> "دیر شده"
+        State.RUNNING -> "در حال مطالعه"
+        State.ENDED -> "جلسه تمام شد"
+    }
+
+    private val LESSON = Regex("(?:^|\\s)((?:درس|فصل|گفتار|بخش|مبحث|صفحه‌ی|صفحه|ص)\\s*[0-9۰-۹]+.*)$")
+
+    /**
+     * the user 2026-12-22 («... ۵ تست / غلط درس ۱: کسب و کار و / کارآفرینی» broke mid-phrase): the title as TWO fields —
+     * line 1 = subject + activity («اقتصاد دهم — تحلیل ۵ تست غلط»), line 2 = the lesson («درس ۱: کسب و کار و کارآفرینی»).
+     * No text is repeated or dropped: line1 + " " + line2 is the whole title (without the joining dash). No lesson part
+     * (or nothing before it) → (title, null).
+     */
+    fun splitTitle(title: String): Pair<String, String?> {
+        val t = title.replace('\u00A0', ' ').trim()
+        val m = LESSON.find(t) ?: return t to null
+        val g = m.groups[1] ?: return t to null
+        val head = t.substring(0, g.range.first).trim().trimEnd('—', '-', '–', '،', ':', '·', ' ').trim()
+        if (head.isBlank()) return t to null
+        return head to g.value.trim()
+    }
+
+    /** «ریاضی دهم — درس ۲: معادله» → «ریاضی دهم»: the subject alone, for the one-line «بعدی» */
+    fun headOf(what: String): String = what.substringBefore(" — ").let { splitTitle(it).first }.trim().ifBlank { what.trim() }
     fun minutes(n: Int): String = "${Fa.digits(n.coerceAtLeast(0))} دقیقه"
 
     /** the state of a session at [nowMs]; [startedAt] = the real start the student confirmed (null = not confirmed) */
@@ -121,12 +154,14 @@ object SessionCard {
      */
     fun nextLine(endMin: Int, nextWhat: String?, nextStart: Int?, nextDayOffset: Int): String {
         if (nextWhat == null || nextStart == null) return "برای امروز جلسه‌ی دیگری نمانده"
-        val at = Fa.clock(nextStart)
+        // MyAppCfu 2026-12-22: ONE clean line — the subject only («بعدی: استراحت ۱۰ دقیقه، بعد ریاضی دهم»), the clock isolated
+        val at = Fa.clockIso(nextStart)
+        val head = headOf(nextWhat)
         return when {
-            nextDayOffset == 1 -> "بعدی: فردا ساعت $at، $nextWhat"
-            nextDayOffset > 1 -> "بعدی: ساعت $at، $nextWhat"
-            nextStart - endMin in 1..45 -> "بعدی: استراحت ${Fa.digits(nextStart - endMin)} دقیقه تا $at، بعد $nextWhat"
-            else -> "بعدی: ساعت $at، $nextWhat"
+            nextDayOffset == 1 -> "بعدی: فردا ساعت $at، $head"
+            nextDayOffset > 1 -> "بعدی: ساعت $at، $head"
+            nextStart - endMin in 1..45 -> "بعدی: استراحت ${Fa.digits(nextStart - endMin)} دقیقه، بعد $head"
+            else -> "بعدی: ساعت $at، $head"
         }
     }
 
@@ -142,7 +177,7 @@ object SessionCard {
         NotifCard(kind(s, lastOfDay), what, "", next?.takeIf { it.isNotBlank() }, subject,
             countdownTo = countdownTo(s, startMs, endMs), actions = actions(s), icon = icon, nextSubject = nextSubject,
             what = what, whenRange = range(startMin, endMin), status = status(s, startMin), blockId = blockId,
-            cells = cells(s, startMin, endMin, startMs, endMs))
+            cells = cells(s, startMin, endMin, startMs, endMs), badge = badge(s))
 
     /**
      * the break after a logged session (its own card, the same parts): NAME «استراحت تا ۱۷:۰۵», cells «بعدی ۱۷:۰۵» / break
@@ -154,26 +189,28 @@ object SessionCard {
         if (nextWhat == null || nextStartMin == null || nextEndMin == null || nextStartMs == null)
             return NotifCard(NotifCard.Kind.BREAK, "برنامه‌ی امروز تمام شد", "", null, null,
                 what = "برنامه‌ی امروز تمام شد", whenRange = null, status = loggedLine,
-                cells = NotifCard.Cells(null, null, null, null, null, null))
+                cells = NotifCard.Cells(null, null, null, null, null, null), badge = loggedLine)
         val at = clock(nextStartMin)
         val today = nextDayOffset == 0
         val rest = today && (nowMin < 0 || nextStartMin - nowMin <= 45)
         val nextLen = minutes(nextEndMin - nextStartMin)
-        val nextFull = "بعدی: $nextWhat · ${range(nextStartMin, nextEndMin)}"
         return when {
-            rest -> NotifCard(NotifCard.Kind.BREAK, "استراحت تا ${Fa.clock(nextStartMin)}", "", nextFull, "break",
+            // MyAppCfu 2026-12-22 (the user's mock «استراحت / بعدی: عربی یازدهم — ترجمهٔ درس ۳»): the title is what comes next,
+            // the header says it is a break, the cells are its start / the break's length / the countdown
+            rest -> NotifCard(NotifCard.Kind.BREAK, "بعدی: $nextWhat", "", null, "break",
                 countdownTo = nextStartMs, actions = ACTS_NEXT, nextSubject = nextSubject,
-                what = "استراحت تا ${Fa.clock(nextStartMin)}", whenRange = null, status = loggedLine, blockId = nextBlockId,
-                cells = NotifCard.Cells("بعدی $at", if (nowMin >= 0) minutes(nextStartMin - nowMin) else null, null, TO_START, nextStartMs, "تا $at"))
+                what = "بعدی: $nextWhat", whenRange = null, status = loggedLine, blockId = nextBlockId,
+                cells = NotifCard.Cells("شروع $at", if (nowMin >= 0) minutes(nextStartMin - nowMin) else null, null, TO_START, nextStartMs, "ساعت $at"),
+                badge = "استراحت · $loggedLine")
             today -> NotifCard(NotifCard.Kind.BREAK, "جلسه‌ی بعدی: $nextWhat", "", null, nextSubject,
                 countdownTo = nextStartMs, actions = ACTS_NEXT, nextSubject = nextSubject,
                 what = "جلسه‌ی بعدی: $nextWhat", whenRange = range(nextStartMin, nextEndMin), status = loggedLine, blockId = nextBlockId,
-                cells = NotifCard.Cells("شروع $at", nextLen, range(nextStartMin, nextEndMin), TO_START, nextStartMs, "ساعت $at"))
+                cells = NotifCard.Cells("شروع $at", nextLen, range(nextStartMin, nextEndMin), TO_START, nextStartMs, "ساعت $at"), badge = loggedLine)
             else -> {
                 val day = if (nextDayOffset == 1) "فردا" else "بعداً"
                 NotifCard(NotifCard.Kind.BREAK, "برنامه‌ی امروز تمام شد", "", "$day: $nextWhat", nextSubject,
                     nextSubject = nextSubject, what = "برنامه‌ی امروز تمام شد", whenRange = null, status = loggedLine, blockId = nextBlockId,
-                    cells = NotifCard.Cells("$day $at", nextLen, range(nextStartMin, nextEndMin), null, null, null))
+                    cells = NotifCard.Cells("$day $at", nextLen, range(nextStartMin, nextEndMin), null, null, null), badge = loggedLine)
             }
         }
     }

@@ -60,29 +60,9 @@ object NotifLayoutViews {
      * [text] in at most [maxLines] lines of [cap] px: shrinks first (one line preferred), then wraps at word boundaries; the
      * last resort at [MIN_SCALE] is «…». Returns the bitmap (its width = the text's own width, so gravity places it).
      */
-    fun fit(ctx: Context, text: String, tf: Typeface, sizePx: Float, cap: Int, maxLines: Int, key: String): Bitmap? {
-        if (text.isBlank()) return null
-        val k = "$key|$sizePx|$cap|$maxLines|${tf.hashCode()}|$text"
-        cache.get(k)?.let { return it }
-        val p = paint(tf, sizePx)
-        val c = cap.coerceIn(16, 4000)
-        // 1) one line, shrinking; 2) more lines (up to maxLines) at the largest size that fits; 3) «…» at the smallest
-        var size = sizePx
-        while (Layout.getDesiredWidth(text, p) > c && size > sizePx * MIN_SCALE) { size *= 0.95f; p.textSize = size }
-        val oneLine = Layout.getDesiredWidth(text, p) <= c
-        val sl: StaticLayout = if (oneLine) layout(text, p, (ceil(Layout.getDesiredWidth(text, p)).toInt() + 2).coerceAtMost(c), 1, false) else {
-            p.textSize = sizePx; size = sizePx
-            var l = layout(text, p, c, maxLines, false)
-            while (l.lineCount > maxLines && size > sizePx * MIN_SCALE) { size *= 0.95f; p.textSize = size; l = layout(text, p, c, maxLines, false) }
-            if (l.lineCount > maxLines) layout(text, p, c, maxLines, true) else l
-        }
-        val b = Bitmap.createBitmap(sl.width.coerceAtLeast(1), sl.height.coerceAtLeast(1), Bitmap.Config.ALPHA_8)
-        b.density = ctx.resources.displayMetrics.densityDpi
-        sl.draw(Canvas(b))
-        cache.put(k, b)
-        onText?.invoke(key, text)
-        return b
-    }
+    fun fit(ctx: Context, text: String, tf: Typeface, sizePx: Float, cap: Int, maxLines: Int, key: String): Bitmap? =
+        // MyAppCfu 2026-12-22 (the user: «ناقص میوفتن»): never «…» — shrink, then wrap between words, then more lines
+        NotifCardViews.fit(ctx, text, tf, sizePx, sizePx * MIN_SCALE, cap, maxLines, key)
 
     private fun tint(ctx: Context, rv: RemoteViews, id: Int, day: Int, night: Int) {
         if (Build.VERSION.SDK_INT >= 31) rv.setColorInt(id, "setColorFilter", day, night)
@@ -142,7 +122,19 @@ object NotifLayoutViews {
                 container.addView(containerId, v)
                 return bmp.height
             }
-            fun countdownPart(container: RemoteViews, containerId: Int, layoutId: Int, label: String, target: Long, bigText: Boolean, cap: Int): Int {
+            fun countdownPart(container: RemoteViews, containerId: Int, layoutId: Int, label: String, target: Long, bigText: Boolean, cap: Int,
+                              textLayout: Int): Int {
+                if (!ChronoPick.live()) {
+                    // Persian digits: the shade's Chronometer can only show the phone's Latin digits → whole minutes drawn by us,
+                    // re-drawn each minute ([CountdownTick]); value and label never cut (stacked when the cell is narrow)
+                    val v = RemoteViews(ctx.packageName, textLayout)
+                    val sp = CELL_SP * sc * (if (bigText) 1.8f else 1.08f) * dm.scaledDensity
+                    val bmp = NotifCardViews.leftCell(ctx, NotifCardViews.leftValue(target - System.currentTimeMillis()), label, tfTitle, sp, cap, "cd$bigText") ?: return 0
+                    v.setImageViewBitmap(R.id.nf2_img, bmp); v.setContentDescription(R.id.nf2_img, label)
+                    tint(ctx, v, R.id.nf2_img, accDay, accNight)
+                    container.addView(containerId, v)
+                    return bmp.height
+                }
                 val v = RemoteViews(ctx.packageName, layoutId)
                 v.setChronometer(R.id.nf2_chrono, SystemClock.elapsedRealtime() + (target - System.currentTimeMillis()), null, true)
                 if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.nf2_chrono, true)
@@ -150,7 +142,7 @@ object NotifLayoutViews {
                 v.setTextViewTextSize(R.id.nf2_chrono, TypedValue.COMPLEX_UNIT_SP, sp)
                 if (Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.nf2_chrono, "setTextColor", accDay, accNight)
                 else v.setTextColor(R.id.nf2_chrono, if (NotifFace.dark(ctx)) accNight else accDay)
-                val lbl = fit(ctx, Notifications.rtl(label), tfText, CELL_SP * sc * dm.scaledDensity, (cap * 0.45f).toInt(), 1, "lbl")
+                val lbl = fit(ctx, Notifications.rtl(label), tfText, CELL_SP * sc * dm.scaledDensity, (cap * 0.5f).toInt(), 2, "lbl")
                 if (lbl != null) { v.setImageViewBitmap(R.id.nf2_lbl, lbl); v.setContentDescription(R.id.nf2_lbl, label); tint(ctx, v, R.id.nf2_lbl, DAY_FG2, NIGHT_FG2) }
                 else v.setViewVisibility(R.id.nf2_lbl, View.GONE)
                 container.addView(containerId, v)
@@ -159,10 +151,35 @@ object NotifLayoutViews {
             fun part(container: RemoteViews, containerId: Int, s: NotifPrefs.PartSpec, cap: Int, line: Boolean, nameLines: Int): Int {
                 if (s.part == NotifPrefs.Part.LEFT && to != null) {
                     val label = card.cells?.leftLabel ?: SessionCard.LEFT
-                    return countdownPart(container, containerId, if (line) cdLine(s.align) else cdCell(s.align), label, to, s.big, cap)
+                    return countdownPart(container, containerId, if (line) cdLine(s.align) else cdCell(s.align), label, to, s.big, cap,
+                        if (line) lineLayout(s.align) else cellLayout(s.align))
                 }
                 val text = partText(card, s.part, prefs) ?: return 0
                 val isName = s.part == NotifPrefs.Part.NAME
+                if (isName) {
+                    // the title as two fields: subject + activity (bold), then the lesson (smaller) — never one ragged block
+                    val (t1, t2) = if (card.what != null) SessionCard.splitTitle(text) else (text to null)
+                    val titleSp = TITLE_SP * (if (s.big) 1.5f else 1f)
+                    if (line) {
+                        var hh = textPart(container, containerId, lineLayout(s.align), t1, tfTitle, titleSp, cap, 2, "N1${suffix(s.align)}", true)
+                        if (t2 != null) hh += textPart(container, containerId, lineLayout(s.align), t2, tfText, titleSp * 0.88f, cap, 2, "N2${suffix(s.align)}", false)
+                        return hh
+                    }
+                    val layoutId = if (bottom.size == 2 && s.align == NotifPrefs.Align.RIGHT) R.layout.nf2_cell2_r else cellLayout(s.align)
+                    val v = RemoteViews(ctx.packageName, layoutId)
+                    val a1 = Notifications.rtl(t1)
+                    val txt: CharSequence = if (t2 == null) a1 else {
+                        val a2 = Notifications.rtl(t2)
+                        android.text.SpannableString("$a1\n$a2").apply {
+                            setSpan(android.text.style.AbsoluteSizeSpan((titleSp * 0.86f * sc * dm.scaledDensity).toInt()), a1.length + 1, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        }
+                    }
+                    val bmp = NotifCardViews.fit(ctx, txt, tfTitle, titleSp * sc * dm.scaledDensity, titleSp * sc * dm.scaledDensity * MIN_SCALE, cap, if (big) 4 else 3, "Nc${suffix(s.align)}") ?: return 0
+                    v.setImageViewBitmap(R.id.nf2_img, bmp); v.setContentDescription(R.id.nf2_img, text)
+                    tint(ctx, v, R.id.nf2_img, DAY_FG, NIGHT_FG)
+                    container.addView(containerId, v)
+                    return bmp.height
+                }
                 val layoutId = if (line) lineLayout(s.align) else if (isName && bottom.size == 2 && s.align == NotifPrefs.Align.RIGHT) R.layout.nf2_cell2_r else cellLayout(s.align)
                 return textPart(container, containerId, layoutId, text, if (isName) tfTitle else tfText,
                     (if (isName) TITLE_SP else CELL_SP) * (if (s.big) 1.5f else 1f), cap, if (isName) nameLines else 2, "${s.part}${suffix(s.align)}", isName)

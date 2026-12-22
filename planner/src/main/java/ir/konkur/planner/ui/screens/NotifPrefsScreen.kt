@@ -83,7 +83,7 @@ fun NotifPrefsScreen(vm: MainViewModel, onBack: () -> Unit, go: (String) -> Unit
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
-            SwitchRow("تایم جلسه به‌صورت بازه", "«۱۶:۴۵–۱۷:۱۰» به‌جای «۲۵ دقیقه»", p.lengthAsRange) { save(p.copy(lengthAsRange = it)) }
+            SwitchRow("تایم جلسه به‌صورت بازه", "«۱۶:۴۵ تا ۱۷:۱۰» به‌جای «۲۵ دقیقه»", p.lengthAsRange) { save(p.copy(lengthAsRange = it)) }
             SwitchRow("شمارش زنده‌ی زمان مانده", "خاموش: فقط ساعت پایان «تا ۱۷:۱۰»", p.countdown) { save(p.copy(countdown = it)) }
         }
         Spacer(Modifier.height(12.dp))
@@ -182,12 +182,14 @@ private fun NotifPreview(card: NotifCard, p: NotifPrefs, vm: MainViewModel) {
                     val accent = if (p.color == "app") ir.konkur.planner.ui.theme.accentArgb(ctx, a).first
                         else card.subject?.takeIf { it != "break" }?.let { ir.konkur.planner.ui.theme.subjectArgb(it) } ?: ir.konkur.planner.ui.theme.accentArgb(ctx, a).first
                     val family = Notifications.familyFor(ctx, a, p) ?: "system"
-                    val big = NotifLayoutViews.views(ctx, card, family, FontPick.weight(a), p, accent).second
+                    // MyAppCfu 2026-12-22: the default card draws its own header, icon and buttons ([NotifCardViews])
+                    val big = if (p.layout == NotifPrefs.Layout.FOUR_PART) ir.konkur.planner.notify.NotifCardViews.views(ctx, card, family, FontPick.weight(a), p, accent, { null }, ownFrame = true).big
+                        else NotifLayoutViews.views(ctx, card, family, FontPick.weight(a), p, accent).second
                     box.addView(big.apply(ctx, box))
                 }
             }, modifier = Modifier.fillMaxWidth())
             val acts = when (p.buttons) { "none" -> emptyList(); "primary" -> card.actions.filter { it.primary }.take(1); else -> card.actions }
-            if (acts.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (acts.isNotEmpty() && p.layout != NotifPrefs.Layout.FOUR_PART) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 acts.forEach { act -> AssistChip({}, { AutoText(act.label, singleLine = true) }, Modifier.weight(1f)) }
             }
         }

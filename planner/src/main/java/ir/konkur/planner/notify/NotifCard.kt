@@ -40,11 +40,13 @@ data class NotifCard(
     /** the block this card is about (one session per card, never two sessions mixed) */
     val blockId: Long? = null,
     /** MyAppCfu 2026-12-22: the separate parts of the session layout ([NotifPrefs.Part]); null = not a session-style card */
-    val cells: Cells? = null
+    val cells: Cells? = null,
+    /** MyAppCfu 2026-12-22: the short state word of the card header «صفر تا فرهنگیان · در حال مطالعه» (null = from [kind]) */
+    val badge: String? = null
 ) {
     /**
      * the bottom-row parts, each its own cell (never merged into one string): [start] «شروع ۱۶:۴۵», [length] «۲۵ دقیقه»,
-     * [range] «۱۶:۴۵–۱۷:۱۰», and the LEFT part: a live countdown to [leftTo] labelled [leftLabel] («مانده» / «تا شروع»), or
+     * [range] «۱۶:۴۵ تا ۱۷:۱۰», and the LEFT part: a live countdown to [leftTo] labelled [leftLabel] («مانده» / «تا شروع»), or
      * the fixed [leftText] («تمام شد ۱۶:۵۵») when there is nothing to count / the countdown is off.
      */
     data class Cells(val start: String?, val length: String?, val range: String?, val leftLabel: String?, val leftTo: Long?, val leftText: String?)
@@ -58,7 +60,7 @@ data class NotifCard(
 
     /** a short signature of what the user sees — identical signatures are never re-posted (tap-safety, see [PostGate]) */
     fun signature(): String = listOf(kind.name, headline, meta, next ?: "", subject ?: "", progress?.let { (it * 20).toInt() } ?: -1,
-        countdownTo?.div(1000) ?: 0, actions.joinToString("|") { it.label + ":" + it.what }, what ?: "", whenRange ?: "", status ?: "", blockId ?: -1, cells?.toString() ?: "").joinToString("¦")
+        countdownTo?.div(1000) ?: 0, actions.joinToString("|") { it.label + ":" + it.what }, what ?: "", whenRange ?: "", status ?: "", blockId ?: -1, cells?.toString() ?: "", badge ?: "").joinToString("¦")
 }
 
 object NotifRules {
