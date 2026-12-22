@@ -1,0 +1,169 @@
+package com.example.planner
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.RemoteViews
+import android.widget.TextView
+import ir.konkur.planner.notify.NotifCard
+import ir.konkur.planner.notify.NotifFace
+import ir.konkur.planner.notify.NotifLayoutViews
+import ir.konkur.planner.notify.NotifLines
+import ir.konkur.planner.notify.NotifPrefs
+import ir.konkur.planner.notify.NotifRender
+import ir.konkur.planner.notify.SessionCard
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * MyAppCfu 2026-12-22: renders of EVERY planner notification (collapsed + expanded), drawn by the real view code
+ * ([NotifLayoutViews] for session-style cards, [NotifFace] for the others) inside a shade-like frame (app name, large icon,
+ * action buttons), in the app font. Phone width (360dp) and Hanofer 5300 (240×320 px, ldpi). PNGs go to
+ * app/build/notif-shots (CI artifact «notif-shots»). A render that fails is written to errors.txt; the test never fails the build.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class NotifShotsTest {
+    private val ctx: Context get() = RuntimeEnvironment.getApplication()
+    private val dir: File? = System.getProperty("user.dir")?.let { File(it, "build/notif-shots") }?.also { it.mkdirs() }
+    private val font = "vazirmatn"
+    private val min = 60_000L
+
+    private fun now() = System.currentTimeMillis()
+    private val what = "اقتصاد دهم — تحلیل ۵ تست غلط درس ۱: کسب و کار و کارآفرینی"
+    private val next = SessionCard.nextLine(17 * 60 + 10, "ریاضی دهم — درس ۲: معادله‌ی درجه دوم", 17 * 60 + 20, 0)
+
+    private fun session(s: SessionCard.State, last: Boolean = false): NotifCard = when (s) {
+        SessionCard.State.BEFORE -> SessionCard.card(s, what, 16 * 60 + 45, 17 * 60 + 10, now() + 5 * min, now() + 30 * min, "economy", 1L, next)
+        SessionCard.State.DUE -> SessionCard.card(s, what, 16 * 60 + 45, 17 * 60 + 10, now(), now() + 25 * min, "economy", 1L, next)
+        SessionCard.State.LATE -> SessionCard.card(s, what, 16 * 60 + 45, 17 * 60 + 10, now() - 6 * min, now() + 19 * min, "economy", 1L, next)
+        SessionCard.State.RUNNING -> SessionCard.card(s, what, 16 * 60 + 45, 17 * 60 + 10, now() - 9 * min, now() + 16 * min, "economy", 1L, next)
+        SessionCard.State.ENDED -> SessionCard.card(s, what, 16 * 60 + 45, 17 * 60 + 10, now() - 25 * min, now(), "economy", 1L,
+            if (last) SessionCard.nextLine(17 * 60 + 10, "ریاضی دهم — درس ۲", 7 * 60, 1) else next, lastOfDay = last)
+    }
+
+    private fun legacy(kind: NotifCard.Kind, title: String, body: String, subject: String? = null, icon: String? = null, acts: List<String> = emptyList()) =
+        NotifCard(kind, title, body, subject = subject, icon = icon, actions = acts.mapIndexed { i, l -> NotifCard.Act(l, "a$i", i == 0) })
+
+    private val cases: List<Pair<String, NotifCard>> by lazy {
+        listOf(
+            "01_session_before" to session(SessionCard.State.BEFORE),
+            "02_session_start_due" to session(SessionCard.State.DUE),
+            "03_session_start_late" to session(SessionCard.State.LATE),
+            "04_session_running" to session(SessionCard.State.RUNNING),
+            "05_session_ended" to session(SessionCard.State.ENDED),
+            "06_session_ended_last_of_day" to session(SessionCard.State.ENDED, last = true),
+            "07_break_after_log" to SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی دهم — درس ۲: معادله‌ی درجه دوم", 17 * 60 + 20, 17 * 60 + 50, now() + 10 * min, 0, "math", 2L, 17 * 60 + 10),
+            "08_next_session_later_today" to SessionCard.breakCard("ثبت شد: نصفه؛ بقیه‌اش در برنامه می‌آید", "عربی یازدهم — درس ۳: ترجمه", 19 * 60, 19 * 60 + 40, now() + 110 * min, 0, "arabic", 3L, 17 * 60 + 10),
+            "09_day_over_tomorrow_first" to SessionCard.breakCard("ثبت شد: کامل خوندی", "ریاضی دهم — درس ۲", 7 * 60, 7 * 60 + 30, now() + 600 * min, 1, "math", 4L, 22 * 60),
+            "10_suspect_too_early" to NotifCard(NotifCard.Kind.BREAK, what, "هنوز ۳ دقیقه از شروع گذشته", subject = "economy",
+                actions = listOf(NotifCard.Act("ثبت دقیقه‌ی واقعی", "suspect", true), NotifCard.Act("نخوندم", "missed")),
+                what = what, status = "زود ثبت شد؛ چند دقیقه خوندی؟", next = "هنوز ۳ دقیقه از شروع گذشته",
+                cells = NotifCard.Cells("شروع ${SessionCard.clock(16 * 60 + 45)}", SessionCard.minutes(25), null, null, null, "ثبت نشد")),
+            "11_morning_plan" to legacy(NotifCard.Kind.INFO, "برنامه‌ی امروز: ۶ جلسه", "اولی ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲: معادله", subject = "math"),
+            "12_evening_tomorrow" to legacy(NotifCard.Kind.INFO, "برنامه‌ی فردا", "اولی ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲: معادله", subject = "math", acts = listOf("دیدن برنامه فردا")),
+            "13_day_end_unreported" to legacy(NotifCard.Kind.INFO, "۲ جلسه‌ی امروز را گزارش ندادی", "۱۶:۴۵ تحلیل ۵ تست غلط اقتصاد دهم درس ۱، ۱۷:۲۰ ریاضی دهم درس ۲", icon = "dayend", acts = listOf("همه کامل", "همه نخوندم", "تک‌تک ثبت کن")),
+            "14_wake" to legacy(NotifCard.Kind.WAKE, "وقت بیداری", "اولین جلسه ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
+            "15_bed" to legacy(NotifCard.Kind.BED, "وقت آماده شدن برای خواب", "اولین جلسه‌ی فردا ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
+            "16_lights_out" to legacy(NotifCard.Kind.LIGHTS_OUT, "وقت خاموشی؛ گوشی را کنار بگذار", "اولین جلسه‌ی فردا ${SessionCard.range(7 * 60, 7 * 60 + 30)}: ریاضی دهم — درس ۲"),
+            "17_pause" to legacy(NotifCard.Kind.PAUSE, "برنامه تا ۱۸:۰۰ متوقف است", "بعد از آن از جلسه‌ی بعدی ادامه می‌دهد", acts = listOf("ادامه")),
+            "18_backlog" to legacy(NotifCard.Kind.INFO, "۳ جلسه عقب افتادی", "برای جلسه‌ی بعد، پنج دقیقه زودتر کتاب و دفتر را آماده کن تا با زنگ شروع شود", acts = listOf("تنظیم یادآوری"))
+        )
+    }
+
+    private fun dp(v: Float) = (v * ctx.resources.displayMetrics.density).toInt()
+
+    /** the content view inside a shade-like card: app name, large icon on the left (RTL phone), buttons under it */
+    private fun shade(content: View, card: NotifCard, acts: List<String>): Bitmap {
+        val dm = ctx.resources.displayMetrics
+        val w = dm.widthPixels - dp(16f)
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(22f).toFloat() }
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        root.addView(TextView(ctx).apply { text = "Zero to Farhangian"; textSize = 11f; setTextColor(0xFF5F6368.toInt()); gravity = Gravity.RIGHT })
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        runCatching { NotifRender.largeIcon(ctx, card, 40f) }.getOrNull()?.let { bmp ->
+            row.addView(ImageView(ctx).apply { setImageBitmap(bmp) }, LinearLayout.LayoutParams(dp(40f), dp(40f)).apply { leftMargin = dp(8f) })
+        }
+        root.addView(row)
+        if (acts.isNotEmpty()) {
+            val ar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(8f), 0, 0) }
+            acts.forEachIndexed { i, l ->
+                ar.addView(TextView(ctx).apply {
+                    text = l; textSize = 13f; gravity = Gravity.CENTER
+                    setTextColor(if (i == 0) 0xFF2E7D32.toInt() else if (l == "توقف" || l == "رد کن" || l == "نخوندم") 0xFFE53935.toInt() else 0xFF202124.toInt())
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            root.addView(ar)
+        }
+        val frame = FrameLayout(ctx).apply { setBackgroundColor(0xFFD9E3D6.toInt()); setPadding(dp(8f), dp(8f), dp(8f), dp(8f)) }
+        frame.addView(root, FrameLayout.LayoutParams(w, FrameLayout.LayoutParams.WRAP_CONTENT))
+        val ws = View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY)
+        frame.measure(ws, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        frame.layout(0, 0, frame.measuredWidth, frame.measuredHeight)
+        val b = Bitmap.createBitmap(frame.measuredWidth.coerceAtLeast(1), frame.measuredHeight.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        frame.draw(Canvas(b))
+        return b
+    }
+
+    private fun save(name: String, b: Bitmap) {
+        dir?.let { d -> File(d, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    private fun views(card: NotifCard, prefs: NotifPrefs): Pair<RemoteViews, RemoteViews> =
+        if (card.what != null) NotifLayoutViews.views(ctx, card, font, 0, prefs, ir.konkur.planner.ui.theme.subjectArgb(card.subject))
+        else NotifFace.views(ctx, card, font, prefs.scale(), 0, emptyList(), NotifLines.Lines(card.headline, card.meta, null, emptyList()), null)
+
+    private fun renderAll(tag: String, prefs: NotifPrefs, only: List<Pair<String, NotifCard>> = cases) {
+        val errors = StringBuilder()
+        for ((name, card) in only) {
+            for (big in listOf(false, true)) {
+                runCatching {
+                    val (s, b) = views(card, prefs)
+                    val rv = if (big) b else s
+                    val parent = FrameLayout(ctx)
+                    val v = rv.apply(ctx, parent)
+                    val acts = when (prefs.buttons) { "none" -> emptyList(); "primary" -> card.actions.filter { it.primary }.take(1); else -> card.actions.take(3) }.map { it.label }
+                    save("${tag}_${name}_${if (big) "expanded" else "collapsed"}", shade(v, card, if (big) acts else emptyList()))
+                }.onFailure { e -> errors.append("$tag $name big=$big: ${e.javaClass.simpleName}: ${e.message}\n${e.stackTrace.take(6).joinToString("\n")}\n") }
+            }
+        }
+        if (errors.isNotEmpty()) dir?.let { File(it, "errors_$tag.txt").writeText(errors.toString()) }
+    }
+
+    private val running by lazy { listOf("04_session_running" to session(SessionCard.State.RUNNING), "05_session_ended" to session(SessionCard.State.ENDED), "07_break_after_log" to cases[6].second) }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun phone_allTypes_fourPart() = renderAll("phone", NotifPrefs())
+
+    @Test @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun phone_layoutPresets() {
+        for (l in listOf(NotifPrefs.Layout.COMPACT, NotifPrefs.Layout.BIG_COUNTDOWN, NotifPrefs.Layout.MINIMAL))
+            renderAll("phone_layout_${l.name.lowercase()}", NotifPrefs(layout = l), running)
+        renderAll("phone_range_large", NotifPrefs(lengthAsRange = true, size = 2), running)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h427dp-ldpi")
+    fun hanofer240x320_allTypes() = renderAll("hanofer", NotifPrefs.defaults(smallScreen = true))
+
+    @Test @Config(qualifiers = "w320dp-h427dp-ldpi")
+    fun hanofer240x320_presets() {
+        for (l in listOf(NotifPrefs.Layout.COMPACT, NotifPrefs.Layout.BIG_COUNTDOWN, NotifPrefs.Layout.MINIMAL))
+            renderAll("hanofer_layout_${l.name.lowercase()}", NotifPrefs.defaults(true).copy(layout = l), running)
+    }
+}
