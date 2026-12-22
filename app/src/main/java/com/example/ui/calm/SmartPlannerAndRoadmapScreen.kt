@@ -1391,6 +1391,7 @@ private fun AddPersonalStudyTaskDialog(
         )
     }
 
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("افزودن کار شخصی به امروز", fontWeight = FontWeight.Bold) },
