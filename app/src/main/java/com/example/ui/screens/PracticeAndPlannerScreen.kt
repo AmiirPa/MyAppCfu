@@ -528,6 +528,8 @@ private fun KonkoorQuizEngineView(
     var selectedOption by remember(currentIndex, selectedSubjectFilter) { mutableIntStateOf(-1) }
     var correctCount by remember(selectedSubjectFilter) { mutableIntStateOf(0) }
     var quizFinished by remember(selectedSubjectFilter) { mutableStateOf(false) }
+    // «حالت هانوفر»: وسط آزمون، میان‌برهای سراسری کار نمی‌کنند (کلید مال خود آزمون است)
+    com.example.ui.keypad.BlockKeypadShortcuts(active = !quizFinished && questions.isNotEmpty())
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -1220,6 +1222,7 @@ fun StudyPlannerAndFarhangianScreen(
         var selectedSubId by remember { mutableStateOf("math") }
         var selectedStage by remember { mutableStateOf("مطالعه و مرور") }
 
+        com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             title = { Text("افزودن مبحث به برنامه مطالعه") },
@@ -1554,6 +1557,8 @@ private fun KonkoorPastExamsArchiveView(
         isTimerRunning = false
         activePaper = null
     }
+    // «حالت هانوفر»: دفترچهٔ باز (شبیه‌سازی آزمون) تمام‌صفحه است؛ میان‌برهای سراسری کار نمی‌کنند
+    com.example.ui.keypad.BlockKeypadShortcuts(active = activePaper != null)
 
     // Live countdown timer effect for exam simulation mode
     LaunchedEffect(isTimerRunning, remainingSeconds, activeExamMode) {
