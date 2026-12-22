@@ -121,6 +121,35 @@ object NotifCardViews {
         return b
     }
 
+    /**
+     * several short [pieces] (text, font, px) each on its OWN line(s), one under the other, in one bitmap: every piece
+     * shrinks to one line first (down to 60 %), so a narrow cell breaks only between the pieces (subject / activity /
+     * lesson), never mid-phrase. [align] places the narrower lines (right / centre / left).
+     */
+    fun stack(ctx: Context, pieces: List<Triple<String, Typeface, Float>>, cap: Int, key: String,
+              align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL): Bitmap? {
+        val bs = pieces.mapIndexedNotNull { i, (t, tf, px) -> fit(ctx, Notifications.rtl(t), tf, px, px * 0.6f, cap, 2, "$key$i", align) }
+        if (bs.isEmpty()) return null
+        if (bs.size == 1) return bs[0]
+        val w = bs.maxOf { it.width }; val gap = (ctx.resources.displayMetrics.density * 1f).toInt()
+        val out = Bitmap.createBitmap(w, bs.sumOf { it.height } + gap * (bs.size - 1), Bitmap.Config.ALPHA_8)
+        out.density = ctx.resources.displayMetrics.densityDpi
+        val c = Canvas(out); var y = 0f
+        val pt = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        bs.forEach { b ->
+            val x = when (align) { Layout.Alignment.ALIGN_CENTER -> (w - b.width) / 2f; Layout.Alignment.ALIGN_OPPOSITE -> 0f; else -> (w - b.width).toFloat() }
+            c.drawBitmap(b, x, y, pt); y += b.height + gap
+        }
+        return out
+    }
+
+    /** the title split for a narrow place: «اقتصاد دهم — تحلیل ۵ تست غلط» → [«اقتصاد دهم», «تحلیل ۵ تست غلط»] when it does not fit one line */
+    fun titlePieces(t1: String, tf: Typeface, px: Float, cap: Int): List<String> {
+        val p = paint(tf, px * 0.8f)
+        if (Layout.getDesiredWidth(Notifications.rtl(t1), p) <= cap || !t1.contains(" — ")) return listOf(t1)
+        return t1.split(" — ").map { it.trim() }.filter { it.isNotBlank() }
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // the remaining time in Persian digits
 

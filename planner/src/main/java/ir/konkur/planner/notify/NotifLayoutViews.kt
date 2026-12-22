@@ -161,20 +161,18 @@ object NotifLayoutViews {
                     val (t1, t2) = if (card.what != null) SessionCard.splitTitle(text) else (text to null)
                     val titleSp = TITLE_SP * (if (s.big) 1.5f else 1f)
                     if (line) {
-                        var hh = textPart(container, containerId, lineLayout(s.align), t1, tfTitle, titleSp, cap, 2, "N1${suffix(s.align)}", true)
-                        if (t2 != null) hh += textPart(container, containerId, lineLayout(s.align), t2, tfText, titleSp * 0.88f, cap, 2, "N2${suffix(s.align)}", false)
+                        var hh = textPart(container, containerId, lineLayout(s.align), t1, tfTitle, titleSp, cap, if (big) 2 else 1, "N1${suffix(s.align)}", true)
+                        if (t2 != null && big) hh += textPart(container, containerId, lineLayout(s.align), t2, tfText, titleSp * 0.88f, cap, 2, "N2${suffix(s.align)}", false)
                         return hh
                     }
                     val layoutId = if (bottom.size == 2 && s.align == NotifPrefs.Align.RIGHT) R.layout.nf2_cell2_r else cellLayout(s.align)
                     val v = RemoteViews(ctx.packageName, layoutId)
-                    val a1 = Notifications.rtl(t1)
-                    val txt: CharSequence = if (t2 == null) a1 else {
-                        val a2 = Notifications.rtl(t2)
-                        android.text.SpannableString("$a1\n$a2").apply {
-                            setSpan(android.text.style.AbsoluteSizeSpan((titleSp * 0.86f * sc * dm.scaledDensity).toInt()), a1.length + 1, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        }
-                    }
-                    val bmp = NotifCardViews.fit(ctx, txt, tfTitle, titleSp * sc * dm.scaledDensity, titleSp * sc * dm.scaledDensity * MIN_SCALE, cap, if (big) 4 else 3, "Nc${suffix(s.align)}") ?: return 0
+                    // a narrow cell: subject / activity / lesson each on its own line, each shrunk to one line first
+                    val px1 = titleSp * sc * dm.scaledDensity
+                    val pieces = NotifCardViews.titlePieces(t1, tfTitle, px1, cap).map { Triple(it, tfTitle, px1) } +
+                        listOfNotNull(t2?.takeIf { big }?.let { Triple(it, tfText, px1 * 0.86f) })
+                    val al = when (s.align) { NotifPrefs.Align.RIGHT -> android.text.Layout.Alignment.ALIGN_NORMAL; NotifPrefs.Align.CENTER -> android.text.Layout.Alignment.ALIGN_CENTER; else -> android.text.Layout.Alignment.ALIGN_OPPOSITE }
+                    val bmp = NotifCardViews.stack(ctx, pieces, cap, "Nc${suffix(s.align)}", al) ?: return 0
                     v.setImageViewBitmap(R.id.nf2_img, bmp); v.setContentDescription(R.id.nf2_img, text)
                     tint(ctx, v, R.id.nf2_img, DAY_FG, NIGHT_FG)
                     container.addView(containerId, v)
@@ -204,7 +202,8 @@ object NotifLayoutViews {
         val maxH = (46 * dm.density).toInt()
         var k = 1f
         var small = build(false, k)
-        while (small.second > maxH && k > MIN_SCALE) { k *= 0.9f; small = build(false, k) }
+        // MyAppCfu 2026-12-22: never below 85 % (the user: text was too tiny on the Hanofer); the lesson line is already dropped
+        while (small.second > maxH && k > 0.86f) { k *= 0.95f; small = build(false, k) }
         return small.first to build(true, 1f).first
     }
 }

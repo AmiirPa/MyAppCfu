@@ -48,7 +48,7 @@
         android:layout_gravity="right" android:paddingTop="8dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
 
     <FrameLayout android:id="@+id/nc_div_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="12dp">
-        <View android:id="@+id/nc_div" android:layout_width="match_parent" android:layout_height="1dp" android:background="#1F000000" />
+        <ImageView android:id="@+id/nc_div" android:layout_width="match_parent" android:layout_height="1dp" android:background="#1F000000" />
     </FrameLayout>
 
     <LinearLayout android:id="@+id/nc_btns" android:layout_width="match_parent" android:layout_height="wrap_content"
