@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyAppCfu 2026-12-22: the default notification card ([ir.konkur.planner.notify.NotifCardViews]) after the user's mock
+     («این خوشگله»): header = subject icon circle (right) + grey «صفر تا فرهنگیان · وضعیت» + bold title + lesson line;
+     three equal cells (start right / length centre / remaining left); «بعدی»; thin divider; coloured bold buttons.
+     Every text is a bitmap in the app font; containers are explicitly RTL so nothing flips on an English phone. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nc_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:layoutDirection="rtl" android:gravity="right">
+
+    <LinearLayout android:id="@+id/nc_head" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
+        <ImageView android:id="@+id/nc_icon" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="top" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        <LinearLayout android:id="@+id/nc_col" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" android:orientation="vertical" android:layoutDirection="rtl" android:gravity="right">
+            <ImageView android:id="@+id/nc_meta" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="right" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/nc_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="right" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/nc_lesson" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="right" android:layout_marginTop="1dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/nc_cells" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="10dp" android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
+        <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layoutDirection="rtl">
+            <ImageView android:id="@+id/nc_c1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="right|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </FrameLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layoutDirection="rtl">
+            <ImageView android:id="@+id/nc_c2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </FrameLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layoutDirection="rtl">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="left|center_vertical"
+                android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
+                <Chronometer android:id="@+id/nc_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginLeft="4dp" android:textSize="14sp" android:textStyle="bold" android:singleLine="true"
+                    android:textDirection="ltr" android:visibility="gone" />
+                <ImageView android:id="@+id/nc_c3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:adjustViewBounds="true" android:scaleType="fitCenter" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <ImageView android:id="@+id/nc_next" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="right" android:paddingTop="8dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+
+    <FrameLayout android:id="@+id/nc_div_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="12dp">
+        <View android:id="@+id/nc_div" android:layout_width="match_parent" android:layout_height="1dp" android:background="#1F000000" />
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/nc_btns" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
+        <FrameLayout android:id="@+id/nc_b1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingTop="12dp" android:paddingBottom="10dp" android:layoutDirection="rtl">
+            <ImageView android:id="@+id/nc_b1_t" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/nc_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingTop="12dp" android:paddingBottom="10dp" android:layoutDirection="rtl">
+            <ImageView android:id="@+id/nc_b2_t" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/nc_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingTop="12dp" android:paddingBottom="10dp" android:layoutDirection="rtl">
+            <ImageView android:id="@+id/nc_b3_t" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>
