@@ -28,6 +28,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.data.adaptive.AdaptiveEngine
@@ -62,6 +64,10 @@ private class KonkoorDeps(
     companion object {
         fun build(appContext: Context): KonkoorDeps {
             com.example.data.ai.AppCheckSetup.install(appContext)
+            runCatching { com.example.ui.theme.SystemFontMigration.runOnce(appContext) }
+            runCatching { com.example.ui.calm.reading.ArabicFontStore.get(appContext) }
+            runCatching { com.example.ui.calm.reading.FigureFontStore.get(appContext) }
+            runCatching { com.example.ui.calm.AppLookState.init(appContext) }
             val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
             // Per-account local data: the signed-in uid gets its own store (guest = null).
             // App-wide singletons (memorised items, lesson marks) read the active account too.
@@ -104,24 +110,6 @@ private class KonkoorViewModelFactory(
 
 private class MissingDeps : RuntimeException()
 
-private fun prewarmSharedPreferences(appContext: Context) {
-    Thread({
-        runCatching {
-            val dir = java.io.File(appContext.applicationInfo.dataDir, "shared_prefs")
-            dir.listFiles()?.forEach { f ->
-                if (f.isFile && f.name.endsWith(".xml")) {
-                    // getAll waits for this file's parse on this thread, one file after another.
-                    runCatching { appContext.getSharedPreferences(f.name.removeSuffix(".xml"), Context.MODE_PRIVATE).all }
-                }
-            }
-        }
-    }, "prefs-prewarm").apply {
-        priority = Thread.NORM_PRIORITY - 1
-        isDaemon = true
-        start()
-    }
-}
-
 class MainActivity : ComponentActivity() {
 
     /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
@@ -133,11 +121,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // perf-jank: open every SharedPreferences file of the app on a background thread right away. The first read
-        // of a prefs file blocks the caller until the file is parsed; the screens read theirs during composition on
-        // the UI thread (settings, planner, Arabic font, backgrounds…), which StrictMode reports as disk reads.
-        // Opening them here starts the parse early, so by the first frame the UI thread finds them in memory.
-        prewarmSharedPreferences(applicationContext)
+        // راه‌اندازی سبک: هیچ کاتالوگ فرعی، پیش‌بارگذاری دیسک یا بنر سنگینی در شروع برنامه بارگذاری نمی‌شود.
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
@@ -194,17 +178,17 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerProgressHub.attach(activityViewModel)
         handlePlannerIntent(intent, activityViewModel)
         setContent {
-            // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
+            // شروع آرام و با تأخیرِ کوتاهِ بارگذاری پس‌زمینه تا اولین قاب‌ها بدون هیچ لگ یا فریز نمایش داده شوند.
             LaunchedEffect(Unit) {
                 androidx.compose.runtime.withFrameNanos { }
+                kotlinx.coroutines.delay(900)
                 com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
             }
             val context = LocalContext.current
             val themeController = remember { AppThemeController(context) }
-            val uiState by activityViewModel.uiState.collectAsStateWithLifecycle()
 
-            // Android 16 / 17 ProfilingManager & ART cold-start readiness signal
-            ReportDrawnWhen { uiState.allLessons.isNotEmpty() }
+            // Android 16 / 17 ProfilingManager & ART cold-start readiness signal (isolated so uiState changes never recompose the app root)
+            ReportDrawnWhenLessonsReady(activityViewModel)
 
             val authFlow = remember {
                 try { Firebase.auth.authStateFlow() } catch (_: Exception) { null }
@@ -220,7 +204,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(currentUser?.uid) {
                 val user = currentUser
                 val repo = if (user != null) {
-                    try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+                    withContext(Dispatchers.IO) {
+                        try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+                    }
                 } else null
                 activityViewModel.onAuthChanged(user?.uid, repo)
             }
@@ -333,4 +319,13 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) shownViewModel?.let { com.example.planner.bridge.PlannerProgressHub.detach(it) }
         super.onDestroy()
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun ReportDrawnWhenLessonsReady(viewModel: KonkoorViewModel) {
+    val readyFlow = remember(viewModel) {
+        viewModel.uiState.map { it.allLessons.isNotEmpty() }.distinctUntilChanged()
+    }
+    val ready by readyFlow.collectAsStateWithLifecycle(initialValue = false)
+    ReportDrawnWhen { ready }
 }

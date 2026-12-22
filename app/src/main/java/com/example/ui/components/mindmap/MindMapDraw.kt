@@ -73,32 +73,51 @@ object MindStyles {
     }
 }
 
-/** سایهٔ نرم (روشن) یا هالهٔ رنگی (تیره) زیر گره. */
+/** سایهٔ نرم زیر گره بدون قاب‌های تو در تو */
 internal fun DrawScope.nodeShadow(left: Float, top: Float, w: Float, h: Float, r: Float, style: NodeStyle, dark: Boolean, a: Float) {
     if (dark) {
-        for (i in 3 downTo 1) {
-            val e = i * 3f * density
-            drawRoundRect(style.glow.copy(alpha = style.glow.alpha * 0.33f * a / i), Offset(left - e, top - e), Size(w + 2 * e, h + 2 * e), CornerRadius(r + e))
-        }
+        val e = 4f * density
+        drawRoundRect(
+            style.glow.copy(alpha = style.glow.alpha * 0.28f * a),
+            Offset(left - e, top - e * 0.5f),
+            Size(w + 2 * e, h + 2 * e),
+            CornerRadius(r + e)
+        )
     } else {
-        for (i in 4 downTo 1) {
-            val e = i * 2.2f * density
-            drawRoundRect(Color.Black.copy(alpha = 0.035f * a), Offset(left - e * 0.6f, top + e * 0.9f), Size(w + e * 1.2f, h + e * 0.6f), CornerRadius(r + e))
-        }
+        drawRoundRect(
+            Color.Black.copy(alpha = 0.06f * a),
+            Offset(left, top + 3f * density),
+            Size(w, h),
+            CornerRadius(r)
+        )
+        drawRoundRect(
+            Color.Black.copy(alpha = 0.03f * a),
+            Offset(left - 1.5f * density, top + 5.5f * density),
+            Size(w + 3f * density, h + 1f * density),
+            CornerRadius(r + 2f * density)
+        )
     }
 }
 
 internal fun DrawScope.nodeBody(left: Float, top: Float, w: Float, h: Float, r: Float, style: NodeStyle, dark: Boolean, a: Float) {
-    drawRoundRect(Brush.verticalGradient(listOf(style.fillTop, style.fillBottom), top, top + h), Offset(left, top), Size(w, h), CornerRadius(r), alpha = a)
-    // برق شیشه‌ای ملایم فقط در یک‌سوم بالایی
     drawRoundRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = if (style.solid) 0.08f else if (dark) 0.05f else 0.35f), Color.Transparent), top, top + h * 0.38f),
-        Offset(left, top), Size(w, h * 0.38f), CornerRadius(r), alpha = a
+        Brush.verticalGradient(listOf(style.fillTop, style.fillBottom), top, top + h),
+        Offset(left, top),
+        Size(w, h),
+        CornerRadius(r),
+        alpha = a
     )
-    drawRoundRect(style.rim, Offset(left, top), Size(w, h), CornerRadius(r), style = Stroke(1.2f * density), alpha = a)
+    drawRoundRect(
+        style.rim.copy(alpha = if (style.solid) 0.24f else if (dark) 0.45f else 0.36f),
+        Offset(left, top),
+        Size(w, h),
+        CornerRadius(r),
+        style = Stroke(if (style.solid) 1.4f * density else 1.15f * density),
+        alpha = a
+    )
 }
 
-/** اتصال منحنی با رسم تدریجی [progress] و نقطهٔ نور روان [flow]. */
+/** اتصال منحنی تمیز با رسم تدریجی [progress] و نقطهٔ اتصال شفاف در انتها. */
 internal fun DrawScope.connector(path: Path, color: Color, progress: Float, flow: Float, width: Float, animateFlow: Boolean) {
     if (progress <= 0f) return
     val pm = PathMeasure()
@@ -106,12 +125,16 @@ internal fun DrawScope.connector(path: Path, color: Color, progress: Float, flow
     val len = pm.length
     val seg = Path()
     pm.getSegment(0f, len * progress.coerceIn(0f, 1f), seg, true)
-    drawPath(seg, color.copy(alpha = 0.18f), style = Stroke(width * 3.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(seg, color.copy(alpha = 0.85f), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(seg, color.copy(alpha = 0.14f), style = Stroke(width * 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(seg, color.copy(alpha = 0.88f), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    if (len > 0f) {
+        val endPt = pm.getPosition(len * progress.coerceIn(0f, 1f))
+        drawCircle(color.copy(alpha = 0.92f), width * 1.15f, endPt)
+    }
     if (animateFlow && progress >= 1f && len > 0f) {
         val p = pm.getPosition(len * flow)
-        drawCircle(Color.White.copy(alpha = 0.9f), width * 0.9f, p)
-        drawCircle(color.copy(alpha = 0.35f), width * 2.4f, p)
+        drawCircle(Color.White.copy(alpha = 0.9f), width * 0.8f, p)
+        drawCircle(color.copy(alpha = 0.35f), width * 2.0f, p)
     }
 }
 

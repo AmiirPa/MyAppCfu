@@ -1,5 +1,8 @@
 package com.example.ui.calm.art
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,9 +17,15 @@ import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,10 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.calm.CalmCard
 import com.example.ui.calm.ProgressRing
 import com.example.ui.calm.faDigits
+import com.example.ui.calm.flatLook
 import com.example.ui.calm.reading.ArabicAwareText as Text
+import kotlinx.coroutines.delay
 
 /*
- * نمایش نتیجهٔ مینیمال و تمیز (بدون کاغذرنگی، پرتو نور، ذرات و پویانمایی‌های سنگین).
+ * نمایش نتیجهٔ زنده و خوش‌احساس: هالهٔ رنگی ملایم و پویانمایی فنری سبک ستاره‌ها بدون شلوغی.
  */
 
 @Composable
@@ -54,6 +65,8 @@ fun ResultCelebration(
         else -> 0
     }
     val ringColor = if (good) Color(0xFF15803D) else c.primary
+    val flat = flatLook()
+    val dark = c.background.red < 0.5f
 
     CalmCard(
         modifier = modifier
@@ -62,7 +75,24 @@ fun ResultCelebration(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (flat || f <= 0f) Modifier
+                    else Modifier.drawBehind {
+                        val r = size.minDimension * 0.65f
+                        val glowCenter = Offset(size.width * 0.5f, size.height * 0.34f)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(ringColor.copy(alpha = if (dark) 0.16f else 0.09f), Color.Transparent),
+                                center = glowCenter,
+                                radius = r
+                            ),
+                            radius = r,
+                            center = glowCenter
+                        )
+                    }
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -83,7 +113,7 @@ fun ResultCelebration(
             if (stars > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     repeat(3) { i ->
-                        StarGlyph(lit = i < stars, modifier = Modifier.size(22.dp))
+                        StarGlyph(lit = i < stars, delayMs = i * 95L, modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -101,13 +131,30 @@ fun ResultCelebration(
 }
 
 @Composable
-fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier) {
+fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier, delayMs: Long = 0L) {
     val c = MaterialTheme.colorScheme
+    val reduce = reduceMotion()
+    val scale = remember(lit) { Animatable(if (!lit || reduce) 1f else 0.45f) }
+    LaunchedEffect(lit, reduce) {
+        if (lit && !reduce) {
+            if (delayMs > 0L) delay(delayMs)
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 420f)
+            )
+        } else {
+            scale.snapTo(1f)
+        }
+    }
     Icon(
         imageVector = if (lit) Icons.Filled.Star else Icons.Outlined.StarBorder,
         contentDescription = null,
         tint = if (lit) Color(0xFFD97706) else c.outlineVariant,
-        modifier = modifier
+        modifier = modifier.graphicsLayer {
+            val s = scale.value
+            scaleX = s
+            scaleY = s
+        }
     )
 }
 

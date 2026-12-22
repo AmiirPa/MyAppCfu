@@ -13,22 +13,19 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // applicationId "com.aistudio.konkoorensani.fhkzqp"
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        // versionCode 61
-        versionCode = 61
-        // versionName "58.3"
-        versionName = "58.3"
-        // CI build number: every CI build gets a higher versionCode and a visible build tag,
-        // so a newly installed APK is never mistaken for (or silently kept as) an older one.
-        System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-            versionCode = 583000 + build
-            versionName = "58.3-b$build"
-        }
-
+        versionCode = 66
+        versionName = "66.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // CI build number: every CI build gets a higher versionCode and a visible build tag,
+    // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
+    System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
+        defaultConfig.versionCode = 660000 + build
+        defaultConfig.versionName = "66.0-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -73,8 +70,8 @@ android {
   buildTypes {
     release {
       isCrunchPngs = true
-      isMinifyEnabled = true
-      isShrinkResources = true
+      isMinifyEnabled = false
+      isShrinkResources = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.

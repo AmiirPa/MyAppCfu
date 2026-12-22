@@ -10,6 +10,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,10 @@ private fun KonkoorQuestionRow(lq: KonkoorQuestionLessonMap1406.LinkedQuestion) 
             if (reveal) "پنهان کردن پاسخ" else "نمایش پاسخ",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 6.dp).clickable { reveal = !reveal }
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clickable { reveal = !reveal }
+                .padding(top = 6.dp)
         )
         if (reveal) {
             Spacer(Modifier.height(8.dp))

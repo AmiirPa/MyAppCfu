@@ -972,7 +972,7 @@ private fun SmartCoachingAdviceBanner(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .height(42.dp)
+                    .heightIn(min = 48.dp)
                     .testTag("planner_emergency_half_btn")
             ) {
                 Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -990,7 +990,7 @@ private fun SmartCoachingAdviceBanner(
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier
-                    .height(42.dp)
+                    .heightIn(min = 48.dp)
                     .testTag("planner_add_personal_task_btn")
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1106,9 +1106,7 @@ internal fun TimeBlockedSlotCard(
 
             IconButton(
                 onClick = onToggleDone,
-                modifier = Modifier
-                    .size(40.dp)
-                    .testTag("toggle_slot_${slot.id}")
+                modifier = Modifier.testTag("toggle_slot_${slot.id}")
             ) {
                 Icon(
                     imageVector = if (slot.isCompleted) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
@@ -1203,7 +1201,7 @@ internal fun TimeBlockedSlotCard(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .height(42.dp)
+                    .heightIn(min = 48.dp)
                     .testTag("start_slot_${slot.id}")
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1223,7 +1221,7 @@ internal fun TimeBlockedSlotCard(
                 onClick = { expanded = !expanded },
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                modifier = Modifier.height(42.dp)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(
                     text = if (expanded) "بستن گام‌ها" else "گام‌های اجرا",

@@ -304,6 +304,246 @@ internal object LessonPracticeBank1406Farhangian {
             options = listOf("نابودی فکر و عقل", "سختی و رنج", "لباس زیرینِ چسبیده به بدن؛ کنایه از محرم اسرار", "کوتاهی کردن"),
             correctIndex = 2,
             explanation = "وظیفهٔ ۲۷: طبق کتاب «خبال» نابودی فکر، «عنت» سختی و رنج و «یألون» کوتاهی کردن است؛ از غیر خودتان همراز نگیرید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 1,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "دانش‌آموزی هنگام تدریس مدام با بغل‌دستی‌اش صحبت می‌کند و تمرکز کلاس را به هم می‌زند؛ نخستین و درست‌ترین واکنش معلم چیست؟",
+            options = listOf("تحقیر او در جمع برای درس عبرت شدن بقیه", "نزدیک شدن آرام به او یا تماس چشمی و تذکر محترمانه در خلوت", "کم کردن نمرهٔ انضباط کل کلاس", "بیرون فرستادن فوری بدون گفتگو"),
+            correctIndex = 1,
+            explanation = "در موقعیت‌سنجی فرهنگیان، همیشه کم‌تنش‌ترین و محترمانه‌ترین راه که کرامت دانش‌آموز را حفظ کند و نظم کلاس برگردد درست است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 2,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "اگر دانش‌آموز ضعیفی پس از مدت‌ها پاسخ نیمه‌درستی بدهد، بهترین برخورد معلم چیست؟",
+            options = listOf("بی‌توجهی چون پاسخ کامل نبوده است", "توضیح دادن به کلاس که چرا هنوز یاد نگرفته است", "پرسیدن سؤال خیلی سخت‌تر از او در همان لحظه", "تشویق بخش درست پاسخ و راهنمایی آرام برای رسیدن به جواب کامل"),
+            correctIndex = 3,
+            explanation = "تشویق تلاش واقعی و بازخورد سازنده اعتمادبه‌نفس دانش‌آموز را بالا می‌برد و انگیزهٔ یادگیری را زنده می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 3,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "اگر معلم سر کلاس متوجه شود جواب سؤالی را دقیق نمی‌داند، کدام گزینه حرفه‌ای است؟",
+            options = listOf("دادن جواب حدسی برای حفظ اعتبار", "عوض کردن سریع بحث و بی‌توجهی به سؤال", "تحسین سؤال، صداقت در گفتن «بررسی می‌کنم» و پاسخ در جلسهٔ بعد", "توبیخ دانش‌آموز به خاطر پرسیدن سؤال خارج از درس"),
+            correctIndex = 2,
+            explanation = "صداقت علمی و شهامت گفتن «نمی‌دانم» یکی از اصول کلیدی معلمی است و اعتماد دانش‌آموزان را بیشتر می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 4,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "دو دانش‌آموز در حیاط مدرسه با هم درگیر لفظی شده‌اند؛ اولویت اول معلم چیست؟",
+            options = listOf("آرام کردن فضا، جدا کردن آن‌ها و شنیدن حرف هر دو طرف بدون پیش‌داوری", "قضاوت فوری بر اساس سابقهٔ یکی از آن‌ها", "تنبیه بدنی یا توهین به هر دو", "نادیده گرفتن تا خودشان تمام کنند"),
+            correctIndex = 0,
+            explanation = "حفظ آرامش، عدالت در شنیدن حرف دو طرف و پیشگیری از تنش اصل اول مدیریت تعارض در مدرسه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 5,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "نیمی از کلاس در امتحان کلاسی نمرهٔ پایینی گرفته‌اند؛ منطقی‌ترین کار معلم چیست؟",
+            options = listOf("سرزنش کل کلاس به دلیل کم‌کاری", "ثبت نمره بدون هیچ توضیح یا جبرانی", "حذف کل فصل از امتحان بعدی بدون آموزش", "بازبینی روش تدریس و سختی سؤال‌ها و برنامه‌ریزی برای مرور و رفع اشکال"),
+            correctIndex = 3,
+            explanation = "افت گروهی کلاس نشانهٔ نیاز به بازنگری در روش آموزش، تمرین یا طراحی سؤال است، نه صرفاً تقصیر دانش‌آموزان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 6,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "دانش‌آموزی با وجود هوش خوب، تکالیفش را نمی‌آورد و بی‌انگیزه به نظر می‌رسد؛ بهترین اقدام چیست؟",
+            options = listOf("جریمهٔ سنگین برای همهٔ تکالیف عقب‌افتاده", "گفتگوی خصوصی و صمیمی برای ریشه‌یابی مشکل و همکاری با مشاور یا خانواده", "معرفی او به عنوان الگوی بد در کلاس", "رها کردن او چون خودش باید تصمیم بگیرد"),
+            correctIndex = 1,
+            explanation = "پشت بی‌انگیزگی معمولاً عامل آموزشی، هیجانی یا خانوادگی هست؛ ریشه‌یابی محترمانه در خلوت راه حل اصلی است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 7,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "برای برقراری عدالت در کلاس، معلم چه اصلی را باید رعایت کند؟",
+            options = listOf("نمره دادن یکسان به همه بدون توجه به تلاش و عملکرد", "اجرای یکسان قواعد برای همه و توجه به نیازهای آموزشی متفاوت هر دانش‌آموز", "توجه فقط به دانش‌آموزان قوی و زرنگ کلاس", "تنبیه دسته‌جمعی به خاطر خطای دو نفر"),
+            correctIndex = 1,
+            explanation = "عدالت در مدرسه یعنی بی‌طرفی در قواعد و فرصت برابر برای یادگیری، همراه با پرهیز از تبعیض و تنبیه جمعی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-10-classroom-situational-judgment",
+            subjectId = "farhangian",
+            number = 8,
+            sourceTag = "موقعیت‌سنجی کلاس درس · اصول پایهٔ تربیتی و مدیریت کلاس",
+            question = "در یکی از روزهای بارانی، کلاس بیش از حد بی‌حوصله و خسته است؛ بهترین واکنش معلم چیست؟",
+            options = listOf("ادامه دادن با صدای بلندتر و تهدید به امتحان فوری", "خروج زودتر از کلاس و رها کردن تدریس", "تحقیر دانش‌آموزان به خاطر خمیازه کشیدن", "تغییر کوتاه روش تدریس با یک پرسش تعاملی یا مثال روزمره برای بازگرداندن توجه"),
+            correctIndex = 3,
+            explanation = "تنوع در شیوهٔ تدریس و درگیر کردن فعال دانش‌آموزان ساده‌ترین راه احیای تمرکز و نشاط کلاس است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 1,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در الگوی ۳، ۶، ۱۱، ۱۸، ۲۷، ____ کدام است؟",
+            options = listOf("۳۸", "۳۵", "۳۶", "۴۰"),
+            correctIndex = 0,
+            explanation = "اختلاف‌ها +۳، +۵، +۷، +۹ هستند؛ پس اختلاف بعدی +۱۱ است و ۲۷ + ۱۱ = ۳۸."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 2,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "اگر ۶ معلم هر کدام دقیقاً یک بار با بقیه دست بدهند، جمعاً چند بار دست داده می‌شود؟",
+            options = listOf("۱۲", "۱۸", "۱۵", "۳۰"),
+            correctIndex = 2,
+            explanation = "فرمول دست دادن n نفر برابر n×(n−1)÷2 است: ۶×۵÷۲ = ۱۵."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 3,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "پدری ۳۰ سال از پسرش بزرگ‌تر است و اکنون سن او ۴ برابر سن پسرش است. سن پسر چند سال است؟",
+            options = listOf("۸ سال", "۱۲ سال", "۱۵ سال", "۱۰ سال"),
+            correctIndex = 3,
+            explanation = "اختلاف سن همیشه ثابت است: ۴x − x = ۳x = ۳۰ پس x = ۱۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 4,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در دنبالهٔ فیبوناچی ۱، ۱، ۲، ۳، ۵، ۸، ۱۳، ____ کدام است؟",
+            options = listOf("۱۹", "۲۱", "۲۰", "۲۴"),
+            correctIndex = 1,
+            explanation = "در دنبالهٔ فیبوناچی هر عدد برابر جمع دو عدد قبلی است: ۸ + ۱۳ = ۲۱."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 5,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "زاویهٔ کوچک‌تر بین عقربهٔ ساعت‌شمار و دقیقه‌شمار در ساعت ۳:۰۰ چند درجه است؟",
+            options = listOf("۶۰ درجه", "۱۲۰ درجه", "۹۰ درجه", "۴۵ درجه"),
+            correctIndex = 2,
+            explanation = "هر فاصلهٔ ۱ ساعته روی ساعت برابر ۳۶۰ ÷ ۱۲ = ۳۰ درجه است؛ پس ۳ × ۳۰ = ۹۰ درجه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 6,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "در طول یک خیابان ۳۰ متری، می‌خواهیم در یک سمت آن با فاصله‌های ۵ متری درخت بکاریم (هر دو سر خیابان هم درخت باشد). چند درخت لازم است؟",
+            options = listOf("۷ درخت", "۵ درخت", "۶ درخت", "۸ درخت"),
+            correctIndex = 0,
+            explanation = "تعداد درخت = (طول ÷ فاصله) + ۱ = (۳۰ ÷ ۵) + ۱ = ۷."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 7,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "عدد بعدی در الگوی ۱۰، ۲، ۲۰، ۴، ۳۰، ۶، ____ کدام است؟",
+            options = listOf("۴۰", "۸", "۱۲", "۳۶"),
+            correctIndex = 0,
+            explanation = "این یک الگوی یکی در میان است: جمله‌های فرد ۱۰، ۲۰، ۳۰ و بعدی ۴۰ است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-06-housh-quantitative",
+            subjectId = "farhangian",
+            number = 8,
+            sourceTag = "هوش کمّی و عددی معلمی · الگوها، سن، دست‌دادن و کار مشترک",
+            question = "اگر میانگین ۵ عدد برابر ۱۲ باشد، مجموع آن ۵ عدد چقدر است؟",
+            options = listOf("۵۰", "۵۵", "۶۰", "۶۵"),
+            correctIndex = 2,
+            explanation = "مجموع = میانگین × تعداد = ۱۲ × ۵ = ۶۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 1,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه هم‌گروه نیست؟ (میز، صندلی، کمد، سیب)",
+            options = listOf("میز", "سیب", "صندلی", "کمد"),
+            correctIndex = 1,
+            explanation = "میز، صندلی و کمد همه وسایل چوبی و مبلمان هستند اما سیب میوه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 2,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "رابطهٔ «پزشک : بیمارستان» شبیه کدام گزینه است؟",
+            options = listOf("کتاب : خواندن", "مداد : نوشتن", "باران : چتر", "معلم : مدرسه"),
+            correctIndex = 3,
+            explanation = "رابطهٔ «شغل : محل کار» است؛ پزشک در بیمارستان و معلم در مدرسه کار می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 3,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه متفاوت است؟ (دایره، مربع، مثلث، مکعب)",
+            options = listOf("دایره", "مربع", "مکعب", "مثلث"),
+            correctIndex = 2,
+            explanation = "دایره، مربع و مثلث شکل‌های دوبعدی (مسطح) هستند اما مکعب شکل سه‌بعدی (حجم) است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 4,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "اگر «همهٔ معلمان کتاب می‌خوانند» و «علی معلم است»، کدام نتیجه قطعی است؟",
+            options = listOf("علی کتاب می‌خواند", "فقط علی کتاب می‌خواند", "هیچ دانش‌آموزی کتاب نمی‌خواند", "همهٔ کتاب‌خوان‌ها معلم هستند"),
+            correctIndex = 0,
+            explanation = "این یک قیاس ساده است: چون علی عضو گروه معلمان است، ویژگی کل گروه دربارهٔ او صادق است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 5,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "رابطهٔ «شیرین : تلخ» شبیه کدام گزینه است؟",
+            options = listOf("آب : تشنگی", "قلم : کاغذ", "درخت : برگ", "روشن : تاریک"),
+            correctIndex = 3,
+            explanation = "رابطهٔ «تضاد معنایی» است؛ شیرین متضاد تلخ و روشن متضاد تاریک است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 6,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام عدد با بقیه از نظر نوع عدد متفاوت است؟ (۲، ۳، ۵، ۹)",
+            options = listOf("۲", "۹", "۳", "۵"),
+            correctIndex = 1,
+            explanation = "عددهای ۲، ۳ و ۵ عدد اول هستند اما ۹ مرکب است (۹ = ۳ × ۳)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 7,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "در جملهٔ «اگر باران ببارد، زمین خیس می‌شود»، اکنون «زمین خیس نیست». چه نتیجه‌ای درست است؟",
+            options = listOf("باران شدیدی باریده است", "باران نباریده است", "هوا قطعاً آفتابی است", "هیچ نتیجه‌ای نمی‌توان گرفت"),
+            correctIndex = 1,
+            explanation = "وقتی شرط برقرار باشد حتماً نتیجه رخ می‌دهد؛ پس نبودِ نتیجه (خیس نبودن زمین) یعنی شرط (باران) رخ نداده است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "farh-src-07-housh-classification",
+            subjectId = "farhangian",
+            number = 8,
+            sourceTag = "هوش طبقه‌بندی و منطقی · تشخیص استثنا، تناسب کلامی و قیاس",
+            question = "کدام واژه با بقیه هم‌دسته نیست؟ (ایران، عراق، ترکیه، تهران)",
+            options = listOf("ایران", "عراق", "ترکیه", "تهران"),
+            correctIndex = 3,
+            explanation = "ایران، عراق و ترکیه کشور هستند اما تهران نام یک شهر (پایتخت) است."
         )
     )
 }

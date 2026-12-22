@@ -1,6 +1,6 @@
 package com.example.ui.components
 
-import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import com.example.data.curriculum.FlashcardItem
 import com.example.data.curriculum.LessonDiagramOverlays
 import com.example.data.curriculum.MiniCheckQuestion
@@ -36,11 +36,8 @@ object ArabicTextProcessor {
     private const val SHADDA: Char = '\u0651'
     private const val SUPERSCRIPT_ALEF: Char = '\u0670'
 
-    private val cache: MutableMap<String, String> = Collections.synchronizedMap(
-        object : LinkedHashMap<String, String>(4096, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean = size > 4096
-        }
-    )
+    private const val MAX_CACHE = 4096
+    private val cache = ConcurrentHashMap<String, String>(2048)
 
     fun clearCacheIfNeeded() {
         cache.clear()
@@ -215,7 +212,8 @@ object ArabicTextProcessor {
         }
         result = normalizePersianSpacingAndParentheses(result)
 
-        cache[raw] = result
+        if (cache.size >= MAX_CACHE) cache.clear()
+        cache.putIfAbsent(raw, result)
         return result
     }
 

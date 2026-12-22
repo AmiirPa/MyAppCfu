@@ -102,7 +102,6 @@ fun ProfileScreen(
             accent = colors.secondary,
             titleLarge = false,
             artSize = 96.dp,
-            minHeight = 150.dp,
             tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
             footer = {
@@ -110,7 +109,7 @@ fun ProfileScreen(
                     listOf(
                         faDigits(uiState.completedLessonsCount) to "درس",
                         faDigits(streak) to "روز پیوسته",
-                        faDigits(uiState.examResults.size) to "آزمون",
+                        faDigits(uiState.examResultsTotalCount) to "آزمون",
                         faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
                     )
                 )
@@ -130,6 +129,15 @@ fun ProfileScreen(
             )
             GroupDivider()
             GroupRow(
+                title = "پیشرفت درس‌ها",
+                subtitle = "وضعیت مطالعه به تفکیک هر درس و نکته‌های مطالعه",
+                icon = Icons.AutoMirrored.Filled.MenuBook,
+                tint = Tone.primary,
+                onClick = { nav.push(Route.Progress) },
+                modifier = Modifier.testTag("profile_all_progress_tile")
+            )
+            GroupDivider()
+            GroupRow(
                 title = "گزارش پیشرفت",
                 subtitle = "نمودار مطالعه و نقاط ضعف",
                 icon = Icons.Filled.Assessment,
@@ -142,6 +150,11 @@ fun ProfileScreen(
         // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
         SectionHeader("راهنما")
         GroupCard {
+            AppZeroGuideGroupRow(
+                onClick = { nav.push(Route.AppGuide) },
+                modifier = Modifier.testTag("profile_app_guide_tile")
+            )
+            GroupDivider()
             GroupRow(
                 title = "مشاوره و روش مطالعه",
                 subtitle = "راهنمای مطالعه و مدیریت آزمون",
@@ -152,18 +165,11 @@ fun ProfileScreen(
             )
         }
 
-        // declutter: «سطح شروع» از پایین صفحهٔ امروز به این‌جا آمد (همان تنظیم)
-        SectionHeader("سطح شروع")
-        Box(Modifier.testTag("profile_start_level")) {
-            val calmPrefs = LocalCalmPrefs.current
-            StartLevelChip(level = calmPrefs.startLevel, onChange = { calmPrefs.updateStartLevel(it) })
-        }
-
         SectionHeader("برنامه")
         GroupCard {
             GroupRow(
                 title = "تنظیمات",
-                subtitle = "ظاهر، متن، مطالعه، صفحهٔ امروز و حساب",
+                subtitle = "ظاهر، متن، سطح شروع، مطالعه و حساب",
                 icon = Icons.Filled.Settings,
                 tint = colors.onSurfaceVariant,
                 onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
@@ -181,7 +187,7 @@ fun SavedLessonsScreen(
     uiState: KonkoorUiState,
     nav: CalmNavigator
 ) {
-    val saved = uiState.bookmarkedLessons
+    val saved = remember(uiState.allLessons, uiState.lessonProgressMap) { uiState.bookmarkedLessons }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()

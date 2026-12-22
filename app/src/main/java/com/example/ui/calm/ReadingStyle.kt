@@ -231,7 +231,7 @@ internal fun TextStyle.atLeast14(): TextStyle =
 
 /** تنظیمات › «سبک خواندن»: درس، فلش‌کارت و آزمون کوتاه. */
 @Composable
-fun ReadingStyleSettingsCard(modifier: Modifier = Modifier) {
+fun ReadingStyleSettingsCard(modifier: Modifier = Modifier, showTextScaleControls: Boolean = false) {
     val ctx = LocalContext.current
     val current = rememberReadingStyle()
     val c = MaterialTheme.colorScheme
@@ -276,7 +276,7 @@ fun ReadingStyleSettingsCard(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            ReadingModeControls()
+            ReadingModeControls(showTextScaleControls = showTextScaleControls)
         }
     }
 }

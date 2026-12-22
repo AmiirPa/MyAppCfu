@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -140,7 +141,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                     colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = contrastOn(accent)),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
-                        .height(42.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("planner_timer_toggle_btn")
                 ) {
                     Icon(
@@ -151,9 +152,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                 }
                 IconButton(
                     onClick = { sharedPomodoroTimer.reset() },
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("planner_timer_reset_btn")
+                    modifier = Modifier.testTag("planner_timer_reset_btn")
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,

@@ -891,8 +891,7 @@ fun SmartStudyPlannerCard(
                             }
 
                             IconButton(
-                                onClick = { isCatchUpPanelExpanded = !isCatchUpPanelExpanded },
-                                modifier = Modifier.size(32.dp)
+                                onClick = { isCatchUpPanelExpanded = !isCatchUpPanelExpanded }
                             ) {
                                 Text(
                                     text = if (isCatchUpPanelExpanded) "▲" else "▼",
@@ -1975,8 +1974,7 @@ fun SmartStudyPlannerCard(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         IconButton(
-                                            onClick = { onToggleLessonCompleted(lesson, !isDone) },
-                                            modifier = Modifier.size(30.dp)
+                                            onClick = { onToggleLessonCompleted(lesson, !isDone) }
                                         ) {
                                             Icon(
                                                 imageVector = if (isDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
@@ -2005,8 +2003,7 @@ fun SmartStudyPlannerCard(
                                             )
                                         }
                                         IconButton(
-                                            onClick = { onToggleLessonBookmarked(lesson, !isBookmarked) },
-                                            modifier = Modifier.size(30.dp)
+                                            onClick = { onToggleLessonBookmarked(lesson, !isBookmarked) }
                                         ) {
                                             Icon(
                                                 imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,

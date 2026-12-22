@@ -26,10 +26,8 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" />
+    <!-- Optional sensitive permissions (SYSTEM_ALERT_WINDOW, PACKAGE_USAGE_STATS) removed for Play Library compliance. -->
 
     <queries>
         <intent>
@@ -67,13 +65,7 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.Konkur" />
 
-        <!-- opt-in: activated only from the planner's focus settings (ACTION_ADD_DEVICE_ADMIN) -->
-        <receiver android:name="ir.konkur.planner.focus.GuardAdmin" android:exported="true" android:enabled="@bool/kp_planner_enabled"
-            android:label="@string/device_admin_label"
-            android:description="@string/device_admin_desc" android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
-            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
-        </receiver>
+        <!-- GuardAdmin (BIND_DEVICE_ADMIN) removed for Play Library compliance. -->
         <receiver android:name="ir.konkur.planner.notify.WakeBedReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
         <receiver android:name="ir.konkur.planner.notify.AlarmReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
         <receiver android:name="ir.konkur.planner.notify.ActionReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
@@ -241,16 +233,7 @@
                 android:value="Study focus timer: keeps the study session timer visible and warns when distracting apps are opened during a scheduled study block." />
         </service>
 
-        <!-- opt-in floating session island (needs «display over other apps», asked only when the student turns it on) -->
-        <service
-            android:name="ir.konkur.planner.island.IslandService"
-            android:exported="false"
-            android:enabled="@bool/kp_planner_enabled"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Floating study-session island: shows the running session's remaining time over other apps, opt-in, only while a session is active." />
-        </service>
+        <!-- IslandService (requires SYSTEM_ALERT_WINDOW overlay) removed for Play Library compliance. -->
 
         <service android:name="ir.konkur.planner.v14.QuickTile" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/tile_label"
             android:icon="@drawable/ic_tile_session" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
@@ -258,35 +241,10 @@
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
         </service>
 
-        <service
-            android:name="ir.konkur.planner.focus.FocusAccessibility"
-            android:exported="true"
-            android:enabled="@bool/kp_planner_enabled"
-            android:label="@string/focus_access_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/focus_accessibility" />
-        </service>
-        <service
-            android:name="ir.konkur.planner.focus.NotifListener"
-            android:exported="true"
-            android:enabled="@bool/kp_planner_enabled"
-            android:label="@string/kp_planner_title"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
+        <!-- FocusAccessibility (BIND_ACCESSIBILITY_SERVICE) and NotifListener (BIND_NOTIFICATION_LISTENER_SERVICE)
+             removed for Google Play Creator Program compliance. -->
 
-        <service
-            android:name="ir.konkur.planner.focus.CallScreener"
-            android:exported="true"
-            android:enabled="@bool/kp_planner_enabled"
-            android:permission="android.permission.BIND_SCREENING_SERVICE">
-            <intent-filter>
-                <action android:name="android.telecom.CallScreeningService" />
-            </intent-filter>
-        </service>
+        <!-- CallScreener (BIND_SCREENING_SERVICE) removed for Play Library compliance. -->
 
     </application>
 </manifest>

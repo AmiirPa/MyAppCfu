@@ -3,8 +3,13 @@ package com.example.ui.calm
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -12,14 +17,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +64,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,24 +73,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -90,6 +109,9 @@ import com.example.ui.calm.ds.Motion
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import com.example.ui.theme.rememberUiPrefs
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * سیستم طراحی یکپارچه، مینیمال و تمیز Material 3:
@@ -99,27 +121,33 @@ import com.example.ui.theme.rememberUiPrefs
 
 val ScreenPadding: androidx.compose.ui.unit.Dp get() = com.example.ui.calm.ds.CompactUi.pick(20.dp, 10.dp)
 
+val LocalTransitionsEnabled = compositionLocalOf<Boolean?> { null }
+val LocalHapticsEnabled = compositionLocalOf<Boolean?> { null }
+val LocalDensityFactor = compositionLocalOf<Float?> { null }
+
 /** فاصلهٔ درونی کارت‌ها: «آرام» و «فقط متن» همان تنظیم قبلی؛ «فشرده» کمتر و «کارت بزرگ» بیشتر («ظاهر و چیدمان»). */
 @Composable
 fun densityFactor(): Float {
+    LocalDensityFactor.current?.let { return it }
     val look = LocalAppLook.current
     return if (look == AppLook.CALM || look == AppLook.TEXT_ONLY) rememberUiPrefs().density.factor else look.cardPadding
 }
 
 @Composable
 fun transitionsEnabled(): Boolean =
-    rememberUiPrefs().transitionMotion && !com.example.ui.calm.art.reduceMotion()
+    LocalTransitionsEnabled.current ?: (rememberUiPrefs().transitionMotion && !com.example.ui.calm.art.reduceMotion())
 
 @Composable
 fun rememberHaptic(): () -> Unit {
     val haptic = LocalHapticFeedback.current
-    val prefs = rememberUiPrefs()
-    return remember(haptic, prefs.hapticsEnabled) {
-        { if (prefs.hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    val enabled = LocalHapticsEnabled.current ?: rememberUiPrefs().hapticsEnabled
+    return remember(haptic, enabled) {
+        { if (enabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     }
 }
 
 @Composable
+@ReadOnlyComposable
 private fun PaddingValues.scaled(f: Float): PaddingValues {
     if (f == 1f) return this
     val ld = LocalLayoutDirection.current
@@ -131,33 +159,171 @@ private fun PaddingValues.scaled(f: Float): PaddingValues {
     )
 }
 
-fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0.985f): Modifier = composed {
-    val pressed by interaction.collectIsPressedAsState()
-    val enabled = transitionsEnabled()
-    val s by animateFloatAsState(
-        targetValue = if (pressed && enabled) amount else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
-        label = "pressScale"
-    )
-    this.graphicsLayer {
-        scaleX = s
-        scaleY = s
+fun Modifier.pressScale(interaction: InteractionSource, amount: Float = 0.978f): Modifier =
+    this.then(PressScaleElement(interaction, amount))
+
+private data class PressScaleElement(
+    val interaction: InteractionSource,
+    val pressedScale: Float
+) : ModifierNodeElement<PressScaleNode>() {
+    override fun create(): PressScaleNode = PressScaleNode(interaction, pressedScale)
+    override fun update(node: PressScaleNode) {
+        node.updateInteraction(interaction, pressedScale)
+    }
+    override fun InspectorInfo.inspectableProperties() {
+        name = "pressScale"
+        properties["pressedScale"] = pressedScale
     }
 }
 
-fun Modifier.staggerIn(index: Int): Modifier = composed {
-    val enabled = transitionsEnabled()
-    val progress = remember { Animatable(if (enabled) 0.92f else 1f) }
-    LaunchedEffect(Unit) {
-        if (progress.value < 1f) {
+private class PressScaleNode(
+    private var interaction: InteractionSource,
+    private var pressedScale: Float
+) : Modifier.Node(), LayoutModifierNode, CompositionLocalConsumerModifierNode {
+    private val scale = Animatable(1f)
+    private var collectJob: Job? = null
+    private var animJob: Job? = null
+    private val activePresses = ArrayList<PressInteraction.Press>(2)
+
+    override val shouldAutoInvalidate: Boolean = false
+
+    override fun onAttach() {
+        startCollecting()
+    }
+
+    override fun onDetach() {
+        collectJob?.cancel()
+        animJob?.cancel()
+        collectJob = null
+        animJob = null
+        activePresses.clear()
+    }
+
+    fun updateInteraction(newInteraction: InteractionSource, newScale: Float) {
+        pressedScale = newScale
+        if (interaction !== newInteraction) {
+            interaction = newInteraction
+            activePresses.clear()
+            if (isAttached) startCollecting()
+        }
+    }
+
+    private fun startCollecting() {
+        collectJob?.cancel()
+        collectJob = coroutineScope.launch {
+            var isPressed = false
+            interaction.interactions.collect { ev ->
+                when (ev) {
+                    is PressInteraction.Press -> activePresses.add(ev)
+                    is PressInteraction.Release -> activePresses.remove(ev.press)
+                    is PressInteraction.Cancel -> activePresses.remove(ev.press)
+                }
+                val now = activePresses.isNotEmpty()
+                if (now != isPressed) {
+                    isPressed = now
+                    val enabled = currentValueOf(LocalTransitionsEnabled)
+                        ?: (currentValueOf(com.example.ui.calm.art.LocalReduceMotionOverride) != true)
+                    animJob?.cancel()
+                    if (!enabled) {
+                        if (scale.value != 1f) scale.snapTo(1f)
+                    } else {
+                        val target = if (now) pressedScale else 1f
+                        animJob = launch {
+                            scale.animateTo(
+                                targetValue = target,
+                                animationSpec = if (now) tween(85, easing = Motion.Emphasized) else Minimal.pressSpring()
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            val s = scale.value
+            if (s >= 0.999f) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    scaleX = s
+                    scaleY = s
+                }
+            }
+        }
+    }
+}
+
+private object StaggerSeenCache {
+    private const val MAX = 400
+    private val seen = LinkedHashSet<Int>()
+
+    @Synchronized
+    fun claim(index: Int): Boolean {
+        if (index in seen) return false
+        seen.add(index)
+        if (seen.size > MAX) seen.remove(seen.first())
+        return true
+    }
+}
+
+fun Modifier.staggerIn(index: Int): Modifier =
+    this.then(StaggerInElement(index))
+
+private data class StaggerInElement(val index: Int) : ModifierNodeElement<StaggerInNode>() {
+    override fun create(): StaggerInNode = StaggerInNode(index)
+    override fun update(node: StaggerInNode) {
+        node.index = index
+    }
+    override fun InspectorInfo.inspectableProperties() {
+        name = "staggerIn"
+        properties["index"] = index
+    }
+}
+
+private class StaggerInNode(var index: Int) :
+    Modifier.Node(), LayoutModifierNode, CompositionLocalConsumerModifierNode {
+    private val progress = Animatable(1f)
+    private var job: Job? = null
+
+    override val shouldAutoInvalidate: Boolean = false
+
+    override fun onAttach() {
+        val enabled = currentValueOf(LocalTransitionsEnabled)
+            ?: (currentValueOf(com.example.ui.calm.art.LocalReduceMotionOverride) != true)
+        if (!enabled || !StaggerSeenCache.claim(index)) return
+        job?.cancel()
+        job = coroutineScope.launch {
+            progress.snapTo(0f)
+            val delayMs = index.coerceIn(0, 5) * 24L
+            if (delayMs > 0L) delay(delayMs)
             progress.animateTo(
                 1f,
-                tween(durationMillis = 160, delayMillis = (index.coerceAtMost(4)) * 20, easing = Motion.Emphasized)
+                spring(dampingRatio = 0.86f, stiffness = 420f)
             )
         }
     }
-    this.graphicsLayer {
-        alpha = progress.value
+
+    override fun onDetach() {
+        job?.cancel()
+        job = null
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            val p = progress.value
+            if (p >= 0.999f) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    alpha = 0.18f + 0.82f * p
+                    translationY = (1f - p) * 12.dp.toPx()
+                }
+            }
+        }
     }
 }
 
@@ -172,8 +338,9 @@ fun LazyListScope.staggerItem(
     }
 }
 
-fun Modifier.shimmer(): Modifier = composed {
-    this.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+@Composable
+fun Modifier.shimmer(): Modifier {
+    return this.background(MaterialTheme.colorScheme.surfaceContainerHigh)
 }
 
 @Composable
@@ -183,7 +350,7 @@ fun SkeletonBlock(modifier: Modifier = Modifier, height: Dp = 16.dp) {
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .shimmer()
     )
 }
 
@@ -207,7 +374,7 @@ fun CalmCard(
         .then(if (!flat && skin != null && skin.cardShadow > 0.dp && !com.example.ui.calm.ds.CompactUi.on) Modifier.shadow(skin.cardShadow, shape, clip = false) else Modifier)
     val interactiveModifier = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
-        val indication = androidx.compose.foundation.LocalIndication.current
+        val indication = LocalIndication.current
         base
             .minimalPress(interaction)
             .clip(shape)
@@ -232,12 +399,28 @@ fun CalmCard(
             }
         )
         accentBorder != null -> BorderStroke(1.dp, accentBorder.copy(alpha = if (isDark) 0.42f else 0.35f))
-        tonal -> BorderStroke(hairline(), colors.primary.copy(alpha = if (isDark) 0.22f else 0.14f))
+        tonal -> BorderStroke(hairline(), colors.primary.copy(alpha = if (isDark) 0.24f else 0.16f))
         else -> BorderStroke(hairline(), colors.outlineVariant.copy(alpha = if (isDark) 0.65f else 0.75f))
     }
 
     // «فقط متن»: بی زمینه و بی قاب؛ فقط یک خط نازک زیر هر بخش (قاب رنگی معنادار accentBorder می‌ماند)
     val divider = colors.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
+    val warmthWash = if (!flat && skin == null && (tonal || accentBorder != null)) {
+        val glowColor = accentBorder ?: colors.primary
+        val glowAlpha = if (isDark) 0.12f else 0.06f
+        Modifier.drawWithCache {
+            val r = (size.maxDimension * 0.72f).coerceAtLeast(1f)
+            val center = Offset(size.width * 0.92f, 0f)
+            val brush = Brush.radialGradient(
+                colors = listOf(glowColor.copy(alpha = glowAlpha), Color.Transparent),
+                center = center,
+                radius = r
+            )
+            onDrawBehind {
+                drawCircle(brush = brush, radius = r, center = center)
+            }
+        }
+    } else Modifier
     Surface(
         modifier = if (flat) interactiveModifier.flatDivider(divider) else interactiveModifier,
         shape = shape,
@@ -245,14 +428,14 @@ fun CalmCard(
             flat -> Color.Transparent
             skin != null && tonal -> colors.primaryContainer
             skin != null -> colors.surfaceContainerLowest
-            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.52f)
+            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.45f else 0.54f)
             isDark -> colors.surfaceContainerLow
             else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
         border = if (flat && accentBorder == null) null else border
     ) {
-        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
+        Column(modifier = warmthWash.padding(contentPadding.scaled(densityFactor())), content = content)
     }
 }
 
@@ -370,11 +553,13 @@ fun GroupRow(
 ) {
     val c = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (LocalAppLook.current == AppLook.LARGE) 64.dp else 58.dp)
-            .clickable { haptic(); onClick() }
+            .pressScale(interaction, 0.988f)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current) { haptic(); onClick() }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -571,10 +756,12 @@ fun MinimalListRow(
 ) {
     val haptic = rememberHaptic()
     val f = densityFactor()
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { haptic(); onClick() }
+            .pressScale(interaction, 0.988f)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current) { haptic(); onClick() }
             .padding(horizontal = ScreenPadding, vertical = 14.dp * f),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -741,12 +928,19 @@ fun ExpandableSection(
     content: @Composable ColumnScope.() -> Unit
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "expandArrow")
+    val anim = transitionsEnabled()
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = if (anim) spring(dampingRatio = 0.78f, stiffness = 460f) else tween(0),
+        label = "expandArrow"
+    )
     CalmCard(modifier = modifier.padding(horizontal = horizontalPadding, vertical = 6.dp), contentPadding = PaddingValues(0.dp)) {
+        val headerInteraction = remember { MutableInteractionSource() }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expanded = !expanded }
+                .pressScale(headerInteraction, 0.988f)
+                .clickable(interactionSource = headerInteraction, indication = LocalIndication.current) { expanded = !expanded }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -766,8 +960,8 @@ fun ExpandableSection(
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically(tween(220)) + fadeIn(tween(220)),
-            exit = shrinkVertically(tween(180)) + fadeOut(tween(140))
+            enter = if (!anim) fadeIn(tween(0)) else expandVertically(spring(dampingRatio = 0.88f, stiffness = 420f)) + fadeIn(tween(220)),
+            exit = if (!anim) fadeOut(tween(0)) else shrinkVertically(spring(dampingRatio = 0.92f, stiffness = 480f)) + fadeOut(tween(150))
         ) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), content = content)
         }
@@ -784,10 +978,11 @@ fun ThinProgress(
     val reduceMotion = !transitionsEnabled()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduceMotion) tween(0) else tween(360, easing = FastOutSlowInEasing),
+        animationSpec = if (reduceMotion) tween(0) else tween(460, easing = Motion.Emphasized),
         label = "thinProgress"
     )
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val tipColor = lerp(barColor, MaterialTheme.colorScheme.tertiary, 0.28f)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -800,7 +995,12 @@ fun ThinProgress(
             val w = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width)
             val fillSize = Size(width = w, height = size.height)
             val left = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
-            drawRoundRect(color = barColor, topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius)
+            val brush = if (layoutDirection == LayoutDirection.Rtl) {
+                Brush.horizontalGradient(listOf(tipColor, barColor), startX = left, endX = left + w)
+            } else {
+                Brush.horizontalGradient(listOf(barColor, tipColor), startX = left, endX = left + w)
+            }
+            drawRoundRect(brush = brush, topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius)
         }
     }
 }
@@ -814,10 +1014,11 @@ fun ProgressRing(
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val tipColor = lerp(barColor, MaterialTheme.colorScheme.tertiary, 0.30f)
     val target = fraction.coerceIn(0f, 1f)
     val animated by animateFloatAsState(
         targetValue = target,
-        animationSpec = if (transitionsEnabled()) tween(380, easing = FastOutSlowInEasing) else tween(0),
+        animationSpec = if (transitionsEnabled()) tween(480, easing = Motion.Emphasized) else tween(0),
         label = "ring"
     )
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
@@ -836,7 +1037,7 @@ fun ProgressRing(
             )
             if (animated > 0.005f) {
                 drawArc(
-                    color = barColor,
+                    brush = Brush.linearGradient(listOf(barColor, tipColor)),
                     startAngle = -90f,
                     sweepAngle = animated * 360f,
                     useCenter = false,
@@ -1059,19 +1260,8 @@ fun PrimaryAction(
     }
 }
 
-fun Modifier.minimalPress(interaction: MutableInteractionSource): Modifier = composed {
-    val pressed by interaction.collectIsPressedAsState()
-    val enabled = transitionsEnabled()
-    val s by animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.985f else 1f,
-        animationSpec = Minimal.pressSpring(),
-        label = "minimalPress"
-    )
-    this.graphicsLayer {
-        scaleX = s
-        scaleY = s
-    }
-}
+fun Modifier.minimalPress(interaction: MutableInteractionSource): Modifier =
+    pressScale(interaction, 0.978f)
 
 @Composable
 fun SecondaryAction(
@@ -1125,7 +1315,7 @@ object Tone {
  */
 @Composable
 fun ButtonLabel(text: String, style: androidx.compose.ui.text.TextStyle, fontWeight: FontWeight? = null) {
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 24)
     val base = if (fontWeight != null) style.copy(fontWeight = fontWeight) else style
     androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
         val maxW = constraints.maxWidth
@@ -1133,14 +1323,25 @@ fun ButtonLabel(text: String, style: androidx.compose.ui.text.TextStyle, fontWei
         val fit = remember(text, maxW, base) {
             if (!bounded || !base.fontSize.isSp) ButtonLabelFit(1f, 3)
             else {
-                fun w(t: String, k: Float) = measurer.measure(t, base.copy(fontSize = base.fontSize * k), softWrap = false, maxLines = 1).size.width
+                fun w(t: String, k: Float) = measurer.measure(
+                    t,
+                    if (k == 1f) base else base.copy(fontSize = base.fontSize * k),
+                    softWrap = false,
+                    maxLines = 1
+                ).size.width
                 ButtonLabelFit.choose(text, maxW, ::w)
             }
         }
+        val finalStyle = remember(base, fit.scale) {
+            if (fit.scale == 1f || !base.fontSize.isSp) base
+            else base.copy(
+                fontSize = base.fontSize * fit.scale,
+                lineHeight = if (base.lineHeight.isSp) base.lineHeight * fit.scale else base.lineHeight
+            )
+        }
         Text(
             text = text,
-            style = base.copy(fontSize = if (base.fontSize.isSp) base.fontSize * fit.scale else base.fontSize,
-                lineHeight = if (base.lineHeight.isSp && base.fontSize.isSp) base.lineHeight * fit.scale else base.lineHeight),
+            style = finalStyle,
             maxLines = fit.lines,
             softWrap = fit.lines > 1,
             overflow = TextOverflow.Clip,

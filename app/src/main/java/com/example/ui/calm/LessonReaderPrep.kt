@@ -106,6 +106,9 @@ internal object LessonReaderPrepCache {
         val chain = runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList())
         // تک‌نمونه‌های سنگینی که بخش اول درس بی‌درنگ لمس می‌کند
         runCatching { com.example.data.curriculum.KonkoorQuestionLessonMap1406.questionsForLesson(lesson.id) }
+        runCatching { com.example.data.curriculum.LessonPracticeBank1406.forLesson(lesson.id) }
+        runCatching { com.example.data.curriculum.ConceptMindMap1406.build(lesson) }
+        runCatching { com.example.data.curriculum.UniversalLessonMindMapAndCodingEngine.getBlueprintForLesson(lesson) }
         runCatching { com.example.data.figures.LessonFigureRegistry.forLesson(lesson.id) }
         runCatching { lessonMarksStoreFor(context) }
         runCatching { com.example.data.memorization.MemorizedStore.get(context) }
@@ -187,6 +190,9 @@ fun warmLessonReaderData(all: List<ZeroLesson>) {
     runCatching { com.example.data.figures.LessonFigureRegistry.forStep("", 0) }
     runCatching { GlossaryIndex.build(all) }
     runCatching { com.example.data.curriculum.LessonPrerequisites.build(all) }
+    runCatching { com.example.data.curriculum.conceptmap.ConceptMapData1406.maps }
+    runCatching { com.example.data.curriculum.LessonPracticeBank1406.byLessonId }
+    runCatching { com.example.data.curriculum.UniversalLessonMindMapAndCodingEngine.getBlueprintForLesson(all.first()) }
     // perf: «تمرین» built the whole memorization bank (~20 ms) during its first composition on the UI thread.
     runCatching { com.example.data.memorization.MemoBank.books; com.example.data.memorization.MemoBank.byBook }
 }

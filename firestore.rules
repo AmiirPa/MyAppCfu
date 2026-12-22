@@ -20,6 +20,15 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidSubjectId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 50 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isWithinListLimit() {
+      // Permits up to MAX_QUERY_LIMIT (200) + 1 lookahead document for exact cursor pagination.
+      return !('limit' in request.query) || request.query.limit <= 201;
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -39,8 +48,8 @@ service cloud.firestore {
                'isBookmarked', 'userNote', 'masteryPercent', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 100 &&
-             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 50 &&
+             isValidId(data.lessonId) && data.lessonId.size() <= 100 &&
+             isValidSubjectId(data.subjectId) &&
              data.isCompleted is bool &&
              data.isBookmarked is bool &&
              data.userNote is string && data.userNote.size() <= 1000 &&
@@ -59,8 +68,8 @@ service cloud.firestore {
                'reviewCount', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-             data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 100 &&
-             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 50 &&
+             isValidId(data.cardId) && data.cardId.size() <= 100 &&
+             isValidSubjectId(data.subjectId) &&
              data.leitnerBox is int && data.leitnerBox >= 1 && data.leitnerBox <= 5 &&
              data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 10000 &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
@@ -77,9 +86,9 @@ service cloud.firestore {
                'durationMinutes', 'isCompleted', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
-             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 50 &&
-             data.stageTag is string && data.stageTag.size() >= 1 && data.stageTag.size() <= 100 &&
+             data.title is string && data.title.trim().size() >= 1 && data.title.size() <= 300 &&
+             isValidSubjectId(data.subjectId) &&
+             data.stageTag is string && data.stageTag.trim().size() >= 1 && data.stageTag.size() <= 100 &&
              data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
              data.isCompleted is bool &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
@@ -96,12 +105,13 @@ service cloud.firestore {
                'totalCount', 'scorePercent', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 50 &&
-             data.subjectTitle is string && data.subjectTitle.size() >= 1 && data.subjectTitle.size() <= 150 &&
+             isValidSubjectId(data.subjectId) &&
+             data.subjectTitle is string && data.subjectTitle.trim().size() >= 1 && data.subjectTitle.size() <= 150 &&
              data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 200 &&
              data.totalCount is int && data.totalCount >= 1 && data.totalCount <= 200 &&
              data.correctCount <= data.totalCount &&
              data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+             data.scorePercent == int((data.correctCount * 100) / data.totalCount) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -112,7 +122,7 @@ service cloud.firestore {
       // on single-document operations (get/create/update/delete), never on list.
       match /lesson_progress/{lessonId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
-        allow list: if isOwner(userId) && isValidId(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && isWithinListLimit();
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(lessonId) &&
@@ -124,6 +134,7 @@ service cloud.firestore {
                          isValidLessonProgress(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          incoming().lessonId == existing().lessonId &&
+                         incoming().subjectId == existing().subjectId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().updatedAt >= existing().updatedAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
@@ -134,7 +145,7 @@ service cloud.firestore {
 
       match /flashcards/{cardId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(cardId);
-        allow list: if isOwner(userId) && isValidId(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && isWithinListLimit();
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(cardId) &&
@@ -146,6 +157,7 @@ service cloud.firestore {
                          isValidFlashcardProgress(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          incoming().cardId == existing().cardId &&
+                         incoming().subjectId == existing().subjectId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().updatedAt >= existing().updatedAt &&
                          incoming().reviewCount >= existing().reviewCount &&
@@ -157,7 +169,7 @@ service cloud.firestore {
 
       match /study_tasks/{taskId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
-        allow list: if isOwner(userId) && isValidId(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && isWithinListLimit();
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(taskId) &&
@@ -177,7 +189,7 @@ service cloud.firestore {
 
       match /exam_results/{resultId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
-        allow list: if isOwner(userId) && isValidId(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && isWithinListLimit();
         allow create: if isOwner(userId) &&
                          isValidId(userId) &&
                          isValidId(resultId) &&

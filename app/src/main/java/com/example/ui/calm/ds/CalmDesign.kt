@@ -48,9 +48,9 @@ object Space {
     val xl: Dp get() = CompactUi.pick(20.dp, 12.dp)
     val xxl: Dp get() = CompactUi.pick(28.dp, 16.dp)
     val xxxl: Dp get() = CompactUi.pick(40.dp, 24.dp)
-    val screen: Dp get() = CompactUi.pick(20.dp, 10.dp)
-    val section: Dp get() = CompactUi.pick(24.dp, 14.dp)
-    val stack: Dp get() = CompactUi.pick(10.dp, 6.dp)
+    val screen: Dp get() = CompactUi.pick(22.dp, 10.dp)
+    val section: Dp get() = CompactUi.pick(28.dp, 14.dp)
+    val stack: Dp get() = CompactUi.pick(12.dp, 6.dp)
 }
 
 object Radius {
@@ -85,8 +85,10 @@ object Motion {
 
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
-    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.92f, stiffness = Spring.StiffnessMedium)
-    fun <T> snappySpring() = spring<T>(dampingRatio = 0.85f, stiffness = 500f)
+    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium)
+    fun <T> softSpring() = spring<T>(dampingRatio = 0.86f, stiffness = 420f)
+    fun <T> tactileSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 620f)
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.82f, stiffness = 520f)
 }
 
 enum class CalmPalette(val title: String, val swatch: Color) {
@@ -338,8 +340,8 @@ object Minimal {
     val buttonHeight: Dp get() = CompactUi.pick(50.dp, 44.dp)
     val pill = RoundedCornerShape(percent = 50)
 
-    fun <T> pressSpring() = spring<T>(dampingRatio = 0.85f, stiffness = 700f)
-    fun <T> tabSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 550f)
+    fun <T> pressSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 680f)
+    fun <T> tabSpring() = spring<T>(dampingRatio = 0.84f, stiffness = 520f)
 }
 
 fun ColorScheme.minimalHeroColor(dark: Boolean): Color =

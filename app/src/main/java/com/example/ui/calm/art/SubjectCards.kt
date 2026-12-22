@@ -5,6 +5,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,17 +27,26 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.ui.calm.LocalLookSkin
 import com.example.ui.calm.StatusPill
 import com.example.ui.calm.SubjectSvgBadge
 import com.example.ui.calm.faDigits
+import com.example.ui.calm.flatLook
 import com.example.ui.calm.ds.Minimal
 import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.pressScale
 import com.example.ui.calm.readableAccent
 import com.example.ui.calm.reading.ArabicAwareText as Text
 
@@ -68,19 +78,43 @@ fun IllustratedSubjectCard(
     val dark = c.background.red < 0.5f
     val tint = readableAccent(accent)
     val shape = RoundedCornerShape(Minimal.card)
+    val skin = LocalLookSkin.current
+    val flat = flatLook()
+    val interaction = remember { MutableInteractionSource() }
+    val borderTint = remember(c.outlineVariant, tint, dark) {
+        lerp(c.outlineVariant, tint, 0.14f).copy(alpha = if (dark) 0.65f else 0.78f)
+    }
 
     Surface(
         onClick = onClick,
+        interactionSource = interaction,
         shape = com.example.ui.calm.skinCardShape(shape),
         color = com.example.ui.calm.skinCardColor(if (dark) c.surfaceContainerLow else c.surfaceContainerLowest),
-        border = com.example.ui.calm.skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.78f))),
+        border = com.example.ui.calm.skinCardBorder(BorderStroke(hairline(), borderTint)),
         shadowElevation = com.example.ui.calm.skinCardShadow(),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .pressScale(interaction, 0.978f)
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
+                .then(
+                    if (skin == null && !flat) Modifier.drawWithCache {
+                        val cx = if (layoutDirection == LayoutDirection.Rtl) size.width * 0.92f else size.width * 0.08f
+                        val r = (size.height * 1.45f).coerceAtLeast(1f)
+                        val center = Offset(cx, size.height * 0.5f)
+                        val brush = Brush.radialGradient(
+                            colors = listOf(tint.copy(alpha = if (dark) 0.11f else 0.055f), Color.Transparent),
+                            center = center,
+                            radius = r
+                        )
+                        onDrawBehind {
+                            drawCircle(brush = brush, radius = r, center = center)
+                        }
+                    } else Modifier
+                )
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -108,9 +142,16 @@ fun IllustratedSubjectCard(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (badge != null) {
-                    Spacer(Modifier.height(6.dp))
-                    StatusPill(text = badge, color = tint, containerColor = tint.copy(alpha = 0.11f))
+                if (!badge.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -124,7 +165,8 @@ fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifie
     val c = MaterialTheme.colorScheme
     val track = c.surfaceContainerHigh
     val f = fraction.coerceIn(0f, 1f)
-    val colors = remember(color) { listOf(color, color) }
+    val endColor = remember(color, c.tertiary) { lerp(color, c.tertiary, 0.30f) }
+    val colors = remember(color, endColor) { listOf(color, endColor) }
     Box(modifier, contentAlignment = Alignment.Center) {
         GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 4.dp, modifier = Modifier.fillMaxSize())
         Text(

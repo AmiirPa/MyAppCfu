@@ -87,6 +87,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -1717,7 +1718,7 @@ private fun KonkoorPastExamsArchiveView(
                         ) {
                             Button(
                                 onClick = { activeExamMode = 0 },
-                                modifier = Modifier.weight(1f).height(40.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
@@ -1736,7 +1737,7 @@ private fun KonkoorPastExamsArchiveView(
                                     activeExamMode = 1
                                     if (!isTimerRunning && remainingSeconds > 0) isTimerRunning = true
                                 },
-                                modifier = Modifier.weight(1f).height(40.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 1) Color(0xFFD97706) else MaterialTheme.colorScheme.surface
@@ -1752,7 +1753,7 @@ private fun KonkoorPastExamsArchiveView(
                             }
                             Button(
                                 onClick = { activeExamMode = 2 },
-                                modifier = Modifier.weight(1f).height(40.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 2) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surface
@@ -1807,13 +1808,13 @@ private fun KonkoorPastExamsArchiveView(
 
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         IconButton(
-                                            onClick = { isTimerRunning = !isTimerRunning },
-                                            modifier = Modifier.size(32.dp)
+                                            onClick = { isTimerRunning = !isTimerRunning }
                                         ) {
                                             Icon(
                                                 imageVector = if (isTimerRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                                contentDescription = null,
-                                                tint = Color(0xFFD97706)
+                                                contentDescription = if (isTimerRunning) "توقف زمان‌سنج" else "ادامه زمان‌سنج",
+                                                tint = Color(0xFFD97706),
+                                                modifier = Modifier.size(20.dp)
                                             )
                                         }
                                         Button(
@@ -2229,6 +2230,7 @@ private fun KonkoorPastExamsArchiveView(
                                         if (isCurr) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                     ),
                                     modifier = Modifier
+                                        .minimumInteractiveComponentSize()
                                         .size(34.dp)
                                         .clip(CircleShape)
                                         .clickable {
@@ -4349,6 +4351,7 @@ private fun NahaeeExamsAndTarmimView() {
                                     ) {
                                         Surface(
                                             modifier = Modifier
+                                                .minimumInteractiveComponentSize()
                                                 .size(34.dp)
                                                 .clip(CircleShape)
                                                 .clickable {
@@ -4377,6 +4380,7 @@ private fun NahaeeExamsAndTarmimView() {
 
                                         Surface(
                                             modifier = Modifier
+                                                .minimumInteractiveComponentSize()
                                                 .size(34.dp)
                                                 .clip(CircleShape)
                                                 .clickable {
