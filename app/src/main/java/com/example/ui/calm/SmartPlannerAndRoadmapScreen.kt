@@ -917,6 +917,12 @@ private fun PlannerSectionSwitcher(
                             modifier = Modifier.heightIn(min = 48.dp).testTag("planner_menu_$idx")
                         )
                     }
+                    // «تنظیمات اعلان»: layout, font, icon, sound and type of every planner notification
+                    if (konkur && com.example.planner.bridge.PlannerLaunch.available) androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(text = "تنظیمات اعلان", style = MaterialTheme.typography.bodyLarge) },
+                        onClick = { menu = false; com.example.planner.bridge.PlannerLaunch.openRoute("notif_layout") },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("planner_menu_notif")
+                    )
                 }
             }
         }
@@ -1024,7 +1030,7 @@ internal fun TimeBlockedSlotCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "${slot.startClock} – ${slot.endClock}",
+                text = "\u2068${slot.startClock}\u2069 تا \u2068${slot.endClock}\u2069",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurfaceVariant

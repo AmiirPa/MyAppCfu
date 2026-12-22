@@ -57,10 +57,8 @@ object Ongoing {
                 Notifications.postCard(ctx, chain, card.copy(kind = NotifCard.Kind.IDLE), Notifications.CH_ONGOING, "home", BlockNotifs.resolver(ctx, next.id),
                     ongoing = true, force = force)
             }
-        } else if (next == null && bs.isNotEmpty() && !NextUp.inSleep(now, bed, wake)) {
-            // sessions of today still unlogged (awake hours only): one quiet line
-            val card = NotifCard(NotifCard.Kind.IDLE, "${Fa.digits(bs.size)} جلسه‌ی امروز ثبت نشده", "با یک ضربه ثبتش کن")
-            Notifications.postCard(ctx, chain, card, Notifications.CH_ONGOING, "home", { null }, ongoing = true, force = force)
         } else clearOngoing()
+        // MyAppCfu 2026-12-22: the persistent «۳ جلسه‌ی امروز ثبت نشده · با یک ضربه ثبتش کن» card (no button, stayed for hours)
+        // is gone — the evening day-end card lists those sessions once, with «همه کامل / همه نخوندم / تک‌تک ثبت کن»
     }
 }

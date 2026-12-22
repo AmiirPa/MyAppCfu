@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyAppCfu 2026-12-22: the app's mark for the status bar (a pen nib over an open book), white silhouette. Every planner
+     notification uses it; what the card is about is the large icon (subject / break / review / test). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2,9.2C5,8.2 8.8,8.6 11.2,10.2L11.2,21C8.8,19.6 5,19.2 2,20Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M22,9.2C19,8.2 15.2,8.6 12.8,10.2L12.8,21C15.2,19.6 19,19.2 22,20Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,1.5L15.2,5.8L13,9.4L12,8.2L11,9.4L8.8,5.8Z" />
+</vector>

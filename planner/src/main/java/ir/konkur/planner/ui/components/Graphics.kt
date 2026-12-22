@@ -64,26 +64,8 @@ object SubjectIcons {
         return own(id)
     }
 
-    private fun own(id: String?): ImageVector = when (id) {
-        "literature" -> Icons.Filled.HistoryEdu
-        "arabic" -> Icons.Filled.Translate
-        "math" -> Icons.Filled.ShowChart
-        "economy" -> Icons.Filled.TrendingUp
-        "history" -> Icons.Filled.AccountBalance
-        "geography" -> Icons.Filled.Public
-        "sociology" -> Icons.Filled.Groups
-        "philosophy_logic" -> Icons.Filled.Balance
-        "psychology" -> Icons.Filled.Psychology
-        "farsi" -> Icons.AutoMirrored.Filled.MenuBook
-        "negaresh" -> Icons.Filled.Edit
-        "dini" -> Icons.Filled.Mosque
-        "english" -> Icons.Filled.Language
-        "hoosh_moallemi" -> Icons.Filled.Lightbulb
-        "talim_tarbiat" -> Icons.Filled.School
-        "salamat" -> Icons.Filled.HealthAndSafety
-        null, "all" -> Icons.Filled.AutoStories
-        else -> Icons.Filled.AutoStories
-    }
+    /** MyAppCfu 2026-12-22: the shared vector glyph of the subject ([Glyphs], same as the notifications) */
+    private fun own(id: String?): ImageVector = Glyphs.forSubject(id)
 }
 
 /** v13 per-state icons (read, partial, unread, review, test, mock, rest, commute) — shape, not only colour */
@@ -92,11 +74,8 @@ object StateIcons {
         "read" -> Icons.Filled.TaskAlt
         "partial" -> Icons.Filled.Contrast
         "unread" -> Icons.Filled.RadioButtonUnchecked
-        "review" -> Icons.Filled.Autorenew
-        "test" -> Icons.Filled.Quiz
-        "mock" -> Icons.Filled.Timer
-        "rest" -> Icons.Filled.LocalCafe
-        "commute" -> Icons.Filled.DirectionsBus
+        // activities: the shared vector glyphs (same as the notifications)
+        "review", "test", "mock", "rest", "commute" -> Glyphs.of(ir.konkur.planner.notify.SubjectIcons.activity(state) ?: "book")
         else -> Icons.Filled.Circle
     }
     val ALL = listOf("read" to "خوانده", "partial" to "ناقص", "unread" to "نخوانده", "review" to "مرور", "test" to "تست", "mock" to "آزمون جامع", "rest" to "استراحت", "commute" to "رفت‌وآمد")

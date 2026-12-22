@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyAppCfu 2026-12-22: one part of the session notification ([ir.konkur.planner.notify.NotifLayoutViews]); text is a bitmap in the app font. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nf2_cells" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="2dp" android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical" />
