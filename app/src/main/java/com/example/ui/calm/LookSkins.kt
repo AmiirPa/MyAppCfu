@@ -557,7 +557,7 @@ fun SkinPage(content: @Composable ColumnScope.() -> Unit) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .shadow(2.dp, RoundedCornerShape(24.dp), clip = false)
+                .then(if (com.example.ui.calm.ds.CompactUi.on) Modifier else Modifier.shadow(2.dp, RoundedCornerShape(24.dp), clip = false))
                 .clip(RoundedCornerShape(24.dp))
                 .background(c.surfaceContainerLowest)
                 .padding(horizontal = 18.dp, vertical = 16.dp)
@@ -1014,7 +1014,7 @@ fun SkinHeroSurface(modifier: Modifier, contentPadding: Dp, content: @Composable
     when (skin.kind) {
         SkinKind.TILES -> Column(
             modifier
-                .shadow(3.dp, RoundedCornerShape(28.dp), clip = false)
+                .then(if (com.example.ui.calm.ds.CompactUi.on) Modifier else Modifier.shadow(3.dp, RoundedCornerShape(28.dp), clip = false))
                 .clip(RoundedCornerShape(28.dp))
                 .background(c.primaryContainer)
                 .padding(contentPadding + 2.dp),
@@ -1147,4 +1147,4 @@ fun skinCardColor(default: Color): Color = when {
 }
 
 @Composable
-fun skinCardShadow(): Dp = LocalLookSkin.current?.cardShadow ?: 0.dp
+fun skinCardShadow(): Dp = if (com.example.ui.calm.ds.CompactUi.on) 0.dp else LocalLookSkin.current?.cardShadow ?: 0.dp
