@@ -44,6 +44,8 @@ object Notifications {
     const val CH_FOCUS = "kp_focus"
     const val CH_NUDGE = "kp_nudge"
     const val CH_GENERAL = "kp_general"
+    /** MyAppCfu 2026-12-22: the same alerts without heads-up (NotifPrefs.headsUp off) */
+    const val CH_QUIET = "kp_quiet"
 
     /** v7: the status notification shares the block chain's id — one app notification on screen at a time */
     const val ID_ONGOING = 4300
@@ -59,21 +61,23 @@ object Notifications {
         fun silent(id: String, name: String, desc: String, imp: Int) = NotificationChannel(id, name, imp).apply {
             description = desc; setSound(null, null); enableVibration(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
+        // MyAppCfu 2026-12-22: plain Persian names that say what each channel carries (the tones are the app's own, per type)
         val chans = listOf(
-            silent(CH_STUDY, "شروع جلسه‌ی مطالعه", "«الان شروع …» با دکمه‌ی شروع زمان‌سنج؛ زنگ ملایم ماریمبا", NotificationManager.IMPORTANCE_HIGH),
-            silent(CH_BREAK, "استراحت", "پایان جلسه و شروع استراحت؛ زنگ شیشه‌ای آرام", NotificationManager.IMPORTANCE_HIGH),
-            silent(CH_END, "پایان روز / پایان جلسه", "پایان آخرین جلسه‌ی روز با ثبت سریع؛ زنگ ناقوس نرم", NotificationManager.IMPORTANCE_HIGH),
-            silent(CH_INFO, "برنامه‌ی صبح و شب، مرورها، جمله‌ی روز", "یادآوری‌های آرام", NotificationManager.IMPORTANCE_DEFAULT),
-            silent(CH_ONGOING, "اعلان ثابت جلسه", "جلسه‌ی فعلی و بعدی با زمان‌سنج؛ در تنظیمات خاموش می‌شود", NotificationManager.IMPORTANCE_LOW),
-            NotificationChannel(CH_ALARM, "زنگ قوی جلسه‌ها", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "زنگ تمام‌صفحه با صدا و لرزش"
+            silent(CH_STUDY, "شروع جلسه", "وقت شروع هر جلسه: نام درس، ساعت شروع، تایم جلسه و دکمه‌های «شروع / ۱۰ دقیقه بعد / رد کن»", NotificationManager.IMPORTANCE_HIGH),
+            silent(CH_BREAK, "پایان جلسه", "وقتی جلسه تمام می‌شود: «کامل خوندم / نصفه / نخوندم» و جلسه‌ی بعدی", NotificationManager.IMPORTANCE_HIGH),
+            silent(CH_END, "پایان آخرین جلسه‌ی روز", "ثبت آخرین جلسه‌ی امروز و اولین جلسه‌ی فردا", NotificationManager.IMPORTANCE_HIGH),
+            silent(CH_INFO, "برنامه‌ی روز و یادآوری‌ها", "برنامه‌ی صبح، برنامه‌ی فردا، یادآوری قبل از جلسه، جلسه‌های ثبت‌نشده", NotificationManager.IMPORTANCE_DEFAULT),
+            silent(CH_ONGOING, "جلسه‌ی در حال اجرا", "اعلان ثابت جلسه‌ی فعلی یا استراحت با زمان مانده؛ بی‌صدا", NotificationManager.IMPORTANCE_LOW),
+            silent(CH_QUIET, "اعلان‌های بدون بالاآمدن", "وقتی «بالا آمدن روی صفحه» در تنظیمات اعلان خاموش است؛ صدای خود برنامه پخش می‌شود", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_ALARM, "زنگ تمام‌صفحه‌ی جلسه", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "فقط وقتی «زنگ قوی تمام‌صفحه» روشن است: صفحه‌ی زنگ با صدا و لرزش"
                 enableVibration(true); vibrationPattern = longArrayOf(0, 600, 300, 600, 300, 900)
                 setSound(alarmSound, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 setBypassDnd(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
-            NotificationChannel(CH_FOCUS, "حالت تمرکز", NotificationManager.IMPORTANCE_LOW).apply { description = "زمان‌سنج جلسه در حال اجرا" },
+            NotificationChannel(CH_FOCUS, "حالت تمرکز", NotificationManager.IMPORTANCE_LOW).apply { description = "زمان‌سنج جلسه وقتی حالت تمرکز روشن است" },
             NotificationChannel(CH_NUDGE, "هشدار حواس‌پرتی", NotificationManager.IMPORTANCE_HIGH).apply { description = "وقتی در جلسه‌ی مطالعه برنامه‌ی سرگرمی باز شود" },
-            NotificationChannel(CH_GENERAL, "عمومی", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CH_GENERAL, "نتیجه‌ی کارهای خودت", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "پیام کوتاه بعد از کاری که خودت از ویجت یا برنامه خواستی" }
         )
         chans.forEach { nm.createNotificationChannel(it) }
     }
@@ -306,10 +310,10 @@ object Notifications {
 
     const val GROUP = "ir.konkur.planner.all"
     /** v7 status-bar icons (white on transparent, filled): book = study, cup = break, arrow+book = review, sun, moon, shield */
-    fun statusIcon(c: NotifCard): Int = when (c.icon) {
-        "test" -> R.drawable.ic_stat_test; "exam" -> R.drawable.ic_stat_exam; "review" -> R.drawable.ic_stat_review
-        else -> statusIcon(c.kind)
-    }
+    /** MyAppCfu 2026-12-22 (the user: «آیکون‌ها بی‌ربطه», a cup on a study session): the status-bar icon is always the app's mark;
+     *  what the card is about is the large icon (the subject's own glyph, or a clear break / review / test glyph) */
+    @Suppress("UNUSED_PARAMETER")
+    fun statusIcon(c: NotifCard): Int = R.drawable.ic_stat_app
     fun statusIcon(k: NotifCard.Kind): Int = when (k) {
         NotifCard.Kind.BREAK -> R.drawable.ic_stat_break
         NotifCard.Kind.INFO -> R.drawable.ic_stat_review
@@ -318,6 +322,25 @@ object Notifications {
         NotifCard.Kind.FOCUS -> R.drawable.ic_stat_shield
         else -> R.drawable.ic_stat_study
     }
+    /** the font notifications are drawn in: «مثل برنامه» = the app's own Persian font; else the font chosen in «تنظیمات اعلان» */
+    fun familyFor(ctx: Context, a: AppPrefs, np: NotifPrefs): String? = when (np.font) {
+        "app", "" -> ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a))
+        else -> np.font
+    }
+
+    /** the app's own launcher icon as a bitmap (large icon «آیکون برنامه») */
+    fun appIcon(ctx: Context): Bitmap? {
+        val d = ctx.packageManager.getApplicationIcon(ctx.applicationInfo)
+        val px = (48 * ctx.resources.displayMetrics.density).toInt()
+        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, px, px); d.draw(android.graphics.Canvas(bmp))
+        return bmp
+    }
+
+    /** MyAppCfu 2026-12-22: «بالا آمدن روی صفحه» off → the same alert on the quiet channel (the app's own tone still plays) */
+    fun channelFor(ctx: Context, channel: String): String =
+        if (!NotifPrefsStore.get(ctx).headsUp && channel in setOf(CH_STUDY, CH_BREAK, CH_END, CH_INFO)) CH_QUIET else channel
+
     fun styleFor(a: AppPrefs, type: String): String = a.v7.notifStyleByType[type] ?: a.v7.notifStyle
 
     /** builds the notification for one card (custom graphical views, or the plain fallback) */
@@ -327,7 +350,9 @@ object Notifications {
         val a = FocusState.app(ctx)
         // v13: the notification accent is the SUBJECT colour (same as the widget dot, the focus ring and the Today list)
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
-        val accent = card.subject?.let { ir.konkur.planner.ui.theme.subjectArgb(it) } ?: ir.konkur.planner.ui.theme.accentArgb(ctx, a).first
+        val np = NotifPrefsStore.get(ctx)
+        val appAccent = ir.konkur.planner.ui.theme.accentArgb(ctx, a).first
+        val accent = if (np.color == "app") appAccent else card.subject?.takeIf { it != "break" }?.let { ir.konkur.planner.ui.theme.subjectArgb(it) } ?: appAccent
         val type = card.kind.type
         val b = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(statusIcon(card))
@@ -351,7 +376,9 @@ object Notifications {
         //  - «فونت گوشی»: the plain standard template (BigTextStyle) in the system font.
         // v15.1 (H widened): every notification = a short title + ONE line + the time line ([NotifTidy]); no stats, no sleep maths
         val tidy = NotifTidy.card(card.copy(meta = ShortText.clean(card.meta)))
-        val lines0 = NotifLines.of(tidy).let { it.copy(details = emptyList()) }
+        // MyAppCfu 2026-12-22: the body is kept WHOLE (it was split at its first «،» / «از صفحه…» and the rest dropped —
+        // «متن دو تیکه میشه»); it wraps in the expanded card instead
+        val lines0 = NotifLines.Lines(tidy.headline, tidy.meta.ifBlank { card.next.orEmpty() }, null, emptyList())
         // v13: session start = an action title «وقت … — درس …» and ONE body line (clock range · pages · questions)
         val cfg = ctx.resources.configuration
         // MyAppCfu 2026-12-11: a session card ([SessionCard]) is always what / when · status (+ the live countdown), whatever its state
@@ -369,19 +396,22 @@ object Notifications {
         val sub = listOfNotNull(lines.range, left).joinToString("، ")
         // v14: the notification's own Persian / Arabic font and colours («مثل ویجت» when not set) — [ir.konkur.planner.art.TypoResolve]
         // one look: inside the app the app's own font (FontPick.family returns it first), not the planner's «فونت و رنگ متن»
-        val family = ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a))
+        val family = familyFor(ctx, a, np)
         NotifFace.typo = NotifFace.TypoNow(ir.konkur.planner.art.TypoResolve.notifFaColor(a.typo),
             runCatching { ir.konkur.planner.art.Fonts.get(ctx, ir.konkur.planner.art.TypoResolve.notifAr(a.typo, FontPick.verse(a)), 0) }.getOrNull(),
             ir.konkur.planner.art.TypoResolve.notifArColor(a.typo).takeIf { a.typo.nArColor != null || a.typo.wArColor != null })
-        val faced = family != null && runCatching {
-            val (small, big) = NotifFace.views(ctx, tidy, family, FontPick.scale(a), FontPick.weight(a), listOfNotNull(left), lines, countdown)
+        // MyAppCfu 2026-12-22: [custom] false = the plain system template (the retry after a failed custom post was the same
+        // custom card before); a session card is drawn as its separate parts ([NotifLayoutViews]) in the chosen layout
+        val faced = custom && family != null && runCatching {
+            val (small, big) = if (session) NotifLayoutViews.views(ctx, card, family, FontPick.weight(a), np, accent)
+                else NotifFace.views(ctx, tidy, family, FontPick.scale(a) * np.scale(), FontPick.weight(a), listOfNotNull(left), lines, countdown?.takeIf { np.countdown })
             b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
             b.setCustomContentView(small).setCustomBigContentView(big).setCustomHeadsUpContentView(small)
-        }.isSuccess
+        }.onFailure { e -> android.util.Log.e("Notif", "custom view failed", e); lastError = "view:" + e.javaClass.simpleName }.isSuccess
         if (!faced && session) {
-            // the phone-font fallback: the same order — title = what, text = when · status, the countdown in the header
+            // the phone-font fallback: the same parts, each on its own line — title = what; start · length · end; status; next
             b.setContentText(rtl(lines.name))
-            val big = (listOf(lines.name) + lines.details).joinToString("\n") { rtl(ShortText.clean(it)) }
+            val big = (listOf(lines.name) + lines.details).filter { it.isNotBlank() }.joinToString("\n") { rtl(ShortText.clean(it)) }
             b.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(rtl(ShortText.clean(lines.title))).bigText(big))
         } else if (!faced) {
             if (sub.isNotBlank()) b.setSubText(rtl(sub))
@@ -392,7 +422,8 @@ object Notifications {
         // standard action buttons: the system lays them out (never clipped); no icon (Android 7+ draws text-only buttons)
         // v13: [primary | neutral | stop] from RIGHT to left whatever the system direction; green «شروع», red «توقف»
         val sysRtl = android.content.res.Resources.getSystem().configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
-        ActionOrder.addOrder(card.actions.take(3), sysRtl).forEach { act ->
+        val acts = when (np.buttons) { "none" -> emptyList(); "primary" -> card.actions.filter { it.primary }.take(1); else -> card.actions.take(3) }
+        ActionOrder.addOrder(acts, sysRtl).forEach { act ->
             resolve(act)?.let { pi ->
                 val t = android.text.SpannableString(rtl(ActionOrder.label(act)))
                 ActionOrder.color(act)?.let { c -> t.setSpan(android.text.style.ForegroundColorSpan(c), 0, t.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
@@ -400,14 +431,24 @@ object Notifications {
             }
         }
         // the ongoing session is a foreground-service notification: colourize it with the subject colour where allowed
-        if (ongoing && card.subject != null) b.setColorized(true)
+        // MyAppCfu 2026-12-22: no colorized background — the custom text is tinted for the normal shade and must stay readable
         // v9 row 57: colored large icon (static — the shade cannot animate it); the small status-bar icon above stays a
         // one-colour silhouette (Android draws it as a mask)
-        runCatching { NotifRender.largeIcon(ctx, card) }.getOrNull()?.let { b.setLargeIcon(it) }
+        when (np.icon) {
+            "none" -> {}
+            "app" -> runCatching { appIcon(ctx) }.getOrNull()?.let { b.setLargeIcon(it) }
+            else -> runCatching { NotifRender.largeIcon(ctx, card, accent = if (np.color == "app") appAccent else null) }.getOrNull()?.let { b.setLargeIcon(it) }
+        }
+        // lock screen: «نام درس پنهان» → the public version says only that a study session is on, with its times
+        if (np.lockScreen == "hide" && session) {
+            b.setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            b.setPublicVersion(NotificationCompat.Builder(ctx, channel).setSmallIcon(R.drawable.ic_stat_app).setColor(accent)
+                .setContentTitle(rtl("جلسه‌ی مطالعه")).setContentText(rtl(lines.name)).build())
+        }
         // v9.2: the header's time / Chronometer is formatted by the system with the phone's (Latin) digits → only
         // «اعداد انگلیسی» shows it; «اعداد فارسی» hides the header time entirely (the minute countdown is in the card)
         // MyAppCfu: the custom view carries its own Chronometer beside the status; the header one only for the phone-font card
-        if (countdown != null && !faced) { b.setWhen(countdown); b.setShowWhen(true); b.setUsesChronometer(true); b.setChronometerCountDown(true) }
+        if (countdown != null && !faced && np.countdown) { b.setWhen(countdown); b.setShowWhen(true); b.setUsesChronometer(true); b.setChronometerCountDown(true) }
         else { b.setShowWhen(false); b.setUsesChronometer(false) }
         b.addExtras(android.os.Bundle().apply { putString(EXTRA_TYPE, type); putString(EXTRA_SIG, card.signature())
             card.blockId?.let { putLong(EXTRA_BLOCK, it) }; card.whenRange?.let { putString(EXTRA_WHEN, it) } })
@@ -436,7 +477,8 @@ object Notifications {
         if (!force && fullScreen == null && !gate.shouldPost(id, sig, shownSignature(ctx, id) == sig)) return true
         gate.forget(id); gate.shouldPost(id, sig, false)
         val nm = NotificationManagerCompat.from(ctx)
-        fun mk(custom: Boolean) = build(ctx, card, channel, route, resolve, ongoing, fullScreen, deleteIntent, timeoutAfterMs, custom).also { it.extras.putInt(EXTRA_ORIGIN, origin) }
+        val ch = if (fullScreen != null) channel else channelFor(ctx, channel)
+        fun mk(custom: Boolean) = build(ctx, card, ch, route, resolve, ongoing, fullScreen, deleteIntent, timeoutAfterMs, custom).also { it.extras.putInt(EXTRA_ORIGIN, origin) }
         val ok = runCatching { nm.notify(id, mk(true)); true }.getOrElse { e ->
             android.util.Log.e("Notif", "custom post failed", e); false
         } || runCatching { nm.notify(id, mk(false)); true }.getOrElse { e -> lastError = e.javaClass.simpleName; false }
@@ -494,11 +536,11 @@ object Notifications {
     fun post(ctx: Context, id: Int, type: String, channel: String, title: String, body: String, route: String?,
              buttons: List<Btn> = emptyList(), chrono: Chrono? = null, ongoing: Boolean = false,
              fullScreen: PendingIntent? = null, deleteIntent: PendingIntent? = null, plainText: String = body, rich: Rich? = null,
-             icon: String? = null): Boolean {
+             icon: String? = null, subject: String? = null): Boolean {
         val acts = buttons.take(3).mapIndexed { i, b -> NotifCard.Act(b.label, "legacy$i", i == 0, b.icon) }
         val card = NotifCard(kindOf(type), NotifWork.words(ShortText.clean(title).lines().first()), NotifWork.words(ShortText.clean(body).lines().firstOrNull().orEmpty()),
             progress = rich?.takeIf { it.elapsedMin >= 0 && it.totalMin > 0 }?.let { it.elapsedMin.toFloat() / it.totalMin },
-            countdownTo = chrono?.takeIf { it.countDown }?.targetWallMs, actions = acts, icon = icon)
+            countdownTo = chrono?.takeIf { it.countDown }?.targetWallMs, actions = acts, icon = icon, subject = subject)
         return postCard(ctx, id, card, channel, route, { act -> buttons.getOrNull(act.what.removePrefix("legacy").toIntOrNull() ?: -1)?.intent },
             ongoing, fullScreen, deleteIntent)
     }
@@ -596,6 +638,10 @@ object Sounds {
 
     /** kind: study | break | end | other */
     fun alert(ctx: Context, kind: String, a: AppPrefs = FocusState.app(ctx)) {
+        // MyAppCfu 2026-12-22: per type «صدا / فقط لرزش / بی‌صدا» from «تنظیمات اعلان»
+        val mode = runCatching { NotifPrefsStore.get(ctx).alertMode(kind) }.getOrDefault("sound")
+        if (mode == "silent") return
+        if (mode == "vibrate") { vibrate(ctx, a.vibration.takeIf { it != "none" } ?: "double"); return }
         val (tone, vol) = when (kind) {
             "study" -> a.soundStudy to a.volStudy; "break" -> a.soundBreak to a.volBreak; "end" -> a.soundEnd to a.volEnd
             else -> a.soundOther to a.volOther

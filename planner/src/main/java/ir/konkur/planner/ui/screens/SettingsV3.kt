@@ -63,6 +63,8 @@ fun NotificationSettingsScreen(vm: MainViewModel, onBack: () -> Unit, go: (Strin
         lifecycle.lifecycle.addObserver(obs); onDispose { lifecycle.lifecycle.removeObserver(obs) }
     }
     SettingsPage("اعلان و زنگ", onBack) {
+        FilledTonalButton({ go("notif_layout") }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Tune, null); Spacer(Modifier.width(6.dp)); AutoText("تنظیمات اعلان: چیدمان، فونت، آیکون، صدای هر نوع") }
+        Spacer(Modifier.height(12.dp))
         SectionCard(title = "اعلان جلسه‌ها", icon = Icons.Filled.NotificationsActive) {
             SwitchRow("شروع هر جلسه", "با دکمه‌ی شروع زمان‌سنج", a.notificationsEnabled) { on -> vm.updateApp { it.copy(notificationsEnabled = on) } }
             SwitchRow("پایان جلسه و استراحت", "خواندم / ناقص / نخواندم از همان اعلان", a.notifyBreaks) { on -> vm.updateApp { it.copy(notifyBreaks = on) } }

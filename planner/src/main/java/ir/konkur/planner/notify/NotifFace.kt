@@ -78,7 +78,11 @@ object NotifFace {
     /** width of the text column of a decorated custom view (system card margins + padding + large icon + chevron) */
     fun columnPx(ctx: Context): Int {
         val dm = ctx.resources.displayMetrics
-        return (dm.widthPixels - (176 * dm.density).toInt()).coerceAtLeast((160 * dm.density).toInt())
+        // MyAppCfu 2026-12-22: on a 240×320 phone (Hanofer 5300) the 176dp of insets left almost nothing and the old 160dp
+        // floor was WIDER than the real column (the image was squeezed); small screens have smaller insets
+        val wDp = dm.widthPixels / dm.density
+        val inset = if (wDp < 360f) 104 else 176
+        return (dm.widthPixels - (inset * dm.density).toInt()).coerceAtLeast((120 * dm.density).toInt())
     }
 
     fun dark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -157,12 +161,13 @@ object NotifFace {
             titleSz *= k; lineSz *= k
         }
         val title = Notifications.rtl(l.title)
-        val line = nameAndRange(l.name, l.range, paint(tfText, lineSz), cap)
+        // MyAppCfu 2026-12-22: the name and the range are joined whole (no word dropped, no «…»); the line wraps instead
+        val line = listOfNotNull(Notifications.rtl(l.name).takeIf { it.isNotBlank() }, l.range?.let { Notifications.rtl(it) }).joinToString("، ")
         val details = (l.details + extra).filter { it.isNotBlank() }.map { Notifications.rtl(it) }
         fun build(layout: Int, big: Boolean): RemoteViews {
             val rv = RemoteViews(ctx.packageName, layout)
-            put(ctx, rv, R.id.nf_title, render(ctx, title, tfTitle, titleSz, cap0, if (big) 3 else 1, "t$family$weight")  /* MyAppCfu: the whole lesson title when expanded */, title, DAY_FG, NIGHT_FG)
-            put(ctx, rv, R.id.nf_line, render(ctx, line, tfText, lineSz, cap, 1, "l$family$weight"), line, DAY_FG2, NIGHT_FG2)
+            put(ctx, rv, R.id.nf_title, NotifLayoutViews.fit(ctx, title, tfTitle, titleSz, cap0, if (big) 4 else 2, "t$family$weight")  /* MyAppCfu: the whole lesson title when expanded */, title, DAY_FG, NIGHT_FG)
+            put(ctx, rv, R.id.nf_line, NotifLayoutViews.fit(ctx, line, tfText, lineSz, cap, if (big) 3 else 2, "l$family$weight"), line, DAY_FG2, NIGHT_FG2)
             if (chrono != null) {
                 rv.setViewVisibility(R.id.nf_chrono, android.view.View.VISIBLE)
                 rv.setChronometer(R.id.nf_chrono, android.os.SystemClock.elapsedRealtime() + (chrono - System.currentTimeMillis()), null, true)
@@ -171,9 +176,9 @@ object NotifFace {
                 else rv.setTextColor(R.id.nf_chrono, if (dark(ctx)) NIGHT_FG else DAY_FG)
             } else rv.setViewVisibility(R.id.nf_chrono, android.view.View.GONE)
             if (big) {
-                put(ctx, rv, R.id.nf_detail, details.getOrNull(0)?.let { render(ctx, it, tfText, detSz, cap0, 3, "d$family$weight") }, details.getOrNull(0).orEmpty(), DAY_FG2, NIGHT_FG2)
+                put(ctx, rv, R.id.nf_detail, details.getOrNull(0)?.let { NotifLayoutViews.fit(ctx, it, tfText, detSz, cap0, 3, "d$family$weight") }, details.getOrNull(0).orEmpty(), DAY_FG2, NIGHT_FG2)
                 val rest = details.drop(1).joinToString("\n")
-                put(ctx, rv, R.id.nf_next, render(ctx, rest, tfText, detSz, cap0, 3, "n$family$weight"), rest, DAY_FG2, NIGHT_FG2)
+                put(ctx, rv, R.id.nf_next, NotifLayoutViews.fit(ctx, rest, tfText, detSz, cap0, 4, "n$family$weight"), rest, DAY_FG2, NIGHT_FG2)
             }
             return rv
         }
