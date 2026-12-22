@@ -95,7 +95,12 @@ R = ['package com.example.data.curriculum.conceptmap', '',
      'object ConceptMapData1406 {',
      f'    const val MAP_COUNT = {total}', '',
      '    val maps: Map<String, HandConceptMap> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
-     '        (' + ' +\n            '.join(f'{obj_name(g)}.maps' for g in GROUPS) + ').associateBy { it.lessonId }',
+     '        buildMap(MAP_COUNT) {',
+     '            fun addAll(items: List<HandConceptMap>) {',
+     '                for (item in items) put(item.lessonId, item)',
+     '            }']
+R += [f'            addAll({obj_name(g)}.maps)' for g in GROUPS]
+R += ['        }',
      '    }', '',
      '    fun forLesson(lessonId: String): HandConceptMap? = maps[lessonId]',
      '}', '']
