@@ -151,7 +151,7 @@ help → کمک کردن | need → نیاز داشتن
                 ),
                 ZeroStep(
                     stepNumber = 2,
-                    title = "مؤدبانه کمک خواستن: Can you help me؟",
+                    title = "مؤدبانه کمک خواستن: Can you help me?",
                     simpleExplanation = "• نکته مهم این درس: درخواست مؤدبانه. در انگلیسی وقتی از کسی کمک می‌خواهی، با Can you...? (می‌توانی...؟) یا Could you...? (ممکن است...؟) شروع می‌کنی؛ این جمله‌ها مؤدبانه‌اند.\n• مثال: Can you help me, please? (می‌توانی به من کمک کنی، لطفاً؟) کلمه please یعنی لطفاً.\n• مثال: Could you tell me the time, please? (ممکن است ساعت را به من بگویی، لطفاً؟) کلمه tell یعنی گفتن، و time یعنی زمان و ساعت.\n• مثال: Can I have a ticket, please? (می‌توانم یک بلیت بگیرم، لطفاً؟) کلمه ticket یعنی بلیت.\n• جواب مثبت: Yes, of course. (بله، حتماً.) یا Sure. (حتماً.) جواب منفی مؤدبانه: Sorry, I cannot. (متأسفم، نمی‌توانم.)\n• مثال روزمره: در بانک می‌گویی: I need to open an account. (می‌خواهم حساب باز کنم.) کلمه open یعنی باز کردن، و account یعنی حساب. در داروخانه می‌گویی: I need some medicine. (به مقداری دارو نیاز دارم.) کلمه medicine یعنی دارو.\n• اشتباه رایج: خیلی‌ها please را فراموش می‌کنند؛ بدون please جمله خشک و بی‌ادبانه می‌شود. همیشه آخر درخواست please بگذار.\n• اشتباه رایج دوم: خیلی‌ها Can you را با Can I قاطی می‌کنند. Can you یعنی «تو می‌توانی؟» (از دیگری می‌خواهی کاری بکند)، Can I یعنی «من می‌توانم؟» (خودت می‌خواهی کاری بکنی). مثال: Can you help me? (می‌توانی کمکم کنی؟) و Can I go? (می‌توانم بروم؟)\n• ارتباط با درس‌های قبل: در درس ۳ یاد گرفتی going to بگویی؛ حالا یاد می‌گیری مؤدبانه درخواست کنی؛ هر دو برای حرف زدن واقعی لازم‌اند.",
                     visualDiagramText = """مؤدبانه کمک خواستن با Can و Could
 Can you help me, please? → می‌توانی به من کمک کنی، لطفاً؟
@@ -165,7 +165,7 @@ Can you → تو می‌توانی؟ | Can I → من می‌توانم؟
                 ),
                 ZeroStep(
                     stepNumber = 3,
-                    title = "آدرس پرسیدن و دادن: Where is…؟",
+                    title = "آدرس پرسیدن و دادن: Where is…?",
                     simpleExplanation = "• برای پرسیدن جای یک مکان، می‌گویی: Where is the bank? (بانک کجاست؟) کلمه where یعنی کجا، و is یعنی است.\n• جواب دادن به آدرس: It is near the library. (نزدیک کتابخانه است.) کلمه near یعنی نزدیک. یا It is next to the hospital. (کنار بیمارستان است.) کلمه next to یعنی کنار.\n• کلمه‌های جهت: near (نزدیک)، far (دور)، next to (کنار)، in front of (جلوی)، behind (پشت)، between (بین).\n• مثال کامل: Where is the pharmacy? (داروخانه کجاست؟) جواب: It is between the bank and the restaurant. (بین بانک و رستوران است.)\n• مثال: Excuse me, where is the post office? (ببخشید، اداره پست کجاست؟) کلمه excuse me یعنی ببخشید.\n• چطور توی ذهنمون قفلش کنیم؟ آدرس را با تصویر ذهنی یاد بگیر: تصور کن داری در خیابان راه می‌روی؛ بانک سمت راست، کتابخانه سمت چپ؛ داروخانه بین آن‌هاست. تصویر را ببین، بعد جمله را بگو.\n• اشتباه رایج: خیلی‌ها near و next to را قاطی می‌کنند. near یعنی نزدیک (فاصله کم)، next to یعنی دقیقاً کنار (چسبیده). بانک نزدیک کتابخانه است یعنی در همان خیابان است؛ بانک کنار کتابخانه است یعنی دیوار به دیوار است.\n• نکته کتاب: در کتاب، نقشه کوچکی از یک شهر آمده است و بچه‌ها با آن نقشه آدرس می‌پرسند و می‌دهند؛ پس کلمه‌های جهت قلب این بخش‌اند.",
                     visualDiagramText = """آدرس پرسیدن و دادن با Where is
 Where is the bank? → بانک کجاست؟
@@ -206,7 +206,7 @@ Can you help me, please? → Yes, of course.
                 WorkedExample(
                     question = "فرق Can you help me? و Can I help you? چیست؟",
                     stepByStepSolution = "۱. Can you help me? یعنی «می‌توانی به من کمک کنی؟»؛ تو از دیگری کمک می‌خواهی.\n۲. Can I help you? یعنی «می‌توانم به تو کمک کنم؟»؛ تو به دیگری کمک پیشنهاد می‌دهی.\n۳. اولی را مشتری می‌گوید، دومی را کارمند و فروشنده می‌گوید.\n۴. مثال: در داروخانه مشتری می‌گوید Can you help me? و کارمند می‌گوید Can I help you?",
-                    commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: Can you help me؟ یعنی کمک می‌خواهم؛ Can I help you؟ یعنی کمک پیشنهاد می‌دهم. دام طراح: جای me و you را قاطی نکن؛ me یعنی من، you یعنی تو."
+                    commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: Can you help me? یعنی کمک می‌خواهم؛ Can I help you? یعنی کمک پیشنهاد می‌دهم. دام طراح: جای me و you را قاطی نکن؛ me یعنی من، you یعنی تو."
                 )
             ),
             miniCheck = MiniCheckQuestion(
@@ -275,7 +275,7 @@ boring → خودِ برنامه خسته‌کننده است | bored → من �
                     visualDiagramText = """درباره رسانه مورد علاقه‌ات در سه گام حرف بزن
 گام ۱ ← رسانه را بگو ← TV؟ internet؟ newspaper؟
 گام ۲ ← فعل درست را بگو ← watch؟ read؟ listen to؟
-گام ۳ ← نظر را بگو ← I like؟ I think؟
+گام ۳ ← نظر را بگو ← I like? I think?
 I watch TV every day. I like sports programs. I think they are interesting. → من هر روز تلویزیون تماشا می‌کنم؛ برنامه‌های ورزشی را دوست دارم؛ فکر می‌کنم جالب‌اند
 My father reads a newspaper every morning. → پدرم هر صبح روزنامه می‌خواند
 مثال: سه جمله درباره خودت بگو: کدام رسانه را استفاده می‌کنی؟ چه کاری با آن می‌کنی؟ نظرت درباره‌اش چیست؟
