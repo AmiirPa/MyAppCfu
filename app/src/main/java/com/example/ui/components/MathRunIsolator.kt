@@ -43,7 +43,7 @@ object MathRunIsolator {
     /** کاراکترهایی که می‌توانند داخل دنباله بیایند. */
     private fun isRunChar(c: Char): Boolean =
         isLatinLike(c) || isDigit(c) || isOperator(c) || c in OPEN || c in CLOSE ||
-            c == ' ' || c == '\u00A0' || c == '\u2060' || c == ',' || c == '.' || c == '٫' || c == ';'
+            c == ' ' || c == '\u00A0' || c == '\u2060' || c == ',' || c == '.' || c == '٫' || c == ';' || c == '?'
 
     /** کاراکترهای شروع‌کننده (فاصله و نقطه‌گذاری دنباله را شروع نمی‌کنند). */
     private fun isRunStart(c: Char): Boolean = isLatinLike(c) || isDigit(c) || isOperator(c) || c in OPEN
@@ -142,6 +142,9 @@ object MathRunIsolator {
                 z == '|' && countChar(line, s, e, '|') % 2 == 0 -> true
                 z in "′″'°%٪∞∅" -> true
                 z == '!' && (isDigit(prev) || isLatinLike(prev)) && countChar(line, s, e - 1, '!') >= 1 -> true // فاکتوریل: ۸!/۶! (نه «!» پایان جمله)
+                // «?» انگلیسی پایان جملهٔ پرسشی انگلیسی است (سؤال فارسی «؟» دارد): داخل جزیره می‌ماند تا روی صفحه
+                // «What is your name?» بیاید، نه «?What is your name» (عکس‌های هانوفر، found1406-en-02 و en-13).
+                z == '?' && (isLatinLike(prev) || prev == '\'' || prev in CLOSE) -> true
                 z == '.' && e - 3 >= s && line[e - 2] == '.' && line[e - 3] == '.' && e < line.length && line[e] in CLOSE -> true
                 else -> false
             }
