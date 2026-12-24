@@ -144,8 +144,8 @@ object EnglishVisionBook1406 {
         chapterTitle = "کتاب Vision 1 — پایهٔ دهم",
         sectionNumber = 1,
         keyPoints = listOf(
-            "will + فعل ساده؛ won't؛ Will + S + V؟",
-            "Wh + will + S + V؟ / Who + will + V؟",
+            "will + فعل ساده؛ won't؛ Will + S + V?",
+            "Wh + will + S + V? / Who + will + V?",
             "am/is/are + going to + V: برنامهٔ قبلی و پیش‌بینی با نشانه",
             "Falling intonation برای سؤال wh و جملهٔ خبری",
             "Noun: انواع، جمع بی‌قاعده، عام/خاص، noun markers"
@@ -455,7 +455,7 @@ object EnglishVisionBook1406 {
         chapterTitle = "کتاب Vision 1 — پایهٔ دهم",
         sectionNumber = 3,
         keyPoints = listOf(
-            "was/were + V-ing؛ wasn’t/weren’t؛ Was/Were + S + V-ing؟",
+            "was/were + V-ing؛ wasn’t/weren’t؛ Was/Were + S + V-ing?",
             "کار طولانی (استمراری) + when + کار کوتاه (گذشتهٔ ساده)؛ while + استمراری",
             "myself … themselves: آخر جمله یا بعد از فاعل",
             "Emphatic stress برای اصلاح و تأکید",
