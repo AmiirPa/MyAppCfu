@@ -12,7 +12,7 @@ import org.junit.Test
  */
 class ConceptMapDataTest {
 
-    private val sentenceEnd = charArrayOf('.', '؟', '!')
+    private val sentenceEnd = charArrayOf('.', '؟', '!', '?')
 
     private fun balanced(s: String): Boolean {
         val stack = ArrayList<Char>()

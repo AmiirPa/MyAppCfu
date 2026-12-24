@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.ConceptMap
+import com.example.ui.components.BidiFormatter
 
 /*
  * نمای «نقشهٔ مفهومی» جمع‌وجور (ConceptMindMap1406): ≤۶ شاخه با برچسب کوتاه.
@@ -32,19 +33,60 @@ import com.example.data.curriculum.ConceptMap
  *  • لمس برگ: متن کامل همان برگ در کارت زیر نقشه.
  */
 
+private const val CM_LRI = '\u2066'
+private const val CM_PDI = '\u2069'
+private const val CM_RLM = '\u200F'
+
+private fun isRtlLetter(c: Char): Boolean {
+    if (!Character.isLetter(c)) return false
+    val d = Character.getDirectionality(c)
+    return d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+}
+
+/**
+ * متن نقشهٔ مفهومی برای نمایش (فقط نمایش؛ داده دست نمی‌خورد): از همان [BidiFormatter.formatMixedPersianText] متن درس
+ * می‌گذرد تا عبارت انگلیسی/فرمول در جزیرهٔ LRI…PDI و تقطیع عروضی («U U – U –») در جزیرهٔ راست‌به‌چپ خودش بماند و
+ * رقم‌ها از تنظیم کاربر پیروی کنند. خطی که حرف فارسی دارد با RLM شروع می‌شود تا حتی وقتی با کلمهٔ انگلیسی شروع شده
+ * («apple red غلط است…»، «What day is it today? یعنی…») پاراگراف راست‌به‌چپ و راست‌چین بماند.
+ * [singleLine]: برچسب گره یک سطر می‌ماند (سطر اول گره پررنگ رسم می‌شود)؛ اگر فرمت‌گر «سرخط: عبارت انگلیسی» را دو سطر
+ * کرده باشد، دوباره در یک سطر و با جزیرهٔ LTR برای بخش انگلیسی کنار هم می‌آیند.
+ */
+fun conceptMapDisplayText(raw: String, persianDigits: Boolean = BidiFormatter.usePersianDigits, singleLine: Boolean = true): String {
+    if (raw.isBlank()) return raw
+    val formatted = BidiFormatter.formatMixedPersianText(raw, persianDigits)
+    val lines = formatted.lines().filter { it.isNotBlank() }
+    if (lines.isEmpty()) return raw
+    fun anchor(line: String): String =
+        if (line.any(::isRtlLetter) && line.firstOrNull() != CM_RLM) "$CM_RLM$line" else line
+    if (!singleLine) return lines.joinToString("\n") { anchor(it) }
+    val rtl = raw.any(::isRtlLetter)
+    val joined = if (lines.size == 1) lines[0].trim() else lines.joinToString(" ") { l ->
+        val t = l.trim()
+        if (!rtl || t.any(::isRtlLetter) || t.firstOrNull() == CM_LRI) t else "$CM_LRI$t$CM_PDI"
+    }
+    return anchor(joined)
+}
+
 /** تبدیل نقشهٔ مفهومی به گره‌های درخت: روی گره فقط برچسب کوتاه رسم می‌شود، متن کامل در note. */
-fun ConceptMap.toMindNode(rootColor: Long): MindNode = MindNode(
-    title = rootLabel,
+fun ConceptMap.toMindNode(rootColor: Long, persianDigits: Boolean = BidiFormatter.usePersianDigits): MindNode = MindNode(
+    title = conceptMapDisplayText(rootLabel, persianDigits),
     colorArgb = rootColor,
     icon = MindNodeIcon.TARGET,
-    note = rootDetail,
+    note = conceptMapDisplayText(rootDetail, persianDigits, singleLine = false),
     children = branches.map { b ->
         MindNode(
-            title = b.label,
+            title = conceptMapDisplayText(b.label, persianDigits),
             colorArgb = b.colorHex,
             icon = if (b.isMnemonic) MindNodeIcon.CODE else MindNodeIcon.STEP,
-            note = b.detail,
-            children = b.leaves.map { l -> MindNode(title = l.label, colorArgb = b.colorHex, icon = MindNodeIcon.LEAF, note = l.detail) }
+            note = conceptMapDisplayText(b.detail, persianDigits, singleLine = false),
+            children = b.leaves.map { l ->
+                MindNode(
+                    title = conceptMapDisplayText(l.label, persianDigits),
+                    colorArgb = b.colorHex,
+                    icon = MindNodeIcon.LEAF,
+                    note = conceptMapDisplayText(l.detail, persianDigits, singleLine = false)
+                )
+            }
         )
     }
 )
@@ -54,7 +96,8 @@ const val READABLE_SP = 15f
 
 @Composable
 fun ConceptMindMapView(map: ConceptMap, rootColor: Long, accent: Color, modifier: Modifier = Modifier) {
-    val tree = remember(map) { map.toMindNode(rootColor) }
+    val persianDigits = BidiFormatter.usePersianDigits
+    val tree = remember(map, persianDigits) { map.toMindNode(rootColor, persianDigits) }
     var selectedTitle by rememberSaveable(map.lessonId) { mutableStateOf("") }
     var selectedNote by rememberSaveable(map.lessonId) { mutableStateOf("") }
     BoxWithConstraints(modifier.fillMaxWidth().testTag("concept_mind_map")) {
