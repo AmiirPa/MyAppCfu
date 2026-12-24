@@ -72,7 +72,7 @@ fun FocusScreen(vm: MainViewModel, id: Long, onLog: (Long) -> Unit, onBlocked: (
             }
             return@Column
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (ir.konkur.planner.bridge.plannerCompact()) 10.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val nowMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val startMs = bb.actualStart ?: vm.repo.millis(bb.epochDay, bb.start)
             FocusContent(bb, blockName(vm, bb), vm.portions(bb), vm.data, nowMs, startMs, unseen, pinned, app?.focusEnabled != true || app?.notifFilterMode == "off",
@@ -156,12 +156,15 @@ fun ColumnScope.FocusContent(bb: BlockEntity, name: String, portions: List<Porti
     val elapsed = ((nowMs - startMs) / 1000).coerceIn(0, total)
     val started = bb.actualStart != null
     // v13: the elapsed arc in the subject colour (from the top, clockwise), on a visible track
-    ir.konkur.planner.ui.components.BigRing(if (started) elapsed.toFloat() / total else 0f, size = 250.dp, stroke = 18.dp, color = c) {
+    // host «حالت هانوفر» (۲۴۰dp، بی ساعت ثانیه‌ای): حلقهٔ کوچک‌تر که در صفحه جا شود، و دقیقه به‌جای ثانیه‌شمار
+    val compact = ir.konkur.planner.bridge.plannerCompact()
+    val left = if (started) total - elapsed else total
+    ir.konkur.planner.ui.components.BigRing(if (started) elapsed.toFloat() / total else 0f, size = if (compact) 150.dp else 250.dp, stroke = if (compact) 12.dp else 18.dp, color = c) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(Fa.clockSeconds(if (started) total - elapsed else total).trim('\u2066', '\u2069'), fontSize = 46.sp, fontWeight = FontWeight.Black)
+                Text(if (compact) minutesLeftText(left) else Fa.clockSeconds(left).trim('\u2066', '\u2068', '\u2069'), fontSize = if (compact) 34.sp else 46.sp, fontWeight = FontWeight.Black)
             }
-            Text(if (started) "مانده" else "آماده‌ی شروع", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (started) (if (compact) (if (left >= 3600) "ساعت مانده" else "دقیقه مانده") else "مانده") else "آماده‌ی شروع", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     Spacer(Modifier.height(20.dp))

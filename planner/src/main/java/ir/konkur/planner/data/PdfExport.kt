@@ -42,7 +42,7 @@ object PdfExport {
     private val GRID = 0xFFE1E3EC.toInt()
     private val GRAY = 0xFF6B7080.toInt()
 
-    private fun clean(s: String) = s.replace("\u2066", "").replace("\u2069", "")
+    private fun clean(s: String) = s.replace(Regex("[\u2066-\u2069]"), "")
 
     suspend fun export(ctx: Context, repo: Repository, kind: String, anyDay: Long): File {
         val a = repo.prefs.appNow()

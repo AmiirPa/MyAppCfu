@@ -26,4 +26,26 @@ class SubjectIconsTest {
         assertEquals("exam", SubjectIcons.forCard("all", "exam"))
         assertEquals("cup", SubjectIcons.forCard("break", null))
     }
+
+    /** the app's own subject ids (CalmSvgIcons / SubjectCatalog) each have a real glyph, and every glyph exists as a vector */
+    @Test fun appSubjectsAndActivitiesHaveVectorGlyphs() {
+        val app = listOf("math", "economics", "fonoon", "arooz", "arabic", "history", "history_geo", "geography", "social_studies", "sociology",
+            "social_psych_econ", "philosophy", "logic", "psychology", "tafakkor", "farsi", "dini", "payam", "hedyeh", "quran", "english", "negaresh",
+            "honar", "social_identity", "defa", "general_humanities", "media_environment", "karfan", "farhangian", "study_methods", "science",
+            "physics", "chemistry", "biology", "geometry")
+        app.forEach { assertNotEquals(it, "book", SubjectIcons.key(it)) }
+        assertEquals("puzzle", SubjectIcons.key("hoosh_moallemi"))
+        listOf("test", "review", "break", "bed", "wake", "lights_out", "plan", "backlog", "pause").forEach { assertNotEquals(it, null, SubjectIcons.activity(it)) }
+        SubjectIcons.GLYPHS.forEach { org.junit.Assert.assertTrue(it, it in GlyphRes.KEYS) }
+    }
+
+    /** every kind of work (engine TaskKind) has a vector glyph; kinds that are different work never share one */
+    @Test fun everyTaskKindHasItsOwnGlyph() {
+        val g = ir.konkur.engine.TaskKind.values().associateWith { SubjectIcons.activity(it.name.lowercase()) }
+        g.forEach { (k, v) -> org.junit.Assert.assertNotNull(k.name, v); org.junit.Assert.assertTrue(k.name, v!! in GlyphRes.KEYS) }
+        // only the same work under two names shares a glyph (تست تألیفی/تست = test, آزمون جامع = exam)
+        val shared = g.values.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+        org.junit.Assert.assertTrue("shared: $shared", shared.isEmpty())
+        listOf("commute", "rest", "mock").forEach { assertNotEquals(it, null, SubjectIcons.activity(it)) }
+    }
 }

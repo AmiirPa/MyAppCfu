@@ -688,7 +688,7 @@ private fun WeeklyInteractiveScheduleCard(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${slot.startClock} – ${slot.endClock} • ${slot.kind.label}",
+                                text = "\u2068${slot.startClock}\u2069 تا \u2068${slot.endClock}\u2069 • ${slot.kind.label}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = subColor

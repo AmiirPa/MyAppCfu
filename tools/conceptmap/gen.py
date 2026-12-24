@@ -17,7 +17,7 @@ OUTDIR = os.path.join(SRC, 'conceptmap')
 GROUPS = [g for g in open(os.path.join(HERE, 'GROUPS')).read().split() if g]
 # هم‌خوان با ConceptMindMap1406.HAND_* و ConceptMapDataTest
 ROOT_MAX, BRANCH_MAX, LEAF_MAX = 80, 30, 72
-END = ('.', '؟', '!')
+END = ('.', '؟', '!', '?')
 
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
@@ -95,7 +95,12 @@ R = ['package com.example.data.curriculum.conceptmap', '',
      'object ConceptMapData1406 {',
      f'    const val MAP_COUNT = {total}', '',
      '    val maps: Map<String, HandConceptMap> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
-     '        (' + ' +\n            '.join(f'{obj_name(g)}.maps' for g in GROUPS) + ').associateBy { it.lessonId }',
+     '        buildMap(MAP_COUNT) {',
+     '            fun addAll(items: List<HandConceptMap>) {',
+     '                for (item in items) put(item.lessonId, item)',
+     '            }']
+R += [f'            addAll({obj_name(g)}.maps)' for g in GROUPS]
+R += ['        }',
      '    }', '',
      '    fun forLesson(lessonId: String): HandConceptMap? = maps[lessonId]',
      '}', '']

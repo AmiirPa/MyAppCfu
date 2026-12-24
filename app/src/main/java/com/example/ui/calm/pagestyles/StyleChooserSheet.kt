@@ -84,6 +84,7 @@ fun ReadingStyleChooserSheet(
     val outer = LocalOuterColorScheme.current ?: MaterialTheme.colorScheme
     MaterialTheme(colorScheme = outer, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
         val c = MaterialTheme.colorScheme
+        com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
         androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = onDismiss,
             containerColor = c.surfaceContainerLow,

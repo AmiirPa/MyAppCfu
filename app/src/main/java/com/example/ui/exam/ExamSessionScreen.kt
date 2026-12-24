@@ -55,6 +55,8 @@ fun ExamSessionScreen(
     onExit: () -> Unit,
     onFinished: () -> Unit
 ) {
+    // «حالت هانوفر»: شبیه‌ساز آزمون تمام‌صفحه است؛ میان‌برهای سراسری (تب‌ها، ۰ تا ۹، * / #) کار نمی‌کنند
+    com.example.ui.keypad.BlockKeypadShortcuts()
     val t = appTokens
     val store = ExamSessionStore
     val run = set.booklets.getOrNull(store.bookletIndex)

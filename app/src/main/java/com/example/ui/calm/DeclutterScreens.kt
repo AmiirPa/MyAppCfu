@@ -288,7 +288,7 @@ fun SubjectsQuickLinks(nav: CalmNavigator) {
                 shape = skinCardShape(RoundedCornerShape(14.dp)),
                 color = skinCardColor(if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
                 border = skinCardBorder(BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f))),
-                shadowElevation = if (LocalLookSkin.current?.kind == SkinKind.TILES) 2.dp else 0.dp,
+                shadowElevation = if (LocalLookSkin.current?.kind == SkinKind.TILES && !com.example.ui.calm.ds.CompactUi.on) 2.dp else 0.dp,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .pressScale(interaction, 0.97f)

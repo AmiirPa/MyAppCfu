@@ -1694,6 +1694,7 @@ fun InAppTextbookPdfViewerDialog(
         }
     }
 
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
