@@ -875,6 +875,9 @@ internal class BuiltArt(
 
 private val builtCache = android.util.LruCache<String, BuiltArt>(64)
 
+/** حافظهٔ کم (onTrimMemory): مسیرهای هنر کتاب دوباره ساخته می‌شوند. */
+internal fun trimBuiltArtCache() = builtCache.evictAll()
+
 internal fun builtArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean, dark: Boolean, density: Float): BuiltArt {
     val key = "${spec.hashCode()}|${spec.motif}|${mode.ordinal}|${size.width.toInt()}x${size.height.toInt()}|$rtl|$dark"
     builtCache.get(key)?.let { return it }

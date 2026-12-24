@@ -99,7 +99,9 @@ object FocusController {
         focusScope.launch {
             val since = System.currentTimeMillis() - 4 * 3600_000L
             val n = KonkurApp.repo.db.logs().allNotifications().count { it.time > since }
-            if (n > 0 && wasActive) Notifications.show(ctx, ir.konkur.planner.notify.NotifIds.FOCUS_SUMMARY, "${Fa.digits(n)} اعلان در زمان تمرکز رسید", "برای دیدن بزن", Notifications.CH_GENERAL, "blocked")
+            // MyAppCfu 2026-12-22: no «n اعلان در زمان تمرکز رسید · برای دیدن بزن» card — the notification listener that filled
+            // that list was removed (Play compliance), so the count was stale; the list stays in the app
+            @Suppress("UNUSED_VARIABLE") val unused = n
         }
     }
 }

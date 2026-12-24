@@ -208,6 +208,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
     }
 
     pendingRemove?.let { f ->
+        com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
         AlertDialog(
             onDismissRequest = { pendingRemove = null },
             title = { Text("حذف فونت دلخواه") },
