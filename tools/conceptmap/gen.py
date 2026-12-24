@@ -17,7 +17,7 @@ OUTDIR = os.path.join(SRC, 'conceptmap')
 GROUPS = [g for g in open(os.path.join(HERE, 'GROUPS')).read().split() if g]
 # هم‌خوان با ConceptMindMap1406.HAND_* و ConceptMapDataTest
 ROOT_MAX, BRANCH_MAX, LEAF_MAX = 80, 30, 72
-END = ('.', '؟', '!')
+END = ('.', '؟', '!', '?')
 
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
