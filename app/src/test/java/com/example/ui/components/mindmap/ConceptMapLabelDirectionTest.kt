@@ -98,7 +98,7 @@ class ConceptMapLabelDirectionTest {
                 m.branches.forEach { b -> add(b.title); addAll(b.leaves) }
             }
             for (raw in labels) {
-                if (raw.none(::isRtlLetter)) continue
+                if (raw.none { isRtlLetter(it) }) continue
                 checked++
                 val out = conceptMapDisplayText(raw, persianDigits = true)
                 if (firstStrong(out) != 'R') bad += "$id not RTL: '$raw'"
