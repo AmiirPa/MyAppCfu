@@ -60,7 +60,6 @@ SOURCES = {
  'konkurirani_shaghel': 'https://konkurirani.ir/moshavereh/barname-konkur-davtalab-shaghel/',
  'sesathi': 'https://konkurirani.ir/moshavereh/barname-motalehe-se-sathi-konkur/',
  'beitote': 'https://jcdr.cfu.ac.ir/article_4942_1ff8d9b1a9cae94062cd634da922975f.pdf',
- 'sarbaz_study': 'https://www.jcstpicsa.ir/article_192037_2164259aa94e0ac837cb266613ca6c2d.pdf',
  'konkoorsalam_farh': 'https://konkoorsalam.ir/farhangian-exam-counseling/',
  'tarmim_medical': 'https://medicalstus.ir/news/tarmim_moadel_konkur',
  'darsema_tarmim': 'https://darsema.com/academic-guidance/gpa-remediation-complete-guide-konkur/',
@@ -106,10 +105,10 @@ SOURCES = {
  'soroush': 'https://soroushjabbari.com/bi-angizegi-sale-konkur/',
  'notesmakr': 'https://notesmakr.com/blog/how-to-study-when-tired',
  # internal data (no URL): keep as data reference
- 'v3': None, 'v4': None, 'v5': None, 'standards': None, 'books': None,
+ 'v3': None, 'v4': None, 'v5': None, 'standards': None, 'books': None, 'sarbaz_study': None,
 }
 INTERNAL_REF = {'v3': 'research_v3.md', 'v4': 'research_v4.md', 'v5': 'research_v5.md',
-                'standards': 'standards.json', 'books': 'books.json'}
+                'standards': 'standards.json', 'books': 'books.json', 'sarbaz_study': 'research_v5.md'}
 VERIFY = {  # how each web source was seen (honest)
  'fetched_this_run': ['rabin_soc', 'rabin_phil', 'rabin_hist', 'rabin_geo', 'bahareman_econ', 'moshaver_psych'],
  'fetched_in_research_files': ['vazifeh', 'rabin_emp', 'moshaver_shaghel', 'konkurirani_shaghel', 'sesathi', 'beitote',

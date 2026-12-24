@@ -27,20 +27,8 @@ object NotifRender {
     fun small(a: TextAlign): Int = when (a) { TextAlign.RIGHT -> R.layout.nv_small_r; TextAlign.CENTER -> R.layout.nv_small_c; TextAlign.LEFT -> R.layout.nv_small_l }
     fun headsUp(a: TextAlign): Int = when (a) { TextAlign.RIGHT -> R.layout.nv_hu_r; TextAlign.CENTER -> R.layout.nv_hu_c; TextAlign.LEFT -> R.layout.nv_hu_l }
 
-    fun icon(key: String): Int = when (key) {
-        "quill" -> R.drawable.nv_ic_quill; "arabic" -> R.drawable.nv_ic_arabic; "sigma" -> R.drawable.nv_ic_sigma
-        "coins" -> R.drawable.nv_ic_coins; "column" -> R.drawable.nv_ic_column; "globe" -> R.drawable.nv_ic_globe
-        "people" -> R.drawable.nv_ic_people; "bulb" -> R.drawable.nv_ic_bulb; "brain" -> R.drawable.nv_ic_brain
-        "crescent" -> R.drawable.nv_ic_crescent; "abc" -> R.drawable.nv_ic_abc; "school" -> R.drawable.nv_ic_school
-        "heart" -> R.drawable.nv_ic_heart; "sun" -> R.drawable.nv_ic_sun; "moon" -> R.drawable.nv_ic_moon
-        "test" -> R.drawable.nv_ic_test; "exam" -> R.drawable.nv_ic_exam; "review_book" -> R.drawable.ic_stat_review
-        "cup" -> R.drawable.nv_ic_cup; "pause" -> R.drawable.nv_ic_pause; "shield" -> R.drawable.nv_ic_shield
-        // MyAppCfu: subject glyphs added with [SubjectIcons]
-        "feather" -> R.drawable.nv_ic_feather; "scroll" -> R.drawable.nv_ic_scroll; "scales" -> R.drawable.nv_ic_scales
-        "chart" -> R.drawable.nv_ic_chart; "atom" -> R.drawable.nv_ic_atom; "flask" -> R.drawable.nv_ic_flask
-        "leaf" -> R.drawable.nv_ic_leaf; "triangle" -> R.drawable.nv_ic_triangle
-        else -> R.drawable.nv_ic_book
-    }
+    /** MyAppCfu 2026-12-22: every glyph is a vector from [GlyphRes] (Tabler Icons, MIT) — no letters, no «$» */
+    fun icon(key: String): Int = GlyphRes.drawable(key)
 
     fun isDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
@@ -281,14 +269,17 @@ object NotifRender {
      *  the card; the day-end summary shows the «گزارش ندادی» status mark. Bitmap (the shade takes no animation here). */
     fun largeIconSpec(card: NotifCard): Pair<Int, Int> {
         val glyph = when {
-            card.icon == "dayend" -> R.drawable.st_missed
+            card.icon == "dayend" -> icon("calendar_x")
             // MyAppCfu: a session card (start / running / end) always shows its subject — never the break cup on a study card
             card.what != null -> icon(SubjectIcons.forCard(card.subject, card.icon))
-            card.kind == NotifCard.Kind.WAKE -> R.drawable.nv_ic_sun
-            card.kind == NotifCard.Kind.BED || card.kind == NotifCard.Kind.LIGHTS_OUT -> R.drawable.nv_ic_moon
-            card.kind == NotifCard.Kind.BREAK -> R.drawable.nv_ic_cup
-            card.kind == NotifCard.Kind.PAUSE -> R.drawable.nv_ic_pause
-            card.kind == NotifCard.Kind.FOCUS -> R.drawable.nv_ic_shield
+            card.kind == NotifCard.Kind.WAKE -> icon("sun")
+            card.kind == NotifCard.Kind.LIGHTS_OUT -> icon("bulb_off")
+            card.kind == NotifCard.Kind.BED -> icon("moon")
+            card.kind == NotifCard.Kind.BREAK -> icon("cup")
+            card.kind == NotifCard.Kind.PAUSE -> icon("pause")
+            card.kind == NotifCard.Kind.FOCUS -> icon("shield")
+            // an activity card (morning plan, tomorrow, backlog …) shows its activity glyph
+            SubjectIcons.activity(card.icon) != null && card.icon != "test" && card.icon != "review" -> icon(SubjectIcons.activity(card.icon)!!)
             // MyAppCfu: the subject's own glyph (an analysis of an economy test is the coin, not a generic sheet); the kind of
             // work is the small status-bar icon. Kind glyphs only without a subject.
             else -> icon(SubjectIcons.forCard(card.subject, card.icon))
@@ -301,8 +292,9 @@ object NotifRender {
         }
         return glyph to col
     }
-    fun largeIcon(ctx: Context, card: NotifCard, sizeDp: Float = 48f): android.graphics.Bitmap? {
-        val (glyph, col) = largeIconSpec(card)
+    fun largeIcon(ctx: Context, card: NotifCard, sizeDp: Float = 48f, accent: Int? = null): android.graphics.Bitmap? {
+        val (glyph, col0) = largeIconSpec(card)
+        val col = accent ?: col0
         val px = (sizeDp * ctx.resources.displayMetrics.density).toInt()
         val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(bmp)
@@ -311,10 +303,9 @@ object NotifRender {
             shader = android.graphics.LinearGradient(0f, 0f, px.toFloat(), px.toFloat(), col or (0xFF shl 24), dark, android.graphics.Shader.TileMode.CLAMP) }
         c.drawCircle(px / 2f, px / 2f, px / 2f, paint)
         val d = androidx.core.content.ContextCompat.getDrawable(ctx, glyph)?.mutate() ?: return bmp
-        val inset = (px * if (glyph == R.drawable.st_missed) 0.16f else 0.26f).toInt()
+        val inset = (px * 0.25f).toInt()
         d.setBounds(inset, inset, px - inset, px - inset)
-        if (glyph != R.drawable.st_missed) d.setTint(0xFFFFFFFF.toInt())
-        else { val bg = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }; c.drawCircle(px / 2f, px / 2f, px / 2f - inset * 0.6f, bg) }
+        d.setTint(0xFFFFFFFF.toInt())
         d.draw(c)
         return bmp
     }

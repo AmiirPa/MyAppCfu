@@ -131,6 +131,9 @@ object CalmPlannerUiKit : PlannerUiKit {
     override fun reduceMotion(): Boolean = !com.example.ui.calm.transitionsEnabled()
 
     @Composable
+    override fun compact(): Boolean = com.example.ui.keypad.LocalKeypadActive.current
+
+    @Composable
     override fun ListRow(title: String, sub: String?, icon: ImageVector?, onClick: () -> Unit): Boolean {
         com.example.ui.calm.GroupRow(title = title, subtitle = sub, icon = icon, onClick = onClick)
         return true

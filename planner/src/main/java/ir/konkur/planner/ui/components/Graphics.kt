@@ -64,26 +64,8 @@ object SubjectIcons {
         return own(id)
     }
 
-    private fun own(id: String?): ImageVector = when (id) {
-        "literature" -> Icons.Filled.HistoryEdu
-        "arabic" -> Icons.Filled.Translate
-        "math" -> Icons.Filled.ShowChart
-        "economy" -> Icons.Filled.TrendingUp
-        "history" -> Icons.Filled.AccountBalance
-        "geography" -> Icons.Filled.Public
-        "sociology" -> Icons.Filled.Groups
-        "philosophy_logic" -> Icons.Filled.Balance
-        "psychology" -> Icons.Filled.Psychology
-        "farsi" -> Icons.AutoMirrored.Filled.MenuBook
-        "negaresh" -> Icons.Filled.Edit
-        "dini" -> Icons.Filled.Mosque
-        "english" -> Icons.Filled.Language
-        "hoosh_moallemi" -> Icons.Filled.Lightbulb
-        "talim_tarbiat" -> Icons.Filled.School
-        "salamat" -> Icons.Filled.HealthAndSafety
-        null, "all" -> Icons.Filled.AutoStories
-        else -> Icons.Filled.AutoStories
-    }
+    /** MyAppCfu 2026-12-22: the shared vector glyph of the subject ([Glyphs], same as the notifications) */
+    private fun own(id: String?): ImageVector = Glyphs.forSubject(id)
 }
 
 /** v13 per-state icons (read, partial, unread, review, test, mock, rest, commute) — shape, not only colour */
@@ -92,11 +74,8 @@ object StateIcons {
         "read" -> Icons.Filled.TaskAlt
         "partial" -> Icons.Filled.Contrast
         "unread" -> Icons.Filled.RadioButtonUnchecked
-        "review" -> Icons.Filled.Autorenew
-        "test" -> Icons.Filled.Quiz
-        "mock" -> Icons.Filled.Timer
-        "rest" -> Icons.Filled.LocalCafe
-        "commute" -> Icons.Filled.DirectionsBus
+        // activities: the shared vector glyphs (same as the notifications)
+        "review", "test", "mock", "rest", "commute" -> Glyphs.of(ir.konkur.planner.notify.SubjectIcons.activity(state) ?: "book")
         else -> Icons.Filled.Circle
     }
     val ALL = listOf("read" to "خوانده", "partial" to "ناقص", "unread" to "نخوانده", "review" to "مرور", "test" to "تست", "mock" to "آزمون جامع", "rest" to "استراحت", "commute" to "رفت‌وآمد")
@@ -123,7 +102,7 @@ fun DepthCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Comp
     val k = LocalK.current
     val shape = RoundedCornerShape(24.dp)
     val bg = if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
-    Column(modifier.shadow(if (k.dark) 0.dp else 6.dp, shape, ambientColor = k.grad1.copy(alpha = 0.25f), spotColor = k.grad1.copy(alpha = 0.25f))
+    Column(modifier.shadow(if (k.dark || ir.konkur.planner.bridge.plannerCompact()) 0.dp else 6.dp, shape, ambientColor = k.grad1.copy(alpha = 0.25f), spotColor = k.grad1.copy(alpha = 0.25f))
         .clip(shape).background(bg)
         .let { if (k.vivid) it.background(Brush.verticalGradient(listOf(k.grad1.copy(alpha = 0.16f), k.grad2.copy(alpha = 0.06f)))) else it }
         .let { if (k.dark) it.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else it }
@@ -136,7 +115,7 @@ fun GradientHeader(modifier: Modifier = Modifier, brush: Brush? = null, padding:
     val k = LocalK.current
     val shape = RoundedCornerShape(26.dp)
     CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Column(modifier.shadow(8.dp, shape, ambientColor = k.grad1.copy(alpha = 0.4f), spotColor = k.grad1.copy(alpha = 0.4f)).clip(shape)
+        Column(modifier.shadow(if (ir.konkur.planner.bridge.plannerCompact()) 0.dp else 8.dp, shape, ambientColor = k.grad1.copy(alpha = 0.4f), spotColor = k.grad1.copy(alpha = 0.4f)).clip(shape)
             .background(brush ?: k.gradient).padding(padding), content = content)
     }
 }

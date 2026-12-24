@@ -83,7 +83,7 @@ object LiveNotif {
             })
             val lines = NotifLines.of(NotifTidy.card(card))   // v15.1 (H): the same tidy pass as every notification
             val b = androidx.core.app.NotificationCompat.Builder(ctx, CH)
-                .setSmallIcon(ir.konkur.planner.R.drawable.ic_stat_study)
+                .setSmallIcon(ir.konkur.planner.R.drawable.ic_stat_app)
                 // MyAppCfu 2026-12-11 (the user 16:42: «۵ دقیقه مانده» at 3 minutes left — the per-minute re-post came late): the same
                 // order as every session card — title = what, text = when · status — and the system's own countdown (exact,
                 // counts by itself, also in the status-bar chip) instead of a minute number written into the title

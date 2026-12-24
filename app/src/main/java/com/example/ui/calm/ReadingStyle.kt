@@ -331,6 +331,7 @@ fun ReadingStyleQuickSwitch(
 @Composable
 private fun ReadingStyleSheet(current: ReadingStyle, onPick: (ReadingStyle) -> Unit, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = c.surfaceContainerLow,

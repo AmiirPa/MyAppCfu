@@ -226,6 +226,7 @@ private fun MemoTableRow(
 
 @Composable
 private fun MemoFigureZoomDialog(figure: MemoFigure, onClose: () -> Unit) {
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         var scale by remember { mutableFloatStateOf(1f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
