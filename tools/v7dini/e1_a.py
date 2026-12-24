@@ -95,7 +95,7 @@ L['ex']=[
 ('در متن Reading، علت از بین رفتن زیستگاه حیوانات چیست؟','افزایش جمعیت انسان و نیاز به جای بیشتر؛ قطع درختان و نابودی دریاچه‌ها و ساختن خانه و جاده به جای آن‌ها.','—'),
 ]
 L['mini']=('Vision 1 · Lesson 1 — Which sentence is correct? (تألیفی)',['She will travels to Africa next week.','She is going to travel to Africa next week.','She going to travel to Africa next week.','She will to travel to Africa next week.'],1,'بعد از will فعل ساده بدون s/to می‌آید و be going to به فعل to be (is) نیاز دارد؛ فقط She is going to travel… درست است.')
-L['keys']=['will + فعل ساده؛ won\'t؛ Will + S + V؟','Wh + will + S + V؟ / Who + will + V؟','am/is/are + going to + V: برنامهٔ قبلی و پیش‌بینی با نشانه','Falling intonation برای سؤال wh و جملهٔ خبری','Noun: انواع، جمع بی‌قاعده، عام/خاص، noun markers']
+L['keys']=['will + فعل ساده؛ won\'t؛ Will + S + V?','Wh + will + S + V? / Who + will + V?','am/is/are + going to + V: برنامهٔ قبلی و پیش‌بینی با نشانه','Falling intonation برای سؤال wh و جملهٔ خبری','Noun: انواع، جمع بی‌قاعده، عام/خاص، noun markers']
 L['traps']=['will برای همهٔ فاعل‌ها یکی است.','going to بدون am/is/are غلط است.','اسم خاص (Iran, Damavand) همیشه با حرف بزرگ.']
 L['gloss']=[('endangered','در معرض انقراض'),('die out','منقرض شدن'),('protect','محافظت کردن'),('plain','دشت'),('injured','زخمی'),('instead','به جای آن'),('noun marker','نشانهٔ اسم (a, the, this, my…)')]
 L['min']=60

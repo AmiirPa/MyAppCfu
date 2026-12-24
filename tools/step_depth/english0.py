@@ -212,7 +212,7 @@ add(L, "منفی و سؤالی با do / does",
      "منفی: فاعل + don't/doesn't + شکل ساده.",
      "سؤال: Do/Does + فاعل + شکل ساده؟",
      "s فعل اصلی را حذف کن."],
-    "اشتباه رایج: Does she likes…؟ یا He don't know. کاربرد: سؤال و منفی در همهٔ درس‌های Vision 1.",
+    "اشتباه رایج: Does she likes…? یا He don't know. کاربرد: سؤال و منفی در همهٔ درس‌های Vision 1.",
     "سؤالی و منفی کن: Reza watches TV after dinner.",
     "Does Reza watch TV after dinner? / Reza doesn't watch TV after dinner.")
 add(L, "قیدهای تکرار",
@@ -257,7 +257,7 @@ add(L, "منفی و سؤالی با did",
     ["فعل جمله را ببین: be است؟ با was/were منفی و سؤالی کن.",
      "وگرنه did را بیاور.",
      "فعل اصلی را به شکل ساده برگردان."],
-    "اشتباه رایج: Did you went…؟ یا She didn't came. کاربرد: سؤال و منفی گذشته در Vision 1.",
+    "اشتباه رایج: Did you went…? یا She didn't came. کاربرد: سؤال و منفی گذشته در Vision 1.",
     "سؤالی و منفی کن: They bought a new car last month.",
     "Did they buy a new car last month? / They didn't buy a new car last month.")
 
