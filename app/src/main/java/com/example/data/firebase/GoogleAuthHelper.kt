@@ -68,6 +68,11 @@ fun attemptAutoSignIn(
         onAuthSuccess()
         return
     }
+    // بدون خدمات گوگل‌پلی (مثل هانوفر ۵۳۰۰) Credential Manager حساب گوگل ندارد: بی‌صدا مهمان می‌مانیم.
+    if (!com.example.util.GmsAvailability.isAvailable(context)) {
+        onUnauthenticated()
+        return
+    }
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (e: Exception) {
@@ -122,6 +127,11 @@ fun onGoogleSignInClicked(
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {}
 ) {
+    // بدون خدمات گوگل‌پلی: پیام فارسی روشن به‌جای خطای مبهم Credential Manager.
+    if (!com.example.util.GmsAvailability.isAvailable(context)) {
+        onAuthError(com.example.util.GmsAvailability.NO_GMS_SIGN_IN_MESSAGE)
+        return
+    }
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (e: Exception) {

@@ -649,7 +649,7 @@ fun MemorizablesQuickCard(
             .padding(horizontal = ScreenPadding, vertical = 6.dp)
             .testTag("today_memorizables_card"),
         onClick = { nav.push(Route.Memorize(null)) },
-        contentPadding = PaddingValues(16.dp)
+        contentPadding = PaddingValues(com.example.ui.calm.ds.CompactUi.pick(16.dp, 12.dp))
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -663,18 +663,27 @@ fun MemorizablesQuickCard(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // «حالت هانوفر» (۲۴۰dp): نشان شمار زیر عنوان، تا بریده نشود
+                val title: @Composable () -> Unit = {
                     Text(
                         "حفظ‌کردنی‌ها",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = c.onSurface
                     )
-                    Spacer(Modifier.width(8.dp))
+                }
+                val pill: @Composable () -> Unit = {
                     StatusPill(
                         text = if (totalMemorized > 0) "${faDigits(totalMemorized)} حفظ شده" else "${faDigits(totalBookEntries)}+ مورد",
                         color = warm
                     )
+                }
+                if (com.example.ui.calm.ds.CompactUi.on) {
+                    Column { title(); Spacer(Modifier.height(2.dp)); pill() }
+                } else Row(verticalAlignment = Alignment.CenterVertically) {
+                    title()
+                    Spacer(Modifier.width(8.dp))
+                    pill()
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -707,7 +716,7 @@ fun MemorizablesQuickCard(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = readableAccent(nextMeta.color),
-                        maxLines = 1,
+                        maxLines = if (com.example.ui.calm.ds.CompactUi.on) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )

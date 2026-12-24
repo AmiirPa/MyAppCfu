@@ -208,6 +208,8 @@ fun MindMapCodingQuizScreen(
     onMarkMemorized: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    // «حالت هانوفر»: آزمون تمام‌صفحه؛ میان‌برهای سراسری کار نمی‌کنند
+    com.example.ui.keypad.BlockKeypadShortcuts()
     val colors = MaterialTheme.colorScheme
     var runSeed by remember { mutableIntStateOf(Random.nextInt()) }
     val questions = remember(targetMaps, onlyUnmemorized, runSeed) {

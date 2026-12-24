@@ -87,6 +87,7 @@ object MoreMenu {
             MoreItem("exam_dates", "تاریخ امتحان‌های نهایی", "روز و ساعت هر درس", Icons.Filled.EditCalendar))),
         MoreSection("alerts", "خواب، اعلان و تمرکز", Icons.Filled.NotificationsActive, listOf(
             MoreItem("wake_bed", "ساعت خواب و بیداری", "زنگ صبح و یادآوری خواب", Icons.Filled.Alarm),
+            MoreItem("notif_layout", "تنظیمات اعلان", "چیدمان، فونت، آیکون، صدا و نوع هر اعلان", Icons.Filled.Tune),
             MoreItem("notifications", "اعلان‌ها", "صدا، لرزش، اعلان ثابت", Icons.Filled.NotificationsActive),
             MoreItem("v7settings", "اعلان، مرور و قفل گوشی", "شکل اعلان، چند بار مرور، قفل", Icons.Filled.Tune),
             MoreItem("blocked", "اعلان‌های وقت درس", if (unseen > 0) "${Fa.digits(unseen)} اعلان تازه" else "اعلان‌هایی که وسط درس نگه داشته شد", Icons.Filled.NotificationsPaused),

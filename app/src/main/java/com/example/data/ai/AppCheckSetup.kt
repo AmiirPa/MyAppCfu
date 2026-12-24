@@ -26,6 +26,12 @@ object AppCheckSetup {
             if (installed) return
             runCatching {
                 val ctx = context.applicationContext
+                // بدون خدمات گوگل‌پلی (هانوفر ۵۳۰۰): Play Integrity توکن نمی‌گیرد و تازه‌سازی خودکارش بی‌فایده تکرار می‌شود
+                // (باتری و شبکه). نصب نمی‌شود؛ مشاور هوشمند پیام فارسی روشن می‌دهد و بقیهٔ برنامه کامل کار می‌کند.
+                if (AppCheckProviders.NAME == "play_integrity" && !com.example.util.GmsAvailability.isAvailable(ctx)) {
+                    installed = true
+                    return
+                }
                 val app = FirebaseApp.getApps(ctx).firstOrNull() ?: FirebaseApp.initializeApp(ctx) ?: return
                 FirebaseAppCheck.getInstance(app).apply {
                     installAppCheckProviderFactory(AppCheckProviders.factory())

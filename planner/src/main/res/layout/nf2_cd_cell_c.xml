@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyAppCfu 2026-12-22: one part of the session notification ([ir.konkur.planner.notify.NotifLayoutViews]); text is a bitmap in the app font. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|center_vertical"
+        android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
+        <Chronometer android:id="@+id/nf2_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginLeft="4dp" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:textDirection="ltr" />
+        <ImageView android:id="@+id/nf2_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+</FrameLayout>

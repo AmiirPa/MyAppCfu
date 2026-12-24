@@ -68,7 +68,7 @@ object Island {
         val t = (ms.coerceAtLeast(0) + 999) / 1000
         val h = t / 3600; val mi = (t % 3600) / 60; val s = t % 60
         val core = if (h > 0) "$h:${"%02d".format(mi)}:${"%02d".format(s)}" else "${"%02d".format(mi)}:${"%02d".format(s)}"
-        return "\u2066" + Fa.digits(core) + "\u2069"
+        return "\u2068" + Fa.digits(core) + "\u2069"
     }
 
     /** accessibility: «۱۲ دقیقه و ۳۴ ثانیه مانده» */
