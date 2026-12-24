@@ -38,6 +38,12 @@ object PlannerLaunch {
     /** a planner deep link in [intent]: stores the route and returns true when the planner screen should open */
     fun takePlannerRoute(context: Context, intent: Intent?): Boolean {
         if (!available || intent == null) return false
+        // the gear / «تنظیمات اعلان» of a planner notification (long-press in the shade, Android 8+): its settings screen
+        if (intent.hasCategory(android.app.Notification.INTENT_CATEGORY_NOTIFICATION_PREFERENCES)) {
+            intent.removeCategory(android.app.Notification.INTENT_CATEGORY_NOTIFICATION_PREFERENCES)
+            _pendingRoute.value = PendingRoute("notif_layout", false)
+            return true
+        }
         val route = ir.konkur.planner.PlannerEntry.routeOf(intent)?.takeIf { it.isNotBlank() }
         val trusted = ir.konkur.planner.PlannerEntry.isTrusted(context, intent)
         intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_ROUTE)

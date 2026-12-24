@@ -230,7 +230,7 @@ fun Context.unpinScreen() = runCatching { findActivity()?.stopLockTask() }
 object PlannerRoutes {
     private val ACTING = setOf("start_next", "backup", "doubt_add", "wrong_add", "report_new")
     val EXTERNAL_PREFIXES = listOf("today", "home", "lessons", "tests", "settings", "more", "plan", "plan/", "calendar", "stats", "focus/", "log/",
-        "pause", "notifications", "flash_review", "report_day", "report_week")
+        "pause", "notifications", "notif_layout", "flash_review", "report_day", "report_week")
     fun accept(route: String, trusted: Boolean): String? {
         val r = route.trim().take(80)
         if (r.isEmpty()) return null
@@ -336,6 +336,7 @@ fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String
         composable("my_profile") { MyProfileScreen(vm) { nav.popBackStack() } }
         composable("calc") { CalcScreen(vm) { nav.popBackStack() } }
         composable("notifications") { NotificationSettingsScreen(vm, { nav.popBackStack() }) { nav.navigate(it) } }
+        composable("notif_layout") { NotifPrefsScreen(vm, { nav.popBackStack() }) { nav.navigate(it) } }
         composable("style_w") { StyleScreen(vm, "w") { nav.popBackStack() } }
         composable("style_n") { StyleScreen(vm, "n") { nav.popBackStack() } }
         composable("soldier") { SoldierScreen(vm) { nav.popBackStack() } }

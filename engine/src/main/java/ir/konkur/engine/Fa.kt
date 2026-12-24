@@ -119,16 +119,17 @@ object Fa {
         return digits("%02d:%02d".format(m / 60, m % 60))
     }
 
-    /** Clock wrapped in an LTR isolate: safe inside RTL sentences. */
-    fun clockIso(minuteOfDay: Int): String = "$LRI${clock(minuteOfDay)}$PDI"
+    /** Clock wrapped in a first-strong isolate (U+2068 … U+2069; digits only → left-to-right): safe inside RTL sentences,
+     *  never swaps with the word next to it (MyAppCfu 2026-12-22: every time in a range is isolated this way). */
+    fun clockIso(minuteOfDay: Int): String = "$FSI${clock(minuteOfDay)}$PDI"
 
-    /** "۲۱:۲۷ تا ۲۱:۴۷" — start on the right in RTL text. */
+    /** "۲۱:۲۷ تا ۲۱:۴۷" — start on the right in RTL text; never a dash between two times. */
     fun range(start: Int, end: Int): String = "${clockIso(start)} تا ${clockIso(end)}"
 
     fun clockSeconds(totalSeconds: Long): String {
         val s = totalSeconds.coerceAtLeast(0)
         val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
-        return "$LRI" + (if (h > 0) digits("%d:%02d:%02d".format(h, m, sec)) else digits("%02d:%02d".format(m, sec))) + "$PDI"
+        return "$FSI" + (if (h > 0) digits("%d:%02d:%02d".format(h, m, sec)) else digits("%02d:%02d".format(m, sec))) + "$PDI"
     }
 
     fun duration(minutes: Int): String {

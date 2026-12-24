@@ -552,7 +552,7 @@ object W4 {
             // v9: title capped at the width left beside the dot/icon and the tail (was 80 %, scaled down to a few px at 2×1)
             // fixed time column: as wide as the widest clock range «۲۰:۵۷ تا ۲۰:۵۷» (Persian digits are tabular in the bundled fonts)
             // v13: the time column is as wide as the widest time string of the chosen FORMAT (full «۰۶:۲۰ تا ۰۶:۴۰» → compact
-            // «۰۶:۲۰–۰۶:۴۰» → start only «۰۶:۲۰»), the first that fits in 30 % of the width; the gap is constant (8dp);
+            // «۰۶:۲۰ تا ۰۶:۴۰» → start only «۰۶:۲۰»), the first that fits in 30 % of the width; the gap is constant (8dp);
             // the time is drawn at 88 % of the title size; the title gets the rest and is cut at a word boundary with «…»
             // v15.2: the clock is its own column and is NEVER cut: the widest form that fits 30 % (else 45 %) of the width, the
             // start clock otherwise at its full width; the title gets the rest (whole words + «…»)
@@ -651,7 +651,7 @@ object W4 {
             if (l.bitmap) {
                 val ms = if (countDown) baseElapsed - SystemClock.elapsedRealtime() else SystemClock.elapsedRealtime() - baseElapsed
                 val t = ir.konkur.planner.notify.CountdownText.format(ms.coerceAtLeast(0))
-                val bmp = runCatching { W4Text.draw(ctx, "\u2066$t\u2069", W4Text.px(ctx, (if (rows <= 1) 28f else 40f) * ts), W4Text.typeface(ctx, l.family, l.weight, true),
+                val bmp = runCatching { W4Text.draw(ctx, "\u2068$t\u2069", W4Text.px(ctx, (if (rows <= 1) 28f else 40f) * ts), W4Text.typeface(ctx, l.family, l.weight, true),
                     W4Text.Mode.FIT, contentPx, 1, Gravity.CENTER_HORIZONTAL) }.getOrNull()
                 if (bmp != null) {
                     val v = RemoteViews(pkg, R.layout.w4_img)
@@ -676,7 +676,7 @@ object W4 {
                 // v6: the clock in the chosen font: drawn now, re-drawn every minute by ClockTickReceiver (exact, non-waking)
                 val now = java.util.Calendar.getInstance()
                 val t = Fa.digits("%02d:%02d".format(now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE)))
-                val bmp = runCatching { W4Text.draw(ctx, "\u2066$t\u2069", W4Text.px(ctx, 64f), W4Text.typeface(ctx, l.family, l.weight, true),
+                val bmp = runCatching { W4Text.draw(ctx, "\u2068$t\u2069", W4Text.px(ctx, 64f), W4Text.typeface(ctx, l.family, l.weight, true),
                     W4Text.Mode.FIT, contentPx, 1, Gravity.CENTER_HORIZONTAL) }.getOrNull()
                 if (bmp != null) {
                     val v = RemoteViews(pkg, R.layout.w4_img)
@@ -1425,7 +1425,7 @@ class W4Snap(
         /** v12: the isolates go (the bitmap text is laid out RTL already), and «۱۷:۰۶ تا ۱۷:۴۰» becomes ONE unbreakable unit
          *  (non-breaking spaces around «تا»): a widget line never wraps «تا ۱۷:۴۰» alone and the word-dropping fit drops
          *  the whole range or nothing */
-        private fun clean(r: String) = r.replace("\u2066", "").replace("\u2069", "").replace(" تا ", "\u00A0تا\u00A0")
+        private fun clean(r: String) = r.replace(Regex("[\u2066-\u2069]"), "").replace(" تا ", "\u00A0تا\u00A0")
         private fun nbsp(s: String) = s.replace(' ', '\u00A0')
 
         suspend fun load(ctx: Context): W4Snap {

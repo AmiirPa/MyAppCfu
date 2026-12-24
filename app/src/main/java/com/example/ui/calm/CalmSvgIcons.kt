@@ -1336,7 +1336,12 @@ object CalmSvgIcons {
     }
 
     /** بازگرداندن آیکون SVG اختصاصی هر درس بر اساس شناسه */
-    fun forSubject(subjectId: String): ImageVector = when (subjectId) {
+    /** MyAppCfu 2026-12-22 (the user: every lesson its own full SVG icon, the same everywhere): the shared glyph set of the
+     *  planner and the notifications ([ir.konkur.planner.ui.components.Glyphs], Tabler Icons MIT); the older hand-drawn
+     *  set below stays as [forSubjectLegacy]. */
+    fun forSubject(subjectId: String): ImageVector = ir.konkur.planner.ui.components.Glyphs.forSubject(subjectId)
+
+    fun forSubjectLegacy(subjectId: String): ImageVector = when (subjectId) {
         "math" -> SubjectMath
         "economics" -> SubjectEconomics
         "fonoon", "arooz" -> SubjectFonoon

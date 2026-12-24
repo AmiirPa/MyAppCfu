@@ -215,6 +215,7 @@ fun dedupeKeyTerms(terms: List<GlossaryEntry>): List<GlossaryEntry> {
 @Composable
 fun GlossarySheet(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: (String) -> Unit, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    com.example.ui.keypad.BlockKeypadShortcuts() // «حالت هانوفر»: میان‌برهای سراسری تا پنجره / برگه باز است کار نمی‌کنند
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surfaceContainerLow) {
         Column(
             Modifier

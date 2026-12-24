@@ -1765,6 +1765,8 @@ fun BiDiText(
     ) {
         themeController.customFontFamily ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
     }.let { app -> com.example.ui.calm.reading.LocalFigureFontFamily.current ?: app } // داخل کارت شکل/نمودار: «فونت شکل‌ها و نمودارها»
+        // «حالت هانوفر»: فقط قلم گوشی (هیچ فایل قلمی بار نمی‌شود)
+        .let { f -> if (com.example.ui.keypad.LocalKeypadActive.current) androidx.compose.ui.text.font.FontFamily.Default else f }
 
     // موتور مرکزی ریاضی: اگر متن فرمول نمایشی دارد، نثر با همین BiDiProseBlock و فرمول با رندر بومی رسم می‌شود.
     val mathBlocks = remember(text) {
@@ -2912,7 +2914,8 @@ fun SvgVectorMathFormulaDiagram(
     if (formula.isBlank()) return
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val isBoldMode = themeController.isBoldTextEnabled
-    val activeFontFamily = com.example.ui.calm.reading.LocalFigureFontFamily.current
+    val activeFontFamily = if (com.example.ui.keypad.LocalKeypadActive.current) androidx.compose.ui.text.font.FontFamily.Default
+        else com.example.ui.calm.reading.LocalFigureFontFamily.current
         ?: themeController.customFontFamily
         ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
     val isPureFormula = remember(formula) {
