@@ -334,11 +334,11 @@ holidays → تعطیلات و hold a ceremony → برگزاری مراسم و 
                     simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• تا اینجا واژه‌های جشن را یاد گرفتیم. حالا تمرین ۱ و تمرین ۲ کتاب را با هم کار می‌کنیم؛ یعنی بخش گفت‌وگو (Practice) درس ۳. در تمرین ۱، به مثال‌ها گوش بده و بعد با دوستت بپرس و جواب بده.\n• تمرین ۱: «Do you buy new clothes for the new year?» (آیا برای سال جدید لباس جدید می‌خری؟) جواب: «Yes, I do.» (بله، می‌خرم.) سوال دوم: «Do you and your cousins set the Haft Seen table?» (آیا تو و پسرعموهایت سفره هفت‌سین را می‌چینید؟) جواب: «No, we don't.» (نه، نمی‌چینیم.) سوال سوم: «Do little children color the eggs?» (آیا بچه‌های کوچک تخم‌مرغ‌ها را رنگ می‌کنند؟) جواب: «Yes, they usually do.» (بله، معمولا رنگ می‌کنند.)\n• تمرین ۲: «Does he recite the Holy Quran at the turn of the year?» (آیا او در تحویل سال قرآن را قرائت می‌کند؟) جواب: «Yes, he does.» (بله، قرائت می‌کند.) در اینجا Does آمده است چون فاعل he (او، مذکر) سوم‌شخص مفرد است.\n• قاعده طلایی: سوال با Do یعنی جواب با do و سوال با Does یعنی جواب با does. بعد از I و you و we و they فعل کمکی do می‌آید و بعد از he و she و it فعل کمکی does می‌آید.\n• چطور توی ذهنمون قفلش کنیم؟ سوال را که شنیدی، اول بگو «Do است یا Does؟» بعد همان را در جواب بیاور. حالا با این دید، نکات کامل و خط‌به‌خط زیر رو بخون تا ۱۰۰٪ ملکه ذهنت بشه:\n\n📖 آموزش کامل و پله‌به‌پله مفاهیم این گام:\n• تمرین ۱ (Practice 1): سوال با Do و جواب کوتاه با do.\n• تمرین ۲ (Practice 2): سوال با Does و جواب کوتاه با does.\n• Do you buy new clothes for the new year? یعنی آیا برای سال جدید لباس جدید می‌خری؟\n• Does he recite the Holy Quran at the turn of the year? یعنی آیا او در تحویل سال قرآن را قرائت می‌کند؟",
                     visualDiagramText = """تمرین ۱ و ۲ درس ۳: بپرس و جواب بده
 سوال با Do → جواب با do و بعد از I و you و we و they فعل کمکی do می‌آید
-Do you buy new clothes for the new year؟ → آیا برای سال جدید لباس جدید می‌خری؟
+Do you buy new clothes for the new year? → آیا برای سال جدید لباس جدید می‌خری؟
 جواب → Yes, I do یعنی بله، می‌خرم و No, we don't یعنی نه، نمی‌چینیم
 سوال با Does → جواب با does و بعد از he و she و it فعل کمکی does می‌آید
-Does he recite the Holy Quran at the turn of the year؟ → آیا او در تحویل سال قرآن را قرائت می‌کند؟ و جوابش Yes, he does است
-مثال: Do little children color the eggs؟ یعنی آیا بچه‌های کوچک تخم‌مرغ‌ها را رنگ می‌کنند؟ جواب: Yes, they usually do یعنی بله، معمولا رنگ می‌کنند
+Does he recite the Holy Quran at the turn of the year? → آیا او در تحویل سال قرآن را قرائت می‌کند؟ و جوابش Yes, he does است
+مثال: Do little children color the eggs? یعنی آیا بچه‌های کوچک تخم‌مرغ‌ها را رنگ می‌کنند؟ جواب: Yes, they usually do یعنی بله، معمولا رنگ می‌کنند
 نتیجه: سوال را که شنیدی، اول بگو Do است یا Does؛ بعد همان را در جواب بیاور""",
                     memoryTrick = "قلاب حافظه «پرسش»: سوال را که شنیدی، اول بگو Do است یا Does؛ بعد همان را در جواب بیاور."
                 ),
@@ -361,9 +361,9 @@ emergency → اضطراری و firefighter → آتش‌نشان و gas station
                     title = "کارگاه تمرین کتاب: سوال و جواب درباره خدمات",
                     simpleExplanation = "👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):\n• تا اینجا واژه‌ها و قیدهای تکرار را یاد گرفتیم. حالا مکالمه درس ۴ را با هم کار می‌کنیم.\n• «What's her job?» (شغل او چیست؟) جواب: «She's an employee.» (او کارمند است.) در اینجا What's یعنی What is (چیست) و She's یعنی She is (او هست).\n• «What time does it open?» (ساعت چند باز می‌شود؟) جواب: «It opens at 8 in the morning.» (ساعت ۸ صبح باز می‌شود.) در اینجا does آمده است چون فاعل It (آن) سوم‌شخص مفرد است و فعل opens با s آمده است.\n• «I'd like to know your home address.» (دوست دارم آدرس خانه‌ات را بدانم.) در اینجا I'd like یعنی I would like (دوست دارم) و your یعنی مال تو.\n• فرمول ۳ مرحله‌ای حل سوال: ۱) اول کلمه پرسشی را پیدا کن: What یعنی چه، When یعنی کی، Where یعنی کجا. ۲) بعد فاعل را پیدا کن: اگر he و she و it بود، does می‌آید و فعل s می‌گیرد. ۳) آخر، جواب را کامل و با ترجمه بنویس.",
                     visualDiagramText = """سوال و جواب درباره خدمات
-What's her job؟ → شغل او چیست؟ و What's یعنی What is
+What's her job? → شغل او چیست؟ و What's یعنی What is
 جواب → She's an employee یعنی او کارمند است و She's یعنی She is
-What time does it open؟ → ساعت چند باز می‌شود؟
+What time does it open? → ساعت چند باز می‌شود؟
 جواب → It opens at ۸ in the morning یعنی ساعت ۸ صبح باز می‌شود و does آمده چون فاعل It سوم‌شخص مفرد است و فعل opens با s آمده است
 I'd like to know your home address → دوست دارم آدرس خانه‌ات را بدانم و I'd like یعنی I would like و your یعنی مال تو
 مثال: It opens at ۸ in the morning یعنی ساعت ۸ صبح باز می‌شود
@@ -434,7 +434,7 @@ have → داشتن و گذشته‌اش had → داشت
 break → شکستن و گذشته‌اش broke → شکست
 bleed → خونریزی کردن و گذشته‌اش bled → خونریزی کرد
 hurt → صدمه دیدن و گذشته‌اش hurt است و شکلش عوض نمی‌شود
-مثال: Did Mina have an accident؟ یعنی آیا مینا تصادف کرد؟ در آن have به شکل ساده آمده است، نه had
+مثال: Did Mina have an accident? یعنی آیا مینا تصادف کرد؟ در آن have به شکل ساده آمده است، نه had
 نتیجه: بعد از Did همیشه فعل ساده می‌آید، نه گذشته؛ Did Mina had غلط است""",
                     memoryTrick = "قلاب حافظه «گذشته نامنظم»: چهار فعل را با آهنگ بگو: have, had | break, broke | bleed, bled | hurt, hurt."
                 ),
@@ -456,11 +456,11 @@ he → او و اول جمله می‌آید و him → او را و بعد از
                     title = "کارگاه تمرین کتاب: مکالمه کمک خواستن",
                     simpleExplanation = "👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):\n• تا اینجا گذشته نامنظم و ضمایر مفعولی را یاد گرفتیم. حالا مکالمه درس ۶ را با هم کار می‌کنیم.\n• «Did Mina have an accident?» (آیا مینا تصادف کرد؟) جواب: «Yes, she did.» (بله، کرد.) در اینجا Did آمده است و فعل have به شکل ساده آمده است.\n• «Who had an accident?» (چه کسی تصادف کرد؟) جواب: «Reza.» (رضا.) در اینجا Who یعنی چه کسی و had گذشته have است؛ چون جمله خبری است، had آمده است نه have.\n• «Do you need help?» (به کمک نیاز داری؟) جواب: «Yes, please.» (بله، لطفا.) در اینجا need یعنی نیاز داشتن و help یعنی کمک.\n• فرمول ۳ مرحله‌ای حل سوال: ۱) اول Did را پیدا کن و بپرس «فعل بعدش ساده است یا گذشته؟» اگر گذشته بود، غلط است. ۲) بعد Who را پیدا کن و بپرس «جواب یک اسم است یا یک جمله؟» جواب Who معمولا یک اسم است. ۳) آخر، جمله را ترجمه کن و ببین معنی‌اش درست است یا نه.",
                     visualDiagramText = """مکالمه کمک خواستن
-Did Mina have an accident؟ → آیا مینا تصادف کرد؟
+Did Mina have an accident? → آیا مینا تصادف کرد؟
 جواب → Yes, she did یعنی بله، کرد
-Who had an accident؟ → چه کسی تصادف کرد؟ و جوابش Reza است
+Who had an accident? → چه کسی تصادف کرد؟ و جوابش Reza است
 در جمله خبری → had می‌آید و Mina had an accident یعنی مینا تصادف کرد
-Do you need help؟ → به کمک نیاز داری؟ و جوابش Yes, please یعنی بله، لطفا
+Do you need help? → به کمک نیاز داری؟ و جوابش Yes, please یعنی بله، لطفا
 مثال: در سوال با Did، فعل ساده می‌ماند و در جمله خبری، had نشانه گذشته است؛ هر دو با هم نمی‌آیند
 نتیجه: اول Did را پیدا کن و بعد Who را پیدا کن و آخر ترجمه کن""",
                     memoryTrick = "قلاب حافظه «کمک خواستن»: اول Did را پیدا کن، بعد Who را پیدا کن، آخر ترجمه کن."
@@ -468,7 +468,7 @@ Do you need help؟ → به کمک نیاز داری؟ و جوابش Yes, please
             ),
             goldenFormulas = listOf(
                 "گذشته نامنظم را باید حفظ کنی: have → had، break → broke، bleed → bled، hurt → hurt.",
-                "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...؟",
+                "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...?",
                 "ضمیر مفعولی بعد از فعل می‌آید: Help me. / Help him. / Help them."
             ),
             workedExamples = listOf(

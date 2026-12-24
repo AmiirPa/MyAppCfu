@@ -184,7 +184,7 @@ L['ex']=[
 ('معنی واژه در جملهٔ کتاب: «Fortunately, his father is going to quit smoking.»','quit = ترک کردن، دست کشیدن (هم‌معنی give up).','—'),
 ]
 L['mini']=('Vision 1 · Lesson 3 — I ……… a book when the phone rang. (تألیفی)',['was reading','read','were reading','am reading'],0,'کار طولانی (کتاب خواندن) در جریان بود و زنگ تلفن کار کوتاه بود؛ با I فعل was ⟸ was reading.')
-L['keys']=['was/were + V-ing؛ wasn’t/weren’t؛ Was/Were + S + V-ing؟','کار طولانی (استمراری) + when + کار کوتاه (گذشتهٔ ساده)؛ while + استمراری','myself … themselves: آخر جمله یا بعد از فاعل','Emphatic stress برای اصلاح و تأکید','فعل کنشی/حالتی؛ حالتی‌ها استمراری نمی‌شوند']
+L['keys']=['was/were + V-ing؛ wasn’t/weren’t؛ Was/Were + S + V-ing?','کار طولانی (استمراری) + when + کار کوتاه (گذشتهٔ ساده)؛ while + استمراری','myself … themselves: آخر جمله یا بعد از فاعل','Emphatic stress برای اصلاح و تأکید','فعل کنشی/حالتی؛ حالتی‌ها استمراری نمی‌شوند']
 L['traps']=['I/he/she/it ⟸ was؛ you/we/they ⟸ were.','know، love، like، want، need، remember معمولاً استمراری نمی‌شوند.','جمع ضمیر انعکاسی: selves.']
 L['gloss']=[('experiment','آزمایش'),('research','پژوهش'),('invent','اختراع کردن'),('quit / give up','ترک کردن'),('belief','باور'),('past progressive','گذشتهٔ استمراری'),('self pronoun','ضمیر انعکاسی/تأکیدی'),('state verb','فعل حالتی')]
 L['min']=60
