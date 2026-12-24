@@ -40,7 +40,7 @@ internal object ConceptMapDataEnglishB2 {
                 b("سه شکل", "am فقط با I می‌آید: I am a student.", "is با he, she, it می‌آید: He is a teacher.", "are با you, we, they می‌آید: We are students."),
                 b("ضمیرها", "I من، you تو یا شما، we ما، they آن‌ها.", "he برای مرد، she برای زن و it برای چیز و حیوان."),
                 b("منفی", "not را بعد از فعل بگذار: I am not a teacher.", "شکل کوتاه: isn't و aren't."),
-                b("سؤال", "جای فعل و فاعل عوض می‌شود: Are you a student؟", "جواب کوتاه: Yes, I am یا No, I am not.", "You are a student? در نوشتن غلط است."),
+                b("سؤال", "جای فعل و فاعل عوض می‌شود: Are you a student?", "جواب کوتاه: Yes, I am یا No, I am not.", "You are a student? در نوشتن غلط است."),
                 b("جمله‌سازی", "اول فاعل، بعد شکل درست فعل، بعد اسم یا صفت.", "فاعل جمع، اسم جمع: They are teachers.", "I is و He are هر دو غلط‌اند."),
             )
         ),
@@ -68,7 +68,7 @@ internal object ConceptMapDataEnglishB2 {
                 b("دردها با ache", "ache یعنی درد: head + ache می‌شود headache.", "toothache دندان‌درد، stomachache دل‌درد، backache کمردرد.", "sore throat گلودرد، fever تب و cough سرفه است."),
                 b("درد را داری", "I have a headache یعنی سردرد دارم.", "I am headache غلط است.", "flu با the می‌آید: I have the flu."),
                 b("آدم‌ها و جاها", "doctor دکتر، nurse پرستار، hospital بیمارستان.", "drugstore داروخانه است و patient بیمار."),
-                b("گفت‌وگوی بیماری", "بپرس: What's wrong یا What's the matter؟", "بگو: I have a toothache.", "نصیحت کن: Go to the dentist یا You should rest."),
+                b("گفت‌وگوی بیماری", "بپرس: What's wrong یا What's the matter?", "بگو: I have a toothache.", "نصیحت کن: Go to the dentist یا You should rest."),
             )
         ),
         HandConceptMap(
