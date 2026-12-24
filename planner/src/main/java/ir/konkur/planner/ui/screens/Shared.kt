@@ -37,20 +37,9 @@ import ir.konkur.planner.ui.theme.inkOnTint
 import ir.konkur.planner.ui.theme.fill
 import ir.konkur.planner.ui.theme.subjectColor
 
-fun kindIcon(k: TaskKind): ImageVector = when (k) {
-    TaskKind.READ_TEXTBOOK -> Icons.AutoMirrored.Filled.MenuBook
-    TaskKind.READ_HELPER -> Icons.Filled.LibraryBooks
-    TaskKind.TEST_TALIFI, TaskKind.TEST_KONKUR, TaskKind.MINI_TEST -> ir.konkur.planner.ui.components.StateIcons.of("test")
-    TaskKind.TASHRIHI -> Icons.Filled.EditNote
-    TaskKind.REVIEW, TaskKind.WEEKLY_REVIEW, TaskKind.MONTHLY_REVIEW -> ir.konkur.planner.ui.components.StateIcons.of("review")
-    TaskKind.VIDEO -> Icons.Filled.PlayCircle
-    TaskKind.FINAL_PREP -> Icons.Filled.School
-    TaskKind.MOCK_EXAM, TaskKind.INSTITUTE_EXAM -> ir.konkur.planner.ui.components.StateIcons.of("mock")
-    TaskKind.PREREQ -> Icons.Filled.Foundation
-    TaskKind.ANALYSIS -> Icons.Filled.Insights
-    TaskKind.SKIM -> Icons.Filled.AutoStories
-    else -> Icons.Filled.Task
-}
+/** MyAppCfu 2026-12-22: each kind of work has its own vector glyph — the same one the notifications draw ([ir.konkur.planner.notify.SubjectIcons]) */
+fun kindIcon(k: TaskKind): ImageVector =
+    ir.konkur.planner.ui.components.Glyphs.of(ir.konkur.planner.notify.SubjectIcons.activity(k.name.lowercase()) ?: "book")
 
 /** subject + grade + lesson, never parentheses («علوم و فنون ادبی ۲ — درس ۱») */
 /** v9: « · » in a block title reads as «۰» in Vazirmatn → every on-screen block name goes through SubjectFa.sep */

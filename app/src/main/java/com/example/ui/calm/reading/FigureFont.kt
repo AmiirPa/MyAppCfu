@@ -217,7 +217,9 @@ fun ProvideFigureFont(content: @Composable () -> Unit) {
     val cfg = store.config
     val typography = MaterialTheme.typography
     val appFamily = typography.bodyLarge.fontFamily ?: FontFamily.Default
-    val family = remember(cfg, appFamily) { store.family(cfg, appFamily) }
+    // «حالت هانوفر»: فقط قلم گوشی (هیچ فایل قلمی بار نمی‌شود)
+    val keypad = com.example.ui.keypad.LocalKeypadActive.current
+    val family = remember(cfg, appFamily, keypad) { if (keypad) FontFamily.Default else store.family(cfg, appFamily) }
     val figTypography = remember(typography, family) { typography.withFontFamily(family).withFigureMinSize() }
     CompositionLocalProvider(LocalFigureFontFamily provides family) {
         MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = figTypography, shapes = MaterialTheme.shapes, content = content)

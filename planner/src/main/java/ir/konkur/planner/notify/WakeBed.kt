@@ -128,7 +128,7 @@ object WakeBed {
         val first = runCatching { kotlinx.coroutines.runBlocking {
             val repo = KonkurApp.repo; val today = repo.today()
             repo.db.blocks().range(today, today).filter { it.status == ir.konkur.planner.data.BlockStatus.PENDING }.minByOrNull { it.start }
-                ?.let { ir.konkur.planner.data.Titles.block(repo, it).let { t -> NotifTexts.firstSession("اولین جلسه", t, Fa.clockIso(it.start), Fa.clockIso(it.end), BlockNotifs.phraseOf(it, t)) } } } }.getOrNull()
+                ?.let { "اولین جلسه ${SessionCard.range(it.start, it.end)}: ${BlockNotifs.whatOf(it)}" } } }.getOrNull()
         // v15.1 (H widened): «وقت بیداری» + ONE line: the first lesson and its time (the motivational line stays on the wake screen)
         Notifications.post(ctx, ID_WAKE, "wake", Notifications.CH_ALARM, "وقت بیداری",
             first ?: line(ctx, "wake", WakePlan.wakeLines), "home", fullScreen = full)
@@ -141,10 +141,11 @@ object WakeBed {
         val tomorrow = repo.today() + (if (LocalDateTime.now().hour < 4) 0 else 1)
         val first = runCatching { FirstReal.day(tomorrow) }.getOrNull()
         // v10: the first session of tomorrow with its task and clock range
-        val firstLine = first?.let { ir.konkur.planner.data.Titles.block(repo, it).let { t -> "فردا: ${NextUp.plainName(BlockNotifs.phraseOf(it, t))} · ${Fa.clock(it.start)} تا ${Fa.clock(it.end)}" } } ?: "فردا: برنامه آماده است"
+        val firstLine = first?.let { "اولین جلسه‌ی فردا ${SessionCard.range(it.start, it.end)}: ${BlockNotifs.whatOf(it)}" } ?: "برنامه‌ی فردا آماده است"
         val strong = s.bedMode == WakePlan.STRONG
         // v15.1 (H widened): a short title and one line (tomorrow's first lesson and its time); no minute maths
-        val title = if (lightsOut) WakeBed.line(ctx, "out", WakePlan.lightsOutLines) else "وقت آماده شدن برای خواب"
+        // MyAppCfu 2026-12-22: a plain title that says what to do now (was a random motivational line for «خاموشی»)
+        val title = if (lightsOut) "وقت خاموشی؛ گوشی را کنار بگذار" else "وقت آماده شدن برای خواب"
         val body = firstLine
         Notifications.post(ctx, ID_BED, if (lightsOut) "lights_out" else "bed", if (strong) Notifications.CH_END else Notifications.CH_INFO, title, body, "home")
         if (strong) Sounds.alert(ctx, "end", repo.prefs.appNow())

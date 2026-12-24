@@ -86,6 +86,9 @@ class AiTutorRepository {
         return when {
             msg.contains("demand") || msg.contains("overloaded") || msg.contains("503") || msg.contains("429") ->
                 "سرور هوش مصنوعی لحظه‌ای شلوغ است. چند ثانیه صبر کن و دوباره بفرست."
+            // بدون خدمات گوگل‌پلی (هانوفر ۵۳۰۰): App Check با Play Integrity توکن نمی‌گیرد و سرور درخواست را رد می‌کند
+            (msg.contains("app check") || msg.contains("appcheck") || msg.contains("integrity") || msg.contains("unauthenticated")) ->
+                "مشاور هوشمند به «خدمات گوگل‌پلی» نیاز دارد و این گوشی آن را ندارد (مثل هانوفر). بقیهٔ برنامه — درس‌ها، تمرین، برنامه‌ریز — کامل کار می‌کند."
             msg.contains("network") || msg.contains("unable to resolve") || msg.contains("timeout") ->
                 "اتصال اینترنت ناپایدار است یا سرویس گوگل بدون فیلترشکن باز نمی‌شود. اینترنتت را بررسی کن و دوباره بفرست."
             else ->

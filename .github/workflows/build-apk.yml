@@ -195,6 +195,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # Notification renders (every type, each layout preset, phone width and Hanofer 240×320) from NotifShotsTest
+      - name: Upload notification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notif-shots
+          path: app/build/notif-shots/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload unit test reports
         if: failure()
         uses: actions/upload-artifact@v4

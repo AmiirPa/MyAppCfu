@@ -207,36 +207,42 @@ fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier
         modifier
             .heightIn(min = size)
             .widthIn(min = size)
-            .shadow(if (small) 3.dp else 7.dp, shape, ambientColor = color, spotColor = color)
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(top, bottom)))
-            .drawBehind {
-                // برق بالایی
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.38f), Color.Transparent),
-                        center = Offset(this.size.width * 0.28f, this.size.height * 0.05f),
-                        radius = this.size.maxDimension * 0.75f
-                    ),
-                    radius = this.size.maxDimension * 0.75f,
-                    center = Offset(this.size.width * 0.28f, this.size.height * 0.05f)
-                )
-                if (!small) {
-                    // ذرات تزئینی (ثابت برای هر اندیس)
-                    val seed = (index * 37 + 11)
-                    for (k in 0 until 3) {
-                        val fx = ((seed * (k + 3)) % 97) / 97f
-                        val fy = ((seed * (k + 7)) % 89) / 89f
-                        drawCircle(Color.White.copy(alpha = 0.16f + 0.06f * k), this.size.minDimension * (0.035f + 0.015f * k), Offset(this.size.width * (0.15f + 0.7f * fx), this.size.height * (0.55f + 0.38f * fy)))
-                    }
-                    // نوار پایینی تیره‌تر برای عمق
-                    drawRect(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f)), startY = this.size.height * 0.6f),
-                        topLeft = Offset(0f, this.size.height * 0.6f)
+            .then(
+                if (com.example.ui.calm.ds.CompactUi.on) {
+                    // «حالت هانوفر» (Mali-T720): کاشی تخت یک‌رنگ، بی‌سایه، بی‌گرادیان، بی‌برق و ذره
+                    Modifier.clip(shape).background(lerp(fill, Color.Black, 0.06f))
+                } else Modifier
+                    .shadow(if (small) 3.dp else 7.dp, shape, ambientColor = color, spotColor = color)
+                    .clip(shape)
+                    .background(Brush.linearGradient(listOf(top, bottom)))
+                    .drawBehind {
+                    // برق بالایی
+                    drawCircle(
+                        Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = 0.38f), Color.Transparent),
+                            center = Offset(this.size.width * 0.28f, this.size.height * 0.05f),
+                            radius = this.size.maxDimension * 0.75f
+                        ),
+                        radius = this.size.maxDimension * 0.75f,
+                        center = Offset(this.size.width * 0.28f, this.size.height * 0.05f)
                     )
+                    if (!small) {
+                        // ذرات تزئینی (ثابت برای هر اندیس)
+                        val seed = (index * 37 + 11)
+                        for (k in 0 until 3) {
+                            val fx = ((seed * (k + 3)) % 97) / 97f
+                            val fy = ((seed * (k + 7)) % 89) / 89f
+                            drawCircle(Color.White.copy(alpha = 0.16f + 0.06f * k), this.size.minDimension * (0.035f + 0.015f * k), Offset(this.size.width * (0.15f + 0.7f * fx), this.size.height * (0.55f + 0.38f * fy)))
+                        }
+                        // نوار پایینی تیره‌تر برای عمق
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f)), startY = this.size.height * 0.6f),
+                            topLeft = Offset(0f, this.size.height * 0.6f)
+                        )
+                    }
                 }
-            }
-            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.05f))), shape),
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.05f))), shape)
+            ),
         contentAlignment = Alignment.Center
     ) {
         val long = letter.length > 2

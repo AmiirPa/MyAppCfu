@@ -126,13 +126,20 @@ internal sealed interface RootKeyAction {
     data class Tab(val tab: CalmTab) : RootKeyAction
     /** امروز › برنامه */
     data object PlanSegment : RootKeyAction
+    /** صفحه‌ای زیر یکی از تب‌ها (حفظی‌ها، نشان‌شده‌ها، تنظیمات) */
+    data class Open(val tab: CalmTab, val route: Route) : RootKeyAction
+    /** جلسهٔ مطالعهٔ الان در برنامه‌ریز (صفحهٔ تمرکز: «شروع» / «پایان و ثبت») */
+    data object StudySession : RootKeyAction
     /** فوکوس روی نوار پایین */
     data object FocusNavBar : RootKeyAction
     /** کلید مصرف شد ولی کاری نیست (مثلاً * روی تب اول) */
     data object Consumed : RootKeyAction
 }
 
-/** نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۰/منو نوار پایین، * و # تب قبلی/بعدی. */
+/**
+ * نگاشت کلیدهای عددی: ۱ امروز، ۲ درس‌ها، ۳ تمرین، ۴ من، ۵ امروز › برنامه، ۶ حفظ‌کردنی‌ها، ۷ نشان‌شده‌ها، ۸ تنظیمات،
+ * ۹ جلسهٔ مطالعهٔ الان (شروع / پایان)، ۰/منو نوار پایین، * و # تب قبلی/بعدی. ← → به فوکوس (D-pad) می‌رسند.
+ */
 internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab): RootKeyAction? {
     val tabs = CalmTab.entries
     return when (k) {
@@ -141,6 +148,10 @@ internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab
         com.example.ui.keypad.KeypadKey.D3 -> RootKeyAction.Tab(CalmTab.PRACTICE)
         com.example.ui.keypad.KeypadKey.D4 -> RootKeyAction.Tab(CalmTab.ME)
         com.example.ui.keypad.KeypadKey.D5 -> RootKeyAction.PlanSegment
+        com.example.ui.keypad.KeypadKey.D6 -> RootKeyAction.Open(CalmTab.PRACTICE, Route.Memorize(null))
+        com.example.ui.keypad.KeypadKey.D7 -> RootKeyAction.Open(CalmTab.ME, Route.Saved)
+        com.example.ui.keypad.KeypadKey.D8 -> RootKeyAction.Open(CalmTab.ME, Route.Tool(ToolId.ADVANCED_SETTINGS))
+        com.example.ui.keypad.KeypadKey.D9 -> RootKeyAction.StudySession
         com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> RootKeyAction.FocusNavBar
         com.example.ui.keypad.KeypadKey.STAR -> tabs.getOrNull(selected.ordinal - 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
         com.example.ui.keypad.KeypadKey.POUND -> tabs.getOrNull(selected.ordinal + 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
@@ -348,6 +359,19 @@ private data class ScreenKey(val route: Route?, val depth: Int) {
 
 private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
 
+/**
+ * «حالت هانوفر»: روی کدام مسیرها میان‌برهای سراسری کلیدی (۱ تا ۹، ۰ / منو، * / #) کار نمی‌کنند؟ همهٔ مسیرهای تمام‌صفحه
+ * (درس، آزمون کوتاه، فلش‌کارت). ریشهٔ تب‌ها (null) و صفحه‌های فهرستی مجازند. لایه‌های تمام‌صفحهٔ داخل یک مسیر (شبیه‌ساز
+ * آزمون، دفترچهٔ کنکور، آزمون نقشهٔ ذهنی، خوانندهٔ آکادمی صفر) و پنجره‌ها / برگه‌ها خودشان قفل می‌گذارند.
+ */
+internal fun keypadShortcutsBlockedOn(route: Route?): Boolean = route.isImmersive()
+
+/** قفل مسیر بالای پشته برای [com.example.ui.keypad.KeypadShortcutGuard] (یک جا، در CalmApp). */
+@Composable
+internal fun KeypadRouteShortcutGuard(top: Route?) {
+    com.example.ui.keypad.BlockKeypadShortcuts(active = keypadShortcutsBlockedOn(top))
+}
+
 @Composable
 fun CalmAppRoot(
     viewModel: KonkoorViewModel,
@@ -512,6 +536,8 @@ private fun CalmAppRootBody(
         keyView.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
     }
     val keyRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    // میان‌برهای سراسری وسط درس / آزمون / فلش‌کارت کار نمی‌کنند؛ کلید مال همان صفحه است
+    KeypadRouteShortcutGuard(top)
     com.example.ui.keypad.RegisterRootKeys(
         enabled = keypadOn,
         rtl = keyRtl,
@@ -524,9 +550,19 @@ private fun CalmAppRootBody(
                 selectTab(action.tab); true
             }
             RootKeyAction.PlanSegment -> { openPlan(); true }
+            is RootKeyAction.Open -> {
+                // همان صفحه‌ای که با لمس باز می‌شود؛ اگر همین الان بالای پشته است، دوباره روی هم نمی‌آید
+                if (nav.stack.lastOrNull()?.key != action.route.key) { selectTab(action.tab); nav.push(action.route) }
+                true
+            }
+            RootKeyAction.StudySession -> {
+                // برنامه‌ریز (اندروید ۸+): صفحهٔ تمرکزِ جلسهٔ در حال اجرا / الان / بعدی (شناسهٔ ۰ = همان را خودش پیدا می‌کند)
+                if (com.example.planner.bridge.PlannerLaunch.available) com.example.planner.bridge.PlannerLaunch.openRoute("focus/0")
+                openPlan(); true
+            }
             RootKeyAction.Consumed -> true
             RootKeyAction.FocusNavBar -> {
-                // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
+                // صفحه‌های تمام‌صفحه این کلید را اصلاً به این‌جا نمی‌رسانند (KeypadShortcutGuard)؛ احتیاط برای حالت گذار.
                 if (nav.stack.lastOrNull().isImmersive()) selectTab(tab)
                 scope.launch {
                     androidx.compose.runtime.withFrameNanos { }
@@ -711,6 +747,7 @@ private fun CalmAppRootBody(
                                     HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
+                                        // «حالت هانوفر» (۲ گیگ رم) و حالت عادی: تب‌های کناری پیش‌ساخته نمی‌شوند
                                         beyondViewportPageCount = 0,
                                         userScrollEnabled = !homeList,
                                         modifier = Modifier

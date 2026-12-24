@@ -16,7 +16,8 @@ object RowTime {
     fun format(range: String, fmt: Int): String {
         val (a, b) = parts(range)
         if (b == null) return a
-        return when (fmt) { 0 -> "$a\u00A0تا\u00A0$b"; 1 -> "$a–$b"; else -> a }
+        // never «a–b» (the user 2026-12-22: a time range is always «a تا b»); 1 = the same with narrow no-break spaces
+        return when (fmt) { 0 -> "\u2068$a\u2069\u00A0تا\u00A0\u2068$b\u2069"; 1 -> "\u2068$a\u2069\u202Fتا\u202F\u2068$b\u2069"; else -> a }
     }
     fun probe(fmt: Int): String = format("۲۰:۵۸ تا ۲۰:۵۸", fmt)
 }
