@@ -23,10 +23,6 @@ on:
         description: 'Instrumented tests: LessonOpenSweepTest / ScreensSweepTest on API 26/27/34 + release sweep (jobs "instrumented", "release-sweep")'
         type: boolean
         default: false
-      export_signing_key:
-        description: 'One-off: encrypt the cached fallback keystore with .github/signing/export-pubkey.pem and upload ONLY the ciphertext (1 day)'
-        type: boolean
-        default: false
 
 # main: one group, a newer push cancels the older run.
 # Other branches: one group per commit, so every push is built (a shared group keeps only ONE pending run
@@ -336,50 +332,6 @@ jobs:
           path: app/build/reports/lint-results-debug.*
           if-no-files-found: ignore
           retention-days: 14
-
-  # ONE-OFF (to be removed once exported): encrypt the cached fallback keystore with the committed public key
-  # (random AES-256 key, wrapped with RSA-OAEP-SHA256) and upload ONLY the ciphertext. The keystore and the
-  # AES key are never printed; the repo is public, so nothing readable leaves the runner.
-  export-signing-key:
-    if: github.event_name == 'workflow_dispatch' && inputs.export_signing_key
-    permissions:
-      contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - name: Restore the SAME cached fallback key the build uses (restore only)
-        uses: actions/cache/restore@v4
-        with:
-          path: debug.keystore
-          key: fallback-debug-keystore-v1
-          fail-on-cache-miss: true
-      - name: Encrypt keystore
-        run: |
-          set -euo pipefail
-          umask 077
-          test -s debug.keystore
-          # public info only (certificate fingerprint), to cross-check against the release APK
-          keytool -list -v -keystore debug.keystore -storepass android 2>/dev/null | grep -E "Alias name|SHA256:" || true
-          mkdir -p payload out
-          cp debug.keystore payload/debug.keystore
-          printf 'STORE_PASSWORD=android\nKEY_PASSWORD=android\nKEY_ALIAS=androiddebugkey\n' > payload/values.env
-          tar -C payload -cf payload.tar debug.keystore values.env
-          openssl rand -hex 32 > aes.key
-          openssl pkeyutl -encrypt -pubin -inkey .github/signing/export-pubkey.pem \
-            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 \
-            -in aes.key -out out/aes.key.enc
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -md sha256 -in payload.tar -out out/payload.tar.enc -pass file:aes.key
-          sha256sum payload.tar | cut -c1-64 > out/payload.tar.sha256
-          shred -u aes.key payload.tar payload/* debug.keystore || rm -f aes.key payload.tar payload/* debug.keystore
-          ls -l out
-      - name: Upload ciphertext only (1 day)
-        uses: actions/upload-artifact@v4
-        with:
-          name: signing-key-export-encrypted
-          path: out/
-          if-no-files-found: error
-          retention-days: 1
 
   # NOTE (signing): the key phones trust today is the fallback "CN=Android Debug" key (EXPECTED_SIGNER_SHA256). If
   # that key is stored as SIGNING_KEYSTORE_BASE64 to keep updates working, the "not debug-signed" check below
