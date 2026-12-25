@@ -280,6 +280,7 @@ fun LlmSettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             Text("مشاور داخلی بدون اینترنت کار می‌کند. اگر کلید یک سرویس سازگار با OpenAI داری، می‌توانی پیشنهادهای متنی بیشتری بگیری. فقط خلاصه‌ی عملکرد (بدون نام و اعلان‌ها) فرستاده می‌شود.", style = MaterialTheme.typography.bodySmall)
             SwitchRow("فعال", null, a.llmEnabled) { on -> vm.updateApp { it.copy(llmEnabled = on) } }
             OutlinedTextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
+            if (ir.konkur.planner.advisor.EndpointSecurity.isCleartext(ep)) Text(ir.konkur.planner.advisor.EndpointSecurity.WARNING, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
             OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید") }, singleLine = true,
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())

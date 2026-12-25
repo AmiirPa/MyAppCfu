@@ -274,7 +274,13 @@ class Prefs(private val ctx: Context) {
     val settings: Flow<PlanSettings> = ctx.dataStore.data.map { p -> p[kSettings]?.let { decode<PlanSettings>(it) } ?: PlanSettings() }
     val app: Flow<AppPrefs> = ctx.dataStore.data.map { p -> (p[kApp]?.let { decode<AppPrefs>(it) } ?: AppPrefs()).let { if (it.dayMode != "flex") it.copy(dayMode = "flex") else it } }
 
-    private inline fun <reified T> decode(s: String): T? = try { json.decodeFromString<T>(s) } catch (e: Exception) { null }
+    // I8: a value that does not decode is repaired field by field (only the broken fields take their default), and the
+    // raw string is kept once under «<name>_bak» in a small SharedPreferences file, so nothing is silently lost.
+    private inline fun <reified T> decode(s: String): T? {
+        val r = TolerantJson.decode(json, kotlinx.serialization.serializer<T>(), s)
+        if (r.repaired || r.value == null) PrefsBackup.keep(ctx, T::class.java.simpleName, s, r.droppedKeys)
+        return r.value
+    }
 
     suspend fun profileNow() = profile.first()
     /** true once a profile was ever saved (the defaults alone are not the student's choice) */
@@ -333,6 +339,30 @@ class Prefs(private val ctx: Context) {
 }
 
 /**
+ * I8: the raw string of a settings value that did not decode cleanly, kept once per distinct value under «<name>_bak»
+ * (plus «<name>_bak_keys», the fields that were dropped), and logged. Nothing reads it back automatically; it is there
+ * so a later version (or support) can recover the student's choices.
+ */
+object PrefsBackup {
+    private const val NAME = "prefs_backup"
+    private const val TAG = "PlannerPrefs"
+    private val seen = java.util.Collections.synchronizedSet(HashSet<Int>())
+
+    fun keep(ctx: Context, name: String, raw: String, droppedKeys: List<String>) {
+        val h = (name + raw).hashCode()
+        if (!seen.add(h)) return   // the DataStore flow re-maps on every emission: back up and log each value once
+        runCatching {
+            android.util.Log.w(TAG, "settings «$name» did not decode cleanly; dropped=${droppedKeys.joinToString()} (raw kept as ${name}_bak)")
+            val sp = ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp(NAME), Context.MODE_PRIVATE)
+            if (sp.getString(name + "_bak", null) != raw) {
+                sp.edit().putString(name + "_bak", raw).putString(name + "_bak_keys", droppedKeys.joinToString(","))
+                    .putLong(name + "_bak_at", System.currentTimeMillis()).apply()
+            }
+        }
+    }
+}
+
+/**
  * Small synchronous mirror (SharedPreferences) used by services that must answer instantly
  * (call screening, notification listener, widgets) and by alarm receivers.
  */
@@ -375,9 +405,11 @@ object FocusState {
     @Volatile private var cachedApp: AppPrefs? = null
     fun invalidate() { cachedApp = null }
     private val lenient = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
-    /** synchronous copy of AppPrefs for receivers / widgets */
-    fun app(ctx: Context): AppPrefs = cachedApp ?: (sp(ctx).getString("appJson", null)?.let {
-        runCatching { lenient.decodeFromString(AppPrefs.serializer(), it) }.getOrNull() } ?: AppPrefs()).also { cachedApp = it }
+    /** synchronous copy of AppPrefs for receivers / widgets (I8: repaired field by field, raw kept, never a silent reset) */
+    fun app(ctx: Context): AppPrefs = cachedApp ?: (sp(ctx).getString("appJson", null)?.let { raw ->
+        val r = runCatching { TolerantJson.decode(lenient, AppPrefs.serializer(), raw) }.getOrNull()
+        if (r == null || r.repaired || r.value == null) PrefsBackup.keep(ctx, "FocusState.appJson", raw, r?.droppedKeys.orEmpty())
+        r?.value } ?: AppPrefs()).also { cachedApp = it }
 
     fun focusUntil(ctx: Context): Long = sp(ctx).getLong("until", 0L)
     fun isActive(ctx: Context): Boolean = System.currentTimeMillis() < focusUntil(ctx)

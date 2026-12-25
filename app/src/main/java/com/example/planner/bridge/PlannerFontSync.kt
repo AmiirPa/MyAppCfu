@@ -31,11 +31,12 @@ object PlannerFontSync {
      */
     fun sync(context: Context, userChange: Boolean, resetVerse: Boolean = false) {
         val app = context.applicationContext
-        if (!ir.konkur.planner.PlannerNs.isActivated(app)) return
-        val (preset, customPath) = AppThemeController.readFontSelection(app)
-        val id = plannerFontId(preset, customPath)
+        // M3: the activation flag and the font selection (SharedPreferences reads) are read on the worker thread too
         Thread {
             runCatching {
+                if (!ir.konkur.planner.PlannerNs.isActivated(app)) return@runCatching
+                val (preset, customPath) = AppThemeController.readFontSelection(app)
+                val id = plannerFontId(preset, customPath)
                 kotlinx.coroutines.runBlocking {
                     ir.konkur.planner.data.Prefs(app).updateApp { a ->
                         var n = a

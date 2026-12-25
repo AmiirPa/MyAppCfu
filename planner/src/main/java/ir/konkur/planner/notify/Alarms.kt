@@ -865,8 +865,15 @@ class BootReceiver : BroadcastReceiver() {
     }
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
-        // integration (MyAppCfu): nothing to re-arm until the student has opened the planner once
-        if (!ir.konkur.planner.PlannerNs.isActivated(ctx)) return
+        // integration (MyAppCfu): nothing to re-arm until the planner was activated (host onboarding finished or the
+        // planner opened once). I2: a planner that already has data but was never marked active (an update from an older
+        // version, a restore) is activated here, so a reboot re-arms its alarms without opening the planner tab.
+        val ns = ir.konkur.planner.PlannerNs
+        when (ns.bootAction(ns.supported, ns.isActivated(ctx), ns.hasPlannerData(ctx))) {
+            ir.konkur.planner.PlannerNs.BootAction.SKIP -> return
+            ir.konkur.planner.PlannerNs.BootAction.ACTIVATE_THEN_REARM -> runCatching { ns.activate(ctx.applicationContext) }
+            ir.konkur.planner.PlannerNs.BootAction.REARM -> Unit
+        }
         val pr = goAsync()
         ReceiverSafety.launch({
                 if (FocusState.isActive(ctx)) FocusController.start(ctx, FocusState.activeBlock(ctx), FocusState.focusUntil(ctx))

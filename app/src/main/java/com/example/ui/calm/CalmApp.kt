@@ -813,6 +813,17 @@ private fun CalmAppRootBody(
 
         // ── اولین اجرا: «از کجا شروع کنیم؟» (از صفر / بلدم / سنجش سطح) ──
         val calmPrefs = LocalCalmPrefs.current
+        // I2: as soon as the first-run choice exists (now, or from an earlier run), the planner is activated, so its
+        // alarms re-arm after a reboot even if the student never opens the planner tab.
+        val startLevelChosen = calmPrefs.startLevel != null
+        val activationContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+        LaunchedEffect(startLevelChosen) {
+            if (startLevelChosen && com.example.planner.bridge.PlannerLaunch.available) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { ir.konkur.planner.PlannerNs.activateForHostOnboarding(activationContext) }
+                }
+            }
+        }
         if (calmPrefs.startLevel == null && uiState.completedLessonsCount == 0 && uiState.allLessons.isNotEmpty()) {
             val hasZero = remember(uiState.allLessons) { hasAnyFromZero(uiState.allLessons) }
             StartLevelOnboarding(

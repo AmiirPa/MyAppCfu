@@ -48,6 +48,17 @@ object Providers {
 }
 
 /** API key in an AES-GCM blob whose key lives in the Android Keystore (never exported, never in backups). */
+/**
+ * M7 (audit 2026-12-26): the network config allows cleartext to LAN hosts (*.local, *.lan, home.arpa) for a self-hosted
+ * advisor, so a student's own API key could travel unencrypted. The settings screens show [WARNING] under the address
+ * field whenever it starts with http://.
+ */
+object EndpointSecurity {
+    const val WARNING = "هشدار: این آدرس با http:// شروع می‌شود؛ کلیدت بدون رمزگذاری فرستاده می‌شود و هر کسی در همان شبکه می‌تواند آن را ببیند. اگر می‌شود از https:// استفاده کن."
+
+    fun isCleartext(endpoint: String): Boolean = endpoint.trim().startsWith("http://", ignoreCase = true)
+}
+
 object SecureStore {
     private const val ALIAS = "konkur_llm_key"
     private fun sp(ctx: Context) = ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("secure"), Context.MODE_PRIVATE)
