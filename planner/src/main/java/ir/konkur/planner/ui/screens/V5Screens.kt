@@ -771,6 +771,7 @@ private fun OnlineAdvisorTab(vm: MainViewModel) {
         Spacer(Modifier.height(8.dp))
         ChoiceChips(Providers.ALL, prov, { it.fa }) { prov = it }
         OutlinedTextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
+        if (ir.konkur.planner.advisor.EndpointSecurity.isCleartext(ep)) Text(ir.konkur.planner.advisor.EndpointSecurity.WARNING, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         if (prov.models.isNotEmpty()) ChoiceChips(prov.models, model, { it }) { model = it }
         OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
         OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید ${prov.keyHint}") }, singleLine = true,
