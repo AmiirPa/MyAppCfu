@@ -122,10 +122,11 @@ object WakeBed {
     }
 
     /** posts the wake notification with the full-screen intent (Android 14: only when the full-screen permission is granted) */
-    fun ringWake(ctx: Context) {
+    // M3: suspend (called from WakeBedReceiver's coroutine) and the first-session read runs on IO, no runBlocking
+    suspend fun ringWake(ctx: Context) {
         val full = WakeActivity.pending(ctx)
         // v10: the wake card also says what the day starts with, and when
-        val first = runCatching { kotlinx.coroutines.runBlocking {
+        val first = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val repo = KonkurApp.repo; val today = repo.today()
             repo.db.blocks().range(today, today).filter { it.status == ir.konkur.planner.data.BlockStatus.PENDING }.minByOrNull { it.start }
                 ?.let { "اولین جلسه ${SessionCard.range(it.start, it.end)}: ${BlockNotifs.whatOf(it)}" } } }.getOrNull()
