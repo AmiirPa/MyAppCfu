@@ -987,6 +987,7 @@ class KonkoorViewModel(
         }
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val lessonProgressFlow: Flow<List<CloudLessonProgress>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
@@ -1019,6 +1020,7 @@ class KonkoorViewModel(
             }
         }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val flashcardProgressFlow: Flow<List<CloudFlashcardProgress>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
@@ -1051,6 +1053,7 @@ class KonkoorViewModel(
             }
         }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val studyTasksFlow: Flow<List<CloudStudyTask>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
@@ -1082,6 +1085,7 @@ class KonkoorViewModel(
             }
         }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val examResultsFlow: Flow<List<CloudExamResult>> =
         cloudSession.flatMapLatest { session ->
             if (session != null) {
