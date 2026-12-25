@@ -39,6 +39,35 @@ object PlannerNs {
     fun isActivated(ctx: Context): Boolean =
         supported && ctx.getSharedPreferences(STATE, Context.MODE_PRIVATE).getBoolean(KEY_ACTIVATED, false)
 
+    /**
+     * I2 (audit 2026-12-26): true when the planner already holds data of its own (its Room file or its DataStore file),
+     * e.g. after an app update from a version where it was opened, or a restore. Cheap: two File.exists() calls.
+     */
+    fun hasPlannerData(ctx: Context): Boolean = runCatching {
+        ctx.getDatabasePath(ir.konkur.planner.data.AppDatabase.DB_NAME).exists() ||
+            File(ctx.filesDir, "datastore/kp_konkur_prefs.preferences_pb").exists()
+    }.getOrDefault(false)
+
+    /** I2: what a boot / update / time broadcast does about activation (pure, unit-tested). */
+    enum class BootAction { SKIP, ACTIVATE_THEN_REARM, REARM }
+
+    fun bootAction(supported: Boolean, activated: Boolean, hasData: Boolean): BootAction = when {
+        !supported -> BootAction.SKIP
+        activated -> BootAction.REARM
+        hasData -> BootAction.ACTIVATE_THEN_REARM
+        else -> BootAction.SKIP
+    }
+
+    /**
+     * I2: the host app's own first-run onboarding is finished (the student chose where to start). The planner is
+     * activated right then, so its alarms, workers and the boot receiver work without the planner tab ever being
+     * opened. Idempotent; call off the main thread (it reads SharedPreferences and starts the planner).
+     */
+    fun activateForHostOnboarding(ctx: Context) {
+        if (!supported) return
+        activate(ctx.applicationContext)
+    }
+
     fun activate(ctx: Context) {
         if (!supported) return
         val sp = ctx.getSharedPreferences(STATE, Context.MODE_PRIVATE)
