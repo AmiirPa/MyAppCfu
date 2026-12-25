@@ -38,6 +38,11 @@ permissions:
 
 env:
   JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true"
+  # SHA-256 of the certificate every published APK must carry (the key installed phones already trust:
+  # "CN=Android Debug, O=Android, C=US", the fallback key cached as fallback-debug-keystore-v1, signer of
+  # v66.0-b887). A different key would make every update fail to install. To rotate on purpose, set the
+  # repo variable EXPECTED_SIGNER_SHA256.
+  EXPECTED_SIGNER_SHA256: ${{ vars.EXPECTED_SIGNER_SHA256 || 'abd948359ffe7f18a81399a75ae7f85d8fdcd1093671b05b0df112982f11aef4' }}
 
 jobs:
   build-apk:
@@ -73,10 +78,11 @@ jobs:
       # Stable signing key: without one, every run generated a NEW random debug key, so a new APK
       # could not be installed over the previous one ("App not installed" / signature mismatch).
       # Preferred: repo secret SIGNING_KEYSTORE_BASE64 (+ STORE_PASSWORD / KEY_PASSWORD / KEY_ALIAS).
-      # Fallback: one generated debug key kept in the Actions cache so it stays the same between runs.
+      # Fallback: the one debug key kept in the Actions cache. Restore only: main never saves a key to the
+      # cache, so a cache miss on main can never replace the key phones trust (see "Prepare keystore").
       - name: Restore cached fallback signing key
         id: keycache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: debug.keystore
           key: fallback-debug-keystore-v1
@@ -84,6 +90,8 @@ jobs:
       - name: Prepare keystore
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          IS_MAIN_PUSH: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
         run: |
           if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
             echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
@@ -94,11 +102,31 @@ jobs:
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           elif [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v -keystore debug.keystore \
+            # Cache miss. A throwaway key lets the build and tests still run, but it is NEVER cached from main
+            # and the "Verify signing certificate" step refuses to publish an APK signed with it.
+            keytool -genkeypair -keystore debug.keystore \
             -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-            echo "::warning::Generated a new fallback signing key (cached for next runs). Add SIGNING_KEYSTORE_BASE64 secret for a permanent key."
+            -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+            echo "FALLBACK_KEY_NEW=true" >> "$GITHUB_ENV"
+            if [ "$IS_MAIN_PUSH" = true ]; then
+              echo "::error::Cached fallback signing key (fallback-debug-keystore-v1) is MISSING on main. This run uses a throwaway key and will NOT publish a release. Add the SIGNING_KEYSTORE_BASE64 / STORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD secrets."
+            else
+              echo "::warning::Generated a new fallback signing key for this branch (cached for this branch only). APKs from it won't update a phone that has the release build."
+            fi
           fi
+          if [ -f my-upload-key.jks ] && [ -n "$STORE_PASSWORD" ]; then
+            echo "Signing with the upload key from secrets."
+          elif [ "$IS_MAIN_PUSH" = true ]; then
+            echo "::warning title=Release signed with the CACHED fallback key::SIGNING_KEYSTORE_BASE64 / STORE_PASSWORD secrets are not set. This release is signed with the key that lives only in the Actions cache (evicted after 7 days unused or when the repo passes 10 GB). Store it as repo secrets now, or students will have to uninstall (and lose progress) to update."
+          fi
+
+      # Branches may keep their own throwaway key (branch-scoped cache). main never saves one.
+      - name: Save a branch-only fallback key
+        if: env.FALLBACK_KEY_NEW == 'true' && github.ref != 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: debug.keystore
+          key: fallback-debug-keystore-v1
 
       # Robolectric downloads android-all jars from Maven Central at test time; a 429 there failed run 45906421758.
       - name: Cache Robolectric android-all jars
@@ -221,6 +249,23 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # The published APK must carry the certificate installed phones already trust (EXPECTED_SIGNER_SHA256).
+      # On a push to main a different certificate fails this step, so the release below is never published.
+      - name: Verify signing certificate
+        env:
+          IS_MAIN_PUSH: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+        run: |
+          APK="app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-b${BUILD_NUMBER}.apk"
+          GOT=$($ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)
+          echo "APK signer certificate SHA-256: $GOT"
+          echo "Expected:                       $EXPECTED_SIGNER_SHA256"
+          if [ "$GOT" = "$EXPECTED_SIGNER_SHA256" ]; then echo "Signing certificate matches."; exit 0; fi
+          if [ "$IS_MAIN_PUSH" = true ]; then
+            echo "::error::APK is signed with a DIFFERENT certificate than the one installed phones trust. Not publishing this release (phones could not update to it)."
+            exit 1
+          fi
+          echo "::warning::APK signer differs from the release certificate (fine for a branch/test build; it would not update a phone with the release build)."
+
       # Publish a GitHub Release only for real pushes to main (never manual re-runs or other branches).
       # The tag is derived from versionName + run number, so a new build never overwrites an old release.
       - name: Publish Official APK to GitHub Releases
@@ -244,6 +289,53 @@ jobs:
   # It NEVER falls back to debug.keystore: missing upload key / STORE_PASSWORD fails the job, and the
   # signed APK is checked so a debug certificate can't slip through. The everyday build-apk job above
   # (AI Studio / CI path) is unchanged.
+  # Lint (parallel to build-apk, so it adds no time to the APK): only NewApi, UnspecifiedImmutableFlag and
+  # WrongConstant are checked (app/build.gradle.kts lint { checkOnly }), and any of them fails the run.
+  lint:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+      - name: Setup Android SDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Resolve Gradle plugins and dependencies (with retry)
+        run: |
+          chmod +x gradlew
+          REFRESH=""
+          for i in 1 2 3 4 5; do
+            ./gradlew help --no-daemon -q $REFRESH && exit 0
+            REFRESH="--refresh-dependencies"
+            echo "Gradle resolution attempt $i failed, retrying in $((i*30))s..."; sleep $((i*30))
+          done
+          exit 1
+      - name: Lint (NewApi, UnspecifiedImmutableFlag, WrongConstant)
+        run: ./gradlew :app:lintDebug --no-daemon --stacktrace -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC"
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # NOTE (signing): the key phones trust today is the fallback "CN=Android Debug" key (EXPECTED_SIGNER_SHA256). If
+  # that key is stored as SIGNING_KEYSTORE_BASE64 to keep updates working, the "not debug-signed" check below
+  # will refuse it; a release signed with any other key forces students to uninstall first.
   official-release:
     if: github.event_name == 'workflow_dispatch' && inputs.official_release
     runs-on: ubuntu-24.04
@@ -432,8 +524,9 @@ jobs:
             sleep 15
           done
           exit 1
+      # restore only: a test build must never save a new key into the cache the release build reads
       - name: Restore cached fallback signing key
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: debug.keystore
           key: fallback-debug-keystore-v1

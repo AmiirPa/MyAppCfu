@@ -83,9 +83,18 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  // CI job "lint" (build-apk.yml) runs lintDebug: only these checks run, and any hit fails the build.
+  // They catch crashes on the API 24-27 phones (Android 8.1 Hanofer): calls to newer APIs without a version
+  // check, PendingIntents without FLAG_IMMUTABLE/MUTABLE, wrong int constants. assembleRelease never runs lint.
   lint {
-    abortOnError = false
+    checkOnly += setOf("NewApi", "UnspecifiedImmutableFlag", "WrongConstant")
+    error += setOf("NewApi", "UnspecifiedImmutableFlag", "WrongConstant")
+    abortOnError = true
     checkReleaseBuilds = false
+    checkDependencies = false
+    ignoreTestSources = true
+    htmlReport = true
+    xmlReport = true
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
