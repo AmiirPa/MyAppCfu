@@ -157,7 +157,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             runCatching { applyV3Defaults() }
-            repo.prefs.app.first().let { FocusState.mirror(ctx, it) }
+            // M3: FocusState.mirror commits SharedPreferences synchronously (receivers read it at once): on IO, not Main
+            repo.prefs.app.first().let { withContext(Dispatchers.IO) { FocusState.mirror(ctx, it) } }
             // v13.1 hotfix: on every app open the plan is rebuilt by itself when missing / stale / empty, and every alarm
             // of today + tomorrow is re-armed (no button); a failure is shown in one line instead of silence
             runCatching { withContext(Dispatchers.Default) { repo.ensurePlan() } }.onFailure { message = "خطا در چیدن برنامه: ${it.message ?: it.javaClass.simpleName}" }
@@ -502,7 +503,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     /** «اعمال دوباره‌ی ویجت‌ها»: drops the cached prefs and re-renders every widget of every provider */
     fun reapplyWidgets() = viewModelScope.launch {
-        repo.prefs.appNow().let { FocusState.mirror(ctx, it) }
+        repo.prefs.appNow().let { withContext(Dispatchers.IO) { FocusState.mirror(ctx, it) } }
         ir.konkur.planner.widget.W4.updateAllNow(ctx)
         ir.konkur.planner.widget.Widgets.scheduleClockTick(ctx)
         android.widget.Toast.makeText(ctx, "ویجت‌ها دوباره ساخته شدند", android.widget.Toast.LENGTH_SHORT).show()
