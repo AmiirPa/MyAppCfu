@@ -65,6 +65,11 @@ class ConceptMapLabelDirectionTest {
         assertRtlLabel("جای فعل و فاعل عوض می‌شود: Are you a student?")
         val q = conceptMapDisplayText("What day is it today? یعنی امروز چه روزی است؟", persianDigits = true)
         assertTrue("English words kept in order inside the isolate: $q", q.contains("\u2066What day is it today"))
+        // the English «?» stays with its question (else it is drawn as «?What day is it today», Hanofer shots)
+        assertTrue("English question mark inside the isolate: $q", q.contains("today?\u2069"))
+        val l = com.example.ui.components.BidiFormatter.formatMixedPersianText("مثال: Did you play football? یعنی «آیا فوتبال بازی کردی؟»", true)
+        assertTrue("lesson text keeps «?» with the English question: $l", l.contains("football?\u2069"))
+        assertTrue("Persian «؟» stays outside: $l", !l.contains("؟\u2069"))
     }
 
     @Test
