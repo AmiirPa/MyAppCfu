@@ -261,11 +261,29 @@ private fun AccountPage(currentUserId: String?, userDisplayName: String?, onShow
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
     var isSigningIn by remember { mutableStateOf(false) }
+    // I1: without Firebase in this build (or without Play services) Google sign-in and cloud sync cannot work.
+    val signInAvailable = remember(context) {
+        com.example.util.CloudFeatures.googleSignInAvailable(context.applicationContext)
+    }
     SettingsPageColumn("settings_account") {
         item { SectionLabel("حساب گوگل") }
         item {
             SettingsCard {
-                if (currentUserId == null) {
+                if (currentUserId == null && !signInAvailable) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = ScreenPadding, vertical = 14.dp)
+                            .testTag("google_sign_in_unavailable"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("اتصال به حساب گوگل", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.util.CloudFeatures.UNAVAILABLE_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                } else if (currentUserId == null) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

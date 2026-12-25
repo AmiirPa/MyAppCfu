@@ -242,7 +242,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             ) {
                 GroupRow(
                     title = "حساب و همگام‌سازی",
-                    subtitle = "ورود اختیاری با گوگل؛ بدون ورود همه‌چیز روی دستگاه ذخیره می‌شود",
+                    subtitle = if (com.example.util.CloudFeatures.googleSignInAvailable(androidx.compose.ui.platform.LocalContext.current.applicationContext))
+                        "ورود اختیاری با گوگل؛ بدون ورود همه‌چیز روی دستگاه ذخیره می‌شود"
+                    else "ورود و همگام‌سازی ابری: ${com.example.util.CloudFeatures.UNAVAILABLE_NOTE}؛ همه‌چیز روی دستگاه ذخیره می‌شود",
                     icon = Icons.Outlined.AccountCircle,
                     onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "legacy:ACCOUNT")) },
                     modifier = Modifier.testTag("settings_account")
