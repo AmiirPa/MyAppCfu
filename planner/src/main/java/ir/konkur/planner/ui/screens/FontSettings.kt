@@ -44,9 +44,9 @@ fun NotifFontSection(vm: MainViewModel, a: AppPrefs) {
                 { path -> vm.pickCustomFont(path); vm.updateApp { it.copy(notifFont = "app") } }, { p2, n -> vm.renameCustomFont(p2, n) }, { p2 -> vm.deleteCustomFont(p2) })
         }
         AutoText("اندازه: ${Pct.of(FontPick.scale(a).toDouble())}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-        Slider(FontPick.scale(a), { v -> vm.updateApp { it.copy(notifFontScale = Math.round(v * 20) / 20f) } }, valueRange = 0.85f..1.3f, steps = 8)
+        Slider(FontPick.scale(a), { v -> vm.updateApp { it.copy(notifFontScale = Math.round(v * 20) / 20f) } }, Modifier.dpadSlider(FontPick.scale(a), 0.85f..1.3f, 8) { v -> vm.updateApp { it.copy(notifFontScale = Math.round(v * 20) / 20f) } }, valueRange = 0.85f..1.3f, steps = 8)
         AutoText("ضخامت: " + listOf("معمولی", "متوسط", "پررنگ", "خیلی پررنگ")[FontPick.weight(a)], style = MaterialTheme.typography.labelLarge)
-        Slider(FontPick.weight(a).toFloat(), { v -> vm.updateApp { it.copy(notifFontWeight = Math.round(v)) } }, valueRange = 0f..3f, steps = 2, enabled = a.notifFont != "system")
+        Slider(FontPick.weight(a).toFloat(), { v -> vm.updateApp { it.copy(notifFontWeight = Math.round(v)) } }, Modifier.dpadSlider(FontPick.weight(a).toFloat(), 0f..3f, 2, a.notifFont != "system") { v -> vm.updateApp { it.copy(notifFontWeight = Math.round(v)) } }, valueRange = 0f..3f, steps = 2, enabled = a.notifFont != "system")
         // live preview: the collapsed card exactly as the shade draws it (same renderer, same lines)
         val fg = MaterialTheme.colorScheme.onSurface.toArgb()
         val wPx = with(LocalDensity.current) { 300.dp.roundToPx() }

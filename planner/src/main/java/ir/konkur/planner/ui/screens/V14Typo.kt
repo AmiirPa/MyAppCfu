@@ -181,11 +181,11 @@ private fun ColorPick(cur: Int?, none: String, onPick: (Int?) -> Unit) {
         V14Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             V14Input("کد رنگ (مثل ‎#1D4ED8‎)", hex, { hex = it; TypoColor.parse(it)?.let(onPick) }, error = if (hex.length >= 7 && TypoColor.parse(hex) == null) "کد رنگ درست نیست" else null)
             Text("رنگ", style = MaterialTheme.typography.labelMedium, color = v14Text2(), modifier = Modifier.padding(top = 8.dp))
-            Slider(h, { h = it }, valueRange = 0f..359f, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
+            Slider(h, { h = it }, Modifier.dpadSlider(h, 0f..359f, onFinished = { onPick(TypoColor.hsv(h, s, v)) }) { h = it }, valueRange = 0f..359f, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
             Text("پررنگی", style = MaterialTheme.typography.labelMedium, color = v14Text2())
-            Slider(s, { s = it }, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
+            Slider(s, { s = it }, Modifier.dpadSlider(s, onFinished = { onPick(TypoColor.hsv(h, s, v)) }) { s = it }, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
             Text("روشنی", style = MaterialTheme.typography.labelMedium, color = v14Text2())
-            Slider(v, { v = it }, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
+            Slider(v, { v = it }, Modifier.dpadSlider(v, onFinished = { onPick(TypoColor.hsv(h, s, v)) }) { v = it }, onValueChangeFinished = { onPick(TypoColor.hsv(h, s, v)) })
             Box(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(8.dp)).background(Color(TypoColor.hsv(h, s, v))))
         }
     }
