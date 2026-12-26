@@ -30,26 +30,26 @@ import kotlin.math.roundToInt
  */
 @Serializable
 data class CapacityConfig(
-    /** share of the lessons in each pass (pass 1 = every lesson) — the user: 100/95/90/85; pass 5 = 80 % is an assumption */
-    val passTargets: List<Double> = listOf(1.0, 0.95, 0.90, 0.85, 0.80),
-    /** reading time of pass k as a share of the pass-1 reading at the floors (catalog multipliers 0.40/0.20/0.10; pass 5 assumed 0.08) */
-    val passReadShare: List<Double> = listOf(1.0, 0.40, 0.20, 0.10, 0.08),
-    /** HEURISTIC: lesson-test questions after each pass (more in the later passes; ≈ 46 per lesson in the year) */
-    val testsPerLesson: List<Int> = listOf(6, 8, 10, 10, 12),
+    /** share of the lessons in each pass (pass 1 = every lesson) — aligned with Coverage.kt: 100/95/90/85% */
+    val passTargets: List<Double> = listOf(1.0, 0.95, 0.90, 0.85),
+    /** reading time of pass k as a share of the pass-1 reading at the floors (catalog multipliers 0.40/0.20/0.10) */
+    val passReadShare: List<Double> = listOf(1.0, 0.40, 0.20, 0.10),
+    /** HEURISTIC: lesson-test questions after each pass (more in the later passes) */
+    val testsPerLesson: List<Int> = listOf(6, 8, 10, 10),
     /** HEURISTIC: minutes per question (practice pace; 0 = the subject's learning pace from the catalog) and analysis time as a
      *  share of the test time (< 0 = the catalog's ratio) */
     val minutesPerTest: Double = 1.5,
     val analysisShare: Double = 0.5,
     /** HEURISTIC: a نهایی-only lesson (فارسی، دینی، زبان، سلامت …) has no Konkur test: تشریحی practice minutes after each pass */
-    val finalOnlyPracticeMinutes: List<Int> = listOf(15, 10, 10, 8, 8),
-    /** days between a lesson's pass k−1 and pass k (k = 2..5): preferred, and the minimum when the deadline has come */
-    val passGapPreferred: List<Int> = listOf(7, 14, 21, 21),
-    val passGapMin: List<Int> = listOf(2, 4, 7, 7),
+    val finalOnlyPracticeMinutes: List<Int> = listOf(15, 10, 10, 8),
+    /** days between a lesson's pass k−1 and pass k (k = 2..4): preferred, and the minimum when the deadline has come */
+    val passGapPreferred: List<Int> = listOf(7, 14, 21),
+    val passGapMin: List<Int> = listOf(2, 4, 7),
     /** the test of a pass comes this many days after its reading */
     val testDelayDays: Int = 1,
-    /** spaced review offsets (days) after the reading of pass k (the user: +1/+3/+7/+21 of each studied lesson); the next pass and
-     *  its test are the later reviews (add offsets here for passes 2..5 if wanted) */
-    val reviewOffsets: List<List<Int>> = listOf(listOf(1, 3, 7, 21), emptyList(), emptyList(), emptyList(), emptyList()),
+    /** spaced review offsets (days) after the reading of pass k (+1/+3/+7/+21 of each studied lesson); the next pass and
+     *  its test are the later reviews (add offsets here for passes 2..4 if wanted) */
+    val reviewOffsets: List<List<Int>> = listOf(listOf(1, 3, 7, 21), emptyList(), emptyList(), emptyList()),
     /** HEURISTIC: one short active review (recall + a few questions) */
     val reviewMinutes: Int = 8,
     /** a review may be placed up to this many days after it is due */
