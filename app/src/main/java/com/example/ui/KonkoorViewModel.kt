@@ -116,9 +116,10 @@ data class KonkoorUiState(
      */
     val optionalLibraryReady: Boolean = false
 ) {
-    /** فقط درس‌های مسیر اصلی؛ درس‌های «کتابخانهٔ اختیاری» در پیشرفت شمرده نمی‌شوند. */
-    val completedLessonsCount: Int
-        get() = lessonProgressMap.values.count { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
+    /** فقط درس‌های مسیر اصلی؛ درس‌های «کتابخانهٔ اختیاری» در پیشرفت شمرده نمی‌شوند (یک بار برای هر وضعیت محاسبه می‌شود). */
+    val completedLessonsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        lessonProgressMap.values.count { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
+    }
 
     val totalLessonsCount: Int
         get() = allLessons.size
@@ -126,23 +127,27 @@ data class KonkoorUiState(
     val overallProgressFraction: Float
         get() = if (totalLessonsCount > 0) completedLessonsCount.toFloat() / totalLessonsCount else 0f
 
-    val masteredFlashcardsCount: Int
-        get() = maxOf(
+    val masteredFlashcardsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        maxOf(
             flashcardProgressMap.values.count { it.leitnerBox >= 4 },
             cloudCounts.masteredFlashcards?.toInt() ?: 0
         )
+    }
 
-    val bookmarkedLessons: List<ZeroLesson>
-        get() = allLessons.filter { lessonProgressMap[it.id]?.isBookmarked == true }
+    val bookmarkedLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        allLessons.filter { lessonProgressMap[it.id]?.isBookmarked == true }
+    }
 
-    val bookmarkedLessonsCount: Int
-        get() = maxOf(
+    val bookmarkedLessonsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        maxOf(
             lessonProgressMap.values.count { it.isBookmarked },
             cloudCounts.bookmarkedLessons?.toInt() ?: 0
         )
+    }
 
-    val examResultsTotalCount: Int
-        get() = maxOf(examResults.size, cloudCounts.examResults?.toInt() ?: 0)
+    val examResultsTotalCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        maxOf(examResults.size, cloudCounts.examResults?.toInt() ?: 0)
+    }
 
     fun subjectProgressFraction(subjectId: String): Float {
         val lessonsForSub = allLessons.filter {
@@ -843,6 +848,33 @@ class KonkoorViewModel(
         scheduleAdaptiveRefresh()
     }
 
+    private val practiceBankRequested = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * بارگذاری فلش‌کارت‌ها و بانک سؤال (۶۵۰۰+ سؤال) روی Dispatchers.Default؛
+     * فقط یک بار اجرا می‌شود (اگر کاربر زودتر وارد تمرین/آزمون شود فوراً شروع می‌شود وگرنه
+     * پس از بالا آمدن آرام صفحهٔ اول در پس‌زمینه آماده می‌شود).
+     */
+    fun ensurePracticeBankLoaded() {
+        val current = _curriculumDataFlow.value
+        if (current.second.isNotEmpty() || current.third.isNotEmpty()) return
+        if (!practiceBankRequested.compareAndSet(false, true)) return
+        viewModelScope.launch(Dispatchers.Default) {
+            val loaded = runCatching {
+                val lessons = FlashcardAndQuizBank.awaitCatalog()
+                val cards = FlashcardAndQuizBank.flashcards.also { FlashcardAndQuizBank.flashcardsBySubject }
+                val quizzes = FlashcardAndQuizBank.quizQuestions.also { FlashcardAndQuizBank.quizQuestionsBySubject }
+                Triple(lessons, cards, quizzes)
+            }.onFailure {
+                practiceBankRequested.set(false)
+                Log.w(TAG, "Flashcards/quizzes load failed", it)
+            }.getOrNull()
+            if (loaded != null) {
+                _curriculumDataFlow.value = loaded
+            }
+        }
+    }
+
     init {
         viewModelScope.launch(Dispatchers.Default) {
             refreshSignals.collect {
@@ -852,43 +884,30 @@ class KonkoorViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             // بارگذاری برنامه درسی هرگز نباید برنامه را بکشد؛ اگر درسی خراب
             // باشد، برنامه با فهرست خالی بالا می‌آید و خطا ثبت می‌شود.
-            // fast-startup: فهرست را خودِ ViewModel نمی‌سازد؛ گرم‌کنندهٔ کم‌اولویت (پس از اولین قاب، از
-            // MainActivity) آن را تکه‌تکه می‌سازد و اینجا فقط منتظر می‌مانیم. اگر کسی گرم‌کننده را شروع
-            // نکرد (مثلاً ورود از مسیر دیگر)، پس از کمی صبر خودمان شروعش می‌کنیم.
+            // fast-startup: اول به اولین قاب اجازه بده رسم شود (MainActivity پس از اولین فریم
+            // warmUpAsync را صدا می‌زند)؛ این‌جا فقط پس از کمی مکث به‌عنوان پشتیبان بیدارش می‌کنیم.
             val lessons = runCatching {
-                kotlinx.coroutines.withTimeoutOrNull(WARMUP_KICK_DELAY_MS) { FlashcardAndQuizBank.awaitCatalog() }
-                    ?: run {
-                        FlashcardAndQuizBank.warmUpAsync()
-                        FlashcardAndQuizBank.awaitCatalog()
-                    }
+                if (!FlashcardAndQuizBank.isLessonsLoaded) {
+                    kotlinx.coroutines.delay(450)
+                    FlashcardAndQuizBank.warmUpAsync()
+                }
+                FlashcardAndQuizBank.awaitCatalog()
             }.onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
                 .getOrDefault(emptyList())
             if (lessons.isNotEmpty()) {
-                // crash-jank-fix: مرتب‌سازی‌ها/نقشه‌هایی که صفحه‌ها در اولین ورود روی ترد UI می‌ساختند، همین‌جا در پس‌زمینه.
-                runCatching { com.example.ui.calm.warmUiCaches(lessons) }
-                    .onFailure { Log.w(TAG, "UI cache warm-up failed", it) }
+                // اول فهرست درس‌ها را به صفحهٔ «امروز» تحویل بده تا UI روان و بی‌توقف بالا بیاید.
                 _curriculumDataFlow.value = Triple(lessons, emptyList(), emptyList())
             }
             refreshAdaptiveState()
-            runCatching {
-                val (cards, quizzes) = FlashcardAndQuizBank.onWarmUpThread {
-                    FlashcardAndQuizBank.flashcards.also { FlashcardAndQuizBank.flashcardsBySubject } to
-                        FlashcardAndQuizBank.quizQuestions.also { FlashcardAndQuizBank.quizQuestionsBySubject }
-                }
-                _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
-            }.onFailure { Log.w(TAG, "Flashcards/quizzes load failed", it) }
-            // lesson-perf: داده‌های سنگین خوانندهٔ درس (عمق/تکمیل گام‌ها، سؤال‌های کنکور هر درس، شکل‌ها، واژه‌نامه)
-            // پیش از اولین باز شدن درس روی ترد کم‌اولویت گرم‌کننده ساخته می‌شوند، نه هنگام لمس درس.
             if (lessons.isNotEmpty()) {
-                runCatching { FlashcardAndQuizBank.onWarmUpThread { com.example.ui.calm.warmLessonReaderData(lessons) } }
-                    .onFailure { Log.w(TAG, "Lesson reader warm-up failed", it) }
+                // فقط کش‌های بسیار سبک صفحهٔ اصلی و درس‌ها گرم می‌شوند؛
+                // بانک سؤال/فلش‌کارت، واژه‌نامهٔ کل درس‌ها و حفظی‌ها دقیقاً هنگام باز شدن صفحهٔ مربوط ساخته می‌شوند
+                // تا در شروع برنامه CPU و رم درگیر و باعث هنگ/لگ نشوند.
+                kotlinx.coroutines.delay(600)
+                runCatching { FlashcardAndQuizBank.onWarmUpThread { com.example.ui.calm.warmUiCaches(lessons) } }
+                    .onFailure { Log.w(TAG, "UI cache warm-up failed", it) }
             }
-            // کتابخانهٔ اختیاری روی ترد کم‌اولویت؛ سپس شمارش پیشرفت و گزارش با آن دقیق می‌شوند.
-            runCatching {
-                FlashcardAndQuizBank.onWarmUpThread { com.example.data.catalog.OptionalLibrary1406.isBuilt || com.example.data.catalog.OptionalLibrary1406.lessons.isNotEmpty() }
-                _optionalLibraryReady.value = true
-                refreshAdaptiveState()
-            }.onFailure { Log.w(TAG, "Optional library warm-up failed", it) }
+            // کتابخانهٔ اختیاری همچنان در صفحهٔ درس‌ها دیده می‌شود و فقط هنگام باز شدن ساخته می‌شود (صرفه‌جویی رم در شروع).
         }
         // جلسه‌های تمرکز (§۸): هر جلسه تازه ثبت‌شده، فلوهای تمرکز و گزارش را
         // زنده به‌روز می‌کند؛ بدون فروشگاه، این اشتراک اصلاً ساخته نمی‌شود.

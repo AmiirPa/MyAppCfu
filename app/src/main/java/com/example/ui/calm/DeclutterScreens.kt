@@ -1,17 +1,21 @@
 package com.example.ui.calm
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,6 +44,9 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -212,16 +220,16 @@ fun PathsScreen(nav: CalmNavigator) {
         item(key = "paths_hdr") { BackHeader("مسیر و نقشهٔ راه", onBack = { nav.pop() }) }
         item(key = "paths_rows") {
             GroupCard(Modifier.padding(top = 8.dp)) {
-                LinkRow("نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore, Tone.secondary, "paths_roadmap", subtitle = "مرحله‌به‌مرحله تا کنکور") {
+                LinkRow("نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore, Tone.secondary, "paths_roadmap", subtitle = "تصویر کلی مراحل تا روز کنکور") {
                     nav.push(Route.Tool(ToolId.ROADMAP))
                 }
                 GroupDivider()
-                LinkRow("مسیر ۱ تا ۱۰۰", Icons.Filled.Route, Tone.primary, "paths_path100", subtitle = "همهٔ قدم‌های یادگیری یکجا") {
-                    nav.push(Route.Tool(ToolId.PATH_100))
+                LinkRow("مسیر مرحله‌ای کنکور ۱۴۰۶", Icons.Filled.School, Tone.tertiary, "paths_staged", subtitle = "برنامهٔ درس‌به‌درس و مرتب") {
+                    nav.push(Route.Tool(ToolId.STAGED_PATH))
                 }
                 GroupDivider()
-                LinkRow("مسیر مرحله‌ای کنکور ۱۴۰۶", Icons.Filled.School, Tone.tertiary, "paths_staged") {
-                    nav.push(Route.Tool(ToolId.STAGED_PATH))
+                LinkRow("مسیر ۱ تا ۱۰۰", Icons.Filled.Route, Tone.primary, "paths_path100", subtitle = "فهرست یکجای همهٔ قدم‌های یادگیری") {
+                    nav.push(Route.Tool(ToolId.PATH_100))
                 }
                 if (!plannerTab) {
                     GroupDivider()
@@ -353,3 +361,214 @@ fun LinkRow(
         )
     }
 }
+
+/**
+ * سرپوشهٔ تاشو و سبک برای فهرست‌های بزرگ (LazyColumn): بدون تودرتو کردن ده‌ها کارت در یک item،
+ * هر آیتم داخلی مستقل و روان مجازی‌سازی می‌شود. ناحیهٔ لمس دست‌کم ۶۴dp.
+ */
+@Composable
+fun ExpandableFolderHeader(
+    title: String,
+    icon: ImageVector,
+    tint: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    badge: String? = null,
+    fraction: Float = 0f,
+    tag: String? = null
+) {
+    val c = MaterialTheme.colorScheme
+    val accent = readableAccent(tint)
+    val haptic = rememberHaptic()
+    val interaction = remember { MutableInteractionSource() }
+    val shape = skinCardShape(RoundedCornerShape(Minimal.card))
+    val isDark = c.background.red < 0.5f
+    Surface(
+        shape = shape,
+        color = skinCardColor(if (expanded) c.surfaceContainerLow else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest),
+        border = skinCardBorder(
+            BorderStroke(
+                hairline(),
+                c.outlineVariant.copy(alpha = if (isDark) 0.55f else 0.70f)
+            )
+        ),
+        shadowElevation = 0.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = 4.dp)
+            .pressScale(interaction, 0.985f)
+            .keypadFocusRing(shape)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.Button
+            ) {
+                haptic()
+                onToggle()
+            }
+            .semantics {
+                contentDescription = "$title، " + (if (expanded) "باز، برای بستن بزنید" else "بسته، برای باز کردن بزنید")
+            }
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SvgIconBox(icon = icon, tint = accent, size = 38.dp, iconSize = 19.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = c.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (!badge.isNullOrBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = c.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            if (fraction > 0f) {
+                Spacer(Modifier.height(8.dp))
+                ThinProgress(fraction = fraction, height = 3.dp, barColor = accent)
+            }
+        }
+    }
+}
+
+/**
+ * کارت پوشه‌ای یکپارچه برای گروه‌های کوچک و متوسط (محتوا داخل همان کارت باز و بسته می‌شود).
+ */
+@Composable
+fun ExpandableFolderCard(
+    title: String,
+    icon: ImageVector,
+    tint: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    badge: String? = null,
+    fraction: Float = 0f,
+    tag: String? = null,
+    content: @Composable () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val accent = readableAccent(tint)
+    val anim = transitionsEnabled()
+    val haptic = rememberHaptic()
+    CalmCard(
+        modifier = modifier
+            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .clickable(role = Role.Button) { haptic(); onToggle() }
+                    .semantics {
+                        contentDescription = "$title، " + (if (expanded) "باز، برای بستن بزنید" else "بسته، برای باز کردن بزنید")
+                    }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SvgIconBox(icon = icon, tint = accent, size = 40.dp, iconSize = 20.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = c.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (fraction > 0f) {
+                        Spacer(Modifier.height(6.dp))
+                        ThinProgress(fraction = fraction, height = 4.dp, barColor = accent)
+                    }
+                }
+                if (!badge.isNullOrBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = c.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            AnimatedVisibility(
+                visible = expanded,
+                enter = if (anim) {
+                    expandVertically(androidx.compose.animation.core.tween(com.example.ui.calm.ds.Motion.SHORT, easing = com.example.ui.calm.ds.Motion.Emphasized)) +
+                        fadeIn(androidx.compose.animation.core.tween(com.example.ui.calm.ds.Motion.SHORT))
+                } else EnterTransition.None,
+                exit = if (anim) {
+                    shrinkVertically(androidx.compose.animation.core.tween(80, easing = com.example.ui.calm.ds.Motion.Exit)) +
+                        fadeOut(androidx.compose.animation.core.tween(70))
+                } else ExitTransition.None
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    HorizontalDivider(
+                        thickness = hairline(),
+                        color = c.outlineVariant.copy(alpha = 0.65f)
+                    )
+                    content()
+                }
+            }
+        }
+    }
+}
+

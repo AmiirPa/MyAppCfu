@@ -66,31 +66,103 @@ fun OptionalLibraryHubScreen(nav: CalmNavigator) {
         }
         return
     }
+    val (openSchool, setOpenSchool) = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val (openExtra, setOpenExtra) = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val (openLegacy, setOpenLegacy) = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val schoolIds = setOf("elementary", "middle", "foundations")
+    val legacyIds = setOf("legacy")
+    val schoolSections = remember(sections) { sections.filter { it.id in schoolIds } }
+    val legacySections = remember(sections) { sections.filter { it.id in legacyIds } }
+    val extraSections = remember(sections) { sections.filter { it.id !in schoolIds && it.id !in legacyIds } }
+
     LazyColumn(Modifier.fillMaxSize().testTag("optional_library_hub"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr") {
-            IllustratedHero(
-                title = OptionalLibrary1406.TITLE,
-                subtitle = "${faDigits(sections.sumOf { it.lessons.size })} درس اختیاری در ${faDigits(sections.size)} بخش",
-                eyebrow = "اختیاری · خارج از مسیر کنکور و نهایی",
-                accent = LibraryViolet,
-                onBack = { nav.pop() },
-                tag = "optional_library_hero",
-                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp)
+            BackHeader(
+                title = "آرشیو اختیاری",
+                subtitle = "خارج از مسیر اصلی کنکور و نهایی · ${faDigits(sections.sumOf { it.lessons.size })} درس",
+                onBack = { nav.pop() }
             )
         }
-        item(key = "note") {
-            QuietNote("این‌جا درس‌های دبستان و متوسطهٔ اول، پایه‌ها و مسیر صفر، درس‌های خارج از کنکور انسانی و نسخه‌های قبلی درس‌های رسمی نگه داشته شده‌اند. در مسیر کتاب، «امروز» و درصد پیشرفت حساب نمی‌شوند.")
+        if (schoolSections.isNotEmpty()) {
+            item(key = "opt_folder_school") {
+                ExpandableFolderCard(
+                    title = "آرشیو پایه‌ها و درس‌های پایه",
+                    subtitle = "نسخه‌های آرشیوی دبستان، متوسطهٔ اول و درس‌های پایه",
+                    icon = Icons.Filled.School,
+                    tint = Color(0xFF2F6FDB),
+                    badge = "${faDigits(schoolSections.sumOf { it.lessons.size })} درس",
+                    expanded = openSchool,
+                    onToggle = { setOpenSchool(!openSchool) },
+                    tag = "opt_folder_school"
+                ) {
+                    schoolSections.forEachIndexed { idx, s ->
+                        val (icon, color) = sectionLook(s.id)
+                        GroupRow(
+                            title = s.title,
+                            subtitle = s.subtitle,
+                            icon = icon,
+                            tint = readableAccent(color),
+                            trailingText = "${faDigits(s.lessons.size)} درس",
+                            onClick = { nav.push(Route.OptionalLibrary(s.id)) }
+                        )
+                        if (idx < schoolSections.lastIndex) GroupDivider()
+                    }
+                }
+            }
         }
-        items(sections.size, key = { "optsec_" + sections[it].id }) { i ->
-            val s = sections[i]
-            val (icon, color) = sectionLook(s.id)
-            CalmRow(
-                title = s.title,
-                subtitle = s.subtitle,
-                leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 44.dp, iconSize = 22.dp) },
-                trailingText = "${faDigits(s.lessons.size)} درس",
-                onClick = { nav.push(Route.OptionalLibrary(s.id)) }
-            )
+        if (extraSections.isNotEmpty()) {
+            item(key = "opt_folder_extra") {
+                ExpandableFolderCard(
+                    title = "دروس خارج از کنکور انسانی",
+                    subtitle = "نگارش، دفاعی، رسانه، هنر و مطالعهٔ آزاد",
+                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    tint = LibraryViolet,
+                    badge = "${faDigits(extraSections.sumOf { it.lessons.size })} درس",
+                    expanded = openExtra,
+                    onToggle = { setOpenExtra(!openExtra) },
+                    tag = "opt_folder_extra"
+                ) {
+                    extraSections.forEachIndexed { idx, s ->
+                        val (icon, color) = sectionLook(s.id)
+                        GroupRow(
+                            title = s.title,
+                            subtitle = s.subtitle,
+                            icon = icon,
+                            tint = readableAccent(color),
+                            trailingText = "${faDigits(s.lessons.size)} درس",
+                            onClick = { nav.push(Route.OptionalLibrary(s.id)) }
+                        )
+                        if (idx < extraSections.lastIndex) GroupDivider()
+                    }
+                }
+            }
+        }
+        if (legacySections.isNotEmpty()) {
+            item(key = "opt_folder_legacy") {
+                ExpandableFolderCard(
+                    title = "نسخه‌های قبلی و آرشیو",
+                    subtitle = "ویرایش‌های پیشین درس‌های رسمی",
+                    icon = Icons.Filled.History,
+                    tint = Color(0xFF7A6F9B),
+                    badge = "${faDigits(legacySections.sumOf { it.lessons.size })} درس",
+                    expanded = openLegacy,
+                    onToggle = { setOpenLegacy(!openLegacy) },
+                    tag = "opt_folder_legacy"
+                ) {
+                    legacySections.forEachIndexed { idx, s ->
+                        val (icon, color) = sectionLook(s.id)
+                        GroupRow(
+                            title = s.title,
+                            subtitle = s.subtitle,
+                            icon = icon,
+                            tint = readableAccent(color),
+                            trailingText = "${faDigits(s.lessons.size)} درس",
+                            onClick = { nav.push(Route.OptionalLibrary(s.id)) }
+                        )
+                        if (idx < legacySections.lastIndex) GroupDivider()
+                    }
+                }
+            }
         }
     }
 }

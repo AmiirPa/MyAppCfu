@@ -77,8 +77,8 @@ fun RootSchoolGroupRow(
 ) {
     val tint = MaterialTheme.colorScheme.primary
     com.example.ui.calm.GroupRow(
-        title = "مدرسهٔ ریشه‌ای از منفیِ منفیِ صفر",
-        subtitle = "پایه‌های دبستان و راهنمایی برای ریاضی، عربی، زبان، فنون و روش مطالعه",
+        title = "مفاهیم پایهٔ دبستان و راهنمایی",
+        subtitle = "تقویت ریشه‌ای ریاضی، عربی، زبان، فنون و روش مطالعه",
         icon = Icons.Outlined.AutoAwesome,
         tint = tint,
         trailingText = "${faDigits(RootSchoolData.lessons.size)} درس",

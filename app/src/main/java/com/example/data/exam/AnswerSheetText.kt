@@ -104,7 +104,7 @@ object AnswerSheetParser {
         while (k < line.length && (line[k] == '.' || line[k] == ' ' || line[k] == '،')) k++
         return note to line.substring(k)
     }
-    private val SOURCE_LINE = Regex("""^\s*(?:منبع|مأخذ|ماخذ)\s*:\s*(.*)$""")
+    private val SOURCE_LINE = Regex("""^\s*(?:منبع|مأخذ|مأخذ)\s*:\s*(.*)$""")
     private val TIP_LINE = Regex("""^\s*(?:نکته|نکتهٔ\s*\S+|نکته‌ی\s*\S+)\s*:\s*(.*)$""")
     private val REDUNDANT_KEY = Regex("""^\s*(?:کلید(?:\s*\S+){0,3}|پاسخ(?:\s*درست)?)\s*:\s*گزینه(?:ٔ|ی|‌ی)?\s*([0-9۰-۹])\s*[.]?\s*$""")
     private val ENUMERATED = Regex("""^\s*(?:[0-9۰-۹]{1,2}\s*[.)\-ـ]|[الفبجده]{1,2}\s*[)ـ]|گام\s|•|-\s)""")

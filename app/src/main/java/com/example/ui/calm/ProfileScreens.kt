@@ -92,29 +92,24 @@ fun ProfileScreen(
             Column(Modifier.fillMaxWidth()) {
         ScreenTitle(
             title = "من",
-            subtitle = "پیشرفت، ذخیره‌ها و تنظیمات"
+            subtitle = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیره روی دستگاه"
         )
 
-        // ── قاب مصوّر پروفایل + آمار ۴تایی ──
-        com.example.ui.calm.art.IllustratedHero(
-            title = "داوطلب فرهنگیان ۱۴۰۶",
-            eyebrow = if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
-            accent = colors.secondary,
-            titleLarge = false,
-            artSize = 96.dp,
-            tag = "profile_hero",
-            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-            footer = {
-                com.example.ui.calm.art.HeroStats(
-                    listOf(
-                        faDigits(uiState.completedLessonsCount) to "درس",
-                        faDigits(streak) to "روز پیوسته",
-                        faDigits(uiState.examResultsTotalCount) to "آزمون",
-                        faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
-                    )
+        CalmCard(
+            modifier = Modifier
+                .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                .testTag("profile_hero"),
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            com.example.ui.calm.art.HeroStats(
+                listOf(
+                    faDigits(uiState.completedLessonsCount) to "درس",
+                    faDigits(streak) to "روز پیوسته",
+                    faDigits(uiState.examResultsTotalCount) to "آزمون",
+                    faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
                 )
-            }
-        )
+            )
+        }
 
         SectionHeader("پیشرفت و ذخیره‌ها")
         GroupCard {

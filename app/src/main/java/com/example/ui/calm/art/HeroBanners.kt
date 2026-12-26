@@ -250,27 +250,14 @@ fun MinimalHeroSurface(
         com.example.ui.calm.SkinHeroSurface(clickableMod.heightIn(min = minHeight), contentPadding, content)
         return
     }
-    val accent2 = remember(accent) { Vivid.hueShift(accent, 28f) }
-    val borderBrush = remember(c.outlineVariant, accent, accent2, isDark) {
-        Brush.linearGradient(
-            listOf(
-                accent.copy(alpha = if (isDark) 0.52f else 0.36f),
-                c.outlineVariant.copy(alpha = if (isDark) 0.55f else 0.65f),
-                accent2.copy(alpha = if (isDark) 0.36f else 0.24f)
-            )
-        )
-    }
     val surfaceColor = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest
-    val scrimBottom = surfaceColor.copy(alpha = if (isDark) 0.94f else 0.96f)
-    val scrimTop = surfaceColor.copy(alpha = if (isDark) 0.72f else 0.78f)
-    val glowAlpha = if (isDark) 0.22f else 0.13f
-    val glow2Alpha = if (isDark) 0.14f else 0.08f
+    val borderColor = if (isDark) c.outlineVariant.copy(alpha = 0.50f) else c.outlineVariant.copy(alpha = 0.65f)
     Surface(
         modifier = clickableMod.heightIn(min = minHeight),
         shape = shape,
         color = surfaceColor,
-        border = if (flat) null else BorderStroke(1.dp, borderBrush),
-        shadowElevation = if (flat) 0.dp else if (isDark) 0.dp else 2.dp
+        border = if (flat) null else BorderStroke(hairline(), borderColor),
+        shadowElevation = 0.dp
     ) {
         Box(Modifier.fillMaxWidth()) {
             if (backdrop != null && !flat) {
@@ -280,9 +267,8 @@ fun MinimalHeroSurface(
                         .matchParentSize()
                         .background(
                             Brush.verticalGradient(
-                                0f to scrimTop,
-                                0.55f to scrimBottom.copy(alpha = 0.88f),
-                                1f to scrimBottom
+                                0f to surfaceColor.copy(alpha = 0.80f),
+                                1f to surfaceColor.copy(alpha = 0.96f)
                             )
                         )
                 )
@@ -290,60 +276,6 @@ fun MinimalHeroSurface(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (flat) Modifier
-                        else Modifier.drawWithCache {
-                            val r1 = (size.maxDimension * 0.72f).coerceAtLeast(130f)
-                            val r2 = (size.maxDimension * 0.56f).coerceAtLeast(100f)
-                            val c1 = Offset(
-                                if (layoutDirection == LayoutDirection.Rtl) size.width * 0.08f else size.width * 0.92f,
-                                size.height * 0.06f
-                            )
-                            val c2 = Offset(
-                                if (layoutDirection == LayoutDirection.Rtl) size.width * 0.94f else size.width * 0.06f,
-                                size.height * 0.96f
-                            )
-                            val brush1 = Brush.radialGradient(
-                                colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent),
-                                center = c1,
-                                radius = r1
-                            )
-                            val brush2 = Brush.radialGradient(
-                                colors = listOf(accent2.copy(alpha = glow2Alpha), Color.Transparent),
-                                center = c2,
-                                radius = r2
-                            )
-                            val dotColor = accent.copy(alpha = if (isDark) 0.14f else 0.08f)
-                            val arcColor = accent.copy(alpha = if (isDark) 0.18f else 0.11f)
-                            val topStripe = Brush.horizontalGradient(
-                                listOf(Color.Transparent, accent.copy(alpha = 0.65f), accent2.copy(alpha = 0.55f), Color.Transparent)
-                            )
-                            val step = 20.dp.toPx()
-                            val dotR = 1.dp.toPx()
-                            onDrawBehind {
-                                drawCircle(brush = brush1, radius = r1, center = c1)
-                                drawCircle(brush = brush2, radius = r2, center = c2)
-                                if (backdrop == null) {
-                                    // شبکهٔ نقطه‌ای بسیار لطیف در گوشهٔ بالایی
-                                    val dotEndX = if (layoutDirection == LayoutDirection.Rtl) size.width * 0.42f else size.width
-                                    val dotStartX = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width * 0.58f
-                                    var gx = dotStartX + step * 0.5f
-                                    while (gx < dotEndX) {
-                                        var gy = step * 0.6f
-                                        while (gy < size.height * 0.65f) {
-                                            drawCircle(dotColor, dotR, Offset(gx, gy))
-                                            gy += step
-                                        }
-                                        gx += step
-                                    }
-                                }
-                                drawCircle(arcColor, size.minDimension * 0.48f, c1, style = Stroke(1.1.dp.toPx()))
-                                drawCircle(arcColor.copy(alpha = arcColor.alpha * 0.5f), size.minDimension * 0.72f, c1, style = Stroke(0.8.dp.toPx()))
-                                // خط رنگی ظریف لبهٔ بالایی کارت قهرمانی
-                                drawRect(topStripe, topLeft = Offset.Zero, size = Size(size.width, 2.5.dp.toPx()))
-                            }
-                        }
-                    )
                     .padding(contentPadding),
                 content = content
             )
@@ -353,36 +285,16 @@ fun MinimalHeroSurface(
 
 @Composable
 fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
     val dot = readableAccent(accent)
-    val accent2 = remember(dot) { Vivid.hueShift(dot, 24f) }
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = dot.copy(alpha = 0.12f),
-        border = BorderStroke(hairline(), dot.copy(alpha = 0.34f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(dot, accent2)))
-            )
-            Spacer(Modifier.width(7.dp))
-            Text(
-                text,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = dot,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = dot,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
 }
 
 @Composable
@@ -449,42 +361,24 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 5.5.dp, label: Stri
         animationSpec = if (reduce) tween(0) else tween(540, easing = Motion.Emphasized),
         label = "heroRing"
     )
-    val tip = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.38f) }
-    val ringBrush = remember(c.primary, tip) { Brush.linearGradient(listOf(c.primary, tip)) }
-    val tickColor = c.outlineVariant.copy(alpha = 0.48f)
+    val trackColor = c.surfaceContainerHigh
+    val fillColor = c.primary
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
-            val inset = w * 0.7f
+            val inset = w * 0.5f
             val d = this.size.minDimension - inset * 2f
-            val r = d / 2f
             val tl = Offset(inset, inset)
-            val center = Offset(this.size.width / 2f, this.size.height / 2f)
-
-            // نشانه‌گذارهای ریز ساعت‌شمار دور حلقه
-            val tickCount = 12
-            val innerTickR = r - w * 0.88f
-            for (k in 0 until tickCount) {
-                val a = (k * 360f / tickCount - 90f) * PI / 180.0
-                val p1 = Offset(center.x + (innerTickR * cos(a)).toFloat(), center.y + (innerTickR * sin(a)).toFloat())
-                val p2 = Offset(center.x + ((innerTickR - 2.dp.toPx()) * cos(a)).toFloat(), center.y + ((innerTickR - 2.dp.toPx()) * sin(a)).toFloat())
-                drawLine(tickColor, p1, p2, strokeWidth = 1.dp.toPx(), cap = StrokeCap.Round)
-            }
-
-            drawArc(c.surfaceContainerHigh, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
+            drawArc(trackColor, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             if (animated > 0.005f) {
-                drawArc(c.primary.copy(alpha = 0.16f), -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w * 2.0f, cap = StrokeCap.Round))
-                drawArc(ringBrush, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-                val angleRad = ((-90f + 360f * animated) * PI / 180.0)
-                val dot = Offset(center.x + (r * cos(angleRad)).toFloat(), center.y + (r * sin(angleRad)).toFloat())
-                drawCircle(Color.White.copy(alpha = 0.92f), w * 0.30f, dot)
+                drawArc(fillColor, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
             }
         }
         if (label != null) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
                 color = c.onSurface
             )
         }
@@ -497,34 +391,25 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
     val reduce = reduceMotion()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduce) tween(0) else tween(500, easing = Motion.Emphasized),
+        animationSpec = if (reduce) tween(0) else tween(320, easing = Motion.Emphasized),
         label = "heroBar"
     )
-    val tip = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.36f) }
-    val barBrush = remember(c.primary, tip) { Brush.horizontalGradient(listOf(c.primary, tip)) }
+    val fillColor = c.primary
     Box(
         modifier
             .fillMaxWidth()
-            .height(8.dp)
+            .height(6.dp)
             .clip(CircleShape)
             .background(c.surfaceContainerHigh)
-            .border(hairline(), c.outlineVariant.copy(alpha = 0.45f), CircleShape)
             .drawBehind {
                 if (animated > 0.005f) {
                     val wpx = (size.width * animated).coerceAtLeast(size.height)
                     val left = if (layoutDirection == LayoutDirection.Rtl) size.width - wpx else 0f
                     drawRoundRect(
-                        brush = barBrush,
+                        color = fillColor,
                         topLeft = Offset(left, 0f),
                         size = Size(wpx, size.height),
                         cornerRadius = CornerRadius(size.height / 2, size.height / 2)
-                    )
-                    // درخشش ریز روی لبهٔ پیشرفت
-                    val sparkX = if (layoutDirection == LayoutDirection.Rtl) left + size.height * 0.5f else left + wpx - size.height * 0.5f
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.72f),
-                        radius = size.height * 0.24f,
-                        center = Offset(sparkX, size.height * 0.5f)
                     )
                 }
             }

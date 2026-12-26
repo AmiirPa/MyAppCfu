@@ -83,8 +83,8 @@ fun MasteryLabGroupRow(
 ) {
     val tint = MaterialTheme.colorScheme.secondary
     com.example.ui.calm.GroupRow(
-        title = "آزمایشگاه شگردها و انیمیشن‌ها",
-        subtitle = "صیغه و قواعد عربی، گرامر زبان، عروض، سماعی، اقتصاد سریع و فلسفه",
+        title = "ابزارها و شگردهای یادگیری",
+        subtitle = "تمرین تعاملی عربی، زبان، عروض، اقتصاد و فلسفه",
         icon = Icons.Outlined.AutoAwesome,
         tint = tint,
         trailingText = "۷ ابزار",

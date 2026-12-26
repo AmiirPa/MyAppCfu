@@ -105,8 +105,8 @@ fun FarhangianPowerGroupRow(
 ) {
     val (rankTitle, _) = snapshot.rankInfo
     com.example.ui.calm.GroupRow(
-        title = "ستاد قبولی دانشگاه فرهنگیان",
-        subtitle = "آزمون ۳۰ سؤالی با نمره منفی، باشگاه هوش، مصاحبه و محاسبه شانس",
+        title = "آزمون و ابزارهای فرهنگیان",
+        subtitle = "آزمون ۳۰ سؤالی، هوش، مصاحبه و تخمین شانس قبولی",
         icon = Icons.Outlined.School,
         tint = CalmSuccess,
         trailingText = rankTitle,

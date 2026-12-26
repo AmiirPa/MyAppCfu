@@ -328,7 +328,7 @@ fun HistoryDynastyMemoryVault(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "🔴 دام مرگبار طراح سوال کنکور در این سلسله:",
+                                text = "🔴 دام مرگبار طراح سؤال کنکور در این سلسله:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFB91C1C)

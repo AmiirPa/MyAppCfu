@@ -171,7 +171,7 @@ fun PracticeLeitnerAndQuizScreen(
     var modeIndex by remember(initialModeIndex) { mutableIntStateOf(initialModeIndex) }
     val practiceModes = listOf(
         Pair(2, "آزمون‌های کنکور"),
-        Pair(1, "سوالات تمرینی"),
+        Pair(1, "سؤالات تمرینی"),
         Pair(3, "امتحانات نهایی"),
         Pair(4, "تعیین سطح از صفر"),
         Pair(5, "جدول پوشش منابع"),
@@ -567,7 +567,7 @@ private fun KonkoorQuizEngineView(
                         val pct = if (questions.isNotEmpty()) (correctCount * 100) / questions.size else 0
                         Text(
                             text = BidiFormatter.formatMixedPersianText(
-                                "تعداد پاسخ صحیح: $correctCount از ${questions.size} سوال ($pct٪)"
+                                "تعداد پاسخ صحیح: $correctCount از ${questions.size} سؤال ($pct٪)"
                             ),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
@@ -621,7 +621,7 @@ private fun KonkoorQuizEngineView(
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(
-                                    "سوال ${safeQuizIndex + 1} از ${questions.size}"
+                                    "سؤال ${safeQuizIndex + 1} از ${questions.size}"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
@@ -732,7 +732,7 @@ private fun KonkoorQuizEngineView(
                                     shape = RoundedCornerShape(9.dp)
                                 ) {
                                     Text(
-                                        if (safeQuizIndex + 1 < questions.size) "سوال بعدی ◀" else "ثبت کارنامه در پرونده",
+                                        if (safeQuizIndex + 1 < questions.size) "سؤال بعدی ◀" else "ثبت کارنامه در پرونده",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -770,7 +770,7 @@ private fun KonkoorQuizEngineView(
                             Text(exam.subjectTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
                                 BidiFormatter.formatMixedPersianText(
-                                    "${exam.correctCount} صحیح از ${exam.totalCount} سوال"
+                                    "${exam.correctCount} صحیح از ${exam.totalCount} سؤال"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1604,11 +1604,11 @@ private fun KonkoorPastExamsArchiveView(
         val allPaperQuestions = paper.questions
         val bookletSubjectTabs = remember(allPaperQuestions) {
             val distinctSubjects = allPaperQuestions.map { it.subjectId }.distinct()
-            listOf("all" to "همه دروس به ترتیب دفترچه (${allPaperQuestions.size} سوال)") +
+            listOf("all" to "همه دروس به ترتیب دفترچه (${allPaperQuestions.size} سؤال)") +
                 distinctSubjects.mapIndexed { sIdx, subjId ->
                     val subjTitle = SubjectCatalog.getSubjectById(subjId).title.substringBefore(" (")
                     val count = allPaperQuestions.count { it.subjectId == subjId }
-                    subjId to "${sIdx + 1}. $subjTitle ($count سوال)"
+                    subjId to "${sIdx + 1}. $subjTitle ($count سؤال)"
                 }
         }
         val questions = remember(allPaperQuestions, selectedBookletSubject) {
@@ -1698,7 +1698,7 @@ private fun KonkoorPastExamsArchiveView(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = BidiFormatter.formatMixedPersianText("شروع رسمی: ${paper.startTime} تا ${paper.endTime} • ${allPaperQuestions.size} سوال استاندارد • ${paper.totalTimeMinutes} دقیقه زمان مجاز"),
+                                text = BidiFormatter.formatMixedPersianText("شروع رسمی: ${paper.startTime} تا ${paper.endTime} • ${allPaperQuestions.size} سؤال استاندارد • ${paper.totalTimeMinutes} دقیقه زمان مجاز"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
                                 fontWeight = FontWeight.Bold
@@ -1900,7 +1900,7 @@ private fun KonkoorPastExamsArchiveView(
                             paper.subjectTimings.forEach { timing ->
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText(
-                                        "• ${timing.subjectName}: ${timing.questionCount} سوال ⟵ ${timing.allocatedMinutes} دقیقه (هر تست ${timing.secondsPerQuestion} ثانیه)"
+                                        "• ${timing.subjectName}: ${timing.questionCount} سؤال ⟵ ${timing.allocatedMinutes} دقیقه (هر تست ${timing.secondsPerQuestion} ثانیه)"
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -1953,7 +1953,7 @@ private fun KonkoorPastExamsArchiveView(
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
                                         Text(
-                                            text = BidiFormatter.formatMixedPersianText("$sectionCount سوال"),
+                                            text = BidiFormatter.formatMixedPersianText("$sectionCount سؤال"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = contrastOn(subject.color),
@@ -1998,7 +1998,7 @@ private fun KonkoorPastExamsArchiveView(
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = BidiFormatter.formatMixedPersianText("سوال ${idx + 1} از ${questions.size}"),
+                                        text = BidiFormatter.formatMixedPersianText("سؤال ${idx + 1} از ${questions.size}"),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -2089,7 +2089,7 @@ private fun KonkoorPastExamsArchiveView(
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         GoldenKeyPointCalloutCard(
                                             keyPointText = "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
-                                            title = "پاسخ تشریحی سوال ${idx + 1}",
+                                            title = "پاسخ تشریحی سؤال ${idx + 1}",
                                             level = GoldenPointLevel.CONCEPT_LAMP,
                                             explanation = if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد ۵ ثانیه‌ای کنکور: ${q.shortcutTechnique}" else null
                                         )
@@ -2285,7 +2285,7 @@ private fun KonkoorPastExamsArchiveView(
                                         )
                                     }
                                     Text(
-                                        text = BidiFormatter.formatMixedPersianText("سوال ${safeIdx + 1} از ${questions.size}"),
+                                        text = BidiFormatter.formatMixedPersianText("سؤال ${safeIdx + 1} از ${questions.size}"),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -2366,7 +2366,7 @@ private fun KonkoorPastExamsArchiveView(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     GoldenKeyPointCalloutCard(
                                         keyPointText = "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
-                                        title = "تحلیل تشریحی و خط‌به‌خط سوال کنکور",
+                                        title = "تحلیل تشریحی و خط‌به‌خط سؤال کنکور",
                                         level = GoldenPointLevel.CONCEPT_LAMP,
                                         explanation = if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد رد گزینه و تکنیک سرعتی: ${q.shortcutTechnique}" else null
                                     )
@@ -2388,7 +2388,7 @@ private fun KonkoorPastExamsArchiveView(
                                         enabled = currentQuestionIdx > 0,
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("⟵ سوال قبلی")
+                                        Text("⟵ سؤال قبلی")
                                     }
 
                                     Button(
@@ -2403,7 +2403,7 @@ private fun KonkoorPastExamsArchiveView(
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Text(
-                                            text = if (currentQuestionIdx < questions.size - 1) "سوال بعدی ⟶" else "مشاهده کارنامه نهایی",
+                                            text = if (currentQuestionIdx < questions.size - 1) "سؤال بعدی ⟶" else "مشاهده کارنامه نهایی",
                                             style = MaterialTheme.typography.labelLarge
                                         )
                                     }
@@ -2527,7 +2527,7 @@ private fun KonkoorPastExamsArchiveView(
                                 color = PlannerPrimary
                             )
                             Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۱ (۰۸:۰۰ تا ۰۹:۱۵ — ۷۵ دقیقه):\n  - ۰۸:۰۰ تا ۰۸:۲۵ ⟵ ریاضی و آمار (۲۰ سوال / ۲۵ دقیقه — هر تست ۷۵ ثانیه)\n  - ۰۸:۲۵ تا ۰۸:۵۵ ⟵ علوم و فنون ادبی (۳۰ سوال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۸:۵۵ تا ۰۹:۱۰ ⟵ جامعه‌شناسی (۲۰ سوال / ۱۵ دقیقه — هر تست ۴۵ ثانیه)\n  - ۰۹:۱۰ تا ۰۹:۲۵ ⟵ روان‌شناسی (۱۵ سوال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
+                                text = BidiFormatter.formatMixedPersianText("دفترچه ۱ (۰۸:۰۰ تا ۰۹:۱۵ — ۷۵ دقیقه):\n  - ۰۸:۰۰ تا ۰۸:۲۵ ⟵ ریاضی و آمار (۲۰ سؤال / ۲۵ دقیقه — هر تست ۷۵ ثانیه)\n  - ۰۸:۲۵ تا ۰۸:۵۵ ⟵ علوم و فنون ادبی (۳۰ سؤال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۸:۵۵ تا ۰۹:۱۰ ⟵ جامعه‌شناسی (۲۰ سؤال / ۱۵ دقیقه — هر تست ۴۵ ثانیه)\n  - ۰۹:۱۰ تا ۰۹:۲۵ ⟵ روان‌شناسی (۱۵ سؤال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
@@ -2537,7 +2537,7 @@ private fun KonkoorPastExamsArchiveView(
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۲ (۰۹:۱۵ تا ۱۰:۳۰ — ۷۵ دقیقه):\n  - ۰۹:۱۵ تا ۰۹:۳۵ ⟵ عربی تخصصی (۲۰ سوال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۹:۳۵ تا ۱۰:۰۰ ⟵ تاریخ و جغرافیا (۳۰ سوال / ۲۵ دقیقه — هر تست ۵۰ ثانیه)\n  - ۱۰:۰۰ تا ۱۰:۳۰ ⟵ فلسفه و منطق (۳۰ سوال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - شناور ⟵ اقتصاد (۱۵ سوال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
+                                text = BidiFormatter.formatMixedPersianText("دفترچه ۲ (۰۹:۱۵ تا ۱۰:۳۰ — ۷۵ دقیقه):\n  - ۰۹:۱۵ تا ۰۹:۳۵ ⟵ عربی تخصصی (۲۰ سؤال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۹:۳۵ تا ۱۰:۰۰ ⟵ تاریخ و جغرافیا (۳۰ سؤال / ۲۵ دقیقه — هر تست ۵۰ ثانیه)\n  - ۱۰:۰۰ تا ۱۰:۳۰ ⟵ فلسفه و منطق (۳۰ سؤال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - شناور ⟵ اقتصاد (۱۵ سؤال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
@@ -2547,7 +2547,7 @@ private fun KonkoorPastExamsArchiveView(
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۳ اختصاصی فرهنگیان (۱۰:۳۰ تا ۱۱:۳۰ — ۶۰ دقیقه):\n  - ۱۰:۳۰ تا ۱۱:۱۰ ⟵ هوش و استعداد معلمی (۲۰ سوال / ۴۰ دقیقه — هر تست ۱۲۰ ثانیه)\n  - ۱۱:۱۰ تا ۱۱:۳۰ ⟵ تعلیم و تربیت اسلامی (۲۰ سوال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)"),
+                                text = BidiFormatter.formatMixedPersianText("دفترچه ۳ اختصاصی فرهنگیان (۱۰:۳۰ تا ۱۱:۳۰ — ۶۰ دقیقه):\n  - ۱۰:۳۰ تا ۱۱:۱۰ ⟵ هوش و استعداد معلمی (۲۰ سؤال / ۴۰ دقیقه — هر تست ۱۲۰ ثانیه)\n  - ۱۱:۱۰ تا ۱۱:۳۰ ⟵ تعلیم و تربیت اسلامی (۲۰ سؤال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)"),
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
@@ -2640,7 +2640,7 @@ private fun KonkoorPastExamsArchiveView(
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Text(
-                                            text = "کنکور $persianYr • $qCount سوال",
+                                            text = "کنکور $persianYr • $qCount سؤال",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = PlannerPrimary,
@@ -2956,7 +2956,7 @@ private fun KonkoorPastExamsArchiveView(
                                             color = emeraldMid
                                         )
                                         Text(
-                                            text = BidiFormatter.formatMixedPersianText("شامل ${paper.questions.size} سوال استاندارد + پاسخ تشریحی"),
+                                            text = BidiFormatter.formatMixedPersianText("شامل ${paper.questions.size} سؤال استاندارد + پاسخ تشریحی"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -3134,7 +3134,7 @@ private fun KonkoorPastExamsArchiveView(
                                     paper.subjectTimings.forEach { timing ->
                                         Text(
                                             text = BidiFormatter.formatMixedPersianText(
-                                                "• ${timing.subjectName}: ${timing.questionCount} سوال | ${timing.allocatedMinutes} دقیقه (هر تست ${timing.secondsPerQuestion} ثانیه)"
+                                                "• ${timing.subjectName}: ${timing.questionCount} سؤال | ${timing.allocatedMinutes} دقیقه (هر تست ${timing.secondsPerQuestion} ثانیه)"
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurface,
@@ -3150,7 +3150,7 @@ private fun KonkoorPastExamsArchiveView(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = BidiFormatter.formatMixedPersianText("⏱️ ${paper.totalTimeMinutes} دقیقه • ${paper.questions.size} سوال استاندارد"),
+                                    text = BidiFormatter.formatMixedPersianText("⏱️ ${paper.totalTimeMinutes} دقیقه • ${paper.questions.size} سؤال استاندارد"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -3257,7 +3257,7 @@ private fun NahaeeExamsAndTarmimView() {
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                text = "${BidiFormatter.toPersianDigits(allQuestions.size.toString())} سوال رسمی",
+                                text = "${BidiFormatter.toPersianDigits(allQuestions.size.toString())} سؤال رسمی",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -3267,7 +3267,7 @@ private fun NahaeeExamsAndTarmimView() {
                     }
 
                     Text(
-                        text = "بانک سوالات تشریحی خرداد، شهریور و دی به همراه کلید مصحح آموزش و پرورش، بارم‌بندی ۲۰ نمره و محاسبه‌گر تراز ۶۰٪.",
+                        text = "بانک سؤالات تشریحی خرداد، شهریور و دی به همراه کلید مصحح آموزش و پرورش، بارم‌بندی ۲۰ نمره و محاسبه‌گر تراز ۶۰٪.",
                         style = MaterialTheme.typography.bodySmall,
                         color = PlannerMuted,
                         lineHeight = 20.sp
@@ -3279,7 +3279,7 @@ private fun NahaeeExamsAndTarmimView() {
         // 2. Clean Sub-Tab Bar
         item(key = "nahaee_sub_tabs") {
             val nahaeeTabs = listOf(
-                Pair(2, "سوالات تشریحی (${BidiFormatter.toPersianDigits(allQuestions.size.toString())})"),
+                Pair(2, "سؤالات تشریحی (${BidiFormatter.toPersianDigits(allQuestions.size.toString())})"),
                 Pair(6, "دفترچه‌های کامل ۲۰ نمره‌ای"),
                 Pair(4, "ماشین‌حساب تراز ۶۰٪"),
                 Pair(5, "جمع‌بندی شب امتحان"),
@@ -3659,7 +3659,7 @@ private fun NahaeeExamsAndTarmimView() {
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "سوال ${BidiFormatter.toPersianDigits(rowItem.rowNumber.toString())}: ${rowItem.sectionTitle}",
+                                                text = "سؤال ${BidiFormatter.toPersianDigits(rowItem.rowNumber.toString())}: ${rowItem.sectionTitle}",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Black,
                                                 color = MaterialTheme.colorScheme.primary,
@@ -3929,7 +3929,7 @@ private fun NahaeeExamsAndTarmimView() {
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "📄 مشاهده ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر برگه)",
+                                        text = "📄 مشاهده ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سؤال ۱ تا آخر برگه)",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -3969,7 +3969,7 @@ private fun NahaeeExamsAndTarmimView() {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "📊 نمره شبیه‌سازی برگه شما (${BidiFormatter.toPersianDigits(gradedCount.toString())} سوال تصحیح‌شده):",
+                                            text = "📊 نمره شبیه‌سازی برگه شما (${BidiFormatter.toPersianDigits(gradedCount.toString())} سؤال تصحیح‌شده):",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -4057,7 +4057,7 @@ private fun NahaeeExamsAndTarmimView() {
                             if (isQuestionExpanded) {
 
                             Text(
-                                text = "❓ سوال رسمی امتحان نهایی:",
+                                text = "❓ سؤال رسمی امتحان نهایی:",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.primary
@@ -4495,7 +4495,7 @@ private fun NahaeeExamsAndTarmimView() {
                             }
 
                             Text(
-                                text = "🎯 تیپ سوالات ۱۰۰٪ قطعی در برگه فردا صبح:",
+                                text = "🎯 تیپ سؤالات ۱۰۰٪ قطعی در برگه فردا صبح:",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface

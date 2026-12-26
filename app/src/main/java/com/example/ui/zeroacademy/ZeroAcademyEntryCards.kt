@@ -68,8 +68,8 @@ fun ZeroAcademyGroupRow(
 ) {
     val accent = MaterialTheme.colorScheme.primary
     com.example.ui.calm.GroupRow(
-        title = "آکادمی منفی صفر (${faDigits(ZeroAcademyCatalog.tracks.size)} درس کامل)",
-        subtitle = "${faDigits(ZeroAcademyCatalog.modules.size)} مبحث و ${faDigits(ZeroAcademyCatalog.totalExamplesCount)} مثال از منفی صفر + تقلب‌نامه",
+        title = "آموزش پایه از صفر (${faDigits(ZeroAcademyCatalog.tracks.size)} درس)",
+        subtitle = "${faDigits(ZeroAcademyCatalog.modules.size)} مبحث ساده با مثال‌های قدم‌به‌قدم",
         icon = Icons.Outlined.AutoAwesome,
         tint = accent,
         trailingText = "${faDigits(progress.totalCompletedCount)}/${faDigits(progress.totalModulesCount)}",

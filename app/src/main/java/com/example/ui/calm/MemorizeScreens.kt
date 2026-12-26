@@ -216,7 +216,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item(key = "hdr") {
             com.example.ui.calm.art.IllustratedHero(
                 title = "حفظ‌کردنی‌ها",
-                subtitle = "هرچیزی که قطعا باید حفظ کنی؛ در بخش هر درس با شکل و جدول",
+                subtitle = "هرچیزی که قطعاً باید حفظ کنی؛ در بخش هر درس با شکل و جدول",
                 accent = heroAccent,
                 onBack = { nav.pop() },
                 tag = "memorize_hero",

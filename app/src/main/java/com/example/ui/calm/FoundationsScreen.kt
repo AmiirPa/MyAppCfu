@@ -167,6 +167,10 @@ private object FoundationsCache {
     }
 }
 
+internal fun warmFoundationsCache(all: List<ZeroLesson>) {
+    if (all.isNotEmpty()) FoundationsCache.build(all)
+}
+
 @Composable
 private fun rememberFoundationsData(all: List<ZeroLesson>): FoundationsData? {
     val data by produceState(FoundationsCache.peek(all), all) {
@@ -207,7 +211,6 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
         LessonPrerequisites.progress(tenthSubjects, progressMap)
     }
 
-    var selectedTab by rememberSaveable { mutableStateOf(FoundationTab.FROM_ZERO) }
     var showFivePillarPlan by remember { mutableStateOf(false) }
     var showConceptBasics by remember { mutableStateOf(false) }
     var showEnsaniPrereq by remember { mutableStateOf(false) }
@@ -269,61 +272,38 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
         return
     }
 
+    var openStage1 by rememberSaveable { mutableStateOf(false) }
+    var openStage2 by rememberSaveable { mutableStateOf(false) }
+    var openStage3 by rememberSaveable { mutableStateOf(false) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("foundations_screen"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item(key = "hdr") {
-            IllustratedHero(
+            BackHeader(
                 title = "شروع از صفر",
-                subtitle = "هر درس سر جای خودش: اول از صفر، بعد پایه ۱ تا ۹، بعد پیش‌نیاز دهم",
-                accent = colors.tertiary,
-                onBack = { nav.pop() },
-                tag = "foundations_hero",
-                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                footer = {
-                    HeroStats(
-                        listOf(
-                            "${faDigits(zeroDone)}/${faDigits(zeroTotal)}" to "درس از صفر",
-                            "${faDigits(baseDone)}/${faDigits(baseTotal)}" to "درس پایه ۱ تا ۹",
-                            "${faDigits(tenthProgress.keyDone)}/${faDigits(tenthProgress.keyTotal)}" to "پیش‌نیاز کلیدی دهم"
-                        )
-                    )
-                }
+                subtitle = "۳ پوشهٔ مرتب؛ از پوشهٔ ۱ شروع کن",
+                onBack = { nav.pop() }
             )
             Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb("شروع از صفر", null)))
         }
 
-        item(key = "filter_tabs") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FoundationTab.entries.forEach { tab ->
-                    val selected = selectedTab == tab
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedTab = tab },
-                        shape = RoundedCornerShape(14.dp),
-                        label = { Text(tab.label, maxLines = 1, softWrap = false) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.tertiary,
-                            selectedLabelColor = contrastOn(colors.tertiary)
-                        )
-                    )
-                }
-            }
+        // ── پوشهٔ ۱: از صفر مطلق (پیش‌فرض بسته) ──
+        item(key = "sec_zero_hdr") {
+            ExpandableFolderHeader(
+                title = "۱. از صفر مطلق",
+                subtitle = "آموزش خیلی ساده بدون هیچ پیش‌زمینه‌ای",
+                icon = Icons.Outlined.Foundation,
+                tint = colors.tertiary,
+                badge = "${faDigits(zeroDone)}/${faDigits(zeroTotal)}",
+                fraction = if (zeroTotal == 0) 0f else zeroDone.toFloat() / zeroTotal,
+                expanded = openStage1,
+                onToggle = { openStage1 = !openStage1 },
+                tag = "foundation_folder_1"
+            )
         }
-
-        // ── مرحله ۱: از صفر تا دهم (آکادمی منفی صفر + درسنامه‌های مفهومی + درس‌های از صفر) ──
-        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.FROM_ZERO) {
-            item(key = "sec_zero_hdr") {
-                SectionHeader("۱) از صفر تا دهم (${faDigits(zeroTotal)} گام)")
-                QuietNote("برای شروع بدون هیچ پیش‌زمینه‌ای: آکادمی منفی صفر، درسنامه‌های مفهومی و درس‌های از صفرِ هر کتاب.")
-            }
+        if (openStage1) {
             item(key = "stage1_modules") {
                 GroupCard {
                     ZeroAcademyGroupRow(
@@ -344,12 +324,21 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
-        // ── مرحله ۲: پایهٔ مدرسه (مدرسهٔ ریشه‌ای + دروس پایهٔ دبستان تا نهم) ──
-        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.GRADES_1_TO_9) {
-            item(key = "sec_base_hdr") {
-                SectionHeader("۲) پایهٔ مدرسه — دبستان تا نهم (${faDigits(baseTotal)} درس)")
-                QuietNote("مفاهیم ریشه‌ای دبستان و راهنمایی همراه با فهرست کامل درس‌های پایهٔ ۱ تا ۹.")
-            }
+        // ── پوشهٔ ۲: پایهٔ مدرسه (اول تا نهم) ──
+        item(key = "sec_base_hdr") {
+            ExpandableFolderHeader(
+                title = "۲. پایهٔ مدرسه (اول تا نهم)",
+                subtitle = "مفاهیم دبستان و راهنمایی برای تقویت پایه",
+                icon = CalmSvgIcons.ChapterFolder,
+                tint = colors.primary,
+                badge = "${faDigits(baseDone)}/${faDigits(baseTotal)}",
+                fraction = if (baseTotal == 0) 0f else baseDone.toFloat() / baseTotal,
+                expanded = openStage2,
+                onToggle = { openStage2 = !openStage2 },
+                tag = "foundation_folder_2"
+            )
+        }
+        if (openStage2) {
             item(key = "stage2_modules") {
                 GroupCard {
                     RootSchoolGroupRow(onOpen = { subj -> activeRootSubject = subj })
@@ -366,12 +355,21 @@ private fun FoundationsScreenContent(uiState: KonkoorUiState, nav: CalmNavigator
             }
         }
 
-        // ── مرحله ۳: پیش‌نیاز دهم و ابزار تمرین (برنامه‌های استارت + آزمایشگاه شگردها + پیش‌نیازهای دهم) ──
-        if (selectedTab == FoundationTab.ALL || selectedTab == FoundationTab.TENTH_PREREQ) {
-            item(key = "sec_tenth_hdr") {
-                SectionHeader("۳) پیش‌نیاز و ابزار تمرین (${faDigits(tenthProgress.total)} درس)")
-                QuietNote("برنامه‌های شروع، آزمایشگاه تعاملی شگردها و درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم.")
-            }
+        // ── پوشهٔ ۳: پیش‌نیاز دهم و برنامهٔ شروع ──
+        item(key = "sec_tenth_hdr") {
+            ExpandableFolderHeader(
+                title = "۳. پیش‌نیاز دهم و برنامهٔ شروع",
+                subtitle = "برنامهٔ ۸ هفته‌ای، کارگاه‌ها و درس‌های دهمِ پیش‌نیاز",
+                icon = CalmSvgIcons.CategoryFinalExam,
+                tint = colors.secondary,
+                badge = "${faDigits(tenthProgress.keyDone)}/${faDigits(tenthProgress.keyTotal)}",
+                fraction = if (tenthProgress.keyTotal == 0) 0f else tenthProgress.keyDone.toFloat() / tenthProgress.keyTotal,
+                expanded = openStage3,
+                onToggle = { openStage3 = !openStage3 },
+                tag = "foundation_folder_3"
+            )
+        }
+        if (openStage3) {
             item(key = "stage3_modules") {
                 GroupCard {
                     EnsaniPrereqGroupRow(
@@ -626,7 +624,7 @@ fun FoundationsGroupRow(uiState: KonkoorUiState, onClick: () -> Unit, modifier: 
     }
     GroupRow(
         title = "شروع از صفر",
-        subtitle = "۳ مرحله منظم: از صفر تا دهم، پایهٔ مدرسه (۱ تا ۹)، پیش‌نیاز و ابزار تمرین",
+        subtitle = "مسیر ساده در ۳ پوشهٔ مرتب",
         icon = Icons.Outlined.Foundation,
         tint = MaterialTheme.colorScheme.tertiary,
         trailingText = "${faDigits(counts.first)}/${faDigits(counts.second)}",

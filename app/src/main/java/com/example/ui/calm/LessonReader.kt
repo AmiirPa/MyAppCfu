@@ -242,29 +242,29 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         if (i >= 0) siblings.getOrNull(i + 1) else null
     }
     val nextLesson = if (inPath) pathInfo?.second?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
-    // پیش‌ساخت درس‌های همسایه تا «بعدی/قبلی» بی‌درنگ باز شوند.
-    androidx.compose.runtime.LaunchedEffect(lesson.id, siblings, nextLesson?.id) {
-        val i = siblings.indexOfFirst { it.id == lesson.id }
-        // lesson-perf: همسایه‌ها کامل آماده می‌شوند (نه فقط بدنهٔ غنی‌شده) تا «بعدی/قبلی» بی‌اسکلت و بی‌هنگ باز شود.
+    // پیش‌ساخت فقط درس بعدی با مکث کوتاه تا فریم اول باز شدن درس روان بماند.
+    androidx.compose.runtime.LaunchedEffect(lesson.id, nextLesson?.id) {
+        val target = nextLesson ?: siblings.getOrNull(siblings.indexOfFirst { it.id == lesson.id } + 1) ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(500)
         LessonReaderPrepCache.prefetch(
-            listOfNotNull(nextLesson, siblings.getOrNull(i + 1), if (i > 0) siblings.getOrNull(i - 1) else null).distinctBy { it.id },
+            listOf(target),
             uiState.allLessons, uiState.lessonProgressMap, appContext, warmParams
         )
     }
     val marksStore = remember(appContext) { lessonMarksStoreFor(appContext) }
     val markScope = remember(lesson.id, marksStore) { LessonMarkScope(lesson.id, marksStore) }
 
-    // ── واژه‌نامهٔ سراسری: اصطلاح‌های فنی این درس لمس‌پذیر می‌شوند (ساخت در پس‌زمینه) ──
+    // ── واژه‌نامهٔ سراسری: اصطلاح‌های فنی این درس لمس‌پذیر می‌شوند (با مکث کوتاه پس از باز شدن درس) ──
     var glossaryEntry by remember(lesson.id) { mutableStateOf<GlossaryEntry?>(null) }
     val glossaryData by androidx.compose.runtime.produceState(prep.glossary, lesson.id, uiState.allLessons) {
         if (value != null && prep.source === uiState.allLessons) return@produceState
-        // همان کارِ در جریانِ آماده‌سازی (بی‌محاسبهٔ دوباره)
+        kotlinx.coroutines.delay(350)
         value = runCatching { LessonReaderPrepCache.glossaryJob(lesson, uiState.allLessons).await() }.getOrNull()
     }
     val glossaryLookup = remember(glossaryData) {
         glossaryData?.let { (idx, terms) -> GlossaryLookup(idx, terms) { e -> glossaryEntry = e } }
     }
-    androidx.compose.runtime.LaunchedEffect(prep, glossaryData, warmParams) {
+    androidx.compose.runtime.LaunchedEffect(prep.lessonId, glossaryData != null, warmParams) {
         LessonReaderPrepCache.prewarmRest(prep, warmParams, glossaryData, appContext)
     }
     glossaryEntry?.let { e ->
@@ -1673,11 +1673,28 @@ private fun IntroPartLabel(text: String) {
 /** شکل‌های SVG/متحرک ثبت‌شده برای این درس در این جایگاه (docs/v7-figures.md). */
 @Composable
 private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
-    val figs = remember(lessonId, afterStep) { com.example.data.figures.LessonFigureRegistry.forStep(lessonId, afterStep) }
+    val figs by androidx.compose.runtime.produceState(emptyList<com.example.data.figures.LessonFigure>(), lessonId, afterStep) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { com.example.data.figures.LessonFigureRegistry.forStep(lessonId, afterStep) }.getOrDefault(emptyList())
+        }
+    }
     figs.forEach { f ->
         Spacer(Modifier.height(18.dp))
         com.example.ui.components.LessonFigureCard(f)
     }
+}
+
+private val declutterRawStepsCache = object : LinkedHashMap<String, List<String>>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?): Boolean = size > 12
+}
+
+private fun declutterRawStepsFor(lesson: ZeroLesson): List<String> {
+    synchronized(declutterRawStepsCache) { declutterRawStepsCache[lesson.id]?.let { return it } }
+    val built = lesson.steps
+        .filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
+        .map { splitDetailedPart(it.simpleExplanation).first }
+    synchronized(declutterRawStepsCache) { declutterRawStepsCache[lesson.id] = built }
+    return built
 }
 
 @Composable
@@ -1688,8 +1705,7 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
     // writing-declutter: متن کتاب اول، بعد «راه حل»، بعد «تمرینی»؛ داربست تکراری پشت یک «بیشتر» (همان کلمه‌ها)
     val declutterOn = com.example.data.curriculum.LessonDeclutter1406.enabled
     val view = remember(lesson.id, s.index, declutterOn) {
-        val raws = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
-            .map { splitDetailedPart(it.simpleExplanation).first }
+        val raws = declutterRawStepsFor(lesson)
         com.example.data.curriculum.LessonDeclutter1406.cachedForLesson(lesson.id, raws).getOrNull(s.index)
             ?: com.example.data.curriculum.LessonDeclutter1406.step(mainTextRaw)
     }
@@ -2140,15 +2156,20 @@ fun OptionCard(
                     color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
                 )
             } else
-            Text(
-                formatted,
+            Box(
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
-                ),
-                textAlign = TextAlign.Right,
-                color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
-            )
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Text(
+                    formatted,
+                    modifier = if (isLtrOption) Modifier else Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
+                    ),
+                    textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right,
+                    color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
+                )
+            }
         }
     }
 }

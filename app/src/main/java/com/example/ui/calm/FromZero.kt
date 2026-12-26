@@ -77,6 +77,28 @@ data class TodayPick(
  *  ۳) ضعف: اولین درسِ «یادگیری» برنامهٔ تطبیقی که هنوز تمام نشده (با دلیل خود موتور).
  *  ۴) در غیر این صورت، درس بعدی مسیر.
  */
+@Volatile private var cachedZeroCatalogRef: List<ZeroLesson>? = null
+@Volatile private var cachedZeroBySubject: Map<String, List<ZeroLesson>> = emptyMap()
+
+private fun fromZeroBySubject(all: List<ZeroLesson>): Map<String, List<ZeroLesson>> {
+    if (cachedZeroCatalogRef === all && cachedZeroBySubject.isNotEmpty()) return cachedZeroBySubject
+    val built = HashMap<String, MutableList<ZeroLesson>>()
+    for (l in all) {
+        if (l.isFromZeroFoundation()) {
+            built.getOrPut(l.normalizedSubjectId()) { mutableListOf() }.add(l)
+        }
+    }
+    val sorted = HashMap<String, List<ZeroLesson>>(built.size)
+    for ((sid, list) in built) {
+        sorted[sid] = subjectLessonsInOrder(sid, list)
+    }
+    if (FlashcardAndQuizBank.isGlobalCatalog(all)) {
+        cachedZeroCatalogRef = all
+        cachedZeroBySubject = sorted
+    }
+    return sorted
+}
+
 fun pickTodayLesson(
     all: List<ZeroLesson>,
     progress: Map<String, CloudLessonProgress>,
@@ -93,9 +115,9 @@ fun pickTodayLesson(
     if (fromZero) {
         // هر روز یک درس دیگر (نه همیشه عربی): درس‌هایی که «پایه از صفر»ِ باز دارند به نوبت می‌آیند؛
         // اگر نقطه‌ضعفی ثبت شده باشد، نوبت فقط بین همان درس‌هاست.
-        val zeroBySubject = all.asSequence().filter { it.isFromZeroFoundation() }.groupBy { it.normalizedSubjectId() }
+        val zeroBySubject = fromZeroBySubject(all)
         val candidates = (weakSubjects + LessonPrerequisites.SUBJECT_ORDER).distinct().mapNotNull { sid ->
-            zeroBySubject[sid]?.let { subjectLessonsInOrder(sid, it) }?.firstOrNull(::open)?.let { sid to it }
+            zeroBySubject[sid]?.firstOrNull(::open)?.let { sid to it }
         }
         if (candidates.isNotEmpty()) {
             val weakOnes = candidates.filter { it.first in weakSubjects }

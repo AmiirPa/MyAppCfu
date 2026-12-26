@@ -724,7 +724,7 @@ private fun CalmAppRootBody(
                                         targetState.depth < initialState.depth ->
                                             (slideInHorizontally(slideInSpec) { it / 14 } + fadeIn(inSpec)) togetherWith
                                                 (slideOutHorizontally(slideOutSpec) { -it / 6 } + fadeOut(outSpec))
-                                        else -> fadeIn(tween(200)) togetherWith fadeOut(tween(NAV_EXIT_MS))
+                                        else -> fadeIn(tween(120)) togetherWith fadeOut(tween(NAV_EXIT_MS))
                                     }.using(null)
                                 }
                             },
@@ -854,7 +854,7 @@ internal fun RouteContent(
         is Route.Review -> ReviewScreen(viewModel, uiState, nav)
         is Route.Flashcards -> FlashcardScreen(route.subjectId, viewModel, uiState, nav)
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
-        is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
+        is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav, viewModel)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
         is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
@@ -899,6 +899,6 @@ internal fun CalmTabPage(
     }
 }
 
-/** گذار ناوبری: روان، سریع و هم‌جهت با حرکت دست. */
-private const val NAV_ENTER_MS = 270
-private const val NAV_EXIT_MS = 190
+/** گذار ناوبری: سریع، تیز و بی‌درنگ. */
+private const val NAV_ENTER_MS = 150
+private const val NAV_EXIT_MS = 105

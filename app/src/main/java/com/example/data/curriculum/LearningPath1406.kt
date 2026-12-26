@@ -1330,7 +1330,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 81,
             title = "نهایی فارسی دوازدهم — بخش یک",
-            subtitle = "مرور درس‌های ۱ تا ۷ فارسی ۳ برای امتحان نهایی + بانک سوالات نهایی ۱۴۰۵",
+            subtitle = "مرور درس‌های ۱ تا ۷ فارسی ۳ برای امتحان نهایی + بانک سؤالات نهایی ۱۴۰۵",
             lessonIds = listOf(
                 "far1406-01-shokr-nemat",
                 "far1406-02-mast-hoshiyar",
@@ -1364,7 +1364,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 83,
             title = "نهایی سال‌های پیش و دروس عمومی دوازدهم",
-            subtitle = "بانک سوالات پرتکرار نهایی هویت، سلامت و فارسی + ورود به آرشیو نهایی",
+            subtitle = "بانک سؤالات پرتکرار نهایی هویت، سلامت و فارسی + ورود به آرشیو نهایی",
             lessonIds = listOf(
                 "salamat_master_grade12_final20",
                 "farsi_12_ch2_final_exam_vocab_spelling_authors"

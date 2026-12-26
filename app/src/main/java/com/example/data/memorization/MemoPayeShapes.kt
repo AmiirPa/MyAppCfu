@@ -314,7 +314,7 @@ internal object PayeShapes {
         val body = line(40.0, 40.0, 300.0, 140.0, "ink", 2.0) + line(40.0, 140.0, 300.0, 40.0, "ink", 2.0) +
             t(170.0, 68.0, "۱", 14, "info", bold = true) + t(170.0, 122.0, "۱", 14, "info", bold = true) +
             t(124.0, 95.0, "۲", 14, "good", bold = true) + t(216.0, 95.0, "۲", 14, "good", bold = true) +
-            formulaBar(156.0, "متقابل به رأس برابرند؛ ۱ + ۲ = ۱۸۰°")
+            formulaBar(156.0, "متقابل به رأس برابرند (۱=۱، ۲=۲)؛ مجاور روی خط صاف: ۱ + ۲ = ۱۸۰°")
         return fig(title, 194, body, caption)
     }
 

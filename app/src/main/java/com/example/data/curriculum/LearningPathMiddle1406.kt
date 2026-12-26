@@ -4722,7 +4722,7 @@ object LearningPathMiddle1406 {
         ),
         LearningPathStep(
             stepNumber = 429,
-            title = "عربی نهم درس ۵: الرجاء (امید) + نون تاکید — از صفر",
+            title = "عربی نهم درس ۵: الرجاء (امید) + نون تأکید — از صفر",
             subtitle = "پایه نهم متوسطه اول — عربی",
             lessonIds = listOf(
                 "mid9-arabic-05-hope"
@@ -4744,7 +4744,7 @@ object LearningPathMiddle1406 {
         ),
         LearningPathStep(
             stepNumber = 431,
-            title = "عربی نهم درس ۷: ثمرة الجد (میوه تلاش) + نون تاکید — از صفر",
+            title = "عربی نهم درس ۷: ثمرة الجد (میوه تلاش) + نون تأکید — از صفر",
             subtitle = "پایه نهم متوسطه اول — عربی",
             lessonIds = listOf(
                 "mid9-arabic-07-fruit-of-effort"

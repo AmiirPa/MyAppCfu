@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,11 +61,10 @@ import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.calm.art.HeroRing
-import com.example.ui.calm.art.MinimalEyebrow
-import com.example.ui.calm.art.MinimalHeroSurface
 import com.example.ui.calm.art.StreakFlame
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
+import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import com.example.ui.PomodoroState
 import com.example.ui.sharedPomodoroTimer
@@ -117,14 +116,134 @@ fun TodayScreen(
     val streak = remember(uiState.completedStudyDays) { StreakCalculator.currentStreak(uiState.completedStudyDays) }
     val todayCtx = androidx.compose.ui.platform.LocalContext.current
     val daysLeft = remember(todayCtx) { daysUntilKonkoor1406(todayCtx) }
+    val dayIndex = remember {
+        val now = System.currentTimeMillis()
+        java.util.concurrent.TimeUnit.MILLISECONDS.toDays(now + java.util.TimeZone.getDefault().getOffset(now))
+    }
+    // perf: کش سبک آخرین «درس امروز» در SharedPreferences تا در قاب اول پس از باز شدن برنامه
+    // بلافاصله خودِ کارت واقعی نشان داده شود (نه مستطیل خالی یا نوار بارگذاری).
+    val cachedToday = remember(todayCtx, fromZero) {
+        readTodayPickSnapshot(todayCtx, fromZero)
+    }
+    // فقط برای اولین نصب (وقتی هنوز کشی نیست): به‌جای صبر برای کل ۱۸۶ منبع درسی، فقط یک درس
+    // (۱ تا ۸ فایل) روی ترد پس‌زمینه بارگذاری می‌شود تا کارت «همین یک قدم امروز» فوراً ظاهر شود.
+    val fastPick by androidx.compose.runtime.produceState<TodayPickSnapshot?>(
+        initialValue = null,
+        key1 = fromZero,
+        key2 = all.isEmpty(),
+        key3 = cachedToday != null
+    ) {
+        if (!all.isEmpty() || cachedToday != null) {
+            value = null
+            return@produceState
+        }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                val pool = LessonPrerequisites.SUBJECT_ORDER
+                if (pool.isEmpty()) return@withContext null
+                val startIdx = ((dayIndex % pool.size + pool.size) % pool.size).toInt()
+                val tries = if (fromZero) minOf(pool.size, 6) else 1
+                var fallbackLesson: com.example.data.curriculum.ZeroLesson? = null
+                var chosen: com.example.data.curriculum.ZeroLesson? = null
+                for (offset in 0 until tries) {
+                    val sid = pool[(startIdx + offset) % pool.size]
+                    val subLessons = FlashcardAndQuizBank.loadSubjectLessons(sid)
+                    if (subLessons.isEmpty()) continue
+                    if (fallbackLesson == null) fallbackLesson = subLessons.firstOrNull { progress[it.id]?.isCompleted != true }
+                    val candidate = if (fromZero) {
+                        subLessons.firstOrNull { it.isFromZeroFoundation() && progress[it.id]?.isCompleted != true }
+                    } else {
+                        subLessons.firstOrNull { progress[it.id]?.isCompleted != true }
+                    }
+                    if (candidate != null) {
+                        chosen = candidate
+                        break
+                    }
+                }
+                val lesson = chosen ?: fallbackLesson ?: return@withContext null
+                val sid = lesson.normalizedSubjectId()
+                val isZero = lesson.isFromZeroFoundation()
+                TodayPickSnapshot(
+                    lessonId = lesson.id,
+                    title = displayLessonTitle(lesson),
+                    subjectId = sid,
+                    caption = if (isZero) "پایه از صفر"
+                    else listOfNotNull(bookTitleFor(sid, lesson.grade), bookEditionLabel(lesson.grade)).joinToString(" · "),
+                    reason = if (fromZero && isZero) "پایه از صفر: اول این را بخوان تا درس‌های کتاب ساده شوند."
+                    else "پیشنهاد امروز برای شروع سریع.",
+                    kindName = if (fromZero && isZero) TodayPick.Kind.FROM_ZERO.name else TodayPick.Kind.PATH.name,
+                    estimatedMinutes = lesson.estimatedMinutes.coerceAtLeast(5),
+                    done = 0,
+                    total = 0,
+                    fromZero = fromZero
+                )
+            }.getOrNull()
+        }
+    }
+    // وقتی کارت از کش نمایش داده می‌شود، درس مربوط به آن را پیش‌بارگذاری کن تا لمس کاربر بی‌درنگ باز شود.
+    androidx.compose.runtime.LaunchedEffect(cachedToday?.subjectId, all.isEmpty()) {
+        val sid = cachedToday?.subjectId
+        if (all.isEmpty() && !sid.isNullOrBlank()) {
+            FlashcardAndQuizBank.prefetchSubject(sid)
+        }
+    }
+    // ذخیرهٔ آخرین کارت واقعی برای اجراهای بعدی (apply غیرمسدودکننده روی دیسک).
+    androidx.compose.runtime.LaunchedEffect(pick?.lesson?.id, path.doneLessons, path.totalLessons, fromZero) {
+        val p = pick ?: return@LaunchedEffect
+        val sid = p.lesson.normalizedSubjectId()
+        val snap = TodayPickSnapshot(
+            lessonId = p.lesson.id,
+            title = displayLessonTitle(p.lesson),
+            subjectId = sid,
+            caption = if (p.lesson.isFromZeroFoundation()) "پایه از صفر"
+            else listOfNotNull(bookTitleFor(sid, p.lesson.grade), bookEditionLabel(p.lesson.grade)).joinToString(" · "),
+            reason = p.reason,
+            kindName = p.kind.name,
+            estimatedMinutes = p.lesson.estimatedMinutes.coerceAtLeast(5),
+            done = path.doneLessons,
+            total = path.totalLessons,
+            fromZero = fromZero
+        )
+        saveTodayPickSnapshot(todayCtx, snap)
+    }
 
     val header: @Composable () -> Unit = {
         TodayHeader(daysLeft = daysLeft, fraction = path.fraction, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
     }
     val next: @Composable () -> Unit = {
+        val instantSnap = cachedToday ?: fastPick
         when {
-            all.isEmpty() || today == null -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
-                SkeletonBlock(height = 150.dp)
+            (all.isEmpty() || today == null) && instantSnap != null -> NextLessonCardView(
+                title = instantSnap.title,
+                subjectId = instantSnap.subjectId,
+                caption = instantSnap.caption,
+                reason = instantSnap.reason,
+                kind = runCatching { TodayPick.Kind.valueOf(instantSnap.kindName) }.getOrDefault(TodayPick.Kind.PATH),
+                estimatedMinutes = instantSnap.estimatedMinutes,
+                done = instantSnap.done,
+                total = instantSnap.total,
+                focusMinutes = focusMinutes,
+                onOpen = { nav.openLesson(instantSnap.lessonId) }
+            )
+            all.isEmpty() || today == null -> CalmCard(
+                modifier = Modifier
+                    .padding(horizontal = Space.screen)
+                    .testTag("today_loading_card"),
+                contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.xl)
+            ) {
+                Text(
+                    text = "در حال آماده کردن درس امروز…",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(Space.m))
+                androidx.compose.material3.LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(CircleShape)
+                )
             }
             pick == null -> FinishedCard(onPractice = { nav.push(Route.Practice) })
             else -> NextLessonCard(
@@ -156,7 +275,7 @@ fun TodayScreen(
     val konkurOpened = remember { com.example.planner.bridge.PlannerLaunch.available && ir.konkur.planner.bridge.PlannerToday.isActive(ctx) }
     // only a planner that was SET UP (onboarding done) replaces the older daily card; one that was merely opened would show
     // «امروز جلسه‌ای در برنامه نیست» forever
-    val konkurActive = androidx.compose.runtime.produceState(konkurOpened, konkurOpened) {
+    val konkurActive = androidx.compose.runtime.produceState(false, konkurOpened) {
         value = konkurOpened && ir.konkur.planner.bridge.PlannerToday.isSetUp(ctx)
     }.value
     // live: re-read whenever the planner's sessions of today change (a log in the planner / notification / widget, a
@@ -236,17 +355,25 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val pct = "${faDigits((fraction * 100).toInt())}٪"
-    val warmAccent = remember(c.primary, c.tertiary) { lerp(c.primary, c.tertiary, 0.22f) }
     val ringInteraction = remember { MutableInteractionSource() }
-    MinimalHeroSurface(
-        tag = "today_hero",
-        accent = warmAccent,
-        modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s)
+    val headerCtx = androidx.compose.ui.platform.LocalContext.current
+    val dateLine = remember(headerCtx) { konkoor1406DateLine(headerCtx) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.xs)
+            .testTag("today_hero")
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                MinimalEyebrow(greetingFor(hour), warmAccent)
-                Spacer(Modifier.height(Space.s))
+                Text(
+                    greetingFor(hour),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = c.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(Space.xs))
                 Row(
                     verticalAlignment = Alignment.Bottom,
                     modifier = Modifier
@@ -269,8 +396,6 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
                         modifier = Modifier.padding(bottom = Space.xs)
                     )
                 }
-                val headerCtx = androidx.compose.ui.platform.LocalContext.current
-                val dateLine = remember(headerCtx) { konkoor1406DateLine(headerCtx) }
                 Text(
                     dateLine,
                     style = MaterialTheme.typography.labelSmall,
@@ -289,7 +414,7 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, onRing: () -> Unit) {
                     .semantics { contentDescription = "پیشرفت کلی $pct؛ مسیر ۱ تا ۱۰۰" }
                     .testTag("today_header_progress_ring")
             ) {
-                HeroRing(fraction = fraction, size = 56.dp, stroke = 4.dp, label = pct)
+                HeroRing(fraction = fraction, size = 54.dp, stroke = 3.5.dp, label = pct)
             }
         }
     }
@@ -334,6 +459,58 @@ internal fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) 
     }
 }
 
+private data class TodayPickSnapshot(
+    val lessonId: String,
+    val title: String,
+    val subjectId: String,
+    val caption: String,
+    val reason: String,
+    val kindName: String,
+    val estimatedMinutes: Int,
+    val done: Int,
+    val total: Int,
+    val fromZero: Boolean
+)
+
+private const val TODAY_PREFS = "calm_ui_prefs"
+private const val KEY_TODAY_PREFIX = "today_pick_v1_"
+
+private fun readTodayPickSnapshot(ctx: android.content.Context, fromZero: Boolean): TodayPickSnapshot? {
+    val sp = ctx.getSharedPreferences(TODAY_PREFS, android.content.Context.MODE_PRIVATE)
+    val lessonId = sp.getString("${KEY_TODAY_PREFIX}id", null) ?: return null
+    val title = sp.getString("${KEY_TODAY_PREFIX}title", null) ?: return null
+    val subjectId = sp.getString("${KEY_TODAY_PREFIX}subject", null) ?: return null
+    val savedFromZero = sp.getBoolean("${KEY_TODAY_PREFIX}zero", fromZero)
+    if (savedFromZero != fromZero) return null
+    return TodayPickSnapshot(
+        lessonId = lessonId,
+        title = title,
+        subjectId = subjectId,
+        caption = sp.getString("${KEY_TODAY_PREFIX}caption", "").orEmpty(),
+        reason = sp.getString("${KEY_TODAY_PREFIX}reason", "").orEmpty(),
+        kindName = sp.getString("${KEY_TODAY_PREFIX}kind", TodayPick.Kind.PATH.name).orEmpty(),
+        estimatedMinutes = sp.getInt("${KEY_TODAY_PREFIX}mins", 10).coerceAtLeast(5),
+        done = sp.getInt("${KEY_TODAY_PREFIX}done", 0),
+        total = sp.getInt("${KEY_TODAY_PREFIX}total", 0),
+        fromZero = savedFromZero
+    )
+}
+
+private fun saveTodayPickSnapshot(ctx: android.content.Context, snap: TodayPickSnapshot) {
+    ctx.getSharedPreferences(TODAY_PREFS, android.content.Context.MODE_PRIVATE).edit()
+        .putString("${KEY_TODAY_PREFIX}id", snap.lessonId)
+        .putString("${KEY_TODAY_PREFIX}title", snap.title)
+        .putString("${KEY_TODAY_PREFIX}subject", snap.subjectId)
+        .putString("${KEY_TODAY_PREFIX}caption", snap.caption)
+        .putString("${KEY_TODAY_PREFIX}reason", snap.reason)
+        .putString("${KEY_TODAY_PREFIX}kind", snap.kindName)
+        .putInt("${KEY_TODAY_PREFIX}mins", snap.estimatedMinutes)
+        .putInt("${KEY_TODAY_PREFIX}done", snap.done)
+        .putInt("${KEY_TODAY_PREFIX}total", snap.total)
+        .putBoolean("${KEY_TODAY_PREFIX}zero", snap.fromZero)
+        .apply()
+}
+
 @Composable
 private fun NextLessonCard(
     pick: TodayPick,
@@ -342,16 +519,44 @@ private fun NextLessonCard(
     focusMinutes: Int,
     onOpen: () -> Unit
 ) {
-    val c = MaterialTheme.colorScheme
     val lesson = pick.lesson
     val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
-    val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val accent = readableAccent(meta.color)
     val caption = remember(lesson.id) {
         if (lesson.isFromZeroFoundation()) "پایه از صفر"
         else listOfNotNull(bookTitleFor(subjectId, lesson.grade), bookEditionLabel(lesson.grade)).joinToString(" · ")
     }
-    val kindLabel = when (pick.kind) {
+    val title = remember(lesson.id) { displayLessonTitle(lesson) }
+    NextLessonCardView(
+        title = title,
+        subjectId = subjectId,
+        caption = caption,
+        reason = pick.reason,
+        kind = pick.kind,
+        estimatedMinutes = lesson.estimatedMinutes.coerceAtLeast(5),
+        done = done,
+        total = total,
+        focusMinutes = focusMinutes,
+        onOpen = onOpen
+    )
+}
+
+@Composable
+private fun NextLessonCardView(
+    title: String,
+    subjectId: String,
+    caption: String,
+    reason: String,
+    kind: TodayPick.Kind,
+    estimatedMinutes: Int,
+    done: Int,
+    total: Int,
+    focusMinutes: Int,
+    onOpen: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    val accent = readableAccent(meta.color)
+    val kindLabel = when (kind) {
         TodayPick.Kind.FROM_ZERO -> "از صفر"
         TodayPick.Kind.FOUNDATION -> "پایهٔ لازم"
         TodayPick.Kind.WEAKNESS -> "برای نقطه‌ضعفت"
@@ -366,26 +571,28 @@ private fun NextLessonCard(
                 color = c.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            StatusPill(kindLabel, color = accent, containerColor = accent.copy(alpha = 0.12f))
+            Text(
+                kindLabel,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = c.onSurfaceVariant
+            )
         }
         Spacer(Modifier.height(Space.s))
         CalmCard(
             modifier = Modifier.testTag("today_next_lesson_card"),
             onClick = onOpen,
-            accentBorder = accent,
             contentPadding = PaddingValues(Space.xl)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.testTag("today_next_lesson_hero")
             ) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
-                Spacer(Modifier.width(Space.s))
                 Text(
                     meta.shortTitle,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = c.onSurface,
+                    color = accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -402,14 +609,14 @@ private fun NextLessonCard(
             }
             Spacer(Modifier.height(Space.m))
             Text(
-                displayLessonTitle(lesson),
+                title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = c.onSurface
             )
             Spacer(Modifier.height(Space.s))
             Text(
-                pick.reason,
+                reason,
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant
             )
@@ -419,7 +626,7 @@ private fun NextLessonCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                        "حدود ${faDigits(estimatedMinutes)} دقیقه",
                         style = MaterialTheme.typography.labelMedium,
                         color = c.onSurfaceVariant
                     )
@@ -456,87 +663,88 @@ private fun QuickFocusTimerRow(accent: Color, focusMinutes: Int) {
     }
     val totalForPhase = if (timer.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
     val elapsed = (1f - (timer.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
+    val isActive = timer.isRunning || timer.isBreak
     val timerTint = when {
         timer.isBreak -> CalmSuccess
         timer.isRunning -> c.error
-        else -> accent
+        else -> c.onSurfaceVariant
     }
-    Surface(
-        shape = RoundedCornerShape(Radius.m),
-        color = timerTint.copy(alpha = 0.08f),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("today_quick_timer_strip")
     ) {
-        Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Timer,
-                    contentDescription = null,
-                    tint = timerTint,
-                    modifier = Modifier.size(18.dp)
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = when {
-                            timer.isBreak -> "استراحت سریع"
-                            timer.isRunning -> "تمرکز در حال اجرا"
-                            else -> "تایمر سریع مطالعه"
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "امروز: ${faDigits(focusMinutes)} دقیقه",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
+        HorizontalDivider(thickness = hairline(), color = c.outlineVariant.copy(alpha = 0.65f))
+        Spacer(Modifier.height(Space.s))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Timer,
+                contentDescription = null,
+                tint = timerTint,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = clockText,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = timerTint,
+                    text = when {
+                        timer.isBreak -> "استراحت سریع"
+                        timer.isRunning -> "تمرکز در حال اجرا"
+                        else -> "تایمر سریع مطالعه"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = if (isActive) c.onSurface else c.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "امروز: ${faDigits(focusMinutes)} دقیقه",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.onSurfaceVariant,
                     maxLines = 1
                 )
+            }
+            Text(
+                text = clockText,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isActive) timerTint else c.onSurface,
+                maxLines = 1
+            )
+            IconButton(
+                onClick = { sharedPomodoroTimer.toggle() },
+                modifier = Modifier.testTag("today_quick_timer_toggle")
+            ) {
+                Icon(
+                    imageVector = if (timer.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (timer.isRunning) "مکث تایمر" else "شروع تایمر",
+                    tint = if (isActive) timerTint else accent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            if (elapsed > 0f || timer.isRunning) {
                 IconButton(
-                    onClick = { sharedPomodoroTimer.toggle() },
-                    modifier = Modifier.testTag("today_quick_timer_toggle")
+                    onClick = { sharedPomodoroTimer.reset() },
+                    modifier = Modifier.testTag("today_quick_timer_reset")
                 ) {
                     Icon(
-                        imageVector = if (timer.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (timer.isRunning) "مکث تایمر" else "شروع تایمر",
-                        tint = timerTint,
-                        modifier = Modifier.size(22.dp)
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = "بازنشانی تایمر",
+                        tint = c.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-                if (elapsed > 0f || timer.isRunning) {
-                    IconButton(
-                        onClick = { sharedPomodoroTimer.reset() },
-                        modifier = Modifier.testTag("today_quick_timer_reset")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
-                            contentDescription = "بازنشانی تایمر",
-                            tint = c.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-            if (elapsed > 0f) {
-                Spacer(Modifier.height(Space.xs))
-                ThinProgress(fraction = elapsed, height = 3.dp, barColor = timerTint)
             }
         }
+        if (elapsed > 0f) {
+            Spacer(Modifier.height(Space.xs))
+            ThinProgress(fraction = elapsed, height = 3.dp, barColor = timerTint)
+        }
+        Spacer(Modifier.height(Space.s))
+        HorizontalDivider(thickness = hairline(), color = c.outlineVariant.copy(alpha = 0.65f))
     }
 }
 

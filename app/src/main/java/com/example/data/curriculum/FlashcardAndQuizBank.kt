@@ -35,17 +35,17 @@ object FlashcardAndQuizBank {
     private const val WARMUP_THREAD_NAME = "catalog-warmup"
 
     /**
-     * ترد کم‌اولویت (Java 4 ≈ THREAD_PRIORITY_BACKGROUND روی اندروید) برای گرم‌کردن فهرست کامل:
-     * ترد UI و بارگذاری‌های درخواستی (Dispatchers.Default) همیشه جلوترند.
+     * ترد با اولویت کمی پایین‌تر از UI (نه گروه کند پس‌زمینهٔ اندروید) برای گرم‌کردن سریع فهرست کامل
+     * بدون ایجاد لگ در ترد UI.
      */
     private val warmUpDispatcher by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         java.util.concurrent.Executors.newSingleThreadExecutor { r ->
             Thread({
-                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_LESS_FAVORABLE) }
                 r.run()
             }, WARMUP_THREAD_NAME).apply {
                 isDaemon = true
-                priority = Thread.MIN_PRIORITY
+                priority = Thread.NORM_PRIORITY - 1
             }
         }.asCoroutineDispatcher()
     }
@@ -231,12 +231,13 @@ object FlashcardAndQuizBank {
             indexById[sorted[i].lesson.id] = i
         }
 
-        val adj = Array(n) { ArrayList<Int>(2) }
+        val adj = arrayOfNulls<ArrayList<Int>>(n)
         val inDegree = IntArray(n)
 
         for (targetIdx in 0 until n) {
             val target = sorted[targetIdx]
             val prereqIds = PrerequisiteGraphResolver.explicitPrerequisiteIdsFor(target.lesson.id)
+            if (prereqIds.isEmpty()) continue
             for (prereqId in prereqIds) {
                 val prereqIdx = indexById[prereqId] ?: continue
                 if (prereqIdx == targetIdx) continue
@@ -244,8 +245,9 @@ object FlashcardAndQuizBank {
                 // تنها یال‌های هم‌پایه و هم‌پوشه را در جابه‌جایی درون‌پوشه‌ای لحاظ کن
                 // (پیش‌نیازهای پایهٔ پایین‌تر ذاتاً پیش‌تر قرار گرفته‌اند).
                 if (prereq.grade == target.grade && prereq.folderNum == target.folderNum) {
-                    if (!adj[prereqIdx].contains(targetIdx)) {
-                        adj[prereqIdx].add(targetIdx)
+                    val list = adj[prereqIdx] ?: ArrayList<Int>(2).also { adj[prereqIdx] = it }
+                    if (!list.contains(targetIdx)) {
+                        list.add(targetIdx)
                         inDegree[targetIdx]++
                     }
                 }
@@ -273,7 +275,8 @@ object FlashcardAndQuizBank {
             val u = ready.poll()!!
             ordered.add(sorted[u])
             emitted[u] = true
-            for (v in adj[u]) {
+            val neighbors = adj[u] ?: continue
+            for (v in neighbors) {
                 inDegree[v]--
                 if (inDegree[v] == 0) ready.add(v)
             }
@@ -811,6 +814,8 @@ object FlashcardAndQuizBank {
         catalogBySubject = bySubject
         catalog = list
         isLessonsLoaded = true
+        subjectCache.clear()
+        partialById.clear()
         catalogReady.complete(list)
         list
     }
@@ -869,19 +874,25 @@ object FlashcardAndQuizBank {
         return buildSubjectLessons(group)
     }
 
-    /** ساخت تکه‌تکهٔ پس‌زمینه: پس از هر منبع و هر درس yield، تا ترد UI و بارگذاری‌های درخواستی جلو بیفتند. */
+    /** ساخت تکه‌تکهٔ پس‌زمینه با yield منظم تا ترد UI هیچ‌وقت دچار لگ و قفل CPU نشود. */
     private suspend fun buildCatalogChunked(): List<ZeroLesson> {
         catalog?.let { return it }
         val collector = CatalogCollector()
+        var loadedCount = 0
         for (source in lessonSources) {
-            if (sourceNeeded(source, null)) collector.add(source.load())
-            kotlinx.coroutines.delay(8)
+            if (sourceNeeded(source, null)) {
+                collector.add(source.load())
+                loadedCount++
+                if (loadedCount % 6 == 0) yield()
+            }
         }
         val result = ArrayList<ZeroLesson>(collector.seenIds.size)
+        var subjectCount = 0
         for (subject in SubjectCatalog.subjects) {
             val group = collector.bySubject[subject.id] ?: continue
             result.addAll(buildSubjectLessons(group))
-            kotlinx.coroutines.delay(8)
+            subjectCount++
+            if (subjectCount % 2 == 0) yield()
         }
         return publishCatalog(result)
     }
@@ -1106,7 +1117,7 @@ object FlashcardAndQuizBank {
             categoryTag = "منطق دهم - قیاس استثنایی",
             frontQuestion = "در قیاس استثنایی اتصالی (اگر الف، آنگاه ب)، کدام دو حالت منطقی معتبر است؟",
             backAnswer = "به زبان ساده:\nفقط دو حالت درست است:\n۱. وضع مقدم (الف هست، پس ب هست)\n۲. رفع تالی (ب نیست، پس الف نیست).",
-            memoryHook = "مقدم را تایید کن، تالی را رد کن!"
+            memoryHook = "مقدم را تأیید کن، تالی را رد کن!"
         ),
         FlashcardItem(
             id = "fc_phil_3",
@@ -1202,7 +1213,7 @@ object FlashcardAndQuizBank {
             subjectId = "arabic",
             categoryTag = "قواعد دوازدهم - حال و منادا",
             frontQuestion = "نشانه قطعی «حال مفرد» در عربی دوازدهم انسانی چیست؟",
-            backAnswer = "به زبان ساده:\nحال مفرد ۳ نشانه هم‌زمان دارد:\n۱. اسم مشتق نکره و منصوب است (آخرش تنوین نصب «ـاً» یا «ـینَ» دارد)\n۲. حالتِ یک اسم معرفه (صاحب حال) را بیان می‌کند\n۳. جوابِ سوال «چگونه؟» است (مثل: رَجَعَ الجُنودُ مُنتَصِرینَ = سربازان پیروزمندانه بازگشتند).",
+            backAnswer = "به زبان ساده:\nحال مفرد ۳ نشانه هم‌زمان دارد:\n۱. اسم مشتق نکره و منصوب است (آخرش تنوین نصب «ـاً» یا «ـینَ» دارد)\n۲. حالتِ یک اسم معرفه (صاحب حال) را بیان می‌کند\n۳. جوابِ سؤال «چگونه؟» است (مثل: رَجَعَ الجُنودُ مُنتَصِرینَ = سربازان پیروزمندانه بازگشتند).",
             memoryHook = "جوابِ «چگونه؟» با تنوین نصب (ـاً) یا (ـینَ) = حال!"
         ),
         FlashcardItem(
@@ -1242,7 +1253,7 @@ object FlashcardAndQuizBank {
             subjectId = "farhangian",
             categoryTag = "مصاحبه و کانون ارزیابی فرهنگیان",
             frontQuestion = "در مصاحبه فرهنگیان اگر بپرسند «در صورت خطای دانش‌آموز در کلاس چه می‌کنید؟» بهترین پاسخ تربیتی چیست؟",
-            backAnswer = "به زبان ساده:\n۱. در لحظه تدریس در جمع کلاس: حفظ آرامش، «تغافل (نادیده گرفتن هوشمندانه برای حفظ آبرو)» و مدیریت غیرمستقیم با تغییر لحن یا سوال.\n۲. پس از پایان کلاس: گفت‌وگوی خصوصی، محترمانه و همدلانه با دانش‌آموز برای ریشه‌یابی علت رفتار.",
+            backAnswer = "به زبان ساده:\n۱. در لحظه تدریس در جمع کلاس: حفظ آرامش، «تغافل (نادیده گرفتن هوشمندانه برای حفظ آبرو)» و مدیریت غیرمستقیم با تغییر لحن یا سؤال.\n۲. پس از پایان کلاس: گفت‌وگوی خصوصی، محترمانه و همدلانه با دانش‌آموز برای ریشه‌یابی علت رفتار.",
             memoryHook = "در جمع = حفظ کرامت و تغافل | در خلوت = گفت‌وگوی محترمانه و ریشه‌یابی!"
         ),
         FlashcardItem(
@@ -1494,7 +1505,7 @@ object FlashcardAndQuizBank {
             questionText = "اگر واریانس ۱۰ داده آماری برابر 4 باشد و همه داده‌ها را در 3 ضرب کرده و سپس 7 واحد به هر کدام اضافه کنیم، واریانس داده‌های جدید کدام است؟",
             options = listOf("43", "19", "36", "12"),
             correctOptionIndex = 2,
-            zeroLevelSolution = "طبق رمز «جمع بی‌اثر در پراکندگی»، اضافه کردن عدد 7 هیچ تاثیری بر واریانس ندارد! فقط چون داده‌ها در k = 3 ضرب شده‌اند، واریانس جدید برابر k² برابرِ واریانس قدیم می‌شود: 3² × 4 = 9 × 4 = 36.",
+            zeroLevelSolution = "طبق رمز «جمع بی‌اثر در پراکندگی»، اضافه کردن عدد 7 هیچ تأثیری بر واریانس ندارد! فقط چون داده‌ها در k = 3 ضرب شده‌اند، واریانس جدید برابر k² برابرِ واریانس قدیم می‌شود: 3² × 4 = 9 × 4 = 36.",
             shortcutTechnique = "واریانس جدید = k² × واریانس قدیم (جمع و تفریق را خط بزن!): 9 × 4 = 36."
         ),
         QuizQuestionItem(
@@ -1647,7 +1658,7 @@ object FlashcardAndQuizBank {
                 "لای نافیه فعل — صفت مرفوع"
             ),
             correctOptionIndex = 1,
-            zeroLevelSolution = "۱. بعد از «لا» اسم نکره مفرد بدون تنوین با فتحه («رَیبَ») آمده است  ۱۰۰٪ لای نفی جنس (هیچ شکی نیست).\n۲. «خاشِعینَ» اسم فاعل، نکره و منصوب است که حالتِ فاعلِ معرفه («المؤمنونَ») را در پاسخ به سوال «چگونه می‌خوانند؟» بیان می‌کند  حال مفرد!",
+            zeroLevelSolution = "۱. بعد از «لا» اسم نکره مفرد بدون تنوین با فتحه («رَیبَ») آمده است  ۱۰۰٪ لای نفی جنس (هیچ شکی نیست).\n۲. «خاشِعینَ» اسم فاعل، نکره و منصوب است که حالتِ فاعلِ معرفه («المؤمنونَ») را در پاسخ به سؤال «چگونه می‌خوانند؟» بیان می‌کند  حال مفرد!",
             shortcutTechnique = "لا رَیبَ = لای نفی جنس | پاسخِ «چگونه؟» با (ینَ) = حال مفرد!"
         ),
         QuizQuestionItem(
@@ -1718,7 +1729,7 @@ object FlashcardAndQuizBank {
             difficultyTag = "هوش و استعداد معلمی",
             questionText = "پژوهشگری می‌گوید: «مدارسی که کتابخانه بزرگ‌تری دارند، میانگین معدل بالاتری در امتحانات نهایی کسب کرده‌اند؛ پس خرید کتاب‌های بیشتر برای کتابخانه مدرسه مستقیماً باعث افزایش معدل دانش‌آموزان می‌شود.» کدام گزاره این استدلال را بیش از همه تضعیف می‌کند؟",
             options = listOf(
-                "معدل امتحانات نهایی ۵۰ درصد در کنکور تاثیر دارد.",
+                "معدل امتحانات نهایی ۵۰ درصد در کنکور تأثیر دارد.",
                 "مدارس دارای کتابخانه بزرگ‌تر، بودجه بالاتری دارند و معلمان باتجربه‌تر و کلاس‌های تقویتی بیشتری نیز برگزار می‌کنند.",
                 "برخی دانش‌آموزان کتاب‌های درسی را در منزل مطالعه می‌کنند.",
                 "کتابخانه‌های مدارس در روزهای تعطیل بسته هستند."
@@ -1830,7 +1841,7 @@ object FlashcardAndQuizBank {
                 "۱۸−"
             ),
             correctOptionIndex = 2,
-            zeroLevelSolution = "گام ۱ (قانون طلایی واریانس) | جمع شدن با عدد ثابت (+۱۰) هیچ تاثیری روی پراکندگی و واریانس ندارد (خط بزن!).\nگام ۲ (اثر ضرب در واریانس) | ضرب شدن داده‌ها در k = −3 باعث می‌شود واریانس در k² = (−3)² = 9 ضرب شود.\nگام ۳ (محاسبه نهایی) | واریانس جدید = 9 × 6 = 54.",
+            zeroLevelSolution = "گام ۱ (قانون طلایی واریانس) | جمع شدن با عدد ثابت (+۱۰) هیچ تأثیری روی پراکندگی و واریانس ندارد (خط بزن!).\nگام ۲ (اثر ضرب در واریانس) | ضرب شدن داده‌ها در k = −3 باعث می‌شود واریانس در k² = (−3)² = 9 ضرب شود.\nگام ۳ (محاسبه نهایی) | واریانس جدید = 9 × 6 = 54.",
             shortcutTechnique = "σ²_جدید = k² × σ²_قدیم ⟹ (−۳)² × ۶ = ۹ × ۶ = ۵۴ (جمع با ۱۰ بی‌اثر است)!"
         ),
         QuizQuestionItem(

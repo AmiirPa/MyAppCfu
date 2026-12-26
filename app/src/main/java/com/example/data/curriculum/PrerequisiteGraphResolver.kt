@@ -43,14 +43,21 @@ object PrerequisiteGraphResolver {
 
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> {
-        val raw = BookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: DiniEnglishBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: (EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty() +
-                PersianZeroPrereqs1406.map[lessonId]?.map { it.first }.orEmpty())
-        return raw.map { LessonIdAliases.resolve(it) }
+        val book = BookIndex1406.prerequisites[lessonId]
+            ?: PhiloMathBookIndex1406.prerequisites[lessonId]
+            ?: SocialBookIndex1406.prerequisites[lessonId]
+            ?: ArabicBookIndex1406.prerequisites[lessonId]
+            ?: DiniEnglishBookIndex1406.prerequisites[lessonId]
+        if (book != null) {
+            return if (book.isEmpty()) emptyList() else book.map { LessonIdAliases.resolve(it.first) }
+        }
+        val explicit = EXPLICIT_PREREQUISITES[lessonId]
+        val persian = PersianZeroPrereqs1406.map[lessonId]
+        if (explicit == null && persian == null) return emptyList()
+        val out = ArrayList<String>((explicit?.size ?: 0) + (persian?.size ?: 0))
+        if (explicit != null) for (r in explicit) out.add(LessonIdAliases.resolve(r.prereqId))
+        if (persian != null) for (p in persian) out.add(LessonIdAliases.resolve(p.first))
+        return out
     }
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */

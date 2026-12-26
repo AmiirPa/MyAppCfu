@@ -64,6 +64,9 @@ object StepModel {
     private val ROW = Regex("^\\s*[•\\-*▪◦]\\s*(.{1,40}?)\\s*[:：]\\s*(.+?)\\s*=\\s*(.+?)\\s*$")
     private val LEGEND_ITEM = Regex("«(ـ[^»]{1,8})»\\s*([^،,.؛«»\\n]{1,40})")
     private val TITLE_NOTE = Regex("^(.*?)\\s*[(（]([^()（）]{1,30})[)）]\\s*$")
+    private val FORMS_SPLIT_RE = Regex("\\s+/\\s+|\\s*/\\s*")
+    private val PAREN_MEANING_RE = Regex("^(.*?)\\s*\\(([^()]*)\\)\\s*$")
+    private val PARAGRAPH_SPLIT_RE = Regex("\\n\\s*\\n")
 
     fun stripTatweel(s: String) = s.replace("ـ", "")
 
@@ -131,9 +134,9 @@ object StepModel {
         if (!hasArabicLetters(p) || !hasArabicLetters(f)) return null
         // «ب» باید عربیِ کوتاه باشد (نه جملهٔ فارسی)
         if (f.length > 40 || p.split(' ').size > 3) return null
-        val forms = f.split(Regex("\\s+/\\s+|\\s*/\\s*")).map { it.trim() }.filter { it.isNotEmpty() }
+        val forms = f.split(FORMS_SPLIT_RE).map { it.trim() }.filter { it.isNotEmpty() }
         if (forms.size >= 2) {
-            val pm = Regex("^(.*?)\\s*\\(([^()]*)\\)\\s*$").find(mean)
+            val pm = PAREN_MEANING_RE.find(mean)
             val alts = pm?.groupValues?.get(2)?.split('/')?.map { it.trim() }?.filter { it.isNotEmpty() }
             return forms.mapIndexed { i, form ->
                 val meaning = if (pm != null && alts != null && alts.size == forms.size) {
@@ -174,7 +177,7 @@ object StepModel {
         val titleMain = tm?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() } ?: title.trim()
         val titleNote = tm?.groupValues?.get(2)?.trim()?.takeIf { tm.groupValues[1].isNotBlank() }
 
-        val paragraphs = raw.replace("\r", "").split(Regex("\\n\\s*\\n")).map { it.trim('\n', ' ') }.filter { it.isNotBlank() }
+        val paragraphs = raw.replace("\r", "").split(PARAGRAPH_SPLIT_RE).map { it.trim('\n', ' ') }.filter { it.isNotBlank() }
         val blocks = mutableListOf<StepBlock>()
         val sections = mutableListOf<StepBlock.Section>()
         for (para in paragraphs) {

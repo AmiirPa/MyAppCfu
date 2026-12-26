@@ -217,9 +217,9 @@ object SubjectCatalog {
             title = "ریاضی و آمار (اول ابتدایی تا دوازدهم)",
             subtitle = "آموزش گام‌به‌گام از پایه اول تا نهم + ریاضی و آمار ۱، ۲ و ۳ انسانی: معادله، تابع، آمار، احتمال و دنباله‌ها",
             konkoorCoefficient = "ضریب ۶ کنکور انسانی ۱۴۰۶ + امتحان نهایی ۱۱ و ۱۲",
-            targetForZeroStudent = "هدف قطعی: تسلط کامل از پایه تا سوالات تستی و تشریحی",
+            targetForZeroStudent = "هدف قطعی: تسلط کامل از پایه تا سؤالات تستی و تشریحی",
             color = SubjectMathColor,
-            zeroReassurance = "از مفاهیم پایه اول ابتدایی و بدون فرمول‌های سخت، تمام تیپ‌های سوال را یاد می‌گیری!"
+            zeroReassurance = "از مفاهیم پایه اول ابتدایی و بدون فرمول‌های سخت، تمام تیپ‌های سؤال را یاد می‌گیری!"
         ),
         SubjectMeta(
             id = "arabic",
@@ -229,7 +229,7 @@ object SubjectCatalog {
             konkoorCoefficient = "ضریب ۵ کنکور انسانی ۱۴۰۶ + امتحان نهایی ۱۱ و ۱۲",
             targetForZeroStudent = "هدف قطعی: تسلط کامل از پایه هفتم تا کنکور و نهایی",
             color = SubjectArabicColor,
-            zeroReassurance = "با تمرکز بر نشانه‌های کلیدی از پایه، در کوتاه‌ترین زمان به سوالات عربی پاسخ بده."
+            zeroReassurance = "با تمرکز بر نشانه‌های کلیدی از پایه، در کوتاه‌ترین زمان به سؤالات عربی پاسخ بده."
         ),
         SubjectMeta(
             id = "philosophy",
@@ -333,7 +333,7 @@ object SubjectCatalog {
             konkoorCoefficient = "امتحان نهایی دوازدهم (تأثیر مستقیم در ۶۰٪ سوابق تحصیلی)",
             targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحان نهایی هویت اجتماعی دوازدهم",
             color = Color(0xFF4F46E5),
-            zeroReassurance = "تمام تعاریف، نمودارها و سوالات پرتکرار امتحان نهایی هویت اجتماعی دوازدهم را خط‌به‌خط و خلاصه آماده کرده‌ایم."
+            zeroReassurance = "تمام تعاریف، نمودارها و سؤالات پرتکرار امتحان نهایی هویت اجتماعی دوازدهم را خط‌به‌خط و خلاصه آماده کرده‌ایم."
         ),
         SubjectMeta(
             id = "general_humanities",
@@ -343,7 +343,7 @@ object SubjectCatalog {
             konkoorCoefficient = "امتحان نهایی دوازدهم (تأثیر مستقیم در ۶۰٪ سوابق تحصیلی)",
             targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحان نهایی سلامت و بهداشت دوازدهم",
             color = Color(0xFF0284C7),
-            zeroReassurance = "از فرمول نمایه توده بدنی (BMI) تا جدول بیماری‌ها و سوالات قطعی امتحان نهایی سلامت و بهداشت را در کمترین زمان جمع‌بندی کن."
+            zeroReassurance = "از فرمول نمایه توده بدنی (BMI) تا جدول بیماری‌ها و سؤالات قطعی امتحان نهایی سلامت و بهداشت را در کمترین زمان جمع‌بندی کن."
         ),
 
         // ── منابع اختصاصی کنکور دانشگاه فرهنگیان ۱۴۰۶ ──
@@ -355,7 +355,7 @@ object SubjectCatalog {
             konkoorCoefficient = "دفترچه اختصاصی کنکور فرهنگیان ۱۴۰۶ + مصاحبه گزینش",
             targetForZeroStudent = "هدف قطعی: قبولی قطعی در دانشگاه فرهنگیان ۱۴۰۶ از رشته انسانی",
             color = SubjectFarhangianColor,
-            zeroReassurance = "همه منابع دفترچه اختصاصی فرهنگیان (قرائتی، هوش معلمی، دینی) و سوالات واقعی کانون ارزیابی و مصاحبه حضوری آماده است."
+            zeroReassurance = "همه منابع دفترچه اختصاصی فرهنگیان (قرائتی، هوش معلمی، دینی) و سؤالات واقعی کانون ارزیابی و مصاحبه حضوری آماده است."
         ),
 
         // ── دروس پایه و پیش‌نیاز (اول ابتدایی تا نهم متوسطه اول) ──
@@ -711,7 +711,7 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
 }
 
 /** (درس#شمارهٔ پوشه) → عنوان پوشهٔ کتاب v7 از نمایه‌های کتاب‌محور. */
-private val v7CanonicalFolderTitles: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+private val v7CanonicalFolderTitles: Map<String, String> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
     val out = HashMap<String, String>()
     for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons + FarhangianBookIndex1406.lessons) {
         val f = FarhangianBookIndex1406.folder(l.id)
@@ -2060,10 +2060,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "persian_internet_konkoor_gems",
     "farh-src-06-housh-quantitative",
     "farh-src-07-housh-classification",
-    "farh-src-08-kanoon-writing" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+    "farh-src-08-kanoon-writing" -> 4 to "📕 هوش و استعداد معلمی + سؤالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
 
     // 17. Social Identity 12 (هویت اجتماعی دوازدهم چاپ ۱۴۰۵)
-    "hoviyat_master_grade12_final20" -> 5 to "📙 بانک سوالات پرتکرار و جداول مقایسه‌ای هویت اجتماعی دوازدهم (نمره ۲۰ قطعی نهایی)"
+    "hoviyat_master_grade12_final20" -> 5 to "📙 بانک سؤالات پرتکرار و جداول مقایسه‌ای هویت اجتماعی دوازدهم (نمره ۲۰ قطعی نهایی)"
     "hoviyat_01_action_phenomena",
     "hoviyat_02_society_culture",
     "hoviyat_03_reproduction_changes",
@@ -2072,7 +2072,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "gen_02_hoviyat_family_grade12_1405" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب هویت اجتماعی دوازدهم"
 
     // 18. Health & Hygiene 12 (سلامت و بهداشت دوازدهم چاپ ۱۴۰۵)
-    "salamat_master_grade12_final20" -> 5 to "📙 جداول طلایی، تغذیه، بیماری‌ها و سوالات قطعی امتحان نهایی سلامت و بهداشت دوازدهم"
+    "salamat_master_grade12_final20" -> 5 to "📙 جداول طلایی، تغذیه، بیماری‌ها و سؤالات قطعی امتحان نهایی سلامت و بهداشت دوازدهم"
     "salamat_01_health_dimensions_nutrition_bmi",
     "gen_01_salamat_grade12_1405",
     "salamat_02_diseases_communicable_non",
@@ -3737,7 +3737,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "konkoor1406-sim-02-booklet2-farhangian",
     "farh-src-09-spatial-abstract-iq",
     "farh-src-10-classroom-situational-judgment",
-    "farh-src-11-interview-quran-ahkam-panel" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+    "farh-src-11-interview-quran-ahkam-panel" -> 4 to "📕 هوش و استعداد معلمی + سؤالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
 
     // تکمیل پوشش ۱۰۰٪: کار و فناوری ششم (۶ پودمان، چاپ ۱۳۹۹)
     "elem6-karfan-01-computer-typing",
@@ -4178,7 +4178,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "english_01b_nouns_comparatives_adjectives" -> "📚 مطابق درس ۱، ۲ و ۳ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶)"
     "english_01c_gerund_infinitive_conjunctions" -> "📚 مطابق درس ۱، ۲ و ۳ کتاب Vision 2 — پایه یازدهم (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶)"
     "english_02_grade12_grammar" -> "📚 مطابق درس ۱، ۲ و ۳ کتاب Vision 3 — پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶)"
-    "english_04_tag_questions_condition_passive" -> "📚 مطابق سوالات قطعی گرامر امتحان نهایی Vision 3 — پایه دوازدهم (چاپ ۱۴۰۵)"
+    "english_04_tag_questions_condition_passive" -> "📚 مطابق سؤالات قطعی گرامر امتحان نهایی Vision 3 — پایه دوازدهم (چاپ ۱۴۰۵)"
     "english_03_grade12_reading_cloze_vocab" -> "📚 مطابق واژگان، Reading و Cloze Test کتاب Vision 3 — پایه دوازدهم (چاپ ۱۴۰۵)"
     "english_05_konkoor_100_master_tables" -> "📚 جداول جامع ۱۰۰٪ زبان انگلیسی هفتم تا دوازدهم (با معنی فارسی تمام اصطلاحات گرامری)"
     "english_06_full_vocab_7_to_12_konkoor" -> "📚 بانک جامع لغات خط‌به‌خط هفتم تا دوازدهم (Prospect 1-3 + Vision 1 چاپ ۱۴۰۳، Vision 2 چاپ ۱۴۰۴، Vision 3 چاپ ۱۴۰۵)"

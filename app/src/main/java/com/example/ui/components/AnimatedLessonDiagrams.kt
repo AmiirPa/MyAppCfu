@@ -4526,7 +4526,7 @@ private fun buildSubjectTableData(
 
     "english" -> Triple(
         "جدول گرافیکی گرامر زبان انگلیسی به زبان خودمونی (با معنی فارسی تمام اصطلاحات)",
-        listOf("نام گرامر به فارسی", "فرمول چشمی (با معنی)", "نشانه در سوال", "مثال با ترجمه"),
+        listOf("نام گرامر به فارسی", "فرمول چشمی (با معنی)", "نشانه در سؤال", "مثال با ترجمه"),
         listOf(
             VisualTableRowData("اصطلاحات پایه گرامر", "Subject = فاعل (انجام‌دهنده) | Verb = فعل (کار) | Object = مفعول", "ترتیب چپ به راست: فاعل + فعل + مفعول", "Ali (فاعل) eats (فعل) an apple (مفعول).", Color(0xFFEA580C)),
             VisualTableRowData("حال ساده و استمراری", "فعل ساده یا با s (عادت) vs am/is/are + فعل با ing (الان)", "every day (هر روز) vs now (الان)", "She studies (می‌خواند) / She is studying (دارد می‌خواند)", Color(0xFF2563EB)),
@@ -4534,7 +4534,7 @@ private fun buildSubjectTableData(
             VisualTableRowData("حال کامل (ماضی نقلی)", "have / has + شکل سوم فعل (فعلی که ed گرفته یا بی‌قاعده است)", "دیدن کلمات since (از زمانِ) و for (به مدتِ)", "Ali has lived here since ۲۰۲۰ (زندگی کرده است).", Color(0xFF059669)),
             VisualTableRowData("جمله مجهول (Passive)", "اول جمله شیء است + am/is/are/was/were + شکل سوم فعل", "وقتی اول جمله انسان نیست یا کلمه by (توسط) دارد", "The bridge was built (پل ساخته شد) by engineers.", Color(0xFF7C3AED)),
             VisualTableRowData("شرطی نوع ۱ و ۲ (If)", "نوع ۱: If + حال ساده ⟹ will | نوع ۲: If + گذشته ⟹ would", "نوع ۲ (خیالی): If I were you (اگر جای تو بودم)", "If I were you, I would study hard.", Color(0xFFDB2777)),
-            VisualTableRowData("سوال دم‌چسبیده (Tag)", "جمله مثبت باشد ⟹ آخرش منفی؟ | جمله منفی ⟹ آخرش مثبت؟", "برعکس کردن فعل کمکی در انتهای جمله بعد از ویرگول", "Sara can swim, can't she? (مگه نه؟)", Color(0xFFD97706))
+            VisualTableRowData("سؤال دم‌چسبیده (Tag)", "جمله مثبت باشد ⟹ آخرش منفی؟ | جمله منفی ⟹ آخرش مثبت؟", "برعکس کردن فعل کمکی در انتهای جمله بعد از ویرگول", "Sara can swim, can't she? (مگه نه؟)", Color(0xFFD97706))
         )
     )
 
@@ -5646,7 +5646,7 @@ private fun WorkedExampleVisualDiagramFigureBody(
             .filter { it.isNotEmpty() }
     }
 
-    val firstStep = solutionSteps.firstOrNull() ?: "تشخیص کلیدواژه در صورت سوال"
+    val firstStep = solutionSteps.firstOrNull() ?: "تشخیص کلیدواژه در صورت سؤال"
     val finalStep = solutionSteps.lastOrNull() ?: "رسیدن به پاسخ قطعی"
 
     val subjectBadgeTitle = remember(subjectId) {
@@ -5733,7 +5733,7 @@ private fun WorkedExampleVisualDiagramFigureBody(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 val nodes = listOf(
-                    Triple("۱. شکار سرنخ", "🔎 ورودی سوال", Color(0xFF2563EB)),
+                    Triple("۱. شکار سرنخ", "🔎 ورودی سؤال", Color(0xFF2563EB)),
                     Triple("۲. قفل فرمول", "⚙️ گام‌های حل", accentColor),
                     Triple("۳. جواب قطعی", "🏆 ضد تله کنکور", Color(0xFF059669))
                 )
@@ -5943,7 +5943,7 @@ private fun WorkedExampleVisualDiagramFigureBody(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 val activeText = when (activeNode) {
-                    0 -> "🔎 گام ۱ (شکار سرنخ از صورت سوال): $question\n• اول از همه دور کلیدواژهٔ اصلی خط بکش: $firstStep"
+                    0 -> "🔎 گام ۱ (شکار سرنخ از صورت سؤال): $question\n• اول از همه دور کلیدواژهٔ اصلی خط بکش: $firstStep"
                     1 -> "⚙️ گام ۲ (تبدیل به لقمهٔ تصویری):\n${solutionSteps.joinToString("\n• ", prefix = "• ")}"
                     else -> "🏆 گام ۳ (پاسخ قطعی + سپر ضد تله): $finalStep\n⚠️ هشدار تله: $trapAlert"
                 }
@@ -6234,7 +6234,7 @@ private fun SlowLearnerSuperMethodCardFigureBody(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             BiDiText(
-                                text = "⚡ تکنیک «دیدن = زدن» در ۵ ثانیه: در جلسه کنکور لازم نیست کل صورت سوال را تحلیل کنی؛ به محض دیدن نشانهٔ سمت راست، حکم سمت چپ را بزن!",
+                                text = "⚡ تکنیک «دیدن = زدن» در ۵ ثانیه: در جلسه کنکور لازم نیست کل صورت سؤال را تحلیل کنی؛ به محض دیدن نشانهٔ سمت راست، حکم سمت چپ را بزن!",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF059669),

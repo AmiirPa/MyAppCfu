@@ -39,22 +39,22 @@ data class PastKonkoorExamPaper(
 object KonkoorPastExamsArchive {
 
     val defaultBooklet1Timings = listOf(
-        SubjectTimingInfo("ریاضی و آمار", 20, 25, 75, "۲۵ دقیقه برای ۲۰ سوال — هر سوال ۷۵ ثانیه (استفاده از شگرد عددگذاری)"),
-        SubjectTimingInfo("علوم و فنون ادبی", 30, 30, 60, "۳۰ دقیقه برای ۳۰ سوال — هر سوال ۶۰ ثانیه (شروع با آرایه‌ها و سبک‌شناسی)"),
-        SubjectTimingInfo("جامعه‌شناسی", 20, 15, 45, "۱۵ دقیقه برای ۲۰ سوال — هر سوال ۴۵ ثانیه (پاسخ‌گویی سریع در ۵ ثانیه)"),
-        SubjectTimingInfo("روان‌شناسی", 15, 15, 60, "۱۵ دقیقه برای ۱۵ سوال — هر سوال ۶۰ ثانیه (دقت روی کلمات کلیدی حافظه)")
+        SubjectTimingInfo("ریاضی و آمار", 20, 25, 75, "۲۵ دقیقه برای ۲۰ سؤال — هر سؤال ۷۵ ثانیه (استفاده از شگرد عددگذاری)"),
+        SubjectTimingInfo("علوم و فنون ادبی", 30, 30, 60, "۳۰ دقیقه برای ۳۰ سؤال — هر سؤال ۶۰ ثانیه (شروع با آرایه‌ها و سبک‌شناسی)"),
+        SubjectTimingInfo("جامعه‌شناسی", 20, 15, 45, "۱۵ دقیقه برای ۲۰ سؤال — هر سؤال ۴۵ ثانیه (پاسخ‌گویی سریع در ۵ ثانیه)"),
+        SubjectTimingInfo("روان‌شناسی", 15, 15, 60, "۱۵ دقیقه برای ۱۵ سؤال — هر سؤال ۶۰ ثانیه (دقت روی کلمات کلیدی حافظه)")
     )
 
     val defaultBooklet2Timings = listOf(
-        SubjectTimingInfo("عربی تخصصی", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سوال — هر سوال ۶۰ ثانیه (رد گزینه سریع در ترجمه)"),
-        SubjectTimingInfo("تاریخ و جغرافیا", 30, 25, 50, "۲۵ دقیقه برای ۳۰ سوال — هر سوال ۵۰ ثانیه (۱۵ تاریخ + ۱۵ جغرافیا)"),
-        SubjectTimingInfo("فلسفه و منطق", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سوال — هر سوال ۶۰ ثانیه (۱۰ منطق + ۱۰ فلسفه)؛ منبع: ino.school (بودجه‌بندی منطق کنکور ۱۴۰۶)؛ khabarino.com؛ zehnati.ir"),
-        SubjectTimingInfo("اقتصاد", 15, 15, 60, "۱۵ دقیقه برای ۱۵ سوال — هر سوال ۶۰ ثانیه (مسائل سود و مالیات)")
+        SubjectTimingInfo("عربی تخصصی", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سؤال — هر سؤال ۶۰ ثانیه (رد گزینه سریع در ترجمه)"),
+        SubjectTimingInfo("تاریخ و جغرافیا", 30, 25, 50, "۲۵ دقیقه برای ۳۰ سؤال — هر سؤال ۵۰ ثانیه (۱۵ تاریخ + ۱۵ جغرافیا)"),
+        SubjectTimingInfo("فلسفه و منطق", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سؤال — هر سؤال ۶۰ ثانیه (۱۰ منطق + ۱۰ فلسفه)؛ منبع: ino.school (بودجه‌بندی منطق کنکور ۱۴۰۶)؛ khabarino.com؛ zehnati.ir"),
+        SubjectTimingInfo("اقتصاد", 15, 15, 60, "۱۵ دقیقه برای ۱۵ سؤال — هر سؤال ۶۰ ثانیه (مسائل سود و مالیات)")
     )
 
     val defaultFarhangianBookletTimings = listOf(
-        SubjectTimingInfo("هوش و استعداد معلمی", 20, 40, 120, "۴۰ دقیقه برای ۲۰ سوال — هر سوال ۱۲۰ ثانیه (۲ دقیقه برای تحلیل استدلال)"),
-        SubjectTimingInfo("تعلیم و تربیت اسلامی", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سوال — هر سوال ۶۰ ثانیه (آیات و مهارت‌های معلمی)")
+        SubjectTimingInfo("هوش و استعداد معلمی", 20, 40, 120, "۴۰ دقیقه برای ۲۰ سؤال — هر سؤال ۱۲۰ ثانیه (۲ دقیقه برای تحلیل استدلال)"),
+        SubjectTimingInfo("تعلیم و تربیت اسلامی", 20, 20, 60, "۲۰ دقیقه برای ۲۰ سؤال — هر سؤال ۶۰ ثانیه (آیات و مهارت‌های معلمی)")
     )
 
     val examPapers: List<PastKonkoorExamPaper> = listOf(
@@ -1229,20 +1229,20 @@ object KonkoorPastExamsArchive {
     )
 
     private val booklet1SubjectOrder = listOf(
-        "math" to "دفترچه ۱ • درس ۱: ریاضی و آمار (سوال ۱ تا ۲۰)",
-        "fonoon" to "دفترچه ۱ • درس ۲: علوم و فنون ادبی (سوال ۲۱ تا ۵۰)",
+        "math" to "دفترچه ۱ • درس ۱: ریاضی و آمار (سؤال ۱ تا ۲۰)",
+        "fonoon" to "دفترچه ۱ • درس ۲: علوم و فنون ادبی (سؤال ۲۱ تا ۵۰)",
         "arooz" to "دفترچه ۱ • درس ۲ (ادامه): عروض، قافیه و سبک‌شناسی",
-        "sociology" to "دفترچه ۱ • درس ۳: جامعه‌شناسی (سوال ۵۱ تا ۶۵)",
-        "psychology" to "دفترچه ۱ • درس ۴: روان‌شناسی (سوال ۶۶ تا ۸۰)"
+        "sociology" to "دفترچه ۱ • درس ۳: جامعه‌شناسی (سؤال ۵۱ تا ۶۵)",
+        "psychology" to "دفترچه ۱ • درس ۴: روان‌شناسی (سؤال ۶۶ تا ۸۰)"
     )
 
     private val booklet2SubjectOrder = listOf(
-        "arabic" to "دفترچه ۲ • درس ۱: عربی تخصصی (سوال ۸۱ تا ۱۰۰)",
-        "history" to "دفترچه ۲ • درس ۲: تاریخ (سوال ۱۰۱ تا ۱۱۵)",
-        "geography" to "دفترچه ۲ • درس ۳: جغرافیا (سوال ۱۱۶ تا ۱۳۰)",
-        "logic" to "دفترچه ۲ • درس ۴: منطق و فلسفه (سوال ۱۳۱ تا ۱۵۰)",
+        "arabic" to "دفترچه ۲ • درس ۱: عربی تخصصی (سؤال ۸۱ تا ۱۰۰)",
+        "history" to "دفترچه ۲ • درس ۲: تاریخ (سؤال ۱۰۱ تا ۱۱۵)",
+        "geography" to "دفترچه ۲ • درس ۳: جغرافیا (سؤال ۱۱۶ تا ۱۳۰)",
+        "logic" to "دفترچه ۲ • درس ۴: منطق و فلسفه (سؤال ۱۳۱ تا ۱۵۰)",
         "philosophy" to "دفترچه ۲ • درس ۴ (ادامه): فلسفه یازدهم و دوازدهم",
-        "economics" to "دفترچه ۲ • درس ۵: اقتصاد (سوال ۱۵۱ تا ۱۶۵)"
+        "economics" to "دفترچه ۲ • درس ۵: اقتصاد (سؤال ۱۵۱ تا ۱۶۵)"
     )
 
     private val booklet3FarhangianOrder = listOf(
@@ -1280,7 +1280,7 @@ object KonkoorPastExamsArchive {
 
     // الگوهای regex یک‌بار کامپایل می‌شوند (پیش از این هر سؤال Regex تازه می‌ساخت).
     private val lessonParenRegex = Regex("\\(\\s*درس\\s*[\\d۰-۹]+\\s*•[^)]*\\)")
-    private val leadingQuestionNumberRegex = Regex("^سوال\\s*[\\d۰-۹]+\\s*[:\\-•]\\s*")
+    private val leadingQuestionNumberRegex = Regex("^سؤال\\s*[\\d۰-۹]+\\s*[:\\-•]\\s*")
 
     /**
      * برچسب سؤال‌های تکمیلی (از درس‌ها/بانک سؤال/سال‌های دیگر) که فقط برای پرکردن
@@ -1355,7 +1355,7 @@ object KonkoorPastExamsArchive {
             val qNum = com.example.ui.components.BidiFormatter.toPersianDigits((idx + 1).toString())
             val cleanQuestion = q.questionText.replace(leadingQuestionNumberRegex, "").trim()
             q.copy(
-                questionText = "سوال $qNum: $cleanQuestion"
+                questionText = "سؤال $qNum: $cleanQuestion"
             )
         }
 

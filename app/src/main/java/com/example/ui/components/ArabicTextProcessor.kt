@@ -115,7 +115,7 @@ object ArabicTextProcessor {
         GuardedRegexRule("واژه", Regex("""واژه(?:\s+)آرایی"""), "واژه\u200Cآرایی", requiresTrailingSpace = true),
         GuardedRegexRule("حس", Regex("""حس(?:\s+)آمیزی"""), "حس\u200Cآمیزی", requiresTrailingSpace = true),
         // اصلاح کلماتی که در اثر حذف قبلی ZWNJ به هم چسبیده‌اند
-        GuardedRegexRule("سوالمحور", Regex("""سوالمحور"""), "سوال\u200Cمحور"),
+        GuardedRegexRule("سوالمحور", Regex("""سوالمحور"""), "سؤال\u200Cمحور"),
         GuardedRegexRule("دنبالکننده", Regex("""دنبالکننده"""), "دنبال\u200Cکننده"),
         GuardedRegexRule("استدلالورزی", Regex("""استدلالورزی"""), "استدلال\u200Cورزی"),
         GuardedRegexRule("استقلالطلب", Regex("""استقلالطلب"""), "استقلال\u200Cطلب"),
@@ -562,7 +562,7 @@ object ArabicTextProcessor {
         return input
             .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
             .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
-            .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
+            .replace("👨‍🏫 آموزش عملی حل سؤال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
             .trim()
     }
 

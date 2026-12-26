@@ -1603,7 +1603,7 @@ private fun EnglishGrammarAntiConfusionLabView() {
             afterBlankClue = "در ادامه جمله یکی از کلمات «since / for / already / just / yet / ever / lately / recently» وجود دارد!",
             exactFormulaLtr = "Subject + have / has + Past Participle (V3) + ... + (since + start point / for + duration)",
             sampleTestLtr = "Mr. Karimi [has taught] in this high school since 1395 (for 10 years).",
-            persianTrick = "همین که در جمله «since» (از مبدا زمان) یا «for + طول زمان» دیدی، فقط دنبال گزینه «have/has + شکل سوم فعل» بگرد!"
+            persianTrick = "همین که در جمله «since» (از مبدأ زمان) یا «for + طول زمان» دیدی، فقط دنبال گزینه «have/has + شکل سوم فعل» بگرد!"
         ),
         EnglishBlankRadarRule(
             gradeBookBadge = "زبان یازدهم (Vision 2 - Lesson 3)",

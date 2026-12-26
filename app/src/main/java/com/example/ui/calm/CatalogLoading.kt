@@ -156,9 +156,11 @@ fun warmUiCaches(all: List<ZeroLesson>) {
     runCatching { lessonTitleMap(all) }
     if (!FlashcardAndQuizBank.isGlobalCatalog(all)) return
     runCatching { FlashcardAndQuizBank.lessonsBySubjectSorted }
-    runCatching { buildSubjectSummaries(com.example.data.curriculum.SubjectCatalog.subjects, all, emptyMap()) }
-    for (meta in com.example.data.curriculum.SubjectCatalog.subjects) {
-        runCatching { buildBooks(meta.id, subjectLessonsInOrder(meta.id, all), cacheable = true) }
+    runCatching {
+        val subjects = com.example.data.curriculum.SubjectCatalog.subjects
+        val emptyProgress = emptyMap<String, com.example.data.firebase.CloudLessonProgress>()
+        val summaries = buildSubjectSummaries(subjects, all, emptyProgress)
+        offMainMemo.putIfAbsent("subjects_summaries", arrayOf<Any?>(subjects, all, emptyProgress) to summaries)
     }
 }
 

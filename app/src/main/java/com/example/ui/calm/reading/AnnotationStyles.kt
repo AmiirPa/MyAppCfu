@@ -102,7 +102,7 @@ object AnnotationStyles {
 
     // ── تشخیص دسته از نشانه‌های موجود (بدون دست زدن به محتوا) ──
 
-    private val EXAMPLE_WORDS = listOf("مثال", "مثلاً", "مثلا", "نمونه")
+    private val EXAMPLE_WORDS = listOf("مثال", "مثلاً", "مثلاً", "نمونه")
     private val KONKOOR_WORDS = listOf("پرتکرار", "کنکوری", "کنکور", "تست‌خیز", "تستی")
     private val VERSE_OPEN = charArrayOf('﴿', '{')
 

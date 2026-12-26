@@ -154,11 +154,16 @@ internal fun TwoToneWord(
     )
 }
 
+private val QUOTED_RE = Regex("«[^»]{1,60}»")
+private val TATWEEL_QUOTED_RE = Regex("«ـ[^»]{1,8}»")
+
 /** «…» داخل متن به رنگ [color] (مرز رنگ همیشه سر گیومه است، نه وسط کلمه). */
 private fun quoted(text: String, color: Color, weight: FontWeight? = FontWeight.Bold): AnnotatedString = buildAnnotatedString {
     append(text)
-    Regex("«[^»]{1,60}»").findAll(text).forEach { m ->
-        addStyle(SpanStyle(color = color, fontWeight = weight), m.range.first, m.range.last + 1)
+    if (text.contains('«')) {
+        QUOTED_RE.findAll(text).forEach { m ->
+            addStyle(SpanStyle(color = color, fontWeight = weight), m.range.first, m.range.last + 1)
+        }
     }
 }
 
@@ -300,8 +305,10 @@ private fun LegendBlock(b: StepBlock.Legend, p: PagePalette, ty: PageType, flavo
             append(b.raw)
             val cap = b.raw.indexOf(b.caption)
             if (b.caption.isNotBlank() && cap >= 0) addStyle(SpanStyle(color = p.accent, fontWeight = FontWeight.Bold), cap, cap + b.caption.length)
-            Regex("«ـ[^»]{1,8}»").findAll(b.raw).forEach { m ->
-                addStyle(SpanStyle(color = p.trap, fontWeight = FontWeight.Bold), m.range.first, m.range.last + 1)
+            if (b.raw.contains("«ـ")) {
+                TATWEEL_QUOTED_RE.findAll(b.raw).forEach { m ->
+                    addStyle(SpanStyle(color = p.trap, fontWeight = FontWeight.Bold), m.range.first, m.range.last + 1)
+                }
             }
         }
     }
@@ -374,7 +381,7 @@ private fun BookRow(r: ConjRow, endings: List<String>, p: PagePalette, ty: PageT
         } else {
             PText(r.form, style = ty.t(21f, FontWeight.Bold, 1.5f), color = p.ink, modifier = Modifier.weight(0.36f))
         }
-        PText(r.meaning, style = ty.t(15f, lh = 1.45f), color = p.mute, textAlign = TextAlign.End, modifier = Modifier.weight(0.40f))
+        PText(r.meaning, style = ty.t(15f, lh = 1.45f), color = p.mute, textAlign = TextAlign.Start, modifier = Modifier.weight(0.40f))
     }
 }
 

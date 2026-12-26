@@ -643,7 +643,6 @@ fun MemorizablesQuickCard(
     val store = rememberMemorizedStore()
     val totalMemorized = store.keys.size
     val totalBookEntries = remember { MemoBank.all.size }
-    val totalFigures = remember { MemoBank.all.count { it.figure != null } }
     CalmCard(
         modifier = modifier
             .padding(horizontal = ScreenPadding, vertical = 6.dp)
@@ -656,45 +655,46 @@ fun MemorizablesQuickCard(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(warm.copy(alpha = 0.14f)),
+                    .background(warm.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = warm, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                // «حالت هانوفر» (۲۴۰dp): نشان شمار زیر عنوان، تا بریده نشود
                 val title: @Composable () -> Unit = {
                     Text(
                         "حفظ‌کردنی‌ها",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = c.onSurface
                     )
                 }
-                val pill: @Composable () -> Unit = {
-                    StatusPill(
+                val countLabel: @Composable () -> Unit = {
+                    Text(
                         text = if (totalMemorized > 0) "${faDigits(totalMemorized)} حفظ شده" else "${faDigits(totalBookEntries)}+ مورد",
-                        color = warm
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
                 if (com.example.ui.calm.ds.CompactUi.on) {
-                    Column { title(); Spacer(Modifier.height(2.dp)); pill() }
+                    Column { title(); Spacer(Modifier.height(2.dp)); countLabel() }
                 } else Row(verticalAlignment = Alignment.CenterVertically) {
                     title()
                     Spacer(Modifier.width(8.dp))
-                    pill()
+                    countLabel()
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "نکات قطعی کتاب‌ها، ${faDigits(totalFigures)} جدول و شکل برداری و کارت خودآزمایی به تفکیک هر درس",
+                    "نکات کلیدی، جدول‌ها و خودآزمایی به تفکیک درس",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = warm, modifier = Modifier.size(22.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.onSurfaceVariant.copy(alpha = 0.65f), modifier = Modifier.size(20.dp))
         }
         if (nextLesson != null) {
             val nextMeta = remember(nextLesson.id) { SubjectCatalog.getSubjectById(nextLesson.normalizedSubjectId()) }
