@@ -15,7 +15,7 @@ object NahaeeBookletRowExpander {
 
     private val sourceLineRegex = Regex("""(?m)^\s*منبع\s*:.*$""")
     private val questionHeadingRegex = Regex(
-        """(?m)^[ \t]*(?:سؤال|سوال)\s*([۰-۹0-9]+)\s*(?:\(\s*([۰-۹0-9]+(?:[./٫][۰-۹0-9]+)?)\s*(?:نمره)?\s*\))?\s*[:\-–.]\s*"""
+        """(?m)^[ \t]*(?:سؤال|سؤال)\s*([۰-۹0-9]+)\s*(?:\(\s*([۰-۹0-9]+(?:[./٫][۰-۹0-9]+)?)\s*(?:نمره)?\s*\))?\s*[:\-–.]\s*"""
     )
     private val persianLetterMarkerRegex = Regex("""(?m)^[ \t]*(الف|ب|پ|ت|ث|ج|چ)\s*[)\-:.]\s*""")
     private val englishLetterMarkerRegex = Regex("""(?m)^[ \t]*([A-F])\s*[)\-:.]\s*""")

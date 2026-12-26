@@ -562,18 +562,23 @@ fun QuizOption(
             )
         }
         Spacer(Modifier.width(Space.m))
-        Text(
-            text = text,
-            // عدد تنها (۵، ۱۱) راست‌به‌چپ و همهٔ گزینه‌ها راست‌چین
-            style = Type.small().copy(
-                textDirection = if (com.example.ui.components.MathDisplay.isLtrParagraph(text)) TextDirection.Ltr else TextDirection.Rtl,
-                textAlign = TextAlign.Right
-            ),
-            color = t.ink,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        val isLtrOption = com.example.ui.components.MathDisplay.isLtrParagraph(text)
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = text,
+                style = Type.small().copy(
+                    textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl,
+                    textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right
+                ),
+                color = t.ink,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (isLtrOption) Modifier else Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

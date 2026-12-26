@@ -73,6 +73,7 @@ import kotlin.random.Random
 
 @Composable
 fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, asPage: Boolean = false) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
     // declutter: «حفظ‌کردنی‌ها» (قبلاً کاشی تب ابزارها و کارت پایین «امروز») حالا در تب «تمرین» است.
@@ -92,54 +93,64 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     ) {
         item(key = "practice_content") {
             Column(Modifier.fillMaxWidth()) {
-        com.example.ui.calm.art.IllustratedHero(
-            title = "تمرین و آزمون",
-            subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
-            accent = colors.primary,
-            onBack = if (asPage) fun() { nav.pop() } else null,
-            tag = "practice_hero",
-            modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-            footer = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "مرور هوشمند امروز",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSurface
-                        )
-                        Text(
-                            if (queue.isEmpty()) "مرور با فاصله · امروز خالی"
-                            else "مرور با فاصله · ${faDigits(queue.size)} مورد",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    val reviewInteraction = remember { MutableInteractionSource() }
-                    Button(
-                        onClick = { nav.push(Route.Review) },
-                        interactionSource = reviewInteraction,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-                        modifier = Modifier
-                            .heightIn(min = 46.dp)
-                            .pressScale(reviewInteraction, 0.965f)
-                            .testTag("practice_review_button")
-                    ) {
-                        Text(
-                            text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+        if (asPage) {
+            BackHeader(
+                title = "تمرین و آزمون",
+                subtitle = "مرور هوشمند، تست و فلش‌کارت",
+                onBack = { nav.pop() }
+            )
+        } else {
+            ScreenTitle(
+                title = "تمرین و آزمون",
+                subtitle = "مرور هوشمند، تست و فلش‌کارت"
+            )
+        }
+        CalmCard(
+            modifier = Modifier
+                .padding(horizontal = ScreenPadding, vertical = 4.dp)
+                .testTag("practice_hero"),
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "مرور هوشمند امروز",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        if (queue.isEmpty()) "امروز مروری نمانده"
+                        else "${faDigits(queue.size)} مورد برای مرور",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                val reviewInteraction = remember { MutableInteractionSource() }
+                Button(
+                    onClick = { nav.push(Route.Review) },
+                    interactionSource = reviewInteraction,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.primary,
+                        contentColor = colors.onPrimary
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .pressScale(reviewInteraction, 0.965f)
+                        .testTag("practice_review_button")
+                ) {
+                    Text(
+                        text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
-        )
+        }
 
         SectionHeader("انواع تمرین")
 
@@ -276,6 +287,7 @@ private fun matchesSubject(raw: String, target: String?): Boolean =
 
 @Composable
 fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
     val deck = remember(subjectId, uiState.allFlashcards) {
         val pool = if (subjectId != null && FlashcardAndQuizBank.isGlobalFlashcards(uiState.allFlashcards)) {
             FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
@@ -296,6 +308,13 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("فلش‌کارت", subtitle = title, onBack = { nav.pop() })
+        if (uiState.allFlashcards.isEmpty()) {
+            QuietNote("در حال آماده کردن فلش‌کارت‌ها…")
+            androidx.compose.material3.LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding)
+            )
+            return@Column
+        }
         if (deck.isEmpty()) {
             QuietNote("برای این درس کارتی نمانده.")
             return@Column
@@ -418,6 +437,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 
 @Composable
 fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
     val quizSeed = rememberSaveable(subjectId) { Random.nextInt() }
     val questions = remember(subjectId, quizSeed, uiState.allQuizQuestions) {
         val pool = if (subjectId != null && FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
@@ -472,6 +492,13 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("آزمون کوتاه", subtitle = title, onBack = { nav.pop() })
+        if (uiState.allQuizQuestions.isEmpty()) {
+            QuietNote("در حال آماده کردن سؤال‌ها…")
+            androidx.compose.material3.LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding)
+            )
+            return@Column
+        }
         if (questions.isEmpty()) {
             QuietNote("برای این درس سؤالی پیدا نشد.")
             return@Column

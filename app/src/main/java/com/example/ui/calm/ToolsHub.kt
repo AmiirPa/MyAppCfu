@@ -175,29 +175,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
 fun StudyResourcesScreen(nav: CalmNavigator) {
     val books = listOf(
         HubEntry("کتاب‌های درسی (PDF)", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, ToolGreen, Route.Tool(ToolId.LIBRARY), "res_library"),
-        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons")
+        HubEntry("جستجو در همهٔ درس‌ها", "پیدا کردن سریع هر درس‌نامه", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons")
     )
-    val labs = listOf(
-        HubEntry("کارگاه‌ها و آزمایشگاه یادگیری", "۸ کارگاه تعاملی، رمزهای حفظی، نمودارها و نکات رتبه‌ها", Icons.Filled.Science, ToolSky, Route.Tool(ToolId.LABS), "res_labs"),
-        HubEntry("واژه‌نامهٔ ساده", "اصطلاحات دشوار همهٔ دروس به زبان ساده", Icons.Filled.Spellcheck, ToolViolet, Route.Tool(ToolId.JARGON, "all"), "res_jargon"),
-        HubEntry("واژگان و شعر", "بانک لغت، شعر و آرایه (فارسی و فنون)", Icons.Filled.Translate, ToolTeal, Route.Tool(ToolId.LEXICON), "res_lexicon"),
-        HubEntry("سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Filled.HistoryEdu, ToolAmber, Route.Tool(ToolId.HISTORY_VAULT), "res_history")
+    val banks = listOf(
+        HubEntry("واژه‌نامهٔ ساده", "معنی سادهٔ اصطلاح‌های دشوار", Icons.Filled.Spellcheck, ToolViolet, Route.Tool(ToolId.JARGON, "all"), "res_jargon"),
+        HubEntry("واژگان و شعر", "لغت، شعر و آرایه‌های فارسی و فنون", Icons.Filled.Translate, ToolTeal, Route.Tool(ToolId.LEXICON), "res_lexicon"),
+        HubEntry("سلسله‌های تاریخ", "خط زمانی دوره‌های ایران و جهان", Icons.Filled.HistoryEdu, ToolAmber, Route.Tool(ToolId.HISTORY_VAULT), "res_history")
+    )
+    val workshops = listOf(
+        HubEntry("کارگاه‌های تعاملی", "۸ کارگاه، رمزهای حفظی و نکات مهم", Icons.Filled.Science, ToolSky, Route.Tool(ToolId.LABS), "res_labs")
     )
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("study_resources_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item {
-            // declutter: در «درس‌ها › کتابخانه» (قبلاً «منابع و ابزارهای درسی» در تب ابزارها)
-            com.example.ui.calm.art.IllustratedHero(
-                title = "کتابخانه",
-                subtitle = "کتاب‌ها، کارگاه‌ها، واژه‌نامه و تاریخ؛ مشترک بین همهٔ دروس",
-                accent = MaterialTheme.colorScheme.secondary,
-                onBack = { nav.pop() },
-                titleLarge = false,
-                tag = "resources_hero",
-                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp)
+        item(key = "res_hdr") {
+            BackHeader(
+                title = "کتابخانه و کارگاه‌ها",
+                subtitle = "ابزارهای کمکی مشترک برای همهٔ درس‌ها",
+                onBack = { nav.pop() }
             )
         }
-        hubSection("books", "کتاب و آرشیو", books, nav)
-        hubSection("labs", "کارگاه‌ها، واژه‌نامه و بانک‌ها", labs, nav)
+        hubSection("books", "کتاب‌ها و آرشیو", books, nav)
+        hubSection("banks", "واژه‌نامه و بانک‌ها", banks, nav)
+        hubSection("workshops", "کارگاه‌های یادگیری", workshops, nav)
     }
 }
 

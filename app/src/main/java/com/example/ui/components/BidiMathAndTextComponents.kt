@@ -2145,7 +2145,7 @@ private fun parseFractionFormula(rawFormula: String): ParsedFractionFormula? {
         cleaned.contains("اسم") || cleaned.contains("فعل") || cleaned.contains("حرف") ||
         cleaned.contains("ضمه") || cleaned.contains("فتحه") || cleaned.contains("کسره") ||
         cleaned.contains("تنوین") || cleaned.contains("گام") || cleaned.contains("گزینه") ||
-        cleaned.contains("سوال") || cleaned.contains("نهایی") || cleaned.contains("کنکور") ||
+        cleaned.contains("سؤال") || cleaned.contains("نهایی") || cleaned.contains("کنکور") ||
         cleaned.contains("کتاب") || cleaned.contains("کلیدواژه") || cleaned.contains("پاسخ") ||
         cleaned.contains("تعریف") || cleaned.contains("حکم") || cleaned.contains("مصداق") ||
         cleaned.any { ArabicTextProcessor.isArabicDiacritic(it) }
@@ -3176,7 +3176,7 @@ fun EducationalStructuredTable(
                                                 isFirstCol -> accentColor
                                                 else -> MaterialTheme.colorScheme.onSurface
                                             },
-                                            textAlign = TextAlign.Right,
+                                            textAlign = null,
                                             maxLines = 8,
                                             modifier = Modifier.fillMaxWidth()
                                         )

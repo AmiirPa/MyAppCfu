@@ -28,7 +28,11 @@ import com.example.data.curriculum.KonkoorQuestionLessonMap1406
  */
 @Composable
 fun LessonKonkoorQuestionsEntry(lessonId: String) {
-    val items = remember(lessonId) { KonkoorQuestionLessonMap1406.questionsForLesson(lessonId) }
+    val items by androidx.compose.runtime.produceState(emptyList<KonkoorQuestionLessonMap1406.LinkedQuestion>(), lessonId) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { KonkoorQuestionLessonMap1406.questionsForLesson(lessonId) }.getOrDefault(emptyList())
+        }
+    }
     if (items.isEmpty()) return
     var open by rememberSaveable(lessonId) { mutableStateOf(false) }
     Spacer(Modifier.height(22.dp))

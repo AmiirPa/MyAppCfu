@@ -59,7 +59,7 @@ object BookIndex1406 {
     }
 
     /** درس#شمارهٔ پوشه‌هایی که یک نمایهٔ کتاب‌محور v7 دارد: کتاب همان‌جا شماره و عنوان می‌گیرد، نه این‌جا (بدون پوشهٔ تکراری). */
-    private val v7Folders: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    private val v7Folders: Set<String> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         val out = HashSet<String>()
         for (l in PhiloMathBookIndex1406.lessons) PhiloMathBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
         for (l in ArabicBookIndex1406.lessons) ArabicBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }

@@ -75,9 +75,9 @@ object Tint {
 }
 
 object Motion {
-    const val SHORT = 140
-    const val MEDIUM = 210
-    const val LONG = 260
+    const val SHORT = 95
+    const val MEDIUM = 140
+    const val LONG = 180
 
     val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -85,10 +85,10 @@ object Motion {
 
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
-    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium)
-    fun <T> softSpring() = spring<T>(dampingRatio = 0.86f, stiffness = 420f)
-    fun <T> tactileSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 620f)
-    fun <T> snappySpring() = spring<T>(dampingRatio = 0.82f, stiffness = 520f)
+    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 2200f)
+    fun <T> softSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 620f)
+    fun <T> tactileSpring() = spring<T>(dampingRatio = 0.72f, stiffness = 780f)
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.85f, stiffness = 750f)
 }
 
 enum class CalmPalette(val title: String, val swatch: Color) {

@@ -12,7 +12,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 
 /*
@@ -61,10 +60,13 @@ internal object LessonReaderPrepCache {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val glossaryJobs = ConcurrentHashMap<String, Deferred<Pair<Map<String, GlossaryEntry>, List<String>>?>>()
 
+    private val prewarmedIds = ConcurrentHashMap.newKeySet<String>()
+
     /** حافظهٔ کم (onTrimMemory): آماده‌سازی‌های کش‌شده دوباره ساخته می‌شوند. */
     fun clear() {
         synchronized(lru) { lru.clear() }
         glossaryJobs.clear()
+        prewarmedIds.clear()
     }
 
     /** آماده‌سازیِ کش‌شده برای همین درس و همین فهرست؛ هرگز چیزی نمی‌سازد (امن روی ترد UI). */
@@ -87,7 +89,7 @@ internal object LessonReaderPrepCache {
         }
     }
 
-    /** آماده‌سازی کامل روی Dispatchers.Default. */
+    /** آماده‌سازی سبک و ترتیبی روی یک ترد Dispatchers.Default بدون اشغال هم‌زمان چند هسته. */
     suspend fun load(
         raw: ZeroLesson,
         all: List<ZeroLesson>,
@@ -96,27 +98,15 @@ internal object LessonReaderPrepCache {
         warm: ReadingWarmParams?
     ): LessonReaderPrep = withContext(Dispatchers.Default) {
         val lesson = runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
-        // واژه‌نامه هم‌زمان با بقیه
-        val glossaryDeferred = glossaryJob(lesson, all)
         val sections = runCatching { buildSections(lesson) }.getOrDefault(emptyList())
         val links = runCatching { lesson.getPrerequisiteLinks(all) }.getOrDefault(emptyList())
         val hasPrereq = runCatching { StuckResolver.hasAnyLink(lesson, all) }.getOrDefault(false)
         val share = runCatching { com.example.planner.bridge.PlannerProgressHub.readShare(context, lesson.id) }.getOrDefault(0)
         val prereqs = runCatching { prerequisitesFor(lesson, all, progress, links) }.getOrDefault(emptyList())
         val chain = runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList())
-        // تک‌نمونه‌های سنگینی که بخش اول درس بی‌درنگ لمس می‌کند
-        runCatching { com.example.data.curriculum.KonkoorQuestionLessonMap1406.questionsForLesson(lesson.id) }
-        runCatching { com.example.data.curriculum.LessonPracticeBank1406.forLesson(lesson.id) }
-        runCatching { com.example.data.curriculum.ConceptMindMap1406.build(lesson) }
-        runCatching { com.example.data.curriculum.UniversalLessonMindMapAndCodingEngine.getBlueprintForLesson(lesson) }
-        runCatching { com.example.data.figures.LessonFigureRegistry.forLesson(lesson.id) }
-        runCatching { lessonMarksStoreFor(context) }
-        runCatching { com.example.data.memorization.MemorizedStore.get(context) }
-        // واژه‌نامه تا کمی صبر؛ اگر دیرتر برسد، خواننده همان کار را منتظر می‌ماند.
-        val glossary = withTimeoutOrNull(GLOSSARY_WAIT_MS) { glossaryDeferred.await() }
-        if (warm != null) {
-            runCatching { prewarmSectionsText(lesson, sections.take(2), warm, glossary, context) }
-        }
+        // واژه‌نامه فقط اگر از قبل ساخته شده فوراً خوانده می‌شود؛ اسکن کل درس‌ها هنگام باز شدن اجرا نمی‌شود.
+        val gKey = lesson.id + "#" + System.identityHashCode(all)
+        val glossary = glossaryJobs[gKey]?.takeIf { it.isCompleted }?.let { runCatching { it.await() }.getOrNull() }
         val prep = LessonReaderPrep(
             lessonId = raw.id,
             source = all,
@@ -133,14 +123,20 @@ internal object LessonReaderPrepCache {
         prep
     }
 
-    /** پس از نمایش: متن بخش‌های بعدی هم در پس‌زمینه سبک‌دهی و کش می‌شود تا «متوجه شدم» بی‌درنگ باشد. */
+    /** پس از نمایش اولین قاب: فقط کش سبک انبارها و متن‌های همین درس یک‌بار گرم می‌شوند. */
     fun prewarmRest(prep: LessonReaderPrep, warm: ReadingWarmParams, glossary: Pair<Map<String, GlossaryEntry>, List<String>>?, context: Context) {
+        val gTag = if (glossary != null) ":g" else ""
+        if (!prewarmedIds.add(prep.lessonId + gTag)) return
+        if (prewarmedIds.size > 48) prewarmedIds.clear()
         scope.launch {
-            runCatching { prewarmSectionsText(prep.lesson, prep.sections, warm, glossary, context) }
+            val lesson = prep.lesson
+            runCatching { lessonMarksStoreFor(context) }
+            runCatching { com.example.data.memorization.MemorizedStore.get(context) }
+            runCatching { prewarmSectionsText(lesson, prep.sections, warm, glossary, context) }
         }
     }
 
-    /** پیش‌ساخت درس‌های همسایه (قبلی/بعدی)؛ بلافاصله برمی‌گردد. */
+    /** پیش‌ساخت فقط درس بعدی (نه چند درس هم‌زمان) تا CPU و حافظه درگیر نشوند. */
     fun prefetch(
         lessons: List<ZeroLesson>,
         all: List<ZeroLesson>,
@@ -148,10 +144,9 @@ internal object LessonReaderPrepCache {
         context: Context,
         warm: ReadingWarmParams?
     ) {
-        val todo = lessons.filter { ifReady(it.id, all) == null }
-        if (todo.isEmpty()) return
+        val next = lessons.firstOrNull { ifReady(it.id, all) == null } ?: return
         scope.launch {
-            for (l in todo) runCatching { load(l, all, progress, context, warm) }
+            runCatching { load(next, all, progress, context, warm) }
         }
     }
 
@@ -174,25 +169,16 @@ internal object LessonReaderPrepCache {
             prewarmReadingText(t, warm, terms) { line -> marks.isMarked(lesson.id, line) }
         }
     }
-
-    private const val GLOSSARY_WAIT_MS = 250L
 }
 
 /**
- * گرم‌کردن تک‌نمونه‌های سنگین خوانندهٔ درس روی ترد کم‌اولویت گرم‌کننده، پس از آماده شدن فهرست
- * (پیش از آن‌که کاربر اولین درس را باز کند): عمق/تکمیل گام‌ها و رمزها (چند مگابایت متن)، سؤال‌های کنکور
- * هر درس، شکل‌ها، نمایهٔ واژه‌نامه و «پایه‌های لازم». هرگز خطا نمی‌دهد.
+ * گرم‌کردن تک‌نمونه‌های خوانندهٔ درس و حفظی‌ها روی ترد کم‌اولویت پس از بالا آمدن صفحهٔ اول
+ * تا واژه‌نامه، تمرین‌های درس و بانک حفظی‌ها هنگام باز شدن کامل و آماده باشند.
  */
 fun warmLessonReaderData(all: List<ZeroLesson>) {
     if (all.isEmpty()) return
-    runCatching { FlashcardAndQuizBank.getEnrichedLesson(all.first()) }
-    runCatching { com.example.data.curriculum.KonkoorQuestionLessonMap1406.questionsForLesson("") }
-    runCatching { com.example.data.figures.LessonFigureRegistry.forStep("", 0) }
-    runCatching { GlossaryIndex.build(all) }
     runCatching { com.example.data.curriculum.LessonPrerequisites.build(all) }
-    runCatching { com.example.data.curriculum.conceptmap.ConceptMapData1406.maps }
+    runCatching { GlossaryIndex.build(all) }
     runCatching { com.example.data.curriculum.LessonPracticeBank1406.byLessonId }
-    runCatching { com.example.data.curriculum.UniversalLessonMindMapAndCodingEngine.getBlueprintForLesson(all.first()) }
-    // perf: «تمرین» built the whole memorization bank (~20 ms) during its first composition on the UI thread.
     runCatching { com.example.data.memorization.MemoBank.books; com.example.data.memorization.MemoBank.byBook }
 }

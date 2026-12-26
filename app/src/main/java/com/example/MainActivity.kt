@@ -62,7 +62,8 @@ private class KonkoorDeps(
     val focusStore: FocusSessionStore?
 ) {
     companion object {
-        fun build(appContext: Context): KonkoorDeps {
+        suspend fun build(appContext: Context): KonkoorDeps = withContext(Dispatchers.IO) {
+            // کارهای شروع برنامه به شکل منظم و کم‌تعارض روی IO انجام می‌شوند تا هسته‌های CPU و دیسک قفل نشوند.
             com.example.data.ai.AppCheckSetup.install(appContext)
             runCatching { com.example.ui.theme.SystemFontMigration.runOnce(appContext) }
             runCatching { com.example.ui.calm.reading.ArabicFontStore.get(appContext) }
@@ -79,7 +80,7 @@ private class KonkoorDeps(
             } else null
             val adaptiveEngine = try { AdaptiveEngine.create(appContext, user?.uid) } catch (_: Exception) { null }
             val focusStore = try { FocusSessionStore(appContext, accountId = user?.uid) } catch (_: Exception) { null }
-            return KonkoorDeps(user?.uid, store, outbox, repo, adaptiveEngine, focusStore)
+            KonkoorDeps(user?.uid, store, outbox, repo, adaptiveEngine, focusStore)
         }
     }
 }
@@ -129,19 +130,17 @@ class MainActivity : ComponentActivity() {
         // perf-jank: installed on the IO thread that builds the ViewModel's dependencies (KonkoorDeps.build, which already
         // starts Firebase there), still before any screen — and so before any AI tutor call — is shown.
 
-        // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
-        // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.
+        // خروج سریع و نرم از صفحهٔ آغازین (Android 12+) بدون تأخیر مصنوعی اضافه.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching {
                 splashScreen.setOnExitAnimationListener { splashView ->
                     val interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
                     splashView.iconView?.animate()
-                        ?.scaleX(1.12f)?.scaleY(1.12f)?.alpha(0f)
-                        ?.setDuration(240L)?.setInterpolator(interpolator)?.start()
+                        ?.scaleX(1.06f)?.scaleY(1.06f)?.alpha(0f)
+                        ?.setDuration(90L)?.setInterpolator(interpolator)?.start()
                     splashView.animate()
                         .alpha(0f)
-                        .setStartDelay(40L)
-                        .setDuration(280L)
+                        .setDuration(110L)
                         .setInterpolator(interpolator)
                         .withEndAction { splashView.remove() }
                         .start()
@@ -178,10 +177,9 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerProgressHub.attach(activityViewModel)
         handlePlannerIntent(intent, activityViewModel)
         setContent {
-            // شروع آرام و با تأخیرِ کوتاهِ بارگذاری پس‌زمینه تا اولین قاب‌ها بدون هیچ لگ یا فریز نمایش داده شوند.
+            // بلافاصله پس از رسم اولین قاب، بارگذاری پس‌زمینه را شروع کن تا کارت «درس امروز» بی‌درنگ آماده شود.
             LaunchedEffect(Unit) {
                 androidx.compose.runtime.withFrameNanos { }
-                kotlinx.coroutines.delay(900)
                 com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
             }
             val context = LocalContext.current

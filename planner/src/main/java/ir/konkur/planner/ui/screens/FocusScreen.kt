@@ -162,7 +162,7 @@ fun ColumnScope.FocusContent(bb: BlockEntity, name: String, portions: List<Porti
     ir.konkur.planner.ui.components.BigRing(if (started) elapsed.toFloat() / total else 0f, size = if (compact) 150.dp else 250.dp, stroke = if (compact) 12.dp else 18.dp, color = c) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(if (compact) minutesLeftText(left) else Fa.clockSeconds(left).trim('\u2066', '\u2068', '\u2069'), fontSize = if (compact) 34.sp else 46.sp, fontWeight = FontWeight.Black)
+                Text(if (compact) minutesLeftText(left) else Fa.clockSeconds(left).trim('\u2066', '\u2069'), fontSize = if (compact) 34.sp else 46.sp, fontWeight = FontWeight.Black)
             }
             Text(if (started) (if (compact) (if (left >= 3600) "ساعت مانده" else "دقیقه مانده") else "مانده") else "آماده‌ی شروع", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

@@ -405,22 +405,6 @@ fun CalmCard(
 
     // «فقط متن»: بی زمینه و بی قاب؛ فقط یک خط نازک زیر هر بخش (قاب رنگی معنادار accentBorder می‌ماند)
     val divider = colors.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.85f)
-    val warmthWash = if (!flat && skin == null && (tonal || accentBorder != null)) {
-        val glowColor = accentBorder ?: colors.primary
-        val glowAlpha = if (isDark) 0.12f else 0.06f
-        Modifier.drawWithCache {
-            val r = (size.maxDimension * 0.72f).coerceAtLeast(1f)
-            val center = Offset(size.width * 0.92f, 0f)
-            val brush = Brush.radialGradient(
-                colors = listOf(glowColor.copy(alpha = glowAlpha), Color.Transparent),
-                center = center,
-                radius = r
-            )
-            onDrawBehind {
-                drawCircle(brush = brush, radius = r, center = center)
-            }
-        }
-    } else Modifier
     Surface(
         modifier = if (flat) interactiveModifier.flatDivider(divider) else interactiveModifier,
         shape = shape,
@@ -428,14 +412,14 @@ fun CalmCard(
             flat -> Color.Transparent
             skin != null && tonal -> colors.primaryContainer
             skin != null -> colors.surfaceContainerLowest
-            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.45f else 0.54f)
+            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.50f)
             isDark -> colors.surfaceContainerLow
             else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
         border = if (flat && accentBorder == null) null else border
     ) {
-        Column(modifier = warmthWash.padding(contentPadding.scaled(densityFactor())), content = content)
+        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
     }
 }
 
@@ -978,11 +962,10 @@ fun ThinProgress(
     val reduceMotion = !transitionsEnabled()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduceMotion) tween(0) else tween(460, easing = Motion.Emphasized),
+        animationSpec = if (reduceMotion) tween(0) else tween(280, easing = Motion.Emphasized),
         label = "thinProgress"
     )
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
-    val tipColor = lerp(barColor, MaterialTheme.colorScheme.tertiary, 0.28f)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -995,12 +978,7 @@ fun ThinProgress(
             val w = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width)
             val fillSize = Size(width = w, height = size.height)
             val left = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
-            val brush = if (layoutDirection == LayoutDirection.Rtl) {
-                Brush.horizontalGradient(listOf(tipColor, barColor), startX = left, endX = left + w)
-            } else {
-                Brush.horizontalGradient(listOf(barColor, tipColor), startX = left, endX = left + w)
-            }
-            drawRoundRect(brush = brush, topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius)
+            drawRoundRect(color = barColor, topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius)
         }
     }
 }
@@ -1014,11 +992,10 @@ fun ProgressRing(
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
-    val tipColor = lerp(barColor, MaterialTheme.colorScheme.tertiary, 0.30f)
     val target = fraction.coerceIn(0f, 1f)
     val animated by animateFloatAsState(
         targetValue = target,
-        animationSpec = if (transitionsEnabled()) tween(480, easing = Motion.Emphasized) else tween(0),
+        animationSpec = if (transitionsEnabled()) tween(300, easing = Motion.Emphasized) else tween(0),
         label = "ring"
     )
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
@@ -1037,7 +1014,7 @@ fun ProgressRing(
             )
             if (animated > 0.005f) {
                 drawArc(
-                    brush = Brush.linearGradient(listOf(barColor, tipColor)),
+                    color = barColor,
                     startAngle = -90f,
                     sweepAngle = animated * 360f,
                     useCenter = false,

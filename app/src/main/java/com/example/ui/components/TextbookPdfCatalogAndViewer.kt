@@ -812,7 +812,7 @@ object TextbookPdfCatalog {
                 "بخش ۱: هوش کلامی، درک مطلب، استنباط منطقی و تحلیل استدلال",
                 "بخش ۲: هوش ریاضی، الگوهای عددی و حل مسئله ویژه داوطلبان انسانی",
                 "بخش ۳: هوش فضایی-تجسمی و تحلیل سناریوهای حل اختلاف در کلاس درس",
-                "بخش ۴: سناریوهای واقعی کانون ارزیابی، مدیریت کلاس و سوالات مصاحبه گزینش"
+                "بخش ۴: سناریوهای واقعی کانون ارزیابی، مدیریت کلاس و سؤالات مصاحبه گزینش"
             )
         ),
         OfficialTextbookPdf(
@@ -1353,7 +1353,7 @@ object NativeTextbookPdfGenerator {
                 diagramTitle = book.title,
                 node1 = "۱. آموزش خط‌به‌خط کتاب",
                 node2 = "۲. نمودار و فرمول ۵ ثانیه‌ای",
-                node3 = "۳. حل تست و نمونه سوال نهایی"
+                node3 = "۳. حل تست و نمونه سؤال نهایی"
             )
 
             y = drawFramedBox(
@@ -1383,7 +1383,7 @@ object NativeTextbookPdfGenerator {
             if (y < pageHeight - 90f) {
                 y = drawFramedBox(
                     canvas,
-                    "✨ در صفحات بعدی: آموزش گام‌به‌گام، کادرهای گرافیکی فرمول و جدول، تکنیک‌های ابداعی ۵ ثانیه‌ای و نمونه سوالات حل‌شده هر فصل با فونت برنامه آورده شده است.",
+                    "✨ در صفحات بعدی: آموزش گام‌به‌گام، کادرهای گرافیکی فرمول و جدول، تکنیک‌های ابداعی ۵ ثانیه‌ای و نمونه سؤالات حل‌شده هر فصل با فونت برنامه آورده شده است.",
                     subtitlePaint,
                     y + 4f,
                     boxBgPaint,
@@ -1518,7 +1518,7 @@ object NativeTextbookPdfGenerator {
                     ensureSpace(100f)
                     y = drawFramedBox(
                         canvas,
-                        "✏️ نمونه سوال امتحانی و کنکوری ${exIdx + 1}: ${ex.question}\n✅ پاسخ تشریحی: ${ex.stepByStepSolution}\n⚠️ دام تستی: ${ex.commonTrapAlert}",
+                        "✏️ نمونه سؤال امتحانی و کنکوری ${exIdx + 1}: ${ex.question}\n✅ پاسخ تشریحی: ${ex.stepByStepSolution}\n⚠️ دام تستی: ${ex.commonTrapAlert}",
                         bodyPaint,
                         y,
                         boxBgPaint,
@@ -2325,7 +2325,7 @@ fun InAppTextbookPdfViewerDialog(
                                             if (lesson.workedExamples.isNotEmpty()) {
                                                 item {
                                                     Text(
-                                                        text = "✏️ کادر نمونه سوالات امتحانی و کنکوری حل‌شده:",
+                                                        text = "✏️ کادر نمونه سؤالات امتحانی و کنکوری حل‌شده:",
                                                         style = MaterialTheme.typography.titleSmall,
                                                         fontWeight = FontWeight.ExtraBold,
                                                         color = accentColor
@@ -2343,7 +2343,7 @@ fun InAppTextbookPdfViewerDialog(
                                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                                         ) {
                                                             BiDiText(
-                                                                text = "سوال ${exIdx + 1}: ${ex.question}",
+                                                                text = "سؤال ${exIdx + 1}: ${ex.question}",
                                                                 style = MaterialTheme.typography.bodyMedium,
                                                                 fontWeight = FontWeight.ExtraBold,
                                                                 color = MaterialTheme.colorScheme.onSurface

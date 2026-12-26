@@ -99,8 +99,8 @@ fun ZeroFivePillarPlanGroupRow(
     val snap by store.snapshot.collectAsStateWithLifecycle()
     val accent = MaterialTheme.colorScheme.primary
     GroupRow(
-        title = "نقشه راه ۸ هفته‌ای (۵ درس از صفر)",
-        subtitle = "برنامه روزانه ریاضی، فنون، عروض، عربی و انگلیسی با تمرین ساده",
+        title = "برنامهٔ ۸ هفته‌ای شروع",
+        subtitle = "برنامهٔ روزانهٔ ساده برای ۵ درس اصلی",
         icon = Icons.Outlined.Route,
         tint = accent,
         trailingText = "${faDigits(snap.totalDoneCount)}/${faDigits(snap.totalStepsCount)}",

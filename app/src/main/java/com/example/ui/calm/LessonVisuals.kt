@@ -707,8 +707,11 @@ fun MemorizedChip(memorized: Boolean, onToggle: () -> Unit) {
  * توضیح گام: بخش «📖 آموزش کامل…» (تکرار خط‌به‌خط) از توضیح خودمانی جدا می‌شود
  * تا در کارت تاشو بیاید. اگر چنین بخشی نباشد، second خالی است.
  */
+private val DETAILED_PART_RE = Regex("(^|\\n)\\s*📖")
+
 internal fun splitDetailedPart(raw: String): Pair<String, String> {
-    val idx = Regex("(^|\\n)\\s*📖").find(raw)?.range?.first ?: return raw to ""
+    if (!raw.contains("📖")) return raw to ""
+    val idx = DETAILED_PART_RE.find(raw)?.range?.first ?: return raw to ""
     val main = raw.substring(0, idx).trim()
     val detail = raw.substring(idx).trim()
     if (main.isEmpty() || detail.length < 40) return raw to ""

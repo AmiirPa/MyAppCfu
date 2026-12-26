@@ -136,8 +136,17 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     }
 
     val byGroup = remember(filteredSummaries) { filteredSummaries.groupBy { it.group } }
-    val finalExamTotalCount = remember(summaries) {
-        summaries.count { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
+    // پیش‌فرض کاملاً خلوت: همهٔ پوشه‌ها بسته تا کاربر با یک نگاه کل ساختار برنامه را ببیند و گیج نشود.
+    var openGroupKeys by rememberSaveable { mutableStateOf("") }
+    val openGroups = remember(openGroupKeys) {
+        openGroupKeys.split(',').filter { it.isNotBlank() }.toSet()
+    }
+    fun toggleGroup(key: String) {
+        openGroupKeys = if (key in openGroups) {
+            openGroups.filter { it != key }.joinToString(",")
+        } else {
+            (openGroups + key).joinToString(",")
+        }
     }
 
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
@@ -151,7 +160,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "درس‌ها",
-                subtitle = "دبستان تا دوازدهم و پایه از صفر"
+                subtitle = "دسته‌بندی کتاب‌ها و مسیر مطالعه"
             )
         }
 
@@ -159,15 +168,17 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             ModernSearchField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = "جستجو در نام درس، فصل یا مبحث…",
+                placeholder = "جستجو در همهٔ درس‌ها و مباحث…",
                 modifier = Modifier
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
                     .testTag("subjects_search_input")
             )
         }
 
-        // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
-        item(key = "subject_sort") { SubjectSortBar() }
+        // مرتب‌سازی فقط وقتی فهرستی باز است نمایش داده شود تا نمای اول خلوت بماند
+        if (openGroups.isNotEmpty() || cleanQuery.isNotEmpty()) {
+            item(key = "subject_sort") { SubjectSortBar() }
+        }
 
         // v7-ui: ردیف تراشه‌های گروه حذف شد (تکرار همان سرگروه‌های پایین فهرست و بریده‌شدن لبهٔ صفحه).
         if (matchingLessons.isNotEmpty()) {
@@ -237,9 +248,10 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 subjectRows(sharedFinal, columns, "final_sh_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         } else {
-            // درس‌های بدون کنکور و بدون نهایی رسمی (نگارش، رسانه، دفاعی، روش مطالعه…) زیر سرگروه جدای «اختیاری» در انتها
+            // درس‌های بدون کنکور و بدون نهایی رسمی (نگارش، رسانه، دفاعی، روش مطالعه…) زیر پوشهٔ جدای «اختیاری» در انتها
             val optionalOnly = filteredSummaries.filter { it.group != SubjectGroup.FARHANGIAN && subjectStudyBadge(it.meta.id) == StudyBadge.OPTIONAL && it.group == SubjectGroup.FINAL_EXAM }
             val optionalIds = optionalOnly.mapTo(HashSet()) { it.meta.id }
+            val autoExpandAll = cleanQuery.isNotEmpty()
             SubjectGroup.entries.forEach { group ->
                 if (group == SubjectGroup.FARHANGIAN) {
                     val showFarhangianSection = farhangianSummary != null && (
@@ -250,67 +262,111 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                             farhangianSummary.lessons.any { it.title.contains(cleanQuery, ignoreCase = true) }
                         )
                     if (showFarhangianSection && farhangianSummary != null) {
+                        val isOpen = autoExpandAll || group.name in openGroups
                         item(key = "g_FARHANGIAN") {
-                            CategorySectionHeader(
+                            ExpandableFolderHeader(
                                 title = group.title,
+                                subtitle = "منابع اختصاصی، آزمون‌ها و ابزارهای فرهنگیان",
                                 icon = CalmSvgIcons.forCategory(group),
-                                accent = CalmSvgIcons.colorForCategory(group)
+                                tint = CalmSvgIcons.colorForCategory(group),
+                                badge = "${faDigits(farhangianSummary.done)}/${faDigits(farhangianSummary.total)}",
+                                fraction = farhangianSummary.fraction,
+                                expanded = isOpen,
+                                onToggle = { toggleGroup(group.name) },
+                                tag = "folder_group_${group.name.lowercase()}"
                             )
                         }
-                        item(key = "farhangian_group_card") {
-                            GroupCard {
-                                FarhangianGroupRow(
-                                    summary = farhangianSummary,
-                                    onClick = { nav.push(Route.Subject(farhangianSummary.meta.id)) }
-                                )
-                                GroupDivider()
-                                FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
+                        if (isOpen) {
+                            item(key = "farhangian_group_card") {
+                                GroupCard {
+                                    FarhangianGroupRow(
+                                        summary = farhangianSummary,
+                                        onClick = { nav.push(Route.Subject(farhangianSummary.meta.id)) }
+                                    )
+                                    GroupDivider()
+                                    FarhangianPowerGroupRow(onOpenTab = { tab -> activeFarhangianTab = tab })
+                                }
                             }
                         }
                     }
                 } else {
                     val inGroup = byGroup[group].orEmpty().filter { it.meta.id !in optionalIds }
                     if (inGroup.isNotEmpty()) {
+                        val isOpen = autoExpandAll || group.name in openGroups
+                        val totalLessons = inGroup.sumOf { it.total }
+                        val doneLessons = inGroup.sumOf { it.done }
+                        val groupFraction = if (totalLessons == 0) 0f else doneLessons.toFloat() / totalLessons
+                        val groupSub = when (group) {
+                            SubjectGroup.SPECIALIZED -> "کنکور انسانی"
+                            SubjectGroup.GENERAL -> "مشترک کنکور و نهایی"
+                            SubjectGroup.FINAL_EXAM -> "سوابق تحصیلی"
+                            SubjectGroup.FOUNDATION -> "اول تا نهم مدرسه"
+                            else -> if (doneLessons > 0) "${faDigits(doneLessons)} از ${faDigits(totalLessons)} خوانده‌شده" else "مجموعاً ${faDigits(totalLessons)} درس‌نامه"
+                        }
                         item(key = "g_${group.name}") {
-                            CategorySectionHeader(
-                                title = "${group.title} (${faDigits(inGroup.size)})",
+                            ExpandableFolderHeader(
+                                title = group.title,
+                                subtitle = groupSub,
                                 icon = CalmSvgIcons.forCategory(group),
-                                accent = CalmSvgIcons.colorForCategory(group)
+                                tint = CalmSvgIcons.colorForCategory(group),
+                                badge = "${faDigits(inGroup.size)} درس",
+                                fraction = groupFraction,
+                                expanded = isOpen,
+                                onToggle = { toggleGroup(group.name) },
+                                tag = "folder_group_${group.name.lowercase()}"
                             )
                         }
-                        subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                        if (isOpen) {
+                            subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                        }
                     }
                 }
             }
             if (optionalOnly.isNotEmpty()) {
+                val optKey = "OPTIONAL_ONLY"
+                val isOpen = autoExpandAll || optKey in openGroups
+                val optTotal = optionalOnly.sumOf { it.total }
+                val optDone = optionalOnly.sumOf { it.done }
+                val optFraction = if (optTotal == 0) 0f else optDone.toFloat() / optTotal
                 item(key = "g_optional_only") {
-                    CategorySectionHeader(
-                        title = "دروس اختیاری (${faDigits(optionalOnly.size)})",
-                        subtitle = "نه در کنکور ۱۴۰۶ و نه در امتحان نهایی رشتهٔ انسانی؛ برای مطالعهٔ آزاد",
+                    ExpandableFolderHeader(
+                        title = "دروس اختیاری",
+                        subtitle = "مطالعهٔ آزاد خارج از کنکور",
                         icon = CalmSvgIcons.forCategory(SubjectGroup.FOUNDATION),
-                        accent = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        badge = "${faDigits(optionalOnly.size)} درس",
+                        fraction = optFraction,
+                        expanded = isOpen,
+                        onToggle = { toggleGroup(optKey) },
+                        tag = "folder_group_optional"
                     )
                 }
-                subjectRows(optionalOnly, columns, "opt_") { s -> nav.push(Route.Subject(s.meta.id)) }
+                if (isOpen) {
+                    subjectRows(optionalOnly, columns, "opt_") { s -> nav.push(Route.Subject(s.meta.id)) }
+                }
             }
         }
 
-        if (summaries.isEmpty()) {
+        if (allSummaries.isEmpty()) {
             item { QuietNote("در حال آماده کردن درس‌ها…") }
         } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty() && (cleanQuery.isEmpty() || farhangianSummary == null || !farhangianSummary.meta.title.contains(cleanQuery, ignoreCase = true))) {
             item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         }
 
-        // ── کتابخانه‌های عمومی (مایند مپ و شروع از صفر داخل هر درس قرار دارند) ──
+        // ── جداسازی کامل: مسیر شروع از صفر جدا از کتابخانه و آرشیو ──
         if (cleanQuery.isEmpty()) {
-            item(key = "shared_tools_and_libraries") {
-                SectionHeader("کتابخانه و منابع مشترک")
+            item(key = "start_from_zero_section") {
+                SectionHeader("شروع از صفر")
                 GroupCard {
                     FoundationsGroupRow(uiState, onClick = { nav.push(Route.Foundations) })
-                    GroupDivider()
+                }
+            }
+            item(key = "shared_tools_and_libraries") {
+                SectionHeader("کتابخانه و منابع")
+                GroupCard {
                     GroupRow(
-                        title = "کتابخانه و منابع",
-                        subtitle = "کتاب‌های درسی، واژه‌نامه، آزمایشگاه و سلسله‌های تاریخ",
+                        title = "کتابخانه و کارگاه‌ها",
+                        subtitle = "کتاب‌های PDF، واژه‌نامه، شعر، تاریخ و کارگاه‌ها",
                         icon = Icons.AutoMirrored.Filled.LibraryBooks,
                         tint = Tone.secondary,
                         onClick = { nav.push(Route.Resources) },
@@ -318,11 +374,10 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     )
                     GroupDivider()
                     GroupRow(
-                        title = com.example.data.catalog.OptionalLibrary1406.TITLE,
-                        subtitle = "دبستان، متوسطهٔ اول، نگارش، دفاعی، رسانه و نسخه‌های قبلی؛ خارج از مسیر کنکور و نهایی",
+                        title = "آرشیو اختیاری",
+                        subtitle = "درس‌های تکمیلی و نسخه‌های قبلی",
                         icon = Icons.AutoMirrored.Filled.LibraryBooks,
                         tint = readableAccent(Color(0xFF6D5BD0)),
-                        trailingText = "اختیاری",
                         onClick = { nav.push(Route.OptionalLibrary(null)) },
                         modifier = Modifier.testTag("optional_library_entry")
                     )
@@ -382,21 +437,56 @@ private fun SubjectDirectoryRow(
     modifier: Modifier = Modifier,
     hPad: androidx.compose.ui.unit.Dp = ScreenPadding
 ) {
-    // v7 فوق‌گرافیکی ۲: کارت مصوّر با تصویر متحرک همان درس، موج رنگی و حلقهٔ پیشرفت.
-    com.example.ui.calm.art.IllustratedSubjectCard(
-        subjectId = summary.meta.id,
-        title = summary.meta.shortTitle,
-        caption = if (summary.done > 0) "${faDigits(summary.done)} از ${faDigits(summary.total)} درس خوانده شده"
-            else "${faDigits(summary.chapters.size)} فصل • ${faDigits(summary.total)} درس",
-        fraction = summary.fraction,
-        accent = summary.meta.color,
-        onClick = onOpenSubject,
-        badge = studyBadgesText(subjectStudyBadges(summary.meta.id)),
+    val c = MaterialTheme.colorScheme
+    val accent = readableAccent(summary.meta.color)
+    val badge = studyBadgesText(subjectStudyBadges(summary.meta.id))
+    val caption = if (summary.done > 0) {
+        "${faDigits(summary.done)} از ${faDigits(summary.total)} خوانده‌شده"
+    } else {
+        "${faDigits(summary.total)} درس‌نامه"
+    }
+    CalmCard(
         modifier = modifier
             .prefetchSubjectOnPress(summary.meta.id)
-            .padding(horizontal = hPad, vertical = 6.dp)
-            .testTag("subject_card_${summary.meta.id}")
-    )
+            .padding(horizontal = hPad, vertical = 4.dp)
+            .testTag("subject_card_${summary.meta.id}"),
+        onClick = onOpenSubject,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SubjectSvgBadge(subjectId = summary.meta.id, size = 40.dp, iconSize = 20.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = summary.meta.shortTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = listOfNotNull(caption, badge.takeIf { it.isNotBlank() }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (summary.done > 0) {
+                    Spacer(Modifier.height(6.dp))
+                    ThinProgress(summary.fraction, height = 3.dp, barColor = accent)
+                }
+            }
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = c.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
 }
 
 /** در تبلت/افقی کارت‌های درس دوستونه چیده می‌شوند (هر ردیف دو کارت). */
@@ -474,6 +564,13 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     val accent = readableAccent(meta.color)
     var showSubjectMindMap by remember(subjectId) { mutableStateOf(false) }
     var subjectMindMapId by remember(subjectId) { mutableStateOf<String?>(null) }
+    val hasHighSchoolBooks = remember(nonZeroBooks) { nonZeroBooks.any { it.stage == SchoolStage.HIGH } }
+    val hasMiddleSchoolBooks = remember(nonZeroBooks) { nonZeroBooks.any { it.stage == SchoolStage.MIDDLE } }
+    var openZero by rememberSaveable(subjectId, hasHighSchoolBooks) { mutableStateOf(!hasHighSchoolBooks) }
+    var openMiddle by rememberSaveable(subjectId, hasHighSchoolBooks) { mutableStateOf(!hasHighSchoolBooks) }
+    var openElementary by rememberSaveable(subjectId, hasHighSchoolBooks, hasMiddleSchoolBooks) {
+        mutableStateOf(!hasHighSchoolBooks && !hasMiddleSchoolBooks)
+    }
 
     if (showSubjectMindMap) {
         BackHandler { showSubjectMindMap = false }
@@ -541,44 +638,58 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             item(key = "subject_loading", contentType = "loading") { CatalogLoadingSkeleton() }
             return@LazyColumn
         }
-        // ── ۱) بخش اول: شروع از صفرِ همین درس (همهٔ محتوای پایه در یک کارت یکدست) ──
+        // ── ۱) بخش اول: شروع از صفرِ همین درس (تا وقتی کتاب دبیرستان هست، جمع‌شده و مرتب) ──
         if (zeroBook != null || zeroTracks.isNotEmpty()) {
             item(key = "subject_zero_section", contentType = "section") {
-                SectionHeader("۰) شروع از صفر ${meta.shortTitle}")
-            }
-            item(key = "subject_zero_unified_card", contentType = "books") {
                 val zDone = remember(zeroLessons, progress) { zeroLessons.count { progress[it.id]?.isCompleted == true } }
-                GroupCard {
-                    var hasRow = false
-                    zeroTracks.forEach { track ->
-                        if (hasRow) GroupDivider()
-                        GroupRow(
-                            title = track.title,
-                            subtitle = "آموزش پله‌پله و خیلی سادهٔ فقط همین درس",
-                            icon = Icons.Outlined.Foundation,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            onClick = { nav.push(Route.ZeroAcademy(track.id)) },
-                            modifier = Modifier.testTag("subject_zero_track_${track.id}")
-                        )
-                        hasRow = true
-                    }
-                    if (zeroBook != null) {
-                        if (hasRow) GroupDivider()
-                        GroupRow(
-                            title = "کتاب پایه از صفر ${meta.shortTitle}",
-                            subtitle = "${faDigits(zeroLessons.size)} درس پایه و پیش‌نیاز همین درس",
-                            icon = Icons.AutoMirrored.Outlined.MenuBook,
-                            tint = accent,
-                            trailingText = "${faDigits(zDone)}/${faDigits(zeroLessons.size)}",
-                            onClick = { nav.push(Route.Book(subjectId, com.example.data.curriculum.Grade.SUB_ZERO.name)) },
-                            modifier = Modifier.testTag("book_${subjectId}_SUB_ZERO")
-                        )
+                val zFrac = if (zeroLessons.isEmpty()) 0f else zDone.toFloat() / zeroLessons.size
+                ExpandableFolderHeader(
+                    title = "شروع از صفر ${meta.shortTitle}",
+                    subtitle = if (zeroBook != null) "${faDigits(zeroLessons.size)} درس پایه و پیش‌نیاز" else "آموزش ساده از ابتدا",
+                    icon = Icons.Outlined.Foundation,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    badge = if (zeroBook != null) "${faDigits(zDone)}/${faDigits(zeroLessons.size)}" else null,
+                    fraction = zFrac,
+                    expanded = openZero,
+                    onToggle = { openZero = !openZero },
+                    tag = "subject_zero_folder_$subjectId"
+                )
+            }
+            if (openZero) {
+                item(key = "subject_zero_unified_card", contentType = "books") {
+                    val zDone = remember(zeroLessons, progress) { zeroLessons.count { progress[it.id]?.isCompleted == true } }
+                    GroupCard {
+                        var hasRow = false
+                        zeroTracks.forEach { track ->
+                            if (hasRow) GroupDivider()
+                            GroupRow(
+                                title = track.title,
+                                subtitle = "آموزش پله‌پله و خیلی سادهٔ فقط همین درس",
+                                icon = Icons.Outlined.Foundation,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                onClick = { nav.push(Route.ZeroAcademy(track.id)) },
+                                modifier = Modifier.testTag("subject_zero_track_${track.id}")
+                            )
+                            hasRow = true
+                        }
+                        if (zeroBook != null) {
+                            if (hasRow) GroupDivider()
+                            GroupRow(
+                                title = "کتاب پایه از صفر ${meta.shortTitle}",
+                                subtitle = "${faDigits(zeroLessons.size)} درس پایه و پیش‌نیاز همین درس",
+                                icon = Icons.AutoMirrored.Outlined.MenuBook,
+                                tint = accent,
+                                trailingText = "${faDigits(zDone)}/${faDigits(zeroLessons.size)}",
+                                onClick = { nav.push(Route.Book(subjectId, com.example.data.curriculum.Grade.SUB_ZERO.name)) },
+                                modifier = Modifier.testTag("book_${subjectId}_SUB_ZERO")
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // ── ۲) کتاب‌های رسمی این درس: هر کتاب جداگانه، تمام‌عرض و به ترتیب پایه ──
+        // ── ۲) کتاب‌های رسمی این درس: دبیرستان باز، متوسطهٔ اول و دبستان داخل پوشه‌های مرتب ──
         if (nonZeroBooks.isNotEmpty()) {
             val groupedByStage = nonZeroBooks.groupBy { it.stage }
             val stageOrder = listOf(SchoolStage.HIGH, SchoolStage.MIDDLE, SchoolStage.ELEMENTARY)
@@ -586,27 +697,71 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             orderedStages.forEach { stage ->
                 val stageBooks = groupedByStage[stage].orEmpty()
                 val headerTitle = when (stage) {
-                    SchoolStage.HIGH -> "کتاب‌های درسی (هر پایه جداگانه)"
-                    SchoolStage.MIDDLE -> "پایه‌های متوسطهٔ اول (هفتم تا نهم)"
-                    SchoolStage.ELEMENTARY -> "پایه‌های دبستان (اول تا ششم)"
+                    SchoolStage.HIGH -> "کتاب‌های دبیرستان"
+                    SchoolStage.MIDDLE -> "متوسطهٔ اول (هفتم تا نهم)"
+                    SchoolStage.ELEMENTARY -> "دبستان (اول تا ششم)"
                     SchoolStage.ZERO -> "پایه از صفر"
                 }
-                item(key = "books_stage_${stage.name}", contentType = "section") {
-                    SectionHeader(headerTitle)
-                }
-                items(stageBooks, key = { "book_row_${subjectId}_${it.key}" }, contentType = { "books" }) { b ->
-                    val bLessons = remember(b.key) { b.lessons.filterNot { it.isFromZeroFoundation() } }
-                    val bDone = remember(b.key, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
-                    BookFeatureCard(
-                        subjectId = subjectId,
-                        book = b,
-                        done = bDone,
-                        total = bLessons.size,
-                        onClick = { nav.push(Route.Book(subjectId, b.key)) },
-                        modifier = Modifier
-                            .padding(start = ScreenPadding, end = ScreenPadding, top = 5.dp, bottom = 5.dp)
-                            .testTag("book_${subjectId}_${b.key}")
-                    )
+                if (stage == SchoolStage.HIGH) {
+                    item(key = "books_stage_${stage.name}", contentType = "section") {
+                        SectionHeader(headerTitle)
+                    }
+                    items(stageBooks, key = { "book_row_${subjectId}_${it.key}" }, contentType = { "books" }) { b ->
+                        val bLessons = remember(b.key, b.lessons) { b.lessons.filterNot { it.isFromZeroFoundation() } }
+                        val bDone = remember(bLessons, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
+                        BookFeatureCard(
+                            subjectId = subjectId,
+                            book = b,
+                            done = bDone,
+                            total = bLessons.size,
+                            onClick = { nav.push(Route.Book(subjectId, b.key)) },
+                            modifier = Modifier
+                                .padding(start = ScreenPadding, end = ScreenPadding, top = 5.dp, bottom = 5.dp)
+                                .testTag("book_${subjectId}_${b.key}")
+                        )
+                    }
+                } else {
+                    val isOpen = if (stage == SchoolStage.MIDDLE) openMiddle else openElementary
+                    item(key = "books_stage_${stage.name}", contentType = "section") {
+                        val stageLessonsCount = remember(stageBooks) {
+                            stageBooks.sumOf { b -> b.lessons.count { !it.isFromZeroFoundation() } }
+                        }
+                        val stageDoneCount = remember(stageBooks, progress) {
+                            stageBooks.sumOf { b -> b.lessons.count { !it.isFromZeroFoundation() && progress[it.id]?.isCompleted == true } }
+                        }
+                        val stageFrac = if (stageLessonsCount == 0) 0f else stageDoneCount.toFloat() / stageLessonsCount
+                        ExpandableFolderHeader(
+                            title = headerTitle,
+                            subtitle = if (stageDoneCount > 0) "${faDigits(stageDoneCount)} از ${faDigits(stageLessonsCount)} درس خوانده‌شده"
+                                else "${faDigits(stageLessonsCount)} درس",
+                            icon = CalmSvgIcons.ChapterFolder,
+                            tint = accent,
+                            badge = "${faDigits(stageBooks.size)} کتاب",
+                            fraction = stageFrac,
+                            expanded = isOpen,
+                            onToggle = {
+                                if (stage == SchoolStage.MIDDLE) openMiddle = !openMiddle
+                                else openElementary = !openElementary
+                            },
+                            tag = "stage_folder_${subjectId}_${stage.name.lowercase()}"
+                        )
+                    }
+                    if (isOpen) {
+                        items(stageBooks, key = { "book_row_${subjectId}_${it.key}" }, contentType = { "books" }) { b ->
+                            val bLessons = remember(b.key, b.lessons) { b.lessons.filterNot { it.isFromZeroFoundation() } }
+                            val bDone = remember(bLessons, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
+                            BookFeatureCard(
+                                subjectId = subjectId,
+                                book = b,
+                                done = bDone,
+                                total = bLessons.size,
+                                onClick = { nav.push(Route.Book(subjectId, b.key)) },
+                                modifier = Modifier
+                                    .padding(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 4.dp)
+                                    .testTag("book_${subjectId}_${b.key}")
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -783,6 +938,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
             buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
         }
     }
+    val chapterFolderState = book?.let { rememberOpenChapterState(it, uiState.lessonProgressMap) }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
             if (book != null) {
@@ -792,7 +948,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
                     if (book.grade == com.example.data.curriculum.Grade.SUB_ZERO) book.lessons
                     else book.lessons.filterNot { it.isFromZeroFoundation() }
                 }
-                val bDone = remember(book.key, progress) { bookLessons.count { progress[it.id]?.isCompleted == true } }
+                val bDone = remember(bookLessons, progress) { bookLessons.count { progress[it.id]?.isCompleted == true } }
                 val frac = if (bookLessons.isEmpty()) 0f else bDone.toFloat() / bookLessons.size
                 com.example.ui.calm.art.BookHero(
                     subjectId = subjectId,
@@ -816,7 +972,14 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
             else item { QuietNote("این کتاب پیدا نشد.") }
             return@LazyColumn
         }
-        bookLessonItems(book, uiState, nav, meta.color)
+        bookLessonItems(
+            book = book,
+            uiState = uiState,
+            nav = nav,
+            rawColor = meta.color,
+            openChapters = chapterFolderState?.first.orEmpty(),
+            onToggleChapter = chapterFolderState?.second
+        )
     }
 }
 
@@ -824,14 +987,33 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
 private fun isSyntheticChapterTitle(t: String): Boolean = t.contains("کامل (درس") || t.isBlank()
 
 /**
- * درس‌های یک کتاب با سرتیتر فصل‌ها. فقط درس‌های رسمی کتاب ۱۴۰۶ در مسیر اصلی می‌آیند؛ درس‌نامه‌های تکمیلی،
- * قدیمی‌تر و تکراری در بخش تاشوی «آرشیو / مطالب اضافه» پایین همان کتاب (هیچ درسی حذف نمی‌شود).
+ * درس‌های یک کتاب با پوشه‌بندی فصل‌ها. اگر کتاب بیش از یک فصل نام‌دار داشته باشد، هر فصل
+ * یک پوشهٔ تاشو است (نخستین فصلِ تمام‌نشده به‌صورت پیش‌فرض باز است). درس‌نامه‌های تکمیلی
+ * و قدیمی‌تر هم در بخش تاشوی «آرشیو / مطالب اضافه» پایین همان کتاب می‌مانند (هیچ درسی حذف نمی‌شود).
  */
+@Composable
+private fun rememberOpenChapterState(book: BookGroup, progress: Map<String, com.example.data.firebase.CloudLessonProgress>): Pair<Set<String>, (String) -> Unit> {
+    val defaultKey = remember(book.key) {
+        val chapters = book.chapters.filter { !isSyntheticChapterTitle(it.title) }
+        chapters.firstOrNull { ch -> ch.lessons.any { progress[it.id]?.isCompleted != true } }?.key
+            ?: chapters.firstOrNull()?.key
+            ?: ""
+    }
+    var raw by rememberSaveable(book.key) { mutableStateOf(defaultKey) }
+    val set = remember(raw) { raw.split("||").filter { it.isNotBlank() }.toSet() }
+    val toggle: (String) -> Unit = { key ->
+        raw = if (key in set) set.filter { it != key }.joinToString("||") else (set + key).joinToString("||")
+    }
+    return set to toggle
+}
+
 private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
     book: BookGroup,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
-    rawColor: Color
+    rawColor: Color,
+    openChapters: Set<String> = emptySet(),
+    onToggleChapter: ((String) -> Unit)? = null
 ) {
     val nonZero = if (book.grade == com.example.data.curriculum.Grade.SUB_ZERO) book.lessons
         else book.lessons.filterNot { l -> l.isFromZeroFoundation() }
@@ -840,14 +1022,38 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
     val chapters = book.chapters
         .map { it to it.lessons.filter { l -> l.id in mainIds } }
         .filter { it.second.isNotEmpty() }
-    val showHeaders = chapters.size > 1
+    val useFolders = onToggleChapter != null && chapters.size > 1 && chapters.any { !isSyntheticChapterTitle(it.first.title) }
     chapters.forEach { (ch, chLessons) ->
-        if (showHeaders && !isSyntheticChapterTitle(ch.title)) {
+        val showHeader = chapters.size > 1 && !isSyntheticChapterTitle(ch.title)
+        if (useFolders && showHeader) {
+            val doneInCh = chLessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
+            val frac = if (chLessons.isEmpty()) 0f else doneInCh.toFloat() / chLessons.size
+            val isOpen = ch.key in openChapters
             item(key = "bch_${book.key}_${ch.key}", contentType = "chapter") {
-                ChapterHeaderChip(ch.title, rawColor)
+                ExpandableFolderHeader(
+                    title = ch.title,
+                    subtitle = if (doneInCh > 0) "${faDigits(doneInCh)} از ${faDigits(chLessons.size)} درس خوانده‌شده"
+                        else "${faDigits(chLessons.size)} درس",
+                    icon = CalmSvgIcons.ChapterFolder,
+                    tint = rawColor,
+                    badge = "${faDigits(doneInCh)}/${faDigits(chLessons.size)}",
+                    fraction = frac,
+                    expanded = isOpen,
+                    onToggle = { onToggleChapter(ch.key) },
+                    tag = "book_chapter_folder_${ch.key.hashCode()}"
+                )
             }
+            if (isOpen) {
+                lessonItems(chLessons, uiState, nav, rawColor, keyPrefix = "b${book.key}_")
+            }
+        } else {
+            if (showHeader) {
+                item(key = "bch_${book.key}_${ch.key}", contentType = "chapter") {
+                    ChapterHeaderChip(ch.title, rawColor)
+                }
+            }
+            lessonItems(chLessons, uiState, nav, rawColor, keyPrefix = "b${book.key}_")
         }
-        lessonItems(chLessons, uiState, nav, rawColor, keyPrefix = "b${book.key}_")
     }
     if (extra.isNotEmpty()) {
         item(key = "archive_${book.key}", contentType = "archive") {
@@ -952,7 +1158,7 @@ private fun SubjectViewModePill(
         shape = RoundedCornerShape(12.dp),
         color = if (selected) colors.surface else Color.Transparent,
         shadowElevation = 0.dp,
-        modifier = modifier.heightIn(min = 42.dp)
+        modifier = modifier.heightIn(min = 48.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1169,11 +1375,18 @@ internal fun LessonPathRow(
 }
 
 @Composable
-fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNavigator) {
+fun PickSubjectScreen(
+    forQuiz: Boolean,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    viewModel: com.example.ui.KonkoorViewModel? = null
+) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel?.ensurePracticeBankLoaded() }
     val summaries = remember(uiState.subjects, uiState.allLessons) {
         buildSubjectSummaries(uiState.subjects, uiState.allLessons, emptyMap())
     }
     var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
+    val bankLoading = if (forQuiz) uiState.allQuizQuestions.isEmpty() else uiState.allFlashcards.isEmpty()
     val available = remember(forQuiz, summaries, uiState.allQuizQuestions, uiState.allFlashcards) {
         val ids = if (forQuiz) {
             if (FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
@@ -1200,6 +1413,14 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
     }
     val byGroup = remember(filtered) { filtered.groupBy { it.group } }
     val accent = MaterialTheme.colorScheme.primary
+    var openPickKeys by rememberSaveable { mutableStateOf("") }
+    val openPickGroups = remember(openPickKeys) {
+        openPickKeys.split(',').filter { it.isNotBlank() }.toSet()
+    }
+    fun togglePickGroup(key: String) {
+        openPickKeys = if (key in openPickGroups) openPickGroups.filter { it != key }.joinToString(",")
+        else (openPickGroups + key).joinToString(",")
+    }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
@@ -1207,6 +1428,14 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                 title = if (forQuiz) "انتخاب درس برای آزمون" else "انتخاب درس برای فلش‌کارت",
                 onBack = { nav.pop() }
             )
+        }
+        if (bankLoading) {
+            item(key = "bank_loading") {
+                QuietNote(if (forQuiz) "در حال آماده کردن آزمون‌ها…" else "در حال آماده کردن فلش‌کارت‌ها…")
+                androidx.compose.material3.LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding)
+                )
+            }
         }
         item {
             HScrollRow(
@@ -1257,20 +1486,36 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                 byGroup[group].orEmpty()
             }
             if (list.isNotEmpty()) {
+                val forceOpen = selectedCategory != "ALL"
+                val isOpen = forceOpen || group.name in openPickGroups
                 item(key = "pick_hdr_${group.name}") {
-                    CategorySectionHeader(
-                        title = group.title,
-                        icon = CalmSvgIcons.forCategory(group),
-                        accent = CalmSvgIcons.colorForCategory(group)
-                    )
+                    if (forceOpen) {
+                        CategorySectionHeader(
+                            title = group.title,
+                            icon = CalmSvgIcons.forCategory(group),
+                            accent = CalmSvgIcons.colorForCategory(group)
+                        )
+                    } else {
+                        ExpandableFolderHeader(
+                            title = group.title,
+                            icon = CalmSvgIcons.forCategory(group),
+                            tint = CalmSvgIcons.colorForCategory(group),
+                            badge = "${faDigits(list.size)} درس",
+                            expanded = isOpen,
+                            onToggle = { togglePickGroup(group.name) },
+                            tag = "pick_folder_${group.name.lowercase()}"
+                        )
+                    }
                 }
-                items(list, key = { "pick_${group.name}_${it.meta.id}" }) { s ->
-                    CalmRow(
-                        title = s.meta.shortTitle,
-                        subtitle = listOf(studyBadgesText(subjectStudyBadges(s.meta.id)), s.meta.subtitle).filter { it.isNotBlank() }.joinToString(" · "),
-                        leading = { SubjectSvgBadge(subjectId = s.meta.id, size = 42.dp, iconSize = 21.dp) },
-                        onClick = { nav.push(if (forQuiz) Route.Quiz(s.meta.id) else Route.Flashcards(s.meta.id)) }
-                    )
+                if (isOpen) {
+                    items(list, key = { "pick_${group.name}_${it.meta.id}" }) { s ->
+                        CalmRow(
+                            title = s.meta.shortTitle,
+                            subtitle = listOf(studyBadgesText(subjectStudyBadges(s.meta.id)), s.meta.subtitle).filter { it.isNotBlank() }.joinToString(" · "),
+                            leading = { SubjectSvgBadge(subjectId = s.meta.id, size = 42.dp, iconSize = 21.dp) },
+                            onClick = { nav.push(if (forQuiz) Route.Quiz(s.meta.id) else Route.Flashcards(s.meta.id)) }
+                        )
+                    }
                 }
             }
         }

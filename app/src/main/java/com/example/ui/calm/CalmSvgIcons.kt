@@ -1381,15 +1381,11 @@ fun SubjectSvgBadge(
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val tint = readableAccent(meta.color)
     val shape = RoundedCornerShape(size * 0.28f)
-    val sheen = androidx.compose.runtime.remember(tint) {
-        Brush.verticalGradient(listOf(tint.copy(alpha = 0.17f), tint.copy(alpha = 0.08f)))
-    }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(sheen)
-            .border(0.5.dp, tint.copy(alpha = 0.20f), shape),
+            .background(tint.copy(alpha = 0.10f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -1402,7 +1398,7 @@ fun SubjectSvgBadge(
 }
 
 /**
- * قاب آیکون تُنال مینیمال (جایگزین کاشی‌های براق و سه‌بعدی قدیمی).
+ * قاب آیکون تُنال مینیمال (تخت و آرام بدون حاشیه و گرادیان).
  */
 @Composable
 fun GemTile(
@@ -1413,15 +1409,11 @@ fun GemTile(
     content: @Composable () -> Unit
 ) {
     val tint = readableAccent(accent)
-    val sheen = androidx.compose.runtime.remember(tint) {
-        Brush.verticalGradient(listOf(tint.copy(alpha = 0.17f), tint.copy(alpha = 0.08f)))
-    }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(sheen)
-            .border(0.5.dp, tint.copy(alpha = 0.18f), shape),
+            .background(tint.copy(alpha = 0.10f)),
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
@@ -1433,7 +1425,7 @@ fun GemTile(
 }
 
 /**
- * قاب آیکون SVG عمومی با پس‌زمینهٔ تُنال نرم برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
+ * قاب آیکون SVG عمومی با پس‌زمینهٔ تُنال تخت و ساده برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
  */
 @Composable
 fun SvgIconBox(
@@ -1444,7 +1436,6 @@ fun SvgIconBox(
     circular: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    // visual-redesign: «کاشی نرم» دایره، «پررنگ» مربع پُر با آیکون روشن، «صفحهٔ کتاب» فقط آیکون رنگی
     val skinKind = LocalLookSkin.current?.kind
     val shape = when {
         skinKind == SkinKind.TILES -> CircleShape
@@ -1452,17 +1443,12 @@ fun SvgIconBox(
         circular -> CircleShape
         else -> RoundedCornerShape(size * 0.28f)
     }
-    // looks-10 «بی‌حواس‌پرتی»: آیکون‌ها بی‌رنگ (رنگ متن فرعی)
     val iconTint = if (LocalLookSkin.current?.icons == false) MaterialTheme.colorScheme.onSurfaceVariant else readableAccent(tint)
     val bgMod = when (skinKind) {
         SkinKind.BOLD -> Modifier.background(MaterialTheme.colorScheme.primary)
         SkinKind.PAGE -> Modifier
-        SkinKind.TILES -> Modifier
-            .background(Brush.verticalGradient(listOf(iconTint.copy(alpha = 0.20f), iconTint.copy(alpha = 0.11f))))
-            .border(0.5.dp, iconTint.copy(alpha = 0.20f), shape)
-        null -> Modifier
-            .background(Brush.verticalGradient(listOf(iconTint.copy(alpha = 0.17f), iconTint.copy(alpha = 0.08f))))
-            .border(0.5.dp, iconTint.copy(alpha = 0.18f), shape)
+        SkinKind.TILES -> Modifier.background(iconTint.copy(alpha = 0.12f))
+        null -> Modifier.background(iconTint.copy(alpha = 0.10f))
     }
     Box(
         modifier = modifier

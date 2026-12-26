@@ -96,8 +96,8 @@ fun EnsaniPrereqGroupRow(
     val tint = readableAccent(MaterialTheme.colorScheme.tertiary)
 
     com.example.ui.calm.GroupRow(
-        title = "پیش‌نیازهای شروع از دهم انسانی",
-        subtitle = "نقشهٔ ترتیبی دبستان تا راهنمایی + برنامهٔ ۱۴روزه استارت",
+        title = "پیش‌نیازهای پایهٔ دهم",
+        subtitle = "نقشهٔ ترتیبی پیش‌نیازها و برنامهٔ شروع ۱۴روزه",
         icon = Icons.Outlined.School,
         tint = tint,
         trailingText = "${faDigits(doneCount)}/${faDigits(totalTopics)}",

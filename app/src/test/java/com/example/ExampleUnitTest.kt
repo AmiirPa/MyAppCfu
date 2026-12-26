@@ -245,7 +245,7 @@ class ExampleUnitTest {
             lesson.workedExamples.forEach { we ->
                 assertTrue(
                     "workedExample in ${lesson.id} must not contain truncated synthetic question",
-                    !we.question.startsWith("سوال تشریحی امتحان نهایی و تستی: تفاوت و رابطهٔ اصلی میان")
+                    !we.question.startsWith("سؤال تشریحی امتحان نهایی و تستی: تفاوت و رابطهٔ اصلی میان")
                 )
             }
         }
