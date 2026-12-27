@@ -468,7 +468,7 @@ Do you need help? → به کمک نیاز داری؟ و جوابش Yes, please 
             ),
             goldenFormulas = listOf(
                 "گذشته نامنظم را باید حفظ کنی: have → had، break → broke، bleed → bled، hurt → hurt.",
-                "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...؟",
+                "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...?",
                 "ضمیر مفعولی بعد از فعل می‌آید: Help me. / Help him. / Help them."
             ),
             workedExamples = listOf(

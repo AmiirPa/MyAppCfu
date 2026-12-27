@@ -498,7 +498,7 @@ can + فعل ساده → swim، نه swims → read، نه reads
 سؤال → Can you swim? یعنی آیا تو می‌توانی شنا کنی؟ → جواب: Yes, I can. یعنی بله، می‌توانم
 مثال: Can she drive? یعنی آیا او می‌تواند رانندگی کند؟ جواب: Yes, she can.
 نتیجه: بعد از can همیشه شکل ساده فعل می‌آید؛ I can swims غلط است.""",
-                    memoryTrick = "قلاب حافظه «can»: can یعنی می‌توانم؛ منفیش can't است؛ سؤالش Can you…؟ است؛ بعد از can همیشه شکل ساده فعل می‌آید."
+                    memoryTrick = "قلاب حافظه «can»: can یعنی می‌توانم؛ منفیش can't است؛ سؤالش Can you…? است؛ بعد از can همیشه شکل ساده فعل می‌آید."
                 ),
                 ZeroStep(
                     stepNumber = 3,
