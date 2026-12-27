@@ -117,7 +117,7 @@ object SimpleLayerData1406_MidEnglish {
     )
     private fun l6() = SimpleLessonLayer(
         lessonId = "mid7-english-07-address",
-        intro = listOf("می‌گویی کجا زندگی می‌کنی و شماره تلفنت چیست: آدرس، خیابان، شهر و شماره تلفن با I live in و What is your…؟", "به زبان خیلی ساده، «آدرس» یعنی نشانی خانه‌ات: در کدام خیابان است؟", "جمله‌های کلیدی: «What is your address?» یعنی آدرست چیست؟"),
+        intro = listOf("می‌گویی کجا زندگی می‌کنی و شماره تلفنت چیست: آدرس، خیابان، شهر و شماره تلفن با I live in و What is your…?", "به زبان خیلی ساده، «آدرس» یعنی نشانی خانه‌ات: در کدام خیابان است؟", "جمله‌های کلیدی: «What is your address?» یعنی آدرست چیست؟"),
         ideas = listOf(SimpleIdea("عددهای ۰ تا ۹ برای شماره تلفن: zero یعنی صفر، one یعنی یک، two یعنی دو، three یعنی سه، four یعنی چهار، five یعنی پنج، six یعنی شش، seven یعنی هفت، eight یعنی هشت، nine یعنی نه.", "جوابش این است: «My address is 12 Valiasr Street, Tehran.» یعنی آدرس من خیابان ولیعصر ۱۲، تهران است.", 0), SimpleIdea("جمله «I live in Tehran.» یعنی من در تهران زندگی می‌کنم.", "کلمه‌به‌کلمه: I یعنی من، live یعنی زندگی می‌کنم، in یعنی در، Tehran یعنی تهران.", 1), SimpleIdea("جمله «What is your address?» یعنی آدرست چیست؟", "دقت کن: در انگلیسی اول شماره خانه می‌آید (12 یعنی ۱۲)، بعد نام خیابان (Valiasr Street یعنی خیابان ولیعصر)، بعد شهر (Tehran یعنی تهران)؛ برعکس فارسی که اول شهر را می‌گویی.", 2), SimpleIdea("مرحله اول (کجا زندگی می‌کنی؟): «I live in Tehran.» یعنی من در تهران زندگی می‌کنم.", "یا «I live in a village.» یعنی من در یک روستا زندگی می‌کنم.", 3)),
         workedTitle = "مثال گام‌به‌گام: جمله «I live in a village» (من در یک روستا زندگی می‌کنم) را کلمه‌به‌کلمه معنا کن.",
         worked = listOf("کلمه live یعنی زندگی می‌کنم.", "کلمه village یعنی روستا.", "روی هم: «I live in a village» یعنی من در یک روستا زندگی می‌کنم.", "جواب: من در یک روستا زندگی می‌کنم"),
@@ -130,7 +130,7 @@ object SimpleLayerData1406_MidEnglish {
     )
     private fun l7() = SimpleLessonLayer(
         lessonId = "mid7-english-08-favorite-food",
-        intro = listOf("می‌گویی چه غذایی را دوست داری و چه غذایی را دوست نداری: نان، برنج، مرغ، شیر و میوه با I like و Do you like…؟", "به زبان خیلی ساده، «غذای موردعلاقه» یعنی غذایی که از همه بیشتر دوست داری.", "جمله‌های کلیدی: «I like rice.» یعنی من برنج دوست دارم."),
+        intro = listOf("می‌گویی چه غذایی را دوست داری و چه غذایی را دوست نداری: نان، برنج، مرغ، شیر و میوه با I like و Do you like…?", "به زبان خیلی ساده، «غذای موردعلاقه» یعنی غذایی که از همه بیشتر دوست داری.", "جمله‌های کلیدی: «I like rice.» یعنی من برنج دوست دارم."),
         ideas = listOf(SimpleIdea("قانون طلایی این درس: like یعنی دوست داشتن و بعد از آن اسم غذا می‌آید: I like bread یعنی من نان دوست دارم.", "در انگلیسی برای پرسیدن آن می‌گوییم «What is your favorite food?» یعنی غذای موردعلاقه‌ات چیست؟", 0), SimpleIdea("جمله «I like rice.» یعنی من برنج دوست دارم.", "کلمه‌به‌کلمه: I یعنی من، like یعنی دوست دارم، rice یعنی برنج.", 1), SimpleIdea("پرسش «Do you like rice?» یعنی آیا برنج دوست داری؟", "جواب کوتاه: «Yes, I do.» یعنی بله، دوست دارم.", 2), SimpleIdea("مرحله اول (بپرس): «Do you like rice?» یعنی آیا برنج دوست داری؟", "یا «No, I don’t.» یعنی نه، دوست ندارم.", 3)),
         workedTitle = "مثال گام‌به‌گام: جمله «My favorite food is chicken» (غذای موردعلاقه من مرغ است) را کلمه‌به‌کلمه معنا کن.",
         worked = listOf("کلمه My یعنی من (مال من).", "کلمه favorite یعنی موردعلاقه.", "کلمه chicken یعنی مرغ.", "روی هم: «My favorite food is chicken» یعنی غذای موردعلاقه من مرغ است.", "جواب: غذای موردعلاقه من مرغ است"),
@@ -332,7 +332,7 @@ object SimpleLayerData1406_MidEnglish {
         remember = listOf("قاعده دو بخش اصلی درس: هر مکان خدماتی یک کار دارد؛ بانک پول، بیمارستان درمان، پست نامه، داروخانه دارو.", "درخواست مؤدبانه: Can you...?", "آدرس پرسیدن: Where is...?"),
         mistake = "خیلی‌ها please را فراموش می‌کنند؛ بدون please جمله خشک و بی‌ادبانه می‌شود.",
         diagramTitle = "گام‌های این درس",
-        diagram = listOf(SimpleBox("گام ۱", "به زبان خیلی ساده"), SimpleBox("گام ۲ — مؤدبانه کمک خواستن", "Can you help me?"), SimpleBox("گام ۳ — آدرس پرسیدن و دادن", "Where is…؟"), SimpleBox("گام ۴ — تمرین دست‌به‌قلم", "یک گفت‌وگوی خدماتی کامل")),
+        diagram = listOf(SimpleBox("گام ۱", "به زبان خیلی ساده"), SimpleBox("گام ۲ — مؤدبانه کمک خواستن", "Can you help me?"), SimpleBox("گام ۳ — آدرس پرسیدن و دادن", "Where is…?"), SimpleBox("گام ۴ — تمرین دست‌به‌قلم", "یک گفت‌وگوی خدماتی کامل")),
         diagramFlow = true,
         recall = listOf(SimpleRecall("کدام جمله برای پرسیدن جای بانک درست است؟", "", "Where is the bank?", listOf()), SimpleRecall("سؤال تشریحی و تستی: جمله «ببخشید، داروخانه کجاست؟» را به انگلیسی بنویس و یک جواب درست هم بده.", "", "Excuse me, where is the pharmacy? — It is near the hospital", listOf()), SimpleRecall("فرق Can you help me? و Can I help you? چیست؟", "", "Can you help me? یعنی کمک می‌خواهم؛ Can I help you? یعنی کمک پیشنهاد می‌دهم", listOf()), SimpleRecall("«خدمت» یعنی چه؟", "", "کاری که یک مکان یا یک آدم برای تو انجام می‌دهد", listOf()))
     )
@@ -381,7 +381,7 @@ object SimpleLayerData1406_MidEnglish {
         ideas = listOf(SimpleIdea("گذشته نامنظم (Past Tense Irregular): فعل‌هایی که ed نمی‌گیرند و شکلشان عوض می‌شود.", "Did Mina have an accident? (آیا مینا تصادف کرد؟) در اینجا Did آمده است و فعل have به شکل ساده آمده است، نه had.", 1), SimpleIdea("ضمایر مفعولی (Object Pronouns): یعنی me (مرا)، you (تو را)، him (او را، مذکر)، her (او را، مؤنث)، it (آن را)، us (ما را)، them (آن‌ها را).", "Help me. (به من کمک کن.) Help him. (به او کمک کن.)", 2)),
         workedTitle = "مثال گام‌به‌گام: تمرین درس ۶: به سؤال «Did Mina have an accident?» جواب بده و بگو چرا have به had تبدیل نشده است.",
         worked = listOf("جواب: Yes, she did. (بله، کرد.)", "در سؤال گذشته با Did، فعل اصلی به شکل ساده برمی‌گردد؛ پس have می‌ماند و had نمی‌شود.", "اگر سؤال را به جمله خبری تبدیل کنیم، می‌شود: Mina had an accident. (مینا تصادف کرد.)", "پس در سؤال، Did نشانه گذشته است و در جمله خبری، had نشانه گذشته است؛ هر دو با هم نمی‌آیند.", "منبع: کتاب Prospect 3 (کتاب زبان نهم)، درس ۶.", "جواب: Yes, she did"),
-        remember = listOf("گذشته نامنظم را باید حفظ کنی: have → had، break → broke، bleed → bled، hurt → hurt.", "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...؟", "ضمیر مفعولی بعد از فعل می‌آید: Help me. / Help him. / Help them."),
+        remember = listOf("گذشته نامنظم را باید حفظ کنی: have → had، break → broke، bleed → bled، hurt → hurt.", "بعد از Did همیشه فعل ساده می‌آید، نه گذشته: Did Mina have...?", "ضمیر مفعولی بعد از فعل می‌آید: Help me. / Help him. / Help them."),
         mistake = "گفتن Did Mina had؛ بعد از Did هیچ‌وقت گذشته نمی‌آید؛ Did خودش نشانه گذشته است و فعل بعدش ساده می‌ماند.",
         diagramTitle = "گام‌های این درس",
         diagram = listOf(SimpleBox("گام ۱ — به زبان خیلی ساده", "درس ۶ درباره سلامتی و صدمات است"), SimpleBox("گام ۲ — گرامر درس ۶", "گذشته نامنظم"), SimpleBox("گام ۳ — گرامر درس ۶", "ضمایر مفعولی"), SimpleBox("گام ۴ — کارگاه تمرین کتاب", "مکالمه کمک خواستن")),
