@@ -91,7 +91,7 @@ We are going to celebrate Nowruz. → قرار است نوروز را جشن ب�
                     title = "تمرین دست‌به‌قلم: درباره جشن خودت حرف بزن",
                     simpleExplanation = "• فرمول ۳ مرحله‌ای این گام:\n  ۱) مرحله اول (انتخاب کلمه): موقعیت را بگو؛ جشن بزرگ؟ festival. مراسم رسمی؟ ceremony. مهمانی؟ party. عروسی؟ wedding. تولد؟ birthday.\n  ۲) مرحله دوم (ساختن جمله): با going to جمله بساز؛ اول فاعل، بعد am یا is یا are، بعد going to، بعد فعل.\n  ۳) مرحله سوم (چک کردن): جمله‌ات را بلند بخوان و ترجمه‌اش را بگو؛ اگر ترجمه درست بود، جمله درست است.\n• مثال کامل با هم: می‌خواهی بگویی «قرار است برای تولدم مهمانی بگیرم.» اول فاعل: I (من). بعد am. بعد going to. بعد فعل have a party. جمله کامل: I am going to have a birthday party. (قرار است مهمانی تولد بگیرم.)\n• مثال دوم: «او قرار است به عروسی برود.» فاعل: She (او). بعد is. بعد going to. بعد go to the wedding. جمله کامل: She is going to go to the wedding. (او قرار است به عروسی برود.)\n• تمرین کوتاه خودت: این جمله‌ها را به انگلیسی بگو و ترجمه‌اش را هم بگو: «ما قرار است نوروز را جشن بگیریم.» «من قرار است دوستم را دعوت کنم.» «امروز تولد من است.» اگر هر سه را درست گفتی، یعنی درس را گرفته‌ای.\n• نکته‌های کتاب: در کتاب، عکس‌های جشن‌های کشورهای مختلف آمده است؛ هر عکس یک جشن را نشان می‌دهد و زیرش اسم جشن نوشته شده است. وقتی عکس را دیدی، اول بگو این چه جشنی است، بعد با going to یک جمله درباره‌اش بساز.",
                     visualDiagramText = """جمله ساختن در سه گام
-گام ۱ ← موقعیت را بگو ← festival؟ ceremony؟ party؟ wedding؟ birthday؟
+گام ۱ ← موقعیت را بگو ← festival? ceremony? party? wedding? birthday?
 گام ۲ ← فاعل + am / is / are + going to + فعل
 گام ۳ ← جمله را بلند بخوان و ترجمه‌اش را بگو
 I am going to have a birthday party. → قرار است مهمانی تولد بگیرم
@@ -113,7 +113,7 @@ She is going to go to the wedding. → او قرار است به عروسی بر
                     commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: I am going to invite my friend to my birthday party. دام طراح: خیلی‌ها am را فراموش می‌کنند و می‌نویسند I going to؛ am حتماً لازم است."
                 ),
                 WorkedExample(
-                    question = "کدام کلمه درست است؟ «مراسم آغاز سال تحصیلی» ceremony است یا party؟ چرا؟",
+                    question = "کدام کلمه درست است؟ «مراسم آغاز سال تحصیلی» ceremony است یا party? چرا؟",
                     stepByStepSolution = "۱. موقعیت را بشناس: آغاز سال تحصیلی یک برنامه رسمی و با ترتیب مشخص است.\n۲. مراسم رسمی به انگلیسی ceremony است؛ مهمانی خودمانی party است.\n۳. پس جواب ceremony است: opening ceremony (مراسم آغاز).\n۴. جمله کامل: The opening ceremony is at school. (مراسم آغاز در مدرسه است.)",
                     commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: ceremony. دام طراح: هر برنامه‌ای party نیست؛ رسمی و با ترتیب یعنی ceremony، خودمانی و برای شادی یعنی party."
                 )
@@ -273,8 +273,8 @@ boring → خودِ برنامه خسته‌کننده است | bored → من �
                     title = "تمرین دست‌به‌قلم: درباره رسانه مورد علاقه‌ات حرف بزن",
                     simpleExplanation = "• فرمول ۳ مرحله‌ای این گام:\n  ۱) مرحله اول (انتخاب رسانه): بگو کدام رسانه را بیشتر استفاده می‌کنی؛ تلویزیون؟ اینترنت؟ روزنامه؟\n  ۲) مرحله دوم (گفتن کار): فعل درستش را بگو؛ watch یا read یا listen to.\n  ۳) مرحله سوم (گفتن نظر): با I like یا I think نظرت را بگو.\n• مثال کامل با هم: «من هر روز تلویزیون تماشا می‌کنم. برنامه‌های ورزشی را دوست دارم. فکر می‌کنم جالب‌اند.» به انگلیسی: I watch TV every day. I like sports programs. I think they are interesting. (من هر روز تلویزیون تماشا می‌کنم. برنامه‌های ورزشی را دوست دارم. فکر می‌کنم جالب‌اند.)\n• مثال دوم: «پدرم هر صبح روزنامه می‌خواند.» به انگلیسی: My father reads a newspaper every morning. (پدرم هر صبح روزنامه می‌خواند.)\n• تمرین کوتاه خودت: سه جمله درباره خودت بگو: کدام رسانه را استفاده می‌کنی؟ چه کاری با آن می‌کنی؟ نظرت درباره‌اش چیست؟ اگر هر سه جمله را درست گفتی، یعنی درس را گرفته‌ای.\n• نکته‌های کتاب: در کتاب، جدول برنامه‌های تلویزیون آمده است؛ هر برنامه یک ساعت و یک اسم دارد. وقتی جدول را دیدی، اول بگو ساعت چند چه برنامه‌ای است، بعد بگو دوستش داری یا نه.",
                     visualDiagramText = """درباره رسانه مورد علاقه‌ات در سه گام حرف بزن
-گام ۱ ← رسانه را بگو ← TV؟ internet؟ newspaper؟
-گام ۲ ← فعل درست را بگو ← watch؟ read؟ listen to؟
+گام ۱ ← رسانه را بگو ← TV? internet? newspaper?
+گام ۲ ← فعل درست را بگو ← watch? read? listen to?
 گام ۳ ← نظر را بگو ← I like? I think?
 I watch TV every day. I like sports programs. I think they are interesting. → من هر روز تلویزیون تماشا می‌کنم؛ برنامه‌های ورزشی را دوست دارم؛ فکر می‌کنم جالب‌اند
 My father reads a newspaper every morning. → پدرم هر صبح روزنامه می‌خواند
@@ -386,7 +386,7 @@ You should see a dentist. → باید به دندان‌پزشک مراجعه �
                     commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: My tooth hurts. I should see a dentist. دام طراح: خیلی‌ها بعد از should به فعل s اضافه می‌کنند؛ see همیشه ساده می‌ماند."
                 ),
                 WorkedExample(
-                    question = "کدام جمله درست است؟ I have headache یا I have a headache؟ چرا؟",
+                    question = "کدام جمله درست است؟ I have headache یا I have a headache? چرا؟",
                     stepByStepSolution = "۱. کلمه headache یک اسم قابل‌شمارش است؛ قبل از آن a لازم است.\n۲. جمله درست: I have a headache. (سردرد دارم.)\n۳. جمله بدون a اشتباه است.\n۴. قانون: I have a + اسم درد؛ I have a fever، I have a cold، I have a toothache.",
                     commonTrapAlert = "پاسخ نهایی و نکته کلیدی طراح: I have a headache. دام طراح: در امتحان a را حذف می‌کنند تا ببینند حواست هست یا نه؛ a را فراموش نکن."
                 )
