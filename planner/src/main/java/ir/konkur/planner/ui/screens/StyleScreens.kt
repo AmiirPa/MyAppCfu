@@ -153,7 +153,7 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
                 FontImportChip(vm)
                 }
                 AutoText("اندازه‌ی نوشته: ${ir.konkur.planner.ui.components.Pct.of((eff.fontScale ?: 1f).toDouble() / 1.0)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
-                Slider(st.fontScale ?: eff.fontScale ?: 1f, { upd(st.copy(fontScale = Math.round(it * 20) / 20f)) }, valueRange = 0.75f..1.5f, steps = 14)
+                Slider(st.fontScale ?: eff.fontScale ?: 1f, { upd(st.copy(fontScale = Math.round(it * 20) / 20f)) }, Modifier.dpadSlider(st.fontScale ?: eff.fontScale ?: 1f, 0.75f..1.5f, 14) { upd(st.copy(fontScale = Math.round(it * 20) / 20f)) }, valueRange = 0.75f..1.5f, steps = 14)
                 AutoText("وزن نوشته", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
                 Segmented(listOf(0, 1, 2), st.weight ?: eff.weight ?: 0, { when (it) { 0 -> "معمولی"; 1 -> "نیمه‌پررنگ"; else -> "پررنگ" } }) { upd(st.copy(weight = it)) }
                 // v12: the old «متن ویجت / تیتر اعلان با همین فونت» switch is gone — every text of every widget and
@@ -189,9 +189,9 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
                     AutoText("رنگ پس‌زمینه", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                     SwatchRow(st.bgColor) { upd(st.copy(bgColor = it)) }
                     AutoText("شفافیت پس‌زمینه: ${ir.konkur.planner.ui.components.Pct.ofInt(100 - (eff.bgOpacity ?: 92))}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                    Slider((st.bgOpacity ?: eff.bgOpacity ?: 92).toFloat(), { upd(st.copy(bgOpacity = it.toInt())) }, valueRange = 0f..100f)
+                    Slider((st.bgOpacity ?: eff.bgOpacity ?: 92).toFloat(), { upd(st.copy(bgOpacity = it.toInt())) }, Modifier.dpadSlider((st.bgOpacity ?: eff.bgOpacity ?: 92).toFloat(), 0f..100f) { upd(st.copy(bgOpacity = it.toInt())) }, valueRange = 0f..100f)
                     AutoText("گردی گوشه‌ها: ${Fa.digits(eff.corner ?: 24)}", style = MaterialTheme.typography.labelLarge)
-                    Slider((st.corner ?: eff.corner ?: 24).toFloat(), { upd(st.copy(corner = it.toInt())) }, valueRange = 0f..40f)
+                    Slider((st.corner ?: eff.corner ?: 24).toFloat(), { upd(st.copy(corner = it.toInt())) }, Modifier.dpadSlider((st.corner ?: eff.corner ?: 24).toFloat(), 0f..40f) { upd(st.copy(corner = it.toInt())) }, valueRange = 0f..40f)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -330,7 +330,7 @@ private fun AdvancedFonts(vm: MainViewModel, a: ir.konkur.planner.data.AppPrefs)
                     }
                 }
                 AutoText("اندازه‌ی آیه: ${ir.konkur.planner.ui.components.Pct.of(ir.konkur.planner.notify.FontPick.verseScale(a).toDouble())}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                Slider(ir.konkur.planner.notify.FontPick.verseScale(a), { v -> vm.updateApp { it.copy(v7 = it.v7.copy(verseSize = Math.round(v * 20) / 20f)) } }, valueRange = 0.8f..1.6f, steps = 15)
+                Slider(ir.konkur.planner.notify.FontPick.verseScale(a), { v -> vm.updateApp { it.copy(v7 = it.v7.copy(verseSize = Math.round(v * 20) / 20f)) } }, Modifier.dpadSlider(ir.konkur.planner.notify.FontPick.verseScale(a), 0.8f..1.6f, 15) { v -> vm.updateApp { it.copy(v7 = it.v7.copy(verseSize = Math.round(v * 20) / 20f)) } }, valueRange = 0.8f..1.6f, steps = 15)
                 val ff = remember(cur) { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, cur, 0))) }
                 val base = MaterialTheme.typography.titleMedium
                 val s = ir.konkur.planner.notify.FontPick.verseScale(a)

@@ -125,24 +125,42 @@ class FocusService : Service() {
         // later — two inflations of the custom view right after a tap, so the next tap often landed on a replaced view.
         if (!foreground) {
             val chain = ir.konkur.planner.notify.BlockNotifs.CHAIN_ID
+            // I3 (audit 2026-12-26): startForeground must be reached within 5 s of startForegroundService on API 26/27, and a
+            // throw before it crashes the process («did not then call startForeground»). So the service goes foreground
+            // FIRST — with the chain notification already on screen, or a minimal prebuilt one — and only then builds the
+            // rich running card off the main thread and swaps it in under the same id.
             val shown = runCatching { getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == chain }?.notification }.getOrNull()
-            val n = shown ?: run {
-                val card = runCatching { runBlocking(Dispatchers.IO) { withTimeoutOrNull(1500) { ir.konkur.planner.notify.BlockNotifs.runningCard(blockId) } } }.getOrNull()
-                    ?: ir.konkur.planner.notify.NotifCard(ir.konkur.planner.notify.NotifCard.Kind.FOCUS, "در حال مطالعه", "تا ساعت ${clock(until)}", countdownTo = until)
-                Notifications.gate.markPosted(chain, card.signature())
-                Notifications.build(this, card, Notifications.CH_ONGOING, "focus/$blockId", ir.konkur.planner.notify.BlockNotifs.resolver(this, blockId),
-                    ongoing = true, fullScreen = null, deleteIntent = null, timeoutAfterMs = null, custom = true).also {
-                    // v9.2: the Persian-digit minute countdown of this card is re-posted once a minute (CountdownTick)
-                    Notifications.track(this, card, Notifications.CH_ONGOING, "focus/$blockId", ir.konkur.planner.notify.BlockNotifs.resolver(this, blockId), true, null, null)
-                }
-            }
+            val first = shown ?: try { minimalNotification(until) } catch (t: Throwable) { null }
             val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-            try { ServiceCompat.startForeground(this, chain, n, type); foreground = true } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
+            try {
+                if (first == null) throw IllegalStateException("no foreground notification")
+                ServiceCompat.startForeground(this, chain, first, type); foreground = true
+            } catch (e: Throwable) {
+                android.util.Log.w("FocusService", "startForeground failed", e)
+                stopSelf(); return START_NOT_STICKY
+            }
+            if (shown == null) focusScope.launch {
+                // the rich card (custom view + minute countdown); any failure keeps the minimal card, never the crash
+                runCatching {
+                    val card = withTimeoutOrNull(1500) { ir.konkur.planner.notify.BlockNotifs.runningCard(blockId) }
+                        ?: ir.konkur.planner.notify.NotifCard(ir.konkur.planner.notify.NotifCard.Kind.FOCUS, "در حال مطالعه", "تا ساعت ${clock(until)}", countdownTo = until)
+                    val resolver = ir.konkur.planner.notify.BlockNotifs.resolver(this@FocusService, blockId)
+                    val rich = Notifications.build(this@FocusService, card, Notifications.CH_ONGOING, "focus/$blockId", resolver,
+                        ongoing = true, fullScreen = null, deleteIntent = null, timeoutAfterMs = null, custom = true)
+                    if (!foreground) return@runCatching
+                    Notifications.gate.markPosted(chain, card.signature())
+                    getSystemService(NotificationManager::class.java).notify(chain, rich)
+                    // v9.2: the Persian-digit minute countdown of this card is re-posted once a minute (CountdownTick)
+                    Notifications.track(this@FocusService, card, Notifications.CH_ONGOING, "focus/$blockId", resolver, true, null, null)
+                }.onFailure { android.util.Log.w("FocusService", "rich focus card failed; minimal card stays", it) }
+            }
             // v9.2: a restarted process (START_STICKY) lost the minute tick of the card on screen → re-attach it to the
             // running card when that is what the chain shows (the tick checks the signature and stops otherwise)
-            if (shown != null && !ir.konkur.planner.notify.ChronoPick.live() && !Notifications.tracking()) focusScope.launch {
-                val card = withTimeoutOrNull(1500) { ir.konkur.planner.notify.BlockNotifs.runningCard(blockId) } ?: return@launch
-                Notifications.track(this@FocusService, card, Notifications.CH_ONGOING, "focus/$blockId", ir.konkur.planner.notify.BlockNotifs.resolver(this@FocusService, blockId), true, null, null)
+            else if (!ir.konkur.planner.notify.ChronoPick.live() && !Notifications.tracking()) focusScope.launch {
+                runCatching {
+                    val card = withTimeoutOrNull(1500) { ir.konkur.planner.notify.BlockNotifs.runningCard(blockId) } ?: return@runCatching
+                    Notifications.track(this@FocusService, card, Notifications.CH_ONGOING, "focus/$blockId", ir.konkur.planner.notify.BlockNotifs.resolver(this@FocusService, blockId), true, null, null)
+                }
             }
         }
         job?.cancel()
@@ -156,6 +174,25 @@ class FocusService : Service() {
             withContext(Dispatchers.Main) { if (System.currentTimeMillis() >= until) FocusController.stop(this@FocusService) else stopSelf() }
         }
         return START_STICKY
+    }
+
+    /** I3: a plain, prebuilt notification for the immediate startForeground (no custom view, no database read). */
+    private fun minimalNotification(until: Long): android.app.Notification {
+        runCatching { Notifications.createChannels(this) }   // idempotent; a missing channel would make startForeground fail
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            android.app.PendingIntent.getActivity(this, 31_001, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+        return NotificationCompat.Builder(this, Notifications.CH_ONGOING)
+            .setSmallIcon(R.drawable.ic_stat_app)
+            .setContentTitle("در حال مطالعه")
+            .setContentText(if (until > 0) "تا ساعت ${clock(until)}" else "تمرکز")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .apply { if (open != null) setContentIntent(open) }
+            .build()
     }
 
     private fun clock(ms: Long): String {

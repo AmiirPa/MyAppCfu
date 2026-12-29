@@ -51,6 +51,9 @@ private data class ChatLine(val fromUser: Boolean, val text: String)
  */
 @Composable
 fun AiTutorCard(modifier: Modifier = Modifier) {
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    // I1: no Firebase in this build (or no Play services for App Check) -> say so instead of a generic error later.
+    val available = remember(appContext) { com.example.util.CloudFeatures.aiTutorAvailable(appContext) }
     val repo = remember { AiTutorRepository() }
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
@@ -79,7 +82,7 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
-            Modifier.fillMaxWidth().clickable { open = !open },
+            Modifier.fillMaxWidth().clickable(enabled = available) { open = !open },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
@@ -87,13 +90,17 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text("معلم هوشمند", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(
-                    "بپرس تا ساده توضیح بدهد، یا چهار تست تمرینی بگیر. بدون کلید؛ ممکن است فیلترشکن لازم باشد.",
-                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
+                    if (available) "بپرس تا ساده توضیح بدهد، یا چهار تست تمرینی بگیر. بدون کلید؛ ممکن است فیلترشکن لازم باشد."
+                    else com.example.util.CloudFeatures.UNAVAILABLE_NOTE,
+                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+                    modifier = if (available) Modifier else Modifier.testTag("ai_tutor_unavailable")
                 )
             }
-            Text(if (open) "بستن" else "باز کن", style = MaterialTheme.typography.labelLarge, color = c.primary)
+            if (available) {
+                Text(if (open) "بستن" else "باز کن", style = MaterialTheme.typography.labelLarge, color = c.primary)
+            }
         }
-        if (!open) return@Column
+        if (!available || !open) return@Column
 
         lines.forEach { l -> Bubble(l.fromUser, l.text) }
         streaming?.let { Bubble(false, it) }

@@ -190,7 +190,7 @@ private fun ToneRow(label: String, tone: String, vol: Int, onTone: (String) -> U
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.VolumeDown, null, Modifier.size(18.dp))
-            Slider(vol.toFloat(), { onVol(it.toInt()) }, Modifier.weight(1f), valueRange = 0f..100f, onValueChangeFinished = { Sounds.play(ctx, tone, vol) })
+            Slider(vol.toFloat(), { onVol(it.toInt()) }, Modifier.weight(1f).dpadSlider(vol.toFloat(), 0f..100f, onFinished = { Sounds.play(ctx, tone, vol) }) { onVol(it.toInt()) }, valueRange = 0f..100f, onValueChangeFinished = { Sounds.play(ctx, tone, vol) })
             AutoText(ir.konkur.planner.ui.components.Pct.of(vol / 100.0), Modifier.width(44.dp), style = MaterialTheme.typography.labelMedium)
         }
         if (open) ChoiceChips(Sounds.TONES.map { it.first }, tone, { id -> Sounds.TONES.first { it.first == id }.second }) { t -> onTone(t); Sounds.play(ctx, t, vol) }

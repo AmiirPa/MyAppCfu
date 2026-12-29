@@ -346,9 +346,10 @@ object CapacityPlan {
         for (di in cap.size - 1 downTo 0) {
             val d = day0 + di
             while (true) {
-                while (waiting.isNotEmpty() && bound.getValue(waiting.peek()) >= d) eligible += waiting.poll()
+                // M4: PriorityQueue.peek()/poll() are @Nullable to Kotlin; null-safe instead of platform-type warnings
+                while (true) { val w = waiting.peek() ?: break; if (bound.getValue(w) < d) break; waiting.remove(); eligible += w }
                 if (left[di] <= 1e-6 || eligible.isEmpty()) break
-                val j = eligible.poll()
+                val j = eligible.poll() ?: break
                 if (j.release > d) continue   // cannot run this early: left for the forward pass to report
                 if (j.dl == Long.MAX_VALUE) j.dl = d
                 started += j

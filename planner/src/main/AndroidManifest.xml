@@ -71,7 +71,7 @@
         <receiver android:name="ir.konkur.planner.notify.ActionReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
         <receiver android:name="ir.konkur.planner.widget.WidgetActionReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
         <receiver android:name="ir.konkur.planner.widget.ClockTickReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
-        <!-- boot / app update / time change: re-arms every planner alarm (only after the planner was opened once) -->
+        <!-- boot / app update / time change: re-arms every planner alarm (once the planner is active: host onboarding finished, planner opened, or planner data found) -->
         <receiver android:name="ir.konkur.planner.notify.BootReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
