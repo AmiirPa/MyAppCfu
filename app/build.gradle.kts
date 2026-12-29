@@ -90,6 +90,10 @@ android {
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+    // minSdk is 24 but SmartRoadmapPlannerEngine (and its screen) use java.time (LocalDate, ChronoUnit),
+    // which Android only ships from API 26: on Android 7.0/7.1 opening the smart planner crashed with
+    // NoClassDefFoundError (lint NewApi). Core library desugaring backports java.time for API 24/25.
+    isCoreLibraryDesugaringEnabled = true
   }
   buildFeatures {
     compose = true
@@ -148,6 +152,7 @@ tasks.matching { it.name == "kspReleaseKotlin" }.configureEach { mustRunAfter("k
 tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAfter("kspDebugKotlin", "kspReleaseKotlin") }
 
 dependencies {
+  coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
   // Konkur planner (library module; bridge: com.example.planner.bridge)
   implementation(project(":planner"))
   implementation(libs.androidx.work.runtime.ktx)
