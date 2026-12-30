@@ -2,7 +2,7 @@
 # JVM screenshots of MyAppCfu (Robolectric native graphics; no emulator — the sandbox has no KVM).
 # Renders the real screens (ScreenHarness.kt: home / subjects / subject / lesson / quiz / practice / me / daily plan /
 # flashcards) on a 412x915dp phone (+ 360x640 @1.3, 800dp tablet, 240x320 keypad, tall home), light + dark, into /workspace/work/MyAppCfu-shots/<Tehran timestamp>/.
-# Usage: tools/screens.sh [light|dark|all]      (runs in the foreground; ~10-25 min on the 2-core sandbox)
+# Usage: tools/screens.sh [light|dark|planner|all]      (runs in the foreground; ~10-25 min on the 2-core sandbox)
 #        tools/screens.sh bg [light|dark|all]   (background; log in the shots dir, last line "EXIT=<rc>")
 # Uses the RELEASE unit-test variant, so it reuses the classes compiled by tools/build_apk.sh (assembleRelease).
 set -e
@@ -18,6 +18,7 @@ case "${1:-all}" in
   dark)  filt=(--tests 'com.example.ui.calm.ScreenHarnessDarkTest' --tests 'com.example.ui.calm.ScreenHarnessTallDarkTest') ;;
   extra) filt=(--tests 'com.example.ui.calm.ScreenHarnessTall*' --tests 'com.example.ui.calm.ScreenHarnessCompactLightTest' --tests 'com.example.ui.calm.ScreenHarnessSmallLightTest' --tests 'com.example.ui.calm.ScreenHarnessTabletLightTest') ;;
   icon)  filt=(--tests 'com.example.ui.calm.LauncherIconExportTest') ;;
+  planner) filt=(--tests 'com.example.ui.calm.ScreenHarnessPlanner*') ;;
   *)     filt=(--tests 'com.example.ui.calm.ScreenHarness*') ;;
 esac
 echo "sdk.dir=$ANDROID_HOME" > local.properties

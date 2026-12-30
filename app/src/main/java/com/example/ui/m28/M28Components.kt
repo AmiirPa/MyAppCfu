@@ -321,11 +321,12 @@ fun HeroHeader(
             },
     ) {
         Box {
-            if (icon != null) SubjectWatermark(icon, tint, Modifier.matchParentSize()) else AnimatedBackdrop(Modifier.matchParentSize())
+            // v68 declutter (the user: «شلوغی شدید»): no girih stars in the headers any more; a subject keeps its faint icon
+            if (icon != null) SubjectWatermark(icon, tint, Modifier.matchParentSize())
             Column(
                 Modifier.contentWidth().statusBarsPadding()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) {
@@ -341,8 +342,7 @@ fun HeroHeader(
                 content()
             }
         }
-        Box(Modifier.fillMaxWidth().height(4.dp).background(bottomGrad))
-        if (icon == null) RainbowLine(Modifier.fillMaxWidth().height(2.dp))
+        Box(Modifier.fillMaxWidth().height(3.dp).background(bottomGrad))
     }
 }
 
@@ -354,22 +354,8 @@ fun HeroHeader(
 private fun SubjectWatermark(icon: ImageVector, tint: Color, modifier: Modifier) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Box(modifier) {
-        val ring = tint.copy(alpha = if (dark) 0.22f else 0.16f)
-        Spacer(
-            Modifier.matchParentSize().drawWithCache {
-                val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                val c = Offset(if (rtl) size.width * 0.12f else size.width * 0.88f, size.height * 0.78f)
-                val r = 70.dp.toPx()
-                val st = 1.5.dp.toPx()
-                onDrawBehind {
-                    drawCircle(ring, radius = r, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(st))
-                    drawCircle(ring, radius = r * 1.45f, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(st))
-                    drawCircle(ring.copy(alpha = ring.alpha * 0.6f), radius = 5.dp.toPx(), center = Offset(c.x + (if (rtl) 1 else -1) * r * 1.45f * 0.7f, c.y + r * 1.45f * 0.7f))
-                }
-            },
-        )
         Icon(
-            icon, null, tint = tint.copy(alpha = if (dark) 0.16f else 0.12f),
+            icon, null, tint = tint.copy(alpha = if (dark) 0.12f else 0.09f),
             modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-10).dp, y = 18.dp).size(112.dp).graphicsLayer { rotationZ = -14f },
         )
     }
@@ -479,7 +465,7 @@ fun Modifier.pressable(onClick: (() -> Unit)?, scaleTo: Float = 0.965f): Modifie
         return this.focusRing(src).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick)
     }
     val pressed by src.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed && !Motion.reduce) scaleTo else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "press")
+    val s by animateFloatAsState(if (pressed && !Motion.reduce) scaleTo else 1f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), label = "press")
     return this.graphicsLayer { scaleX = s; scaleY = s }
         .clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick)
 }

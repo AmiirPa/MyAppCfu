@@ -285,8 +285,9 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         val nav = CalmNavigator()
         tabPage(CalmTab.TODAY, nav)
         waitTag("today_next_lesson_card")
-        // clean-ui: today's plan card, or one link to the «برنامه‌ریز» tab
-        assertTrue(exists("konkur_today_card") || exists("today_plan_card") || exists("today_planner_link"))
+        // clean-ui: today's plan card, or one link to the «برنامه‌ریز» tab (v68 declutter, m28 look: the «برنامه» tile is
+        // that link; the plan card itself sits behind «بیشتر»)
+        assertTrue(exists("konkur_today_card") || exists("today_plan_card") || exists("today_planner_link") || exists("m28_tile_plan"))
         openFold("today_more_fold", folded = "today_week_card")
         waitTag("today_hero")
         waitTag("today_countdown")

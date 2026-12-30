@@ -266,6 +266,14 @@ fun M28Bind(scheme: ColorScheme, dark: Boolean) {
     AppIcons.bind(LocalContext.current.resources)
     val harmonyNow = remember(scheme.primary, scheme.surfaceContainer, dark) { harmonyList(scheme.primary, dark, scheme.surfaceContainer) }
     if (Harmony.colors != harmonyNow) Harmony.colors = harmonyNow
+    // v68: the m28 motion switch follows «کاهش حرکت», the phone's «حذف انیمیشن‌ها», keypad mode and low-RAM phones
+    // (Android 8.1 Hanofer): it was never set, so m28 components animated even with animations off.
+    val ctx = LocalContext.current
+    val lowRam = remember(ctx) {
+        runCatching { (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true }.getOrDefault(false)
+    }
+    val reduceNow = com.example.ui.calm.art.reduceMotion() || lowRam
+    androidx.compose.runtime.SideEffect { if (Motion.reduce != reduceNow) Motion.reduce = reduceNow }
 }
 
 val M28Shapes = Shapes(

@@ -426,27 +426,19 @@ private fun CalmAppRootBody(
 
     // perf-jank: the tab a tap is moving to, while the pager jumps there (the bar never shows the page in between)
     var jumpTarget by remember { mutableStateOf<CalmTab?>(null) }
+    val tabFade = remember { androidx.compose.animation.core.Animatable(1f) }
     // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
     val selectTab: (CalmTab) -> Unit = { t ->
         val hadStack = nav.stack.isNotEmpty()
         nav.clear()
         tabName = t.name
-        if (hadStack || reduceMotion) {
+        // v68 (the user: «پرش داره»): a tap never slides the pager through pages any more (each slide composed a whole
+        // heavy tab mid-animation). The tab switches at once and the new page fades in quickly (alpha only, one layer).
+        if (pagerState.currentPage != t.ordinal || hadStack) {
             pagerState.requestScrollToPage(t.ordinal)
-        } else if (pagerState.currentPage != t.ordinal) {
-            scope.launch {
-                // perf-jank: a tap on a far tab (e.g. «امروز» → «من») slid through every tab in between, composing each
-                // whole screen for a few frames. Jump next to the target first; the visible slide is the last page only.
-                val from = pagerState.currentPage
-                jumpTarget = t
-                try {
-                    if (kotlin.math.abs(t.ordinal - from) > 1) {
-                        pagerState.scrollToPage(if (t.ordinal > from) t.ordinal - 1 else t.ordinal + 1)
-                    }
-                    pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.90f, stiffness = 460f))
-                } finally {
-                    if (jumpTarget == t) jumpTarget = null
-                }
+            if (!reduceMotion && !hadStack) scope.launch {
+                tabFade.snapTo(0.35f)
+                tabFade.animateTo(1f, androidx.compose.animation.core.tween(170, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
             }
         }
     }
@@ -745,6 +737,7 @@ private fun CalmAppRootBody(
                                         userScrollEnabled = !homeList,
                                         modifier = Modifier
                                             .fillMaxSize()
+                                            .graphicsLayer { alpha = tabFade.value }
                                             .testTag("main_tabs_pager")
                                     ) { page ->
                                         // perf: فقط صفحهٔ دیده‌شده (یا در حال کشیدن به سمتش) تصاویر متحرکش را اجرا می‌کند؛

@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -227,6 +228,14 @@ fun TodayScreen(
                 focusMinutes = focusMinutes,
                 onOpen = { nav.openLesson(instantSnap.lessonId) }
             )
+            // v68 (no jump): in the m28 look the loading state is the real card's shape and height (dimmed), so nothing
+            // below it moves when today's lesson arrives
+            (all.isEmpty() || today == null) && m28Look() -> Box(Modifier.alpha(0.45f).testTag("today_loading_card")) {
+                M28NextLessonCard(
+                    title = "در حال آماده کردن درس امروز…", subjectId = "farsi", subjectTitle = "درس امروز", caption = " ",
+                    reason = " ", kindLabel = "", estimatedMinutes = 20, done = 0, total = 0, focusMinutes = focusMinutes, onOpen = {}
+                )
+            }
             all.isEmpty() || today == null -> CalmCard(
                 modifier = Modifier
                     .padding(horizontal = Space.screen)
@@ -333,7 +342,8 @@ fun TodayScreen(
             com.example.ui.m28.M28Tile("ظاهر", { com.example.ui.m28.AppIcons.Theme }, 6, "m28_tile_look") { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
         )
     }
-    val m28Rings by androidx.compose.runtime.produceState<List<com.example.ui.m28.M28SubjectProgress>>(emptyList(), uiState.subjects, all, progress) {
+    val m28RingsQuick = remember(uiState.subjects) { if (moreOpen) runCatching { m28QuickRings(uiState.subjects, progress) }.getOrDefault(emptyList()) else emptyList() }
+    val m28Rings by androidx.compose.runtime.produceState(m28RingsQuick, uiState.subjects, all, progress) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
                 if (all.isNotEmpty()) {
@@ -418,11 +428,11 @@ fun TodayScreen(
                 ) {
                     Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
                         next()
-                        if (hasPlanCard) todayPlan() else planLink()
+                        if (!m28) { if (hasPlanCard) todayPlan() else planLink() }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
-                        // tablet: the week card fills the second column (it was empty under «بیشتر»)
-                        if (m28) m28WeekCard()
+                        // tablet: the second column holds today's plan (m28: one card, the rest behind «بیشتر»)
+                        if (m28) { if (hasPlanCard) todayPlan() else m28WeekCard() }
                         moreRow()
                         if (moreOpen) {
                             Column(Modifier.testTag("today_more_fold_content"), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
@@ -436,14 +446,21 @@ fun TodayScreen(
                     }
                 }
             }
-            m28Rings_()
+            if (moreOpen) m28Rings_()
         } else {
             item(key = "next", contentType = "next") { next() }
-            if (hasPlanCard) item(key = "plan", contentType = "plan") { todayPlan() }
-            else item(key = "plan_link", contentType = "plan_link") { planLink() }
-            m28Week_()
-            m28Rings_()
+            // v68 declutter (the user: «شلوغی شدید»; Moalem28-level home = header, countdown, tiles, one next-step card):
+            // in the m28 look the plan card, the week card and the subject rings live behind «بیشتر» with the rest
+            if (!m28) {
+                if (hasPlanCard) item(key = "plan", contentType = "plan") { todayPlan() }
+                else item(key = "plan_link", contentType = "plan_link") { planLink() }
+            }
             item(key = "more_fold", contentType = "more_fold") { moreRow() }
+            if (moreOpen && m28) {
+                if (hasPlanCard) item(key = "plan", contentType = "plan") { todayPlan() }
+                m28Week_()
+                m28Rings_()
+            }
             if (moreOpen) {
                 item(key = "hdr", contentType = "hdr") { Box(Modifier.testTag("today_more_fold_content")) { header() } }
                 item(key = "mozare_review", contentType = "mozare_review") { mozareReview() }
@@ -1028,7 +1045,6 @@ private fun M28NextLessonCard(
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = Space.screen)) {
             com.example.ui.m28.SectionTitle("همین یک قدم امروز", Modifier.weight(1f))
-            com.example.ui.m28.Pill(kindLabel, tones.text, Modifier.padding(top = 12.dp))
         }
         CalmCard(
             modifier = Modifier

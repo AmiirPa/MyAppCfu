@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -69,6 +70,9 @@ import androidx.compose.ui.unit.dp
 object Motion {
     var reduce: Boolean by mutableStateOf(false)
 
+    /** When the app process started (the first screen's one fade-in is measured from it). */
+    val processStart: Long = System.currentTimeMillis()
+
     /** Duration helper: [ms] normally, a short fade (or 0) when motion is reduced. */
     fun ms(ms: Int, reduced: Int = 0): Int = if (reduce) reduced else ms
 
@@ -96,50 +100,31 @@ fun StaggerIndex(index: Int, content: @Composable () -> Unit) {
  * the item's ordinal (staggered cascade); items that scroll in later appear quickly with no delay.
  */
 fun Modifier.staggerIn(extraDelayMs: Int = 0): Modifier = composed {
-    if (Motion.reduce) return@composed this
-    val info = LocalStagger.current
-    // Perf (v2.4): decided once per item. Items that scroll in later (the vast majority) get no Animatable,
-    // no coroutine and no graphics layer at all; before, every item that scrolled in launched an effect.
-    val fresh = remember { info.screenStart != 0L && System.currentTimeMillis() - info.screenStart < 600 }
+    // v68 (the user on his phone: «پرش داره»): no rise / scale and no cascade any more. Every tab switch re-created the
+    // page, and every item slid up again (a visible jump each time), data that arrived later slid in too. Only the very
+    // first screen after the app starts fades in (alpha only, 220 ms, no delay), everything else is drawn as is.
+    if (Motion.reduce || Compact.on) return@composed this
+    val fresh = remember { System.currentTimeMillis() - Motion.processStart < 1500 }
     if (!fresh) return@composed this
     val a = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        if (a.value < 1f) {
-            val delay = info.index.coerceAtMost(10) * 45 + extraDelayMs
-            if (delay > 0) kotlinx.coroutines.delay(delay.toLong())
-            a.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
-        }
-    }
-    graphicsLayer {
-        val v = a.value
-        alpha = v
-        translationY = (1f - v) * 18.dp.toPx()
-        val s = 0.96f + 0.04f * v
-        scaleX = s; scaleY = s
-    }
+    LaunchedEffect(Unit) { a.animateTo(1f, tween(220, easing = LinearOutSlowInEasing)) }
+    graphicsLayer { alpha = a.value }
 }
 
 /** Counts up from 0 (first show) or from the previous value to [value]. */
 @Composable
-fun animatedInt(value: Int, durationMs: Int = 1100): Int {
-    val anim = remember { Animatable(if (Motion.reduce) value.toFloat() else 0f) }
-    LaunchedEffect(value) {
-        if (Motion.reduce) anim.snapTo(value.toFloat())
-        else anim.animateTo(value.toFloat(), tween(durationMs, easing = FastOutSlowInEasing))
-    }
-    return anim.value.toInt()
-}
+fun animatedInt(value: Int, @Suppress("UNUSED_PARAMETER") durationMs: Int = 1100): Int = value // v68: no count-up (the number's width changed every frame on each tab show)
 
 /** Soft pulse (scale): a few beats, then it rests (perf v2.4: no endless frame loop); static when motion is reduced. */
 fun Modifier.pulse(enabled: Boolean = true, amount: Float = 0.05f, periodMs: Int = 1400): Modifier = composed {
-    if (!enabled || Motion.reduce) return@composed this
+    if (true) return@composed this // v68: decorative pulses off (fewer animations, no jank)
     val s = loopFloat(1f, 1f + amount, periodMs, reverse = true, still = 1f)
     graphicsLayer { scaleX = s.value; scaleY = s.value }
 }
 
 /** Shimmer sweep for loading / placeholder surfaces (a few sweeps, then it rests: perf v2.4). */
 fun Modifier.shimmer(color: Color = Color.White, enabled: Boolean = true): Modifier = composed {
-    if (!enabled || Motion.reduce) return@composed this
+    if (true) return@composed this // v68: decorative shimmer off (fewer animations, no jank)
     val xs = loopFloat(-1f, 2f, 1600, linear = true, still = -1f)
     drawWithContent {
         drawContent()

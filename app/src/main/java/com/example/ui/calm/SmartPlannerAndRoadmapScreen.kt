@@ -228,15 +228,25 @@ fun SmartPlannerAndRoadmapScreen(
                 .fillMaxSize()
                 .testTag("smart_planner_roadmap_screen")
         ) {
-            AnimatedVisibility(
-                visible = plannerAtRoot,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
+            // v68: no expand / shrink animation (it moved the whole planner up and down: «پرش»), and the planner tab now
+            // opens with the same gradient header as «امروز» / «تمرین» / «من», the section switcher inside it
+            if (plannerAtRoot) {
                 androidx.compose.foundation.layout.Column {
-                    Spacer(Modifier.height(8.dp))
-                    PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
-                    Spacer(Modifier.height(8.dp))
+                    if (m28Look()) {
+                        com.example.ui.m28.HeroHeader(
+                            title = "برنامه‌ریز",
+                            subtitle = remember { com.example.ui.m28.jalaliToday() },
+                            modifier = Modifier.testTag("planner_tab_header")
+                        ) {
+                            Spacer(Modifier.height(10.dp))
+                            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                    } else {
+                        Spacer(Modifier.height(8.dp))
+                        PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+                        Spacer(Modifier.height(8.dp))
+                    }
                     // declutter: فهرست درس‌ها و پیشرفت هر درس در تب «درس‌ها» است؛ این بخش فقط نمای وضعیت برنامه‌ریز را دارد
                     if (selectedSection == KONKUR_LESSONS) {
                         GroupCard(Modifier.padding(bottom = 8.dp)) {

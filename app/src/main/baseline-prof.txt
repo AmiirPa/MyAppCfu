@@ -72,3 +72,13 @@ HSPLcom/example/data/figures/LessonFigureRegistry;->**(**)**
 HSPLcom/example/data/curriculum/KonkoorQuestionLessonMap1406;->**(**)**
 HSPLcom/example/data/curriculum/MnemonicPurge1406;->**(**)**
 HSPLcom/example/data/curriculum/LessonPrerequisites;->**(**)**
+# v68 speed: the «معلم ۲۸» design system (v67 restyle) draws every screen, header, card, tile and the bottom bar but
+# was missing here, so all of it ran interpreted / JIT on the first opens after install (cold start + first tab switches)
+HSPLcom/example/ui/m28/**;->**(**)**
+Lcom/example/ui/m28/**;
+HSPLcom/example/ui/m28look/**;->**(**)**
+Lcom/example/ui/m28look/**;
+HSPLcom/example/ui/keypad/**;->**(**)**
+Lcom/example/ui/keypad/**;
+HSPLcom/example/ui/learn/**;->**(**)**
+HSPLcom/example/ui/farhangian/**;->**(**)**

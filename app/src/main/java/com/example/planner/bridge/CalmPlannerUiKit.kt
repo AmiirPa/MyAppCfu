@@ -1,5 +1,7 @@
 package com.example.planner.bridge
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -50,6 +52,20 @@ object CalmPlannerUiKit : PlannerUiKit {
     @Composable
     override fun Card(modifier: Modifier, onClick: (() -> Unit)?, tonal: Boolean, padding: Dp, content: @Composable ColumnScope.() -> Unit) {
         val c = MaterialTheme.colorScheme
+        if (m28() && !compact()) {
+            // v68: the planner's cards are the app's m28 cards (FancyCard look: accent wash, side bar, soft lift)
+            com.example.ui.m28look.M28Panel(
+                modifier = modifier,
+                onClick = onClick,
+                bar = !tonal,
+                container = if (tonal) c.primaryContainer else null,
+                contentPadding = padding,
+            ) {
+                val scope = this
+                CompositionLocalProvider(LocalContentColor provides if (tonal) c.onPrimaryContainer else c.onSurface) { scope.content() }
+            }
+            return
+        }
         com.example.ui.calm.CalmCard(
             modifier = modifier,
             onClick = onClick,
@@ -64,6 +80,14 @@ object CalmPlannerUiKit : PlannerUiKit {
 
     @Composable
     override fun Header(title: String, subtitle: String?, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit) {
+        if (m28()) {
+            // v68: the same gradient header (back arrow, title, subtitle, actions) as every other screen of the app
+            com.example.ui.m28.HeroHeader(
+                title = title, subtitle = subtitle.orEmpty(), onBack = onBack,
+                trailing = { Row(verticalAlignment = Alignment.CenterVertically) { actions() } },
+            )
+            return
+        }
         if (onBack != null) {
             com.example.ui.calm.BackHeader(title = title, subtitle = subtitle, onBack = onBack, trailing = { Row(verticalAlignment = Alignment.CenterVertically) { actions() } })
         } else {
@@ -76,6 +100,19 @@ object CalmPlannerUiKit : PlannerUiKit {
         // the app's SectionHeader look (accent tick + bold title; minimal-modern: a small accent title), without its own
         // screen padding — planner screens already pad their content
         val c = MaterialTheme.colorScheme
+        if (m28()) {
+            // v68: the app's m28 section label (gradient dash + bold label)
+            Row(modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(width = 14.dp, height = 6.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(c.primary, c.secondary)))
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (action != null) action()
+            }
+            return
+        }
         val minimal = com.example.ui.calm.ds.minimalModern()
         Row(modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!minimal) {
@@ -97,11 +134,13 @@ object CalmPlannerUiKit : PlannerUiKit {
 
     @Composable
     override fun PrimaryButton(text: String, modifier: Modifier, icon: ImageVector?, enabled: Boolean, onClick: () -> Unit) =
-        com.example.ui.calm.PrimaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+        if (m28() && !compact()) com.example.ui.m28look.M28Button(text = text, modifier = modifier, primary = true, enabled = enabled, icon = icon, onClick = onClick)
+        else com.example.ui.calm.PrimaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
 
     @Composable
     override fun SecondaryButton(text: String, modifier: Modifier, icon: ImageVector?, enabled: Boolean, onClick: () -> Unit) =
-        com.example.ui.calm.SecondaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+        if (m28() && !compact()) com.example.ui.m28look.M28Button(text = text, modifier = modifier, primary = false, enabled = enabled, icon = icon, onClick = onClick)
+        else com.example.ui.calm.SecondaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
 
     @Composable
     override fun Pill(text: String, color: Color, modifier: Modifier) {
@@ -168,7 +207,7 @@ object CalmPlannerUiKit : PlannerUiKit {
     override fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean {
         androidx.compose.foundation.layout.Box(modifier) {
             // m28 sliding pill tabs for short sets; longer sets keep the calm control (it wraps onto two rows)
-            if (m28() && labels.size in 1..3) com.example.ui.m28.SlidingTabs(labels, labels.map { null }, selectedIndex, MaterialTheme.colorScheme.primary, onSelect = onSelect)
+            if (m28() && labels.size in 1..4 && labels.all { it.length <= 12 }) com.example.ui.m28.SlidingTabs(labels, labels.map { null }, selectedIndex, MaterialTheme.colorScheme.primary, onSelect = onSelect)
             else com.example.ui.calm.Segmented(labels, selectedIndex, "planner_seg", onSelect)
         }
         return true

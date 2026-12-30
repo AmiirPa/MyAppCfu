@@ -73,7 +73,8 @@ abstract class ShotCore(private val suffix: String) {
             MyApplicationTheme {
                 CalmTheme {
                     com.example.ui.keypad.KeypadModeScope {
-                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content(vm, state, nav) }
+                        // v68: a Surface like the app's Scaffold, so LocalContentColor is onBackground (dark text on dark otherwise)
+                        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content(vm, state, nav) }
                     }
                 }
             }
@@ -262,3 +263,53 @@ class LauncherIconExportTest {
         println("SCREEN ${out.absolutePath}")
     }
 }
+
+/**
+ * v68: the Konkur planner tab with a set-up planner (onboarding done, a plan generated), so its inner screens render
+ * under Robolectric (before, the planner had no profile and drew only the host's switcher). today = the real tab with
+ * its header and the bottom bar; lessons / tests / settings = the planner section alone with the app's PlannerUiKit.
+ */
+abstract class ScreenHarnessPlannerBase(suffix: String) : ShotCore(suffix) {
+    private fun setUpPlanner() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        ir.konkur.planner.KonkurApp.attach(app)
+        if (System.getProperty("screensDir").isNullOrBlank()) return
+        val t0 = System.currentTimeMillis()
+        val r = runCatching {
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeout(240_000) {
+                    val repo = ir.konkur.planner.KonkurApp.repo
+                    if (!repo.prefs.profileNow().onboardingDone) {
+                        repo.prefs.setSettings(ir.konkur.engine.PlanSettings())
+                        repo.prefs.setProfile(ir.konkur.engine.UserProfile().copy(onboardingDone = true))
+                        repo.regenerate()
+                    }
+                }
+            }
+        }
+        println("PREP-PLANNER ${System.currentTimeMillis() - t0}ms ok=${r.isSuccess} ${r.exceptionOrNull()?.let { it::class.java.name + ": " + it.message } ?: ""}")
+    }
+
+    @Composable
+    private fun Section(tab: String) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            ir.konkur.planner.ui.KonkurPlannerSection(Modifier.weight(1f).fillMaxWidth(), tab = tab, ui = com.example.planner.bridge.CalmPlannerUiKit)
+            CalmBottomBar(selected = CalmTab.PLANNER) {}
+        }
+    }
+
+    @Test fun p1_today() = setUpPlanner().let { shoot("13_planner_today", settleMs = 45_000) { vm, st, nav -> TabWithBar(CalmTab.PLANNER, vm, st, nav) } }
+    @Test fun p2_lessons() = setUpPlanner().let { shoot("13b_planner_lessons", settleMs = 20_000) { _, _, _ -> Section("lessons") } }
+    @Test fun p3_tests() = setUpPlanner().let { shoot("13c_planner_tests", settleMs = 20_000) { _, _, _ -> Section("tests") } }
+    @Test fun p4_settings() = setUpPlanner().let { shoot("13d_planner_settings", settleMs = 20_000) { _, _, _ -> Section("settings") } }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h915dp-xhdpi")
+class ScreenHarnessPlannerLightTest : ScreenHarnessPlannerBase("light")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h915dp-night-xhdpi")
+class ScreenHarnessPlannerDarkTest : ScreenHarnessPlannerBase("dark")

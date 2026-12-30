@@ -243,6 +243,9 @@ fun EmptyState(
  */
 @Composable
 fun loopFloat(from: Float, to: Float, ms: Int, reverse: Boolean = false, linear: Boolean = false, still: Float = from): androidx.compose.runtime.State<Float> {
+    // v68 (the user: «پرش داره»; fewer animations): decorative loops are drawn still. They ran a few seconds after every
+    // tab show / list scroll and kept the frame pipeline busy exactly while the student started to scroll.
+    if (true) return androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(still) }
     val a = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (Motion.reduce || ms > 8000) still else from) }
     androidx.compose.runtime.LaunchedEffect(Motion.reduce) {
         if (Motion.reduce || ms > 8000) { a.snapTo(still); return@LaunchedEffect }
