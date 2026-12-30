@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import com.example.ui.components.gestures.canvasPanZoom
 
 import androidx.compose.animation.AnimatedContent
@@ -217,13 +218,12 @@ fun VisualMemoryTreeAndTimelineCard(
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .testTag("visual_memory_tree_card"),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                .testTag("visual_memory_tree_card")
+                // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border + soft lift)
+                .m28Card(accent = accentColor, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+            shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier

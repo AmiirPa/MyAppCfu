@@ -214,7 +214,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item(key = "hdr") {
-            com.example.ui.calm.art.IllustratedHero(
+            CalmIllustratedHero(
                 title = "حفظ‌کردنی‌ها",
                 subtitle = "هرچیزی که قطعاً باید حفظ کنی؛ در بخش هر درس با شکل و جدول",
                 accent = heroAccent,
@@ -547,7 +547,7 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item(key = "hdr") {
-            com.example.ui.calm.art.IllustratedHero(
+            CalmIllustratedHero(
                 title = "حفظ‌کردنی‌های ${meta.shortTitle}",
                 subtitle = "نکات کتاب، جدول‌ها، شکل‌ها، فلش‌کارت‌ها و خلاصهٔ هر فصل",
                 accent = meta.color,

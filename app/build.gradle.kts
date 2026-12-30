@@ -16,16 +16,16 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 66
-        versionName = "66.0"
+        versionCode = 67
+        versionName = "67.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // CI build number: every CI build gets a higher versionCode and a visible build tag,
     // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
     System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-        defaultConfig.versionCode = 660000 + build
-        defaultConfig.versionName = "66.0-b$build"
+        defaultConfig.versionCode = 670000 + build
+        defaultConfig.versionName = "67.0-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -120,8 +120,12 @@ android {
 
 tasks.withType<Test> {
     timeout.set(Duration.ofMinutes(20))
-    maxHeapSize = "4g"
+    // -PtestHeap=2g on small machines (sandbox: tools/screens.sh); CI keeps 4g.
+    maxHeapSize = (project.findProperty("testHeap") as String?) ?: "4g"
     jvmArgs("-Xss16m")
+    // tools/screens.sh: ScreenHarness writes its PNGs here; a local Maven dir for Robolectric's android-all jar.
+    (project.findProperty("screensDir") as String?)?.let { systemProperty("screensDir", it) }
+    (project.findProperty("robolectricM2") as String?)?.let { systemProperty("maven.repo.local", it) }
     testLogging {
         events("passed", "failed", "skipped")
     }
@@ -191,7 +195,8 @@ dependencies {
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
-  testImplementation(libs.robolectric)
+  // -ProbolectricVersion=4.18.1 (tools/screens.sh): the native-graphics runtime of 4.16 has no Linux aarch64 build
+  testImplementation((project.findProperty("robolectricVersion") as String?)?.let { "org.robolectric:robolectric:$it" } ?: libs.robolectric.get())
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)

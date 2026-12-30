@@ -92,33 +92,31 @@ fun ExamSessionScreen(
     val lowTime = store.remainingSeconds in 1..300
 
     Column(Modifier.fillMaxSize()) {
-        // نوار بالای جلسه
-        Row(
-            Modifier.fillMaxWidth().background(t.surface).padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("${run.booklet.title} · ${set.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.ink, maxLines = 1)
-                Text(
-                    "پاسخ داده: ${fa(answeredInBooklet)} از ${fa(qs.size)}",
-                    style = MaterialTheme.typography.labelMedium, color = t.inkSoft
-                )
-            }
-            Box(
-                Modifier.clip(RoundedCornerShape(12.dp))
-                    .background(if (lowTime) t.warning.copy(alpha = 0.14f) else t.surfaceAlt)
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Text(clock(store.remainingSeconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = if (lowTime) t.warning else t.ink)
-            }
-        }
+        // نوار بالای جلسه — سربرگ «معلم ۲۸» (مثل صفحهٔ سؤال آزمون معلم ۲۸: عنوان، «سؤال n از N»، نوار پیشرفت)
         val total = run.minutes * 60
-        LinearProgressIndicator(
-            progress = { if (total == 0) 0f else store.remainingSeconds.toFloat() / total },
-            modifier = Modifier.fillMaxWidth().height(3.dp),
-            color = if (lowTime) t.warning else t.accent,
-            trackColor = t.hairline
-        )
+        com.example.ui.m28.HeroHeader(
+            title = "${run.booklet.title} · ${set.title}",
+            subtitle = "سؤال ${fa(qi + 1)} از ${fa(qs.size)} · پاسخ داده: ${fa(answeredInBooklet)} از ${fa(qs.size)}",
+            onBack = { if (showSheet) showSheet = false else confirmExit = true },
+            trailing = {
+                val tc = if (lowTime) t.warning else MaterialTheme.colorScheme.primary
+                Box(
+                    Modifier.clip(RoundedCornerShape(14.dp))
+                        .background(com.example.ui.m28.containerOf(tc))
+                        .border(1.dp, tc.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(clock(store.remainingSeconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = com.example.ui.m28.onContainerOf(tc))
+                }
+            },
+        ) {
+            Spacer(Modifier.height(10.dp))
+            com.example.ui.m28.SmoothBar(
+                progress = if (total == 0) 0f else store.remainingSeconds.toFloat() / total,
+                color = if (lowTime) t.warning else MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
 
         if (showSheet) {
             AnswerSheet(
@@ -131,12 +129,11 @@ fun ExamSessionScreen(
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)
             ) {
-                Text(q.section.title, style = MaterialTheme.typography.labelLarge, color = t.accent, fontWeight = FontWeight.Bold)
-                Gap(8)
+                SectionTitle(q.section.title)
                 PaperCard {
                     Column {
                         Row(verticalAlignment = Alignment.Top) {
-                            Text("${fa(q.number)}ـ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
+                            Text("${fa(q.number)}ـ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(6.dp))
                             com.example.ui.answers.QuestionStem(q.item.id, q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                         }
@@ -144,15 +141,24 @@ fun ExamSessionScreen(
                         Gap(14)
                         q.item.options.forEachIndexed { i, opt ->
                             val chosen = store.answers[q.number] == i
+                            val pc = MaterialTheme.colorScheme.primary
+                            val optShape = RoundedCornerShape(14.dp)
                             Row(
                                 Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (chosen) t.accentSoft else Color.Transparent)
+                                    .padding(vertical = 4.dp)
+                                    .clip(optShape)
+                                    .background(if (chosen) com.example.ui.m28.containerOf(pc) else MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .border(if (chosen) 2.dp else 1.dp, if (chosen) pc else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), optShape)
                                     .clickable { store.toggleAnswer(q.number, i) }
-                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Bubble(OPTION_DIGITS[i], filled = chosen, size = 26)
+                                Box(
+                                    Modifier.size(30.dp).clip(CircleShape).background(if (chosen) pc else pc.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(OPTION_DIGITS[i], fontWeight = FontWeight.Bold, color = if (chosen) MaterialTheme.colorScheme.onPrimary else pc)
+                                }
                                 Spacer(Modifier.width(10.dp))
                                 com.example.ui.answers.AnswerText(com.example.data.exam.SourceText.strip(opt), style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                             }
@@ -171,7 +177,7 @@ fun ExamSessionScreen(
 
         // نوار پایین
         Row(
-            Modifier.fillMaxWidth().background(t.surface).padding(12.dp),
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -231,7 +237,7 @@ private fun AnswerSheet(
     val store = ExamSessionStore
     LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 24.dp)) {
         item {
-            Text("پاسخنامهٔ ${run.booklet.title}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
+            Text("پاسخنامهٔ ${run.booklet.title}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text("روی شمارهٔ سؤال بزنید تا به آن بروید؛ روی حباب بزنید تا پاسخ ثبت یا پاک شود.", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
             Gap(10)
         }
@@ -245,9 +251,9 @@ private fun AnswerSheet(
                 val isMarked = store.marked[n] == true
                 Row(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (n == currentNumber) t.accentSoft else t.surface)
-                        .border(1.dp, t.hairline, RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (n == currentNumber) com.example.ui.m28.containerOf(MaterialTheme.colorScheme.primary) else MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, if (n == currentNumber) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -19,7 +19,11 @@ import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material3.Icon
+import com.example.ui.m28.AppIcons
+import com.example.ui.m28.SubjectEmblem
+import com.example.ui.m28.tonesOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,7 +43,8 @@ import androidx.compose.ui.unit.dp
 
 enum class GlyphKind { INTRO, STEP, EXAMPLE, SUMMARY, CHECK, TRAP, MEMORY, GLOSSARY, QUIZ, FLASHCARD, ARCHIVE, DIAGNOSTIC, LAB }
 
-private fun glyphIcon(kind: GlyphKind): ImageVector = when (kind) {
+/** Material fallback (kept for the alternative LookSkins / when the duotone set is not bound yet). */
+private fun materialGlyphIcon(kind: GlyphKind): ImageVector = when (kind) {
     GlyphKind.INTRO -> Icons.Outlined.Explore
     GlyphKind.STEP -> Icons.Outlined.Stairs
     GlyphKind.EXAMPLE -> Icons.Outlined.Lightbulb
@@ -55,10 +60,34 @@ private fun glyphIcon(kind: GlyphKind): ImageVector = when (kind) {
     GlyphKind.LAB -> Icons.Outlined.Science
 }
 
+/**
+ * «معلم ۲۸»: the rounded duotone icon of each lesson/practice part (ic_m_*), the same set as the home tiles and
+ * lesson tabs. A trap keeps a warning glyph (Moalem28's «مراقب باش» callout uses one too).
+ */
+internal fun glyphIcon(kind: GlyphKind): ImageVector = when (kind) {
+    GlyphKind.INTRO -> AppIcons.Roadmap
+    GlyphKind.STEP -> AppIcons.TabText
+    GlyphKind.EXAMPLE -> AppIcons.TabTips
+    GlyphKind.SUMMARY -> AppIcons.Notes
+    GlyphKind.CHECK -> AppIcons.Test
+    GlyphKind.TRAP -> Icons.Rounded.ReportProblem
+    GlyphKind.MEMORY -> AppIcons.Memo
+    GlyphKind.GLOSSARY -> AppIcons.Books
+    GlyphKind.QUIZ -> AppIcons.Test
+    GlyphKind.FLASHCARD -> AppIcons.Flash
+    GlyphKind.ARCHIVE -> AppIcons.Past
+    GlyphKind.DIAGNOSTIC -> AppIcons.Review
+    GlyphKind.LAB -> AppIcons.Ai
+}
+
+/** The default «آرام» look (no LookSkin) draws the Moalem28 emblem; skins keep their flat tonal badge. */
+@Composable
+private fun m28Look(): Boolean = com.example.ui.calm.LocalLookSkin.current == null && !com.example.ui.calm.flatLook()
+
 @Composable
 fun AnimatedGlyph(kind: GlyphKind, color: Color, modifier: Modifier = Modifier, color2: Color = MaterialTheme.colorScheme.tertiary) {
     Icon(
-        imageVector = glyphIcon(kind),
+        imageVector = if (m28Look()) glyphIcon(kind) else materialGlyphIcon(kind),
         contentDescription = null,
         tint = color,
         modifier = modifier
@@ -67,6 +96,11 @@ fun AnimatedGlyph(kind: GlyphKind, color: Color, modifier: Modifier = Modifier, 
 
 @Composable
 fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
+    if (m28Look()) {
+        // Moalem28 emblem: rounded tile in the part's gradient, white duotone icon.
+        Box(modifier) { SubjectEmblem(glyphIcon(kind), tonesOf(color), size) }
+        return
+    }
     Box(
         modifier
             .size(size)
@@ -75,7 +109,7 @@ fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifi
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = glyphIcon(kind),
+            imageVector = materialGlyphIcon(kind),
             contentDescription = null,
             tint = color,
             modifier = Modifier.size(size * 0.56f)
@@ -85,6 +119,10 @@ fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifi
 
 @Composable
 fun GlyphTile(kind: GlyphKind, color: Color, size: Dp = 48.dp, modifier: Modifier = Modifier) {
+    if (m28Look()) {
+        Box(modifier) { SubjectEmblem(glyphIcon(kind), tonesOf(color), size) }
+        return
+    }
     Box(
         modifier
             .size(size)
@@ -93,7 +131,7 @@ fun GlyphTile(kind: GlyphKind, color: Color, size: Dp = 48.dp, modifier: Modifie
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = glyphIcon(kind),
+            imageVector = materialGlyphIcon(kind),
             contentDescription = null,
             tint = color,
             modifier = Modifier.size(size * 0.52f)

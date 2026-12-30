@@ -334,7 +334,7 @@ fun minimalModern(): Boolean = LocalMinimalModern.current
 
 object Minimal {
     val card = 18.dp
-    val hero = 20.dp
+    val hero = 18.dp // «معلم ۲۸» card radius (was 20)
     val groupInner = 4.dp
     val groupGap = 2.dp
     val buttonHeight: Dp get() = CompactUi.pick(50.dp, 44.dp)

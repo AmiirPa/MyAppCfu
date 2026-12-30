@@ -118,7 +118,10 @@ fun IllustratedSubjectCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SubjectSvgBadge(
+            if (skin == null) {
+                // «معلم ۲۸»: subject emblem (gradient tile + duotone subject icon)
+                Box(Modifier.testTag("subject_cover_$subjectId")) { com.example.ui.m28.SubjectEmblem(subjectId, size = 46.dp) }
+            } else SubjectSvgBadge(
                 subjectId = subjectId,
                 size = 46.dp,
                 iconSize = 23.dp,
@@ -163,17 +166,18 @@ fun IllustratedSubjectCard(
 @Composable
 fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    val track = c.surfaceContainerHigh
+    // «معلم ۲۸» ring: track = the colour at 14 %, arc = colour → secondary sweep, bold percentage in the colour.
+    val track = color.copy(alpha = 0.14f)
     val f = fraction.coerceIn(0f, 1f)
-    val endColor = remember(color, c.tertiary) { lerp(color, c.tertiary, 0.30f) }
+    val endColor = remember(color, c.secondary) { lerp(color, c.secondary, 0.55f) }
     val colors = remember(color, endColor) { listOf(color, endColor) }
     Box(modifier, contentAlignment = Alignment.Center) {
         GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 4.dp, modifier = Modifier.fillMaxSize())
         Text(
             "${faDigits((f * 100).toInt())}٪",
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = c.onSurfaceVariant
+            fontWeight = FontWeight.Black,
+            color = color
         )
     }
 }

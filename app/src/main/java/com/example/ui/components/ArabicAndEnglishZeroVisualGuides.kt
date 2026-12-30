@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -215,11 +216,12 @@ fun ArabicZeroToMasterVisualGuide(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("arabic_zero_to_master_visual_guide"),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 1.dp
+            .testTag("arabic_zero_to_master_visual_guide")
+            // «معلم ۲۸» FancyCard surface
+            .m28Card(accent = accentColor, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        color = Color.Transparent,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -855,11 +857,12 @@ fun EnglishZeroToMasterVisualGuide(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("english_zero_to_master_visual_guide"),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 1.dp
+            .testTag("english_zero_to_master_visual_guide")
+            // «معلم ۲۸» FancyCard surface
+            .m28Card(accent = accentColor, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        color = Color.Transparent,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier

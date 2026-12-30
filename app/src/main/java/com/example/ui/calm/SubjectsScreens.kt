@@ -2,6 +2,7 @@ package com.example.ui.calm
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -65,6 +66,7 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
+import com.example.ui.m28.bandBackground
 import com.example.ui.calm.ds.contrastOn
 import androidx.activity.compose.BackHandler
 import com.example.data.farhangian.FarhangianPowerTab
@@ -151,28 +153,47 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
 
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     val columns = if (availWidthDp >= 680) 2 else 1
+    val m28Root = m28Look()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_subjects_screen"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
-        item {
-            ScreenTitle(
-                title = "درس‌ها",
-                subtitle = "دسته‌بندی کتاب‌ها و مسیر مطالعه"
-            )
-        }
+        if (m28Root) {
+            // m28: «درسنامه‌ها» header of «معلم ۲۸» — title, counts and the search box inside the gradient header
+            item(key = "m28_subjects_header") {
+                val counts = if (allSummaries.isEmpty()) "دسته‌بندی کتاب‌ها و مسیر مطالعه"
+                else "${faDigits(allSummaries.size)} درس • ${faDigits(allSummaries.sumOf { it.total })} درس‌نامه"
+                com.example.ui.m28.HeroHeader(title = "درس‌ها", subtitle = counts) {
+                    Spacer(Modifier.height(10.dp))
+                    ModernSearchField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = "جستجو در همهٔ درس‌ها و مباحث…",
+                        modifier = Modifier.testTag("subjects_search_input")
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+        } else {
+            item {
+                ScreenTitle(
+                    title = "درس‌ها",
+                    subtitle = "دسته‌بندی کتاب‌ها و مسیر مطالعه"
+                )
+            }
 
-        item {
-            ModernSearchField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = "جستجو در همهٔ درس‌ها و مباحث…",
-                modifier = Modifier
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
-                    .testTag("subjects_search_input")
-            )
+            item {
+                ModernSearchField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = "جستجو در همهٔ درس‌ها و مباحث…",
+                    modifier = Modifier
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                        .testTag("subjects_search_input")
+                )
+            }
         }
 
         // مرتب‌سازی فقط وقتی فهرستی باز است نمایش داده شود تا نمای اول خلوت بماند
@@ -395,6 +416,10 @@ fun CategorySectionHeader(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
+    if (m28Look()) {
+        M28SectionHeader(if (subtitle.isNullOrBlank()) title else "$title — $subtitle", modifier, null, null)
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -444,6 +469,22 @@ private fun SubjectDirectoryRow(
         "${faDigits(summary.done)} از ${faDigits(summary.total)} خوانده‌شده"
     } else {
         "${faDigits(summary.total)} درس‌نامه"
+    }
+    if (m28Look()) {
+        // m28: «معلم ۲۸» subject tile — gradient band (emblem, title, %), info line, badge chip, progress bar
+        com.example.ui.m28.M28SubjectTile(
+            id = summary.meta.id,
+            title = summary.meta.shortTitle,
+            line = "${faDigits(summary.chapterCount)} فصل • ${faDigits(summary.total)} درس‌نامه",
+            progress = summary.fraction,
+            badge = badge.takeIf { it.isNotBlank() },
+            modifier = modifier
+                .prefetchSubjectOnPress(summary.meta.id)
+                .padding(horizontal = hPad, vertical = 6.dp)
+                .testTag("subject_card_${summary.meta.id}"),
+            onClick = onOpenSubject
+        )
+        return
     }
     CalmCard(
         modifier = modifier
@@ -581,11 +622,50 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         return
     }
 
+    val m28Detail = m28Look()
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("subject_detail_screen_$subjectId"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
-        item(key = "hdr", contentType = "hdr") {
+        if (m28Detail) item(key = "hdr", contentType = "hdr") {
+            // m28: «معلم ۲۸» subject header — subject gradient + watermark, emblem ring, badge chip, bar and actions
+            val tones = com.example.ui.m28.subjectTones(subjectId)
+            val badgeText = studyBadgesText(subjectStudyBadges(subjectId))
+            Column(Modifier.testTag("subject_hero_$subjectId")) {
+                com.example.ui.m28.HeroHeader(
+                    title = meta.shortTitle,
+                    subtitle = meta.title.takeIf { it != meta.shortTitle }.orEmpty(),
+                    onBack = { nav.pop() },
+                    tint = tones.text,
+                    tint2 = tones.band2,
+                    icon = com.example.ui.m28.AppIcons.subject(subjectId),
+                    trailing = { com.example.ui.m28.SubjectEmblem(subjectId, 54.dp, progress = fraction) }
+                ) {
+                    if (badgeText.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        com.example.ui.m28.M28BadgeChip(badgeText, tones.text)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    com.example.ui.m28.SmoothBar(fraction, color = tones.text, height = 9.dp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    com.example.ui.m28.WrapRow {
+                        M28HeaderButton("تست درس", com.example.ui.m28.AppIcons.Test, tones.text, filled = true, modifier = Modifier.testTag("subject_m28_quiz")) { nav.push(Route.Quiz(subjectId)) }
+                        M28HeaderButton("حفظی‌ها", com.example.ui.m28.AppIcons.Memo, tones.text, filled = true, modifier = Modifier.testTag("subject_m28_memo")) { nav.push(Route.Memorize(subjectId)) }
+                        M28HeaderButton("فلش‌کارت", com.example.ui.m28.AppIcons.Flash, tones.text, filled = false, modifier = Modifier.testTag("subject_m28_flash")) { nav.push(Route.Flashcards(subjectId)) }
+                        M28HeaderButton("ابزارهای درس", com.example.ui.m28.AppIcons.Settings, tones.text, filled = false, modifier = Modifier.testTag("subject_m28_tools")) { nav.push(Route.SubjectTools(subjectId)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+                Breadcrumbs(listOf(Crumb("درس‌ها") { nav.goToSubjectsRoot() }, Crumb(meta.shortTitle, null)))
+            }
+        } else item(key = "hdr", contentType = "hdr") {
             com.example.ui.calm.art.IllustratedHero(
                 title = meta.shortTitle,
                 subtitle = meta.title.takeIf { it != meta.shortTitle },
@@ -881,10 +961,18 @@ private fun BookFeatureCard(
     modifier: Modifier = Modifier
 ) {
     val c = MaterialTheme.colorScheme
-    val accent = readableAccent(SubjectCatalog.getSubjectById(subjectId).color)
-    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp)) {
+    val m28 = m28Look()
+    val tones = com.example.ui.m28.subjectTones(subjectId)
+    val accent = if (m28) tones.text else readableAccent(SubjectCatalog.getSubjectById(subjectId).color)
+    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp), accentBorder = if (m28) accent else null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
+            // m28: the grade numeral on the subject's gradient tile (white), like the «معلم ۲۸» emblems
+            if (m28) Box(
+                Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).bandBackground(tones),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(gradeNumeral(book.grade), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = tones.onBand)
+            } else Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = accent.copy(alpha = 0.12f),
                 modifier = Modifier.size(48.dp)
@@ -939,6 +1027,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
         }
     }
     val chapterFolderState = book?.let { rememberOpenChapterState(it, uiState.lessonProgressMap) }
+    val m28Book = m28Look()
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
             if (book != null) {
@@ -950,7 +1039,29 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
                 }
                 val bDone = remember(bookLessons, progress) { bookLessons.count { progress[it.id]?.isCompleted == true } }
                 val frac = if (bookLessons.isEmpty()) 0f else bDone.toFloat() / bookLessons.size
-                com.example.ui.calm.art.BookHero(
+                if (m28Book) {
+                    // m28: book header = «معلم ۲۸» subject hero (subject gradient + watermark, emblem ring, bar)
+                    val tones = com.example.ui.m28.subjectTones(subjectId)
+                    com.example.ui.m28.HeroHeader(
+                        title = book.title,
+                        subtitle = listOfNotNull(meta.shortTitle, bookEditionLabel(book.grade), "${faDigits(bookLessons.size)} درس").joinToString(" · "),
+                        onBack = { nav.pop() },
+                        tint = tones.text,
+                        tint2 = tones.band2,
+                        icon = com.example.ui.m28.AppIcons.subject(subjectId),
+                        trailing = { com.example.ui.m28.SubjectEmblem(subjectId, 52.dp, progress = frac) }
+                    ) {
+                        Spacer(Modifier.height(8.dp))
+                        com.example.ui.m28.SmoothBar(frac, color = tones.text, height = 9.dp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "${faDigits(bDone)} از ${faDigits(bookLessons.size)} درس خوانده شده • ${faDigits((frac * 100).toInt())}٪",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
+                } else com.example.ui.calm.art.BookHero(
                     subjectId = subjectId,
                     grade = book.grade,
                     eyebrow = meta.shortTitle,
@@ -1089,6 +1200,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
 /** سرتیتر فصل: کپسول رنگی با خط راهنمای مسیر. */
 @Composable
 private fun ChapterHeaderChip(title: String, rawColor: Color) {
+    if (m28Look()) { com.example.ui.m28.SectionTitle(title); return }
     val accent = readableAccent(rawColor)
     Row(
         Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
@@ -1267,7 +1379,9 @@ internal fun LessonPathRow(
     val done = uiState.lessonProgressMap[l.id]?.isCompleted == true
     val isNext = !done && l.id == nextId
     val colors = MaterialTheme.colorScheme
-    val accent = readableAccent(rawColor)
+    val m28 = m28Look()
+    val tones = com.example.ui.m28.subjectTones(remember(l.id) { l.normalizedSubjectId() })
+    val accent = if (m28) tones.text else readableAccent(rawColor)
     val success = CalmSuccess
     val lineColor = colors.outlineVariant.copy(alpha = 0.7f)
     val doneLine = success.copy(alpha = 0.55f)
@@ -1291,7 +1405,20 @@ internal fun LessonPathRow(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            // m28: «معلم ۲۸» chapter disc — read = subject gradient + check, next = gradient + play, else tinted number
+            if (m28) Box(
+                Modifier.size(if (isNext) 36.dp else 32.dp).clip(CircleShape).then(
+                    if (done || isNext) Modifier.bandBackground(tones, decor = false)
+                    else Modifier.background(colors.surfaceContainerLow).background(accent.copy(alpha = 0.15f)).border(1.5.dp, accent.copy(alpha = 0.55f), CircleShape)
+                ),
+                contentAlignment = Alignment.Center
+            ) {
+                when {
+                    done -> Icon(Icons.Filled.Check, contentDescription = "تکمیل شده", tint = tones.onBand, modifier = Modifier.size(18.dp))
+                    isNext -> Icon(Icons.Filled.PlayArrow, contentDescription = "درس بعدی", tint = tones.onBand, modifier = Modifier.size(20.dp))
+                    else -> Text(faDigits(number), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, color = accent)
+                }
+            } else Surface(
                 shape = CircleShape,
                 color = when {
                     done -> success
@@ -1314,6 +1441,7 @@ internal fun LessonPathRow(
         CalmCard(
             modifier = Modifier.weight(1f).padding(vertical = 5.dp),
             onClick = { nav.openLesson(l.id) },
+            accentBorder = if (m28) accent else null,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

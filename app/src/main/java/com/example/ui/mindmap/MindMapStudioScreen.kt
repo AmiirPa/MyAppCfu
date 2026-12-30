@@ -15,6 +15,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -271,7 +272,7 @@ private fun MindMapOverviewView(
             item(key = "summary_card") {
                 val isDark = colors.background.red < 0.5f
                 val groupColors = remember {
-                    listOf(Color(0xFF2563EB), Color(0xFF0D9488), Color(0xFF7C3AED), Color(0xFFD97706))
+                    listOf(com.example.ui.m28look.M28Hue.Blue, com.example.ui.m28look.M28Hue.Teal, com.example.ui.m28look.M28Hue.Purple, com.example.ui.m28look.M28Hue.Orange)
                 }
                 val pct = (overallFraction * 100).toInt()
                 Surface(
@@ -414,7 +415,7 @@ private fun MindMapOverviewView(
                             ) {
                                 Button(
                                     onClick = { onStartGlobalQuiz(false) },
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     modifier = Modifier
                                         .weight(1f)
                                         .heightIn(min = 48.dp)
@@ -427,7 +428,7 @@ private fun MindMapOverviewView(
                                 if (doneCodes in 1 until totalCodes) {
                                     OutlinedButton(
                                         onClick = { onStartGlobalQuiz(true) },
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = androidx.compose.foundation.shape.CircleShape,
                                         modifier = Modifier
                                             .weight(1f)
                                             .heightIn(min = 48.dp)
@@ -535,8 +536,7 @@ private fun SubjectMindMapRowCard(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val accent = readableAccent(Color(map.colorHex))
-    val accent2 = remember(accent) { Vivid.hueShift(accent, 26f) }
+    val accent = com.example.ui.m28.subjectColor(map.id)
     val done = remember(map.id, memorizedIds) { map.memoryCodes.count { it.id in memorizedIds } }
     val total = map.memoryCodes.size
     val frac = if (total == 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
@@ -557,20 +557,8 @@ private fun SubjectMindMapRowCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.24f), accent2.copy(alpha = 0.10f)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Hub,
-                        contentDescription = map.title,
-                        tint = accent,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+                // نشان درس به سبک «معلم ۲۸» (آیکن دوتون درس روی رنگ هویت آن)
+                com.example.ui.m28.SubjectEmblem(map.id, size = 48.dp)
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = map.title,
@@ -597,7 +585,7 @@ private fun SubjectMindMapRowCard(
                         drawArc(colors.surfaceContainerHigh, 0f, 360f, false, tl, androidx.compose.ui.geometry.Size(d, d), style = Stroke(sw))
                         if (frac > 0.005f) {
                             drawArc(
-                                brush = Brush.linearGradient(listOf(ringColor, accent2)),
+                                brush = Brush.linearGradient(listOf(ringColor, com.example.ui.m28.band2Of(ringColor))),
                                 startAngle = -90f,
                                 sweepAngle = 360f * frac,
                                 useCenter = false,
@@ -646,7 +634,8 @@ private fun MindMapDetailView(
     onBack: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val accent = readableAccent(Color(map.colorHex))
+    // «معلم ۲۸»: صفحهٔ هر درس به رنگ هویت همان درس (هم‌رنگ سربرگ)
+    val accent = com.example.ui.m28.subjectColor(map.id)
     var activeTab by rememberSaveable(map.id) { mutableIntStateOf(0) } // 0 = مایند مپ, 1 = کدینگ‌ها
     var showFullOutline by rememberSaveable(map.id) { mutableStateOf(false) }
     var selectedBranchId by rememberSaveable(map.id) {
@@ -677,7 +666,8 @@ private fun MindMapDetailView(
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         item(key = "header") {
-            BackHeader(
+            com.example.ui.m28look.M28SubjectHeader(
+                subjectId = map.id,
                 title = map.title,
                 subtitle = listOfNotNull(
                     map.booksCovered.takeIf { it.isNotBlank() } ?: map.group.label,
@@ -693,14 +683,15 @@ private fun MindMapDetailView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.surfaceContainerHigh)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(accent.copy(alpha = 0.10f))
+                    .border(1.dp, accent.copy(alpha = 0.25f), androidx.compose.foundation.shape.CircleShape)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 StudioTabButton(
                     label = "مایند مپ (${faDigits(map.branches.size)})",
-                    icon = Icons.Outlined.Hub,
+                    icon = com.example.ui.m28.AppIcons.TabMap,
                     selected = activeTab == 0,
                     accent = accent,
                     onClick = { activeTab = 0 },
@@ -708,7 +699,7 @@ private fun MindMapDetailView(
                 )
                 StudioTabButton(
                     label = "کدینگ‌ها (${faDigits(map.memoryCodes.size)})",
-                    icon = Icons.Outlined.AutoAwesome,
+                    icon = com.example.ui.m28.AppIcons.TabCodes,
                     selected = activeTab == 1,
                     accent = accent,
                     onClick = { activeTab = 1 },
@@ -777,7 +768,7 @@ private fun MindMapDetailView(
                     Button(
                         onClick = { activeTab = 1 },
                         colors = ButtonDefaults.buttonColors(containerColor = accent),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = androidx.compose.foundation.shape.CircleShape,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -789,7 +780,7 @@ private fun MindMapDetailView(
                     }
                     OutlinedButton(
                         onClick = { onStartQuiz(false) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = androidx.compose.foundation.shape.CircleShape,
                         border = BorderStroke(hairline(), accent.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .weight(1f)
@@ -901,7 +892,7 @@ private fun MindMapDetailView(
             item(key = "next_subject") {
                 OutlinedButton(
                     onClick = { onSelectMap(nextMap.id) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     border = BorderStroke(hairline(), accent.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1181,7 +1172,7 @@ private fun MemoryCodeItemCard(
                     if (isMemorized) {
                         OutlinedButton(
                             onClick = onToggleMemorized,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -1195,7 +1186,7 @@ private fun MemoryCodeItemCard(
                         Button(
                             onClick = onToggleMemorized,
                             colors = ButtonDefaults.buttonColors(containerColor = accent),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -1225,7 +1216,7 @@ private fun StudioTabButton(
     val onAccent = contrastOn(accent)
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(11.dp),
+        shape = androidx.compose.foundation.shape.CircleShape,
         color = if (selected) accent else Color.Transparent,
         modifier = modifier.heightIn(min = 48.dp)
     ) {
@@ -1237,8 +1228,8 @@ private fun StudioTabButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) onAccent else colors.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                tint = if (selected) onAccent else accent,
+                modifier = Modifier.size(20.dp)
             )
             Spacer(Modifier.width(6.dp))
             Text(
@@ -1266,9 +1257,9 @@ private fun FilterPill(
     val onAccent = contrastOn(accent)
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) accent else colors.surfaceContainerLow,
-        border = BorderStroke(hairline(), if (selected) accent else colors.outlineVariant.copy(alpha = 0.6f)),
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = if (selected) accent else accent.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, if (selected) accent else accent.copy(alpha = 0.35f)),
         modifier = Modifier
             .heightIn(min = 48.dp)
             .testTag(tag)

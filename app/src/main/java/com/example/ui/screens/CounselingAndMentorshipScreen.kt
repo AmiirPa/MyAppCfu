@@ -39,7 +39,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.example.ui.m28look.M28Card as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -401,7 +401,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۱. تکنیک یادگیری فاینمن (توضیح به زبان ساده)",
         subtitle = "چگونه سخت‌ترین مباحث فلسفه، عربی و منطق را طوری یاد بگیریم که هرگز فراموش نشود؟",
         badgeTag = "تکنیک یادگیری",
-        badgeColor = Color(0xFF8B5CF6),
+        badgeColor = com.example.ui.m28look.M28Hue.Purple,
         coreConcept = "ریچارد فاینمن (برنده جایزه نوبل) معتقد بود اگر نتوانید مبحثی را به زبان ساده برای یک فرد دیگر توضیح دهید، خودتان هم آن را کاملاً نفهمیده‌اید!",
         stepByStepInstructions = listOf(
             "مبحث مورد نظر (مثلاً باب‌های مزید عربی یا مربع تقابل منطق) را ۵ دقیقه بخوانید.",
@@ -418,7 +418,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۲. خلاصه‌نویسی به روش استاندارد کرنل (Cornell)",
         subtitle = "جایگزین کردن دفترچه‌های شلوغ و وقت‌گیر با برگه ۳ بخش کرنل",
         badgeTag = "خلاصه‌نویسی",
-        badgeColor = Color(0xFF3B82F6),
+        badgeColor = com.example.ui.m28look.M28Hue.Blue,
         coreConcept = "خلاصه‌نویسی به سبک کپی کردن از روی کتاب بزرگ‌ترین اشتباه است. روش کرنل برگه کاغذ را به ۳ ستون اصلی تقسیم می‌کند.",
         stepByStepInstructions = listOf(
             "ستون سمت راست (بزرگ): فقط فرمول‌ها، نمودارها و نکات اصلی درس را فشرده بنویسید.",
@@ -434,7 +434,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۳. مدیریت زمان و بلوک‌بندی استاندارد مطالعه روزانه",
         subtitle = "چگونه با تقسیم روز به پارت‌های ۹۰ دقیقه‌ای و مرور شبانه، بازدهی مطالعه را دو برابر کنیم؟",
         badgeTag = "مدیریت زمان",
-        badgeColor = Color(0xFF10B981),
+        badgeColor = com.example.ui.m28look.M28Hue.Green,
         coreConcept = "کیفیت مطالعه و استمرار روزانه بسیار مهم‌تر از ساعت‌های طولانی و بی‌کیفیت است. مطالعه در پارت‌های استاندارد ۹۰ دقیقه‌ای با استراحت کوتاه بین هر پارت، تمرکز مغز را در بالاترین سطح نگه می‌دارد.",
         stepByStepInstructions = listOf(
             "پارت اول: سنگین‌ترین درس تحلیلی یا اختصاصی (عربی، ریاضی یا علوم و فنون ادبی).",
@@ -452,7 +452,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۴. استراتژی زمان‌های نقصانی و تکنیک ضربدر-منها",
         subtitle = "چگونه در جلسه کنکور ۱۵ تا ۲۰ دقیقه زمان ذخیره بوجود آوریم؟",
         badgeTag = "تکنیک آزمون",
-        badgeColor = Color(0xFFF59E0B),
+        badgeColor = com.example.ui.m28look.M28Hue.Amber,
         coreConcept = "همه سؤالات کنکور هم‌نمره هستند! حل یک سؤال سخت ریاضی که ۵ دقیقه وقت می‌برد با یک سؤال ۲۰ ثانیه‌ای جامعه‌شناسی دقیقاً یک درصد دارد.",
         stepByStepInstructions = listOf(
             "دور اول: فقط سوالاتی که در کمتر از ۳۰ ثانیه جوابشان را بلدید را حل کنید.",
@@ -469,7 +469,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۵. غلبه بر استرس جلسه کنکور و شب قبل از آزمون",
         subtitle = "تنفس ۴-۷-۸ و پاکسازی ذهن از افکار منفی ناتوانی",
         badgeTag = "مدیریت استرس",
-        badgeColor = Color(0xFFEF4444),
+        badgeColor = com.example.ui.m28look.M28Hue.Red,
         coreConcept = "استرس شدید ترشح کورتیزول را بالا برده و دسترسی به حافظه بلندمدت را موقتاً مسدود می‌کند. با تکنیک‌های فیزیولوژیک می‌توان در ۲۰ ثانیه ضربان قلب را آرام کرد.",
         stepByStepInstructions = listOf(
             "تکنیک تنفس ۴-۷-۸: ۴ ثانیه دم عمیق از بینی ⬅️ ۷ ثانیه حبس نفس ⬅️ ۸ ثانیه بازدم آرام از دهان.",
@@ -485,7 +485,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۶. روایت رتبه ۳ کنکور انسانی: از درصد منفی عربی تا ۱۰۰٪ کنکور",
         subtitle = "داوطلبی که در آزمون اول عربی را منفی ۱۵٪ زده بود ولی به رتبه تک‌رقمی رسید!",
         badgeTag = "روایت رتبه برتر",
-        badgeColor = Color(0xFFD97706),
+        badgeColor = com.example.ui.m28look.M28Hue.Orange,
         coreConcept = "«من تا پاییز دوازدهم فکر می‌کردم عربی سخت‌ترین درس جهان است؛ چون همه قواعد را با هم می‌خواندم. وقتی صیغه‌ها را با انگشتان دست یاد گرفتم و ۸ باب را به کلمات فارسی ربط دادم، عربی شیرین‌ترین درسم شد.»",
         stepByStepInstructions = listOf(
             "ابتدا ۱ هفته فقط روی ضمایر و صیغه‌ها وقت گذاشت.",

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -62,12 +63,32 @@ fun ExamResultScreen(
             PaperCard(wash = t.accent, strip = true) {
                 Column {
                     Text("درصد کل (با نمرهٔ منفی)", style = MaterialTheme.typography.labelLarge, color = t.inkSoft)
-                    Text(
-                        pctText(ExamScoring1406.percentOf(totalC, totalW, totalN)),
-                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = t.ink
-                    )
-                    Gap(6)
-                    Gap(4)
+                    Gap(8)
+                    // سبک کارنامهٔ «معلم ۲۸»: حلقهٔ درصد + جام + درست/غلط/نزده
+                    val totalPct = ExamScoring1406.percentOf(totalC, totalW, totalN)
+                    val ringCol = when {
+                        totalPct >= 70 -> t.positive
+                        totalPct >= 40 -> MaterialTheme.colorScheme.primary
+                        else -> t.warning
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.example.ui.m28.ProgressRing(
+                            progress = (totalPct.coerceAtLeast(0.0) / 100.0).toFloat(),
+                            modifier = Modifier.size(104.dp),
+                            color = ringCol,
+                        ) {
+                            Text(pctText(totalPct), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = ringCol)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        com.example.ui.m28.TrophyArt(72.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("درست: ${fa(totalC)}", color = t.positive, fontWeight = FontWeight.Bold)
+                            Text("غلط: ${fa(totalW)}", color = t.warning, fontWeight = FontWeight.Bold)
+                            Text("نزده: ${fa(totalB)}", color = t.inkSoft)
+                        }
+                    }
+                    Gap(10)
                     // Graphics Pro (2): سهم درست / غلط / نزده در یک نوار ترکیبی
                     com.example.ui.calm.CompositionBar(listOf(totalC to t.positive, totalW to t.warning, totalB to t.inkFaint))
                     Gap(8)
@@ -128,7 +149,7 @@ fun ExamResultScreen(
         }
         items(wrong, key = { it.number }) { q ->
             val link = KonkoorQuestionLessonMap1406.lessonFor(q.item.id)
-            PaperCard(Modifier.padding(bottom = 8.dp)) {
+            PaperCard(Modifier.padding(bottom = 8.dp), wash = t.warning) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("سؤال ${fa(q.number)} · ${q.section.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))
@@ -184,7 +205,7 @@ fun ExamReviewScreen(
             ExamTopBar("مرور پاسخ‌ها", set.title, onBack)
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("همه", "غلط", "نزده", "علامت‌خورده").forEachIndexed { i, label ->
-                    Pill(label, if (filter == i) t.accent else t.inkSoft, Modifier.clickable { filter = i }, filled = filter == i)
+                    com.example.ui.m28.AppChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) })
                 }
             }
             Gap(10)
@@ -192,7 +213,12 @@ fun ExamReviewScreen(
         items(shown, key = { it.number }) { q ->
             val a = answers[q.number]
             val link = KonkoorQuestionLessonMap1406.lessonFor(q.item.id)
-            PaperCard(Modifier.padding(bottom = 10.dp)) {
+            val reviewAccent = when {
+                a == null -> t.inkFaint
+                a == q.item.correctOptionIndex -> t.positive
+                else -> t.warning
+            }
+            PaperCard(Modifier.padding(bottom = 10.dp), wash = reviewAccent) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${fa(q.number)}ـ ${q.section.title}", style = MaterialTheme.typography.labelLarge, color = t.accent, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

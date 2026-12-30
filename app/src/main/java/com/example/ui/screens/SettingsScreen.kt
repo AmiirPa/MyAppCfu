@@ -496,7 +496,7 @@ private fun DiagnosticsPage(
                             onShowMessage("توضیح کوتاهی بنویسید.")
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

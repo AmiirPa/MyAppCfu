@@ -363,6 +363,11 @@ fun CalmCard(
     contentPadding: PaddingValues = PaddingValues(Gap.l),
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // m28: default look = «معلم ۲۸» FancyCard (accent wash + side bar + tinted border)
+    if (m28Look()) {
+        M28CalmCard(modifier, onClick, tonal, accentBorder, contentPadding.scaled(densityFactor()), content)
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
     val flat = flatLook()
@@ -453,6 +458,7 @@ fun SectionHeader(
     action: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    if (m28Look()) { M28SectionHeader(title, modifier, action, onAction); return }
     val c = MaterialTheme.colorScheme
     val skin = LocalLookSkin.current
     Row(
@@ -553,7 +559,9 @@ fun GroupRow(
                 Spacer(Modifier.width(Gap.m))
             }
             icon != null -> {
-                SvgIconBox(icon = icon, tint = tint, size = 38.dp, iconSize = 20.dp)
+                // m28: duotone colour emblem (same as the subject folders) instead of the flat tinted box
+                if (m28Look()) com.example.ui.m28.ColorEmblem(icon, readableAccent(tint), 40.dp)
+                else SvgIconBox(icon = icon, tint = tint, size = 38.dp, iconSize = 20.dp)
                 Spacer(Modifier.width(Gap.m))
             }
         }
@@ -561,7 +569,7 @@ fun GroupRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (m28Look()) FontWeight.Bold else FontWeight.Medium,
                 color = c.onSurface,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
@@ -618,8 +626,10 @@ fun ShortcutTile(
     tint: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit
 ) {
-    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp)) {
-        Box(
+    val m28 = m28Look()
+    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp), accentBorder = if (m28) tint else null) {
+        if (m28) com.example.ui.m28.ColorEmblem(icon, tint, 40.dp)
+        else Box(
             modifier = Modifier
                 .size(38.dp)
                 .clip(RoundedCornerShape(11.dp))
@@ -661,6 +671,7 @@ fun StatusPill(
     Surface(
         shape = RoundedCornerShape(999.dp),
         color = containerColor,
+        border = if (m28Look()) BorderStroke(1.dp, color.copy(alpha = 0.35f)) else null,
         modifier = modifier
     ) {
         Text(
@@ -684,6 +695,7 @@ fun ModernSearchField(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val m28 = m28Look()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -697,7 +709,7 @@ fun ModernSearchField(
             )
         },
         leadingIcon = {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null, tint = colors.onSurfaceVariant)
+            Icon(imageVector = Icons.Filled.Search, contentDescription = null, tint = if (m28) colors.primary else colors.onSurfaceVariant)
         },
         trailingIcon = {
             if (value.isNotEmpty()) {
@@ -707,12 +719,12 @@ fun ModernSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(999.dp),
+        shape = if (m28) RoundedCornerShape(18.dp) else RoundedCornerShape(999.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surfaceContainerLow,
-            unfocusedContainerColor = colors.surfaceContainerLow,
+            focusedContainerColor = if (m28) colors.surfaceContainerLow.copy(alpha = 0.7f) else colors.surfaceContainerLow,
+            unfocusedContainerColor = if (m28) colors.surfaceContainerLow.copy(alpha = 0.7f) else colors.surfaceContainerLow,
             focusedBorderColor = colors.primary.copy(alpha = 0.7f),
-            unfocusedBorderColor = colors.outlineVariant.copy(alpha = 0.7f)
+            unfocusedBorderColor = if (m28) colors.outline else colors.outlineVariant.copy(alpha = 0.7f)
         ),
         modifier = modifier.fillMaxWidth()
     )
@@ -807,6 +819,13 @@ fun ScreenTitle(
     trailing: (@Composable () -> Unit)? = null,
     art: (@Composable (Modifier) -> Unit)? = null
 ) {
+    if (m28Look()) {
+        // m28: tab title = «معلم ۲۸» hero header (gradient, girih stars, accent rule)
+        val artTrail: (@Composable () -> Unit)? = if (art != null) (@Composable { art(Modifier.size(52.dp)) }) else null
+        val trail: (@Composable () -> Unit)? = trailing ?: artTrail
+        M28Hero(title, subtitle, null, trail)
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -844,6 +863,7 @@ fun ScreenTitle(
 fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
+    if (m28Look()) { M28Hero(title, subtitle, { haptic(); onBack() }, trailing); return }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -892,6 +912,7 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    if (m28Look()) { M28SectionHeader(text, modifier, null, null); return }
     Text(
         text = text,
         modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = com.example.ui.calm.ds.CompactUi.pick(22.dp, 12.dp), bottom = com.example.ui.calm.ds.CompactUi.pick(8.dp, 5.dp)),
@@ -959,6 +980,7 @@ fun ThinProgress(
     height: Dp = 5.dp,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
+    if (m28Look()) { com.example.ui.m28.SmoothBar(fraction, color = barColor, modifier = modifier, height = height); return }
     val reduceMotion = !transitionsEnabled()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
@@ -991,6 +1013,12 @@ fun ProgressRing(
     label: String? = null,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
+    if (m28Look()) {
+        com.example.ui.m28.ProgressRing(fraction, modifier = Modifier.size(size), stroke = stroke, color = barColor, durationMs = 900) {
+            if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+        }
+        return
+    }
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val target = fraction.coerceIn(0f, 1f)
     val animated by animateFloatAsState(
@@ -1105,6 +1133,7 @@ fun CalmRow(
 
 @Composable
 fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
+    if (m28Look()) { M28IconBox(icon, tint, size, size * 0.5f, circular = false); return }
     Box(
         modifier = Modifier
             .size(size)
@@ -1118,6 +1147,12 @@ fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.
 
 @Composable
 fun QuietNote(text: String, modifier: Modifier = Modifier) {
+    if (m28Look()) {
+        M28CalmCard(modifier.padding(horizontal = ScreenPadding, vertical = 10.dp), null, false, MaterialTheme.colorScheme.secondary, PaddingValues(horizontal = 18.dp, vertical = 16.dp)) {
+            Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     Surface(
         shape = RoundedCornerShape(Minimal.card),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1142,6 +1177,10 @@ fun EmptyStateView(
     art: @Composable (Modifier) -> Unit = { m -> Icon(Icons.Outlined.Inbox, contentDescription = null, modifier = m, tint = MaterialTheme.colorScheme.primary) }
 ) {
     val c = MaterialTheme.colorScheme
+    if (m28Look()) {
+        com.example.ui.m28.EmptyState(Icons.Outlined.Inbox, message, "", c.primary, modifier.padding(horizontal = ScreenPadding))
+        return
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()

@@ -44,7 +44,7 @@ fun NahaeeHubScreen(onBack: () -> Unit, onOpenPaper: (String) -> Unit) {
             SectionTitle("برگه‌ها", fa(NahaeeRealPapers1406.papers.size))
         }
         items(NahaeeRealPapers1406.papers, key = { it.id }) { p ->
-            PaperCard(Modifier.padding(bottom = 10.dp).clickable { onOpenPaper(p.id) }) {
+            PaperCard(Modifier.padding(bottom = 10.dp), onClick = { onOpenPaper(p.id) }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(p.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))
@@ -70,7 +70,7 @@ fun NahaeeHubScreen(onBack: () -> Unit, onOpenPaper: (String) -> Unit) {
         }
         items(NahaeeBlueprint1406.subjects, key = { it.key }) { b ->
             val expanded = open == b.key
-            PaperCard(Modifier.padding(bottom = 10.dp).clickable { open = if (expanded) null else b.key }) {
+            PaperCard(Modifier.padding(bottom = 10.dp), onClick = { open = if (expanded) null else b.key }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(b.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))

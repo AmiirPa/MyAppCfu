@@ -490,7 +490,7 @@ internal fun PrereqTopicCard(
                         OutlinedButton(
                             onClick = onToggleDone,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = androidx.compose.foundation.shape.CircleShape
                         ) {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = CalmSuccess, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -501,7 +501,7 @@ internal fun PrereqTopicCard(
                             onClick = onToggleDone,
                             colors = ButtonDefaults.buttonColors(containerColor = stageColor),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = androidx.compose.foundation.shape.CircleShape
                         ) {
                             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))

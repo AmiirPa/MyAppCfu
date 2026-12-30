@@ -52,6 +52,15 @@ import com.example.ui.calm.ds.hairline
 import com.example.ui.theme.NavLabelMode
 import com.example.ui.theme.rememberUiPrefs
 
+/** m28: the «معلم ۲۸» duotone icon of each bottom tab (res/drawable/ic_m_nav_*.xml). */
+fun CalmTab.m28Icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
+    CalmTab.TODAY -> com.example.ui.m28.AppIcons.NavHome
+    CalmTab.PLANNER -> com.example.ui.m28.AppIcons.NavPlan
+    CalmTab.SUBJECTS -> com.example.ui.m28.AppIcons.NavLessons
+    CalmTab.PRACTICE -> com.example.ui.m28.AppIcons.NavQuiz
+    CalmTab.ME -> com.example.ui.m28.AppIcons.NavMe
+}
+
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
     CalmTab.PLANNER -> NavGlyph.PLAN
@@ -109,6 +118,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     Surface(
         color = when (skin?.kind) {
             SkinKind.PAGE, SkinKind.BOLD -> c.background
+            // m28: the «معلم ۲۸» bar (Material NavigationBar on surfaceContainerLow, no divider)
+            null -> c.surfaceContainerLow
             else -> if (dark) c.surfaceContainerLow else c.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
@@ -117,15 +128,15 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
             .testTag("app_bottom_nav_bar")
     ) {
         Column(Modifier.fillMaxWidth()) {
-            HorizontalDivider(
-                thickness = if (skin?.kind == SkinKind.BOLD) 2.dp else hairline(),
+            if (skin != null) HorizontalDivider(
+                thickness = if (skin.kind == SkinKind.BOLD) 2.dp else hairline(),
                 color = if (skin?.kind == SkinKind.BOLD) c.onSurface else c.outlineVariant.copy(alpha = if (dark) 0.5f else 0.7f)
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(navBarHeight(prefs.navLabelMode, 72.dp))
+                    .height(navBarHeight(prefs.navLabelMode, if (skin == null) 80.dp else 72.dp))
                     // clean-ui: پنج تب؛ روی صفحهٔ باریک (هانوفر ۳۲۰dp) حاشیهٔ کناری کمتر تا «برنامه‌ریز» با ۱۴sp جا شود
                     .padding(horizontal = if (com.example.ui.calm.ds.CompactUi.on || narrowBar) 2.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -223,17 +234,21 @@ private fun CleanNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // m28: «معلم ۲۸» pill (64×32) and duotone icons that pop with a small bounce when selected
+        val m28 = LocalLookSkin.current == null
+        val pillW = if (com.example.ui.calm.ds.CompactUi.on) 44.dp else if (m28) 64.dp else 58.dp
+        val pillH = if (com.example.ui.calm.ds.CompactUi.on) 26.dp else if (m28) 32.dp else 30.dp
         if (!textOnly) Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(if (com.example.ui.calm.ds.CompactUi.on) 44.dp else 58.dp)
-                .height(if (com.example.ui.calm.ds.CompactUi.on) 26.dp else 30.dp)
+                .width(pillW)
+                .height(pillH)
         ) {
             val pillShape = if (skinKind == SkinKind.BOLD) RoundedCornerShape(6.dp) else CircleShape
             Box(
                 Modifier
-                    .width(if (com.example.ui.calm.ds.CompactUi.on) 44.dp else 58.dp)
-                    .height(if (com.example.ui.calm.ds.CompactUi.on) 26.dp else 30.dp)
+                    .width(pillW)
+                    .height(pillH)
                     .graphicsLayer {
                         scaleX = pillScale
                         scaleY = if (selected) 1f else 0.9f
@@ -249,14 +264,15 @@ private fun CleanNavItem(
                     )
             )
             Icon(
-                imageVector = if (selected) tab.selectedIcon else tab.icon,
+                imageVector = if (m28) tab.m28Icon() else if (selected) tab.selectedIcon else tab.icon,
                 contentDescription = null,
                 tint = iconColor,
                 modifier = Modifier
-                    .size(if (com.example.ui.calm.ds.CompactUi.on) 20.dp else 22.dp)
+                    .size(if (com.example.ui.calm.ds.CompactUi.on) 20.dp else if (m28) 24.dp else 22.dp)
                     .graphicsLayer {
-                        scaleX = iconScale
-                        scaleY = iconScale
+                        val sc = if (m28 && selected) iconScale * 1.1f else iconScale
+                        scaleX = sc
+                        scaleY = sc
                     }
             )
         }
@@ -275,7 +291,7 @@ private fun CleanNavItem(
                 Text(
                     text = tab.label,
                     // clean-ui: ۵ تب، متن ۱۴sp (bodyMedium)؛ «حالت هانوفر» (فشرده، ۲۴۰dp): labelMedium مثل قبل
-                    style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+                    style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else if (m28) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = labelColor,
                     maxLines = 1,

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -758,10 +759,11 @@ fun SmartStudyPlannerCard(
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .testTag("smart_study_planner_card"),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+                .testTag("smart_study_planner_card")
+                // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border + soft lift)
+                .m28Card(accent = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+            shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(

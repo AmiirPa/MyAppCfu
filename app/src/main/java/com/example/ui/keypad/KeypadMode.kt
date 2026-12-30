@@ -52,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import com.example.ui.components.m28ext.m28Card
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
@@ -592,10 +594,12 @@ fun KeypadSettingsCard(modifier: Modifier = Modifier) {
     val active = keypadModeActive()
     val c = MaterialTheme.colorScheme
     var open by rememberSaveable { mutableStateOf(false) }
+    // «معلم ۲۸» settings row card (FancyCard surface)
     Surface(
-        shape = RoundedCornerShape(Radius.l),
-        color = c.surfaceContainerLow,
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        color = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s).testTag("settings_keypad_mode")
+            .m28Card(accent = c.primary)
     ) {
         Column(Modifier.padding(Space.l)) {
             Row(
@@ -608,6 +612,8 @@ fun KeypadSettingsCard(modifier: Modifier = Modifier) {
                     .testTag("keypad_mode_switch"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                com.example.ui.m28.IconBadge(Icons.Filled.Keyboard, c.primary, 40.dp)
+                Spacer(Modifier.width(Space.m))
                 Column(Modifier.weight(1f)) {
                     Text("حالت هانوفر / گوشی دکمه‌ای", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
                     Text(if (active) "روشن" else "خاموش", style = MaterialTheme.typography.labelLarge, color = if (active) c.primary else c.onSurfaceVariant)

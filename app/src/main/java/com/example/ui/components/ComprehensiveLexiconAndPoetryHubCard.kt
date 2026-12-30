@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -120,13 +121,14 @@ fun ComprehensiveLexiconAndPoetryHubCard(
         }
     }
 
+    // «معلم ۲۸» FancyCard surface
     Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
             .testTag("card_comprehensive_lexicon_poetry_hub")
+            .m28Card(accent = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius))
     ) {
         Column(
             modifier = Modifier

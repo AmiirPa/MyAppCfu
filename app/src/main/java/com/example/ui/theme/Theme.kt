@@ -104,8 +104,12 @@ fun MyApplicationTheme(
             resolvedDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (resolvedDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
-            resolvedDarkTheme -> selectedPalette.toDarkColorScheme()
-            else -> selectedPalette.toLightColorScheme()
+            // m28 (restyle «عین معلم ۲۸»): the «معلم ۲۸» scheme; the default palette is its turquoise, another palette
+            // lends its primary as the accent. (CalmTheme, inside this theme, does the same for the calm palettes.)
+            else -> com.example.ui.m28.m28ColorScheme(
+                resolvedDarkTheme,
+                if (selectedPalette == AppColorPalette.EMERALD_PERSIAN_ROYAL) null else selectedPalette.previewPrimary
+            )
         }
     }
 
@@ -239,8 +243,9 @@ fun MyApplicationTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = activeTypography,
-            shapes = ExpressiveShapes
+            shapes = com.example.ui.m28.M28Shapes
         ) {
+            com.example.ui.m28.M28Bind(colorScheme, resolvedDarkTheme)
             ProvideTextStyle(
                 value = activeTypography.bodyMedium.copy(
                     fontFamily = activeFontFamily,

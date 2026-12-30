@@ -6,7 +6,7 @@ package com.example.ui.calm.reading
  */
 
 enum class FigureFontChoice(val id: String, val title: String, val note: String) {
-    FOLLOW_APP("follow_app", "همان فونت برنامه", "پیش‌فرض؛ فونت گوشی، یا هر فونتی که برای برنامه انتخاب کنی"),
+    FOLLOW_APP("follow_app", "همان فونت برنامه", "پیش‌فرض؛ وزیرمتن، یا هر فونتی که برای برنامه انتخاب کنی"),
     SYSTEM("system", "فونت گوشی", "قلم خود اندروید"),
     VAZIRMATN("vazirmatn", "وزیرمتن", "فارسی؛ خوانا و مدرن"),
     ESTEDAD("estedad", "استعداد", "فارسی؛ گرد و نرم"),

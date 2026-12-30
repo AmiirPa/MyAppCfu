@@ -73,18 +73,19 @@ enum class WidgetThemeStyle(
         progressTrackColor = 0xFF2D3342.toInt()
     ),
     MIDNIGHT_SLATE(
+        // رنگ‌های تیرهٔ «معلم ۲۸»: سطوح خنثی با ته‌رنگ فیروزه‌ای، رنگ اصلی #6FDCCB
         persianTitle = "شب تیره",
-        bgStartColor = 0xFF18202E.toInt(),
-        bgEndColor = 0xFF0E131D.toInt(),
-        cardBorderColor = 0xFF3A4963.toInt(),
-        innerSurfaceColor = 0xFF212B3D.toInt(),
-        primaryTextColor = 0xFFFFFFFF.toInt(),
-        secondaryTextColor = 0xFFD1DAE8.toInt(),
-        accentColor = 0xFF34D399.toInt(),
-        accentTextColor = 0xFF052E16.toInt(),
-        secondaryBtnBgColor = 0xFF273247.toInt(),
-        secondaryBtnTextColor = 0xFFF1F5F9.toInt(),
-        progressTrackColor = 0xFF364359.toInt()
+        bgStartColor = 0xFF192422.toInt(),
+        bgEndColor = 0xFF121413.toInt(),
+        cardBorderColor = 0xFF26403B.toInt(),
+        innerSurfaceColor = 0xFF18201E.toInt(),
+        primaryTextColor = 0xFFE4E6E4.toInt(),
+        secondaryTextColor = 0xFFA4AAA7.toInt(),
+        accentColor = 0xFF6FDCCB.toInt(),
+        accentTextColor = 0xFF06302A.toInt(),
+        secondaryBtnBgColor = 0xFF2A4843.toInt(),
+        secondaryBtnTextColor = 0xFFCDEAE5.toInt(),
+        progressTrackColor = 0xFF2A4843.toInt()
     ),
     EMERALD_CALM(
         persianTitle = "زمردی آرام",
@@ -101,18 +102,19 @@ enum class WidgetThemeStyle(
         progressTrackColor = 0x45FFFFFF
     ),
     MINIMAL_LIGHT(
+        // رنگ‌های روشن «معلم ۲۸»: سطوح خنثی با ته‌رنگ فیروزه‌ای، رنگ اصلی #00796B
         persianTitle = "مینیمال روشن",
-        bgStartColor = 0xFFFAF9F6.toInt(),
-        bgEndColor = 0xFFF1ECE2.toInt(),
-        cardBorderColor = 0xFFD8D0C2.toInt(),
-        innerSurfaceColor = 0xFFFFFFFF.toInt(),
-        primaryTextColor = 0xFF111827.toInt(),
-        secondaryTextColor = 0xFF475569.toInt(),
-        accentColor = 0xFF0F766E.toInt(),
+        bgStartColor = 0xFFF6F8F5.toInt(),
+        bgEndColor = 0xFFECF3F0.toInt(),
+        cardBorderColor = 0xFFC3DED9.toInt(),
+        innerSurfaceColor = 0xFFF7F7F5.toInt(),
+        primaryTextColor = 0xFF1B1C1B.toInt(),
+        secondaryTextColor = 0xFF63676A.toInt(),
+        accentColor = 0xFF00796B.toInt(),
         accentTextColor = 0xFFFFFFFF.toInt(),
-        secondaryBtnBgColor = 0xFFE9E4DA.toInt(),
-        secondaryBtnTextColor = 0xFF18181B.toInt(),
-        progressTrackColor = 0xFFDAD4C8.toInt()
+        secondaryBtnBgColor = 0xFFD2E5E1.toInt(),
+        secondaryBtnTextColor = 0xFF0B3A33.toInt(),
+        progressTrackColor = 0xFFD2E5E1.toInt()
     ),
     FARHANGIAN_INDIGO(
         persianTitle = "نیلی فرهنگیان",

@@ -233,7 +233,7 @@ internal fun PhilosophyAndLogicLab() {
             Spacer(Modifier.height(10.dp))
             Button(
                 onClick = { showConclusion = !showConclusion },
-                shape = RoundedCornerShape(12.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(if (showConclusion) "پنهان کردن نتیجه" else "حد وسط را خط بزن و نتیجه را بساز!")

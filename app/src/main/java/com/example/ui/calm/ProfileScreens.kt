@@ -83,6 +83,28 @@ fun ProfileScreen(
     val streak = remember(uiState.completedStudyDays) {
         StreakCalculator.currentStreak(uiState.completedStudyDays)
     }
+    val m28 = m28Look()
+    val profileHero: @Composable () -> Unit = {
+        CalmCard(
+            modifier = Modifier
+                .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                .testTag("profile_hero"),
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            if (m28) {
+                Text("کارنامهٔ من", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = colors.onSurface)
+                Spacer(Modifier.height(10.dp))
+            }
+            com.example.ui.calm.art.HeroStats(
+                listOf(
+                    faDigits(uiState.completedLessonsCount) to "درس",
+                    faDigits(streak) to "روز پیوسته",
+                    faDigits(uiState.examResultsTotalCount) to "آزمون",
+                    faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
+                )
+            )
+        }
+    }
 
     androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("calm_profile_screen"),
@@ -96,7 +118,26 @@ fun ProfileScreen(
         )
 
         // clean-ui: پیدا = یک گروه «تنظیمات، نشان‌شده‌ها، پیشرفت». پشت «بیشتر»: آمار، راهنما و مشاوره (هیچ کدام حذف نشده).
-        GroupCard(Modifier.padding(top = 8.dp)) {
+        if (m28) {
+            // m28: «بیشتر» of «معلم ۲۸» — each door is its own list card with a duotone icon badge
+            val h = com.example.ui.m28.IdentityBands
+            Spacer(Modifier.height(4.dp))
+            // m28: the study summary stays in view (the tab was half empty with it behind «بیشتر»)
+            profileHero()
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Settings, "تنظیمات", "ظاهر، متن، سطح شروع، مطالعه و حساب", h[4], Modifier.testTag("profile_settings_tile")) {
+                nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
+            }
+            com.example.ui.m28.M28ListCard(
+                com.example.ui.m28.AppIcons.Saved, "نشان‌شده‌ها", "درس‌هایی که ذخیره کرده‌ای", h[6], Modifier.testTag("profile_saved_tile"),
+                trailing = if (uiState.bookmarkedLessonsCount > 0) ({ com.example.ui.m28.Pill(faDigits(uiState.bookmarkedLessonsCount), h[6]) }) else null
+            ) { nav.push(Route.Saved) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Notes, "پیشرفت درس‌ها", "وضعیت مطالعه به تفکیک هر درس و نکته‌های مطالعه", h[1], Modifier.testTag("profile_all_progress_tile")) {
+                nav.push(Route.Progress)
+            }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Roadmap, "گزارش پیشرفت", "نمودار مطالعه و نقاط ضعف", h[0], Modifier.testTag("profile_progress_tile")) {
+                nav.push(Route.Tool(ToolId.PROGRESS_REPORT))
+            }
+        } else GroupCard(Modifier.padding(top = 8.dp)) {
             GroupRow(
                 title = "تنظیمات",
                 subtitle = "ظاهر، متن، سطح شروع، مطالعه و حساب",
@@ -136,25 +177,21 @@ fun ProfileScreen(
         }
 
         MoreFold("profile_more_fold", Modifier.padding(top = 6.dp)) {
-            CalmCard(
-                modifier = Modifier
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
-                    .testTag("profile_hero"),
-                contentPadding = PaddingValues(16.dp)
-            ) {
-                com.example.ui.calm.art.HeroStats(
-                    listOf(
-                        faDigits(uiState.completedLessonsCount) to "درس",
-                        faDigits(streak) to "روز پیوسته",
-                        faDigits(uiState.examResultsTotalCount) to "آزمون",
-                        faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
-                    )
-                )
-            }
+            if (!m28) profileHero()
 
             // declutter: «مشاوره و روش مطالعه» از تب ابزارها به این‌جا آمد
             SectionHeader("راهنما")
-            GroupCard {
+            if (m28) {
+                GroupCard {
+                    AppZeroGuideGroupRow(
+                        onClick = { nav.push(Route.AppGuide) },
+                        modifier = Modifier.testTag("profile_app_guide_tile")
+                    )
+                }
+                com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Advice, "مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", com.example.ui.m28.IdentityBands[3], Modifier.testTag("profile_counseling_tile")) {
+                    nav.push(Route.Tool(ToolId.COUNSELING))
+                }
+            } else GroupCard {
                 AppZeroGuideGroupRow(
                     onClick = { nav.push(Route.AppGuide) },
                     modifier = Modifier.testTag("profile_app_guide_tile")

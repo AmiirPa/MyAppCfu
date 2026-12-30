@@ -309,7 +309,7 @@ fun AppZeroGuideScreen(nav: CalmNavigator, initialTab: Int = 0) {
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         item(key = "hdr") {
-            IllustratedHero(
+            CalmIllustratedHero(
                 title = if (guideTab == 0) "چی حفظی است؟ چی فهمیدنی؟" else "راهنمای سادهٔ برنامه",
                 eyebrow = "راهنمای آرام از زیر صفر",
                 subtitle = if (guideTab == 0)

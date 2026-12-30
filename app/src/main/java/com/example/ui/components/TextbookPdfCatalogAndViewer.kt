@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import com.example.ui.components.gestures.twoFingerZoom
 
 import com.example.data.curriculum.Grade
@@ -2824,10 +2825,10 @@ fun LibraryAndResourcesCatalogView(
     ) {
         item(key = "library_header") {
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+                color = Color.Transparent,
                 modifier = Modifier.fillMaxWidth()
+                    .m28Card(accent = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius), bar = false)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -2969,13 +2970,15 @@ fun LibraryAndResourcesCatalogView(
         } else {
             itemsIndexed(filteredBooks, key = { _, b -> b.bookId }) { _, book ->
                 val isExpanded = expandedBookId == book.bookId
+                // «معلم ۲۸»: book card = FancyCard in the subject colour, subject emblem
+                val bookTones = com.example.ui.m28.subjectTones(book.subjectId)
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+                    color = Color.Transparent,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("library_book_card_${book.bookId}")
+                        .m28Card(accent = bookTones.text, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius))
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -2986,20 +2989,7 @@ fun LibraryAndResourcesCatalogView(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.size(42.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.MenuBook,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
+                            com.example.ui.m28.SubjectEmblem(book.subjectId, size = 44.dp)
                             Column(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -3016,18 +3006,7 @@ fun LibraryAndResourcesCatalogView(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(6.dp)
-                                    ) {
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits(book.gradeBadge),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                        )
-                                    }
+                                    com.example.ui.m28.Pill(BidiFormatter.applyPreferredDigits(book.gradeBadge), bookTones.text)
                                     Text(
                                         text = BidiFormatter.applyPreferredDigits("${book.editionYear} • کد: ${book.ministryCode}"),
                                         style = MaterialTheme.typography.labelSmall,

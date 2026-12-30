@@ -185,7 +185,7 @@ internal fun ArabicSighaLab() {
                 )
                 Button(
                     onClick = { isPlaying = !isPlaying },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isPlaying) colors.error else colors.primary
                     ),

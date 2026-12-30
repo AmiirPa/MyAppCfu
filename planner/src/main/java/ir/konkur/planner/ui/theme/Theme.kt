@@ -133,6 +133,13 @@ val LocalK = staticCompositionLocalOf {
 
 private fun scheme(a: Accent, dark: Boolean, amoled: Boolean, vivid: Boolean = false): ColorScheme {
     if (vivid) return vividScheme(a, dark)
+    // «معلم ۲۸»: the planner's own windows use the Moalem28 scheme (warm neutrals tinted by the accent, M28PlannerLook.kt)
+    return m28PlannerScheme(a.c1, dark, amoled)
+}
+
+/** The planner's pre-m28 scheme (kept for reference / a future «classic» option). */
+@Suppress("unused")
+private fun classicScheme(a: Accent, dark: Boolean, amoled: Boolean): ColorScheme {
     return if (!dark) lightColorScheme(
         primary = Color(ir.konkur.planner.art.Col.fillForWhite(a.c1.toArgb())), onPrimary = Color.White,
         primaryContainer = lerp(a.c1, Color.White, 0.82f), onPrimaryContainer = lerp(a.c1, Color.Black, 0.6f),
@@ -305,10 +312,7 @@ fun KonkurTheme(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val family = remember(fontPath, fontId, englishDigits) { customFamily(fontPath) ?: bundledFamily(fontId, englishDigits) }
     val typography = appTypography(family)
-    val shapes = Shapes(
-        extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(26.dp), extraLarge = RoundedCornerShape(34.dp)
-    )
+    val shapes = M28PlannerShapes // «معلم ۲۸» corners (8/12/16/20)
     val useDynamic = dynamic && android.os.Build.VERSION.SDK_INT >= 31
     val cs = if (useDynamic) {
         val d = if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)

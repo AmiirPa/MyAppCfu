@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
@@ -186,6 +187,26 @@ fun LessonPartCard(
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
+    if (m28Look()) {
+        // m28: «معلم ۲۸» callout — tinted header strip with the gradient emblem, tinted body with a start stripe
+        val shape18 = RoundedCornerShape(18.dp)
+        Column(
+            modifier
+                .fillMaxWidth()
+                .clip(shape18)
+                .background(c.surfaceContainerLow)
+                .background(accent.copy(alpha = if (dark) 0.10f else 0.06f))
+                .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.22f)), shape18)
+                .startAccentBar(accent, 4.dp)
+                .let { if (tag != null) it.testTag(tag) else it }
+        ) {
+            if (title != null) {
+                M28PartHeader(part, title, subtitle, accent, Modifier.background(lerp(c.surfaceContainerLow, accent, if (dark) 0.20f else 0.12f)).padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 10.dp))
+            }
+            Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = if (title != null) 12.dp else 14.dp, bottom = 16.dp), content = content)
+        }
+        return
+    }
     val shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
     Column(
         modifier
@@ -235,7 +256,8 @@ fun CollapsiblePartCard(
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
-    val shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
+    val m28 = m28Look()
+    val shape = if (m28) RoundedCornerShape(18.dp) else RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         modifier
@@ -246,7 +268,29 @@ fun CollapsiblePartCard(
             .startAccentBar(accent.copy(alpha = if (open) 0.85f else 0.45f))
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
-        PartHeader(
+        if (m28) M28PartHeader(
+            part = part,
+            title = title,
+            subtitle = subtitle,
+            accent = accent,
+            modifier = Modifier
+                .background(lerp(c.surfaceContainerLow, accent, if (dark) 0.20f else if (open) 0.12f else 0.07f))
+                .clickable(
+                    interactionSource = interaction,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    role = Role.Button
+                ) { open = !open }
+                .semantics { stateDescription = if (open) "باز" else "بسته" }
+                .padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+            trailing = {
+                Icon(
+                    Icons.Filled.KeyboardArrowDown,
+                    contentDescription = if (open) "بستن" else "باز کردن",
+                    tint = accent,
+                    modifier = Modifier.size(24.dp).rotate(turn)
+                )
+            }
+        ) else PartHeader(
             part = part,
             title = title,
             subtitle = subtitle,
@@ -724,4 +768,45 @@ internal fun isInlineHeadingLine(line: String): Boolean {
     if (t.length > 150 || !(t.endsWith(":") || t.endsWith("："))) return false
     val first = t.codePointAt(0)
     return first > 0x2000 && !(first in 0x0600..0x06FF) && !(first in 0xFB50..0xFEFF)
+}
+
+
+/** m28: the «معلم ۲۸» callout icon of each lesson part (duotone set where one fits). */
+private fun m28PartIcon(part: LessonPart): androidx.compose.ui.graphics.vector.ImageVector = when (part) {
+    LessonPart.INTRO, LessonPart.NOTE -> com.example.ui.m28.AppIcons.TabText
+    LessonPart.STEP -> com.example.ui.m28.AppIcons.Notes
+    LessonPart.EXAMPLE -> com.example.ui.m28.AppIcons.TabTips
+    LessonPart.SOLUTION -> com.example.ui.m28.AppIcons.TabCloze
+    LessonPart.SUMMARY -> com.example.ui.m28.AppIcons.TabMap
+    LessonPart.CHECK -> com.example.ui.m28.AppIcons.Test
+    LessonPart.TRAP -> Icons.Rounded.ReportProblem
+    LessonPart.MEMORY -> com.example.ui.m28.AppIcons.TabCodes
+    LessonPart.GLOSSARY -> com.example.ui.m28.AppIcons.Books
+    LessonPart.FORMULA -> com.example.ui.m28.AppIcons.TabFreq
+    LessonPart.DIAGRAM -> com.example.ui.m28.AppIcons.TabMap
+}
+
+/** m28: callout header — gradient emblem disc, the title in the part colour (contrast-fixed), subtitle, trailing. */
+@Composable
+private fun M28PartHeader(
+    part: LessonPart,
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val c = MaterialTheme.colorScheme
+    val fg = com.example.ui.m28.fixContrast(accent, c.surfaceContainerLow, 4.5f)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        com.example.ui.m28.SubjectEmblem(m28PartIcon(part), com.example.ui.m28.tonesOf(accent), 36.dp)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = fg, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        trailing?.invoke()
+    }
 }

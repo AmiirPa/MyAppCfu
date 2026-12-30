@@ -197,7 +197,7 @@ fun MemoBookScreen(subjectId: String?, nav: CalmNavigator) {
         contentPadding = PaddingValues(bottom = 40.dp)
     ) {
         item(key = "hero") {
-            com.example.ui.calm.art.IllustratedHero(
+            CalmIllustratedHero(
                 title = "دفترچهٔ حفظی کتاب‌ها",
                 subtitle = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle + " • مطابق کتاب‌های چاپ ۱۴۰۵" }
                     ?: "قاعده، فرمول، جدول، تاریخ، آیه و واژه؛ مطابق کتاب‌های چاپ ۱۴۰۵ با شکل",

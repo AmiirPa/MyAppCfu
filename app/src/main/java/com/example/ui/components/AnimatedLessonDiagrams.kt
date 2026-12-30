@@ -77,6 +77,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.ui.graphics.toArgb
 import com.example.data.curriculum.ZeroLesson
 import androidx.compose.ui.graphics.Path
@@ -235,13 +236,14 @@ private fun LessonInteractiveVisualCardFigureBody(
     // لهجهٔ قاب/هدر نمودار از scheme می‌آید (داینامیک کالر روشن = primary سیستم)
     val diagramAccent = resolveDynamicAccent(accentColor)
 
+    // «معلم ۲۸» FancyCard surface (accent wash + accent border + soft lift)
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth()
+            .m28Card(accent = diagramAccent, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius), bar = false),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = Color.Transparent
         ),
-        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(

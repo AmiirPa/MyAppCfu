@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.example.ui.m28look.M28Card as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -473,7 +473,7 @@ private fun DiagnosticResultView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = androidx.compose.foundation.shape.CircleShape
             ) {
                 Text(text = "باز کردن درس", maxLines = 1, softWrap = false)
             }

@@ -152,7 +152,8 @@ private fun ZeroAcademyOverview(
     ) {
         item(key = "back_hdr") {
             if (singleTrackOnly) {
-                BackHeader(
+                com.example.ui.m28look.M28SubjectHeader(
+                    subjectId = track.mappedSubjectId,
                     title = track.title,
                     subtitle = "${faDigits(progress.trackCompletedCount(track))} از ${faDigits(progress.trackTotalCount(track))} مبحث · آموزش پله‌پله از صفر",
                     onBack = onBack

@@ -245,9 +245,8 @@ fun AddedLessonsScreen(
         } else {
             val subjectDotColors = mutableMapOf<String, Color>()
             for ((subjectId) in grouped) {
-                subjectDotColors[subjectId] = resolveDynamicAccent(
-                    SubjectCatalog.getSubjectById(subjectId).color
-                )
+                // «معلم ۲۸»: رنگ هویت هر درس
+                subjectDotColors[subjectId] = com.example.ui.m28.SubjectIdentity.band(subjectId)
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
@@ -262,17 +261,20 @@ fun AddedLessonsScreen(
                         val formattedHeaderTitle = remember(subjectTitle, lessons.size) {
                             BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)")
                         }
-                        Box(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 14.dp, bottom = 4.dp)
-                                .padding(horizontal = 4.dp, vertical = 6.dp)
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            com.example.ui.m28.SubjectEmblem(subjectId, size = 34.dp)
                             Text(
                                 text = formattedHeaderTitle,
-                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = com.example.ui.m28.subjectColor(subjectId),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -548,11 +549,12 @@ fun TopRankersAndSocialTricksHub(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("top_rankers_social_tricks_hub"),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, currentPlaybook.accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 2.dp
+            .testTag("top_rankers_social_tricks_hub")
+            // «معلم ۲۸» FancyCard surface
+            .m28Card(accent = currentPlaybook.accentColor, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        color = Color.Transparent,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier

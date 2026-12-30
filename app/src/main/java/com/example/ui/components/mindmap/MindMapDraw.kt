@@ -108,11 +108,12 @@ internal fun DrawScope.nodeBody(left: Float, top: Float, w: Float, h: Float, r: 
         alpha = a
     )
     drawRoundRect(
-        style.rim.copy(alpha = if (style.solid) 0.24f else if (dark) 0.45f else 0.36f),
+        // «معلم ۲۸» mind map: leaves carry a clear 1.5dp border in the branch colour
+        style.rim.copy(alpha = if (style.solid) 0.24f else if (dark) 0.85f else 0.80f),
         Offset(left, top),
         Size(w, h),
         CornerRadius(r),
-        style = Stroke(if (style.solid) 1.4f * density else 1.15f * density),
+        style = Stroke(if (style.solid) 1.4f * density else 1.6f * density),
         alpha = a
     )
 }

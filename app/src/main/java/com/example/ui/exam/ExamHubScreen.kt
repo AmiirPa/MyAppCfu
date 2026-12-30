@@ -40,6 +40,7 @@ import com.example.data.exam.NahaeeBlueprint1406
 import com.example.data.exam.NahaeeRealPapers1406
 import com.example.ui.design.AppDesignScope
 import com.example.ui.design.appTokens
+import com.example.ui.m28look.bleed
 
 /**
  * ورودی «آزمون‌ها»: جلسهٔ کنکور با دفترچه‌ها و پاسخنامهٔ واقعی، آزمون فرهنگیان، و امتحان نهایی تشریحی.
@@ -57,7 +58,7 @@ fun ExamHubScreen(
     var screen by rememberSaveable { mutableStateOf("hub") }
     AppDesignScope {
         val t = appTokens
-        Box(Modifier.fillMaxSize().background(t.surfaceAlt)) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val parts = screen.split(":", limit = 2)
             val arg = parts.getOrNull(1).orEmpty()
             when (parts[0]) {
@@ -157,7 +158,7 @@ private fun HubList(
         items(farh, key = { it.id }) { set -> SetRow(set) { onOpenSet(set.id) } }
         item {
             SectionTitle("امتحان نهایی دوازدهم (تشریحی)")
-            PaperCard(Modifier.clickable(onClick = onOpenNahaee)) {
+            PaperCard(onClick = onOpenNahaee) {
                 Column {
                     Text("بارم‌بندی رسمی و برگهٔ نهایی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
                     Gap(4)
@@ -178,9 +179,15 @@ private fun HubList(
 private fun SetRow(set: ExamCatalog1406.ExamSet, onClick: () -> Unit) {
     val t = appTokens
     val complete = set.totalQuestions == set.officialQuestions
-    PaperCard(Modifier.padding(bottom = 10.dp).clickable(onClick = onClick), wash = if (set.kind == ExamCatalog1406.Kind.KONKOOR) t.accent else t.positive) {
+    val wash = if (set.kind == ExamCatalog1406.Kind.KONKOOR) t.accent else t.positive
+    PaperCard(Modifier.padding(bottom = 10.dp), onClick = onClick, wash = wash) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // m28: each booklet set gets the duotone exam emblem in its kind's colour
+                if (!com.example.ui.calm.ds.CompactUi.on) {
+                    com.example.ui.m28.ColorEmblem(com.example.ui.m28.AppIcons.Test, wash, 44.dp)
+                    Spacer(Modifier.width(12.dp))
+                }
                 Column(Modifier.weight(1f)) {
                     Text(set.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
                     Text(set.subtitle, style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
@@ -190,27 +197,26 @@ private fun SetRow(set: ExamCatalog1406.ExamSet, onClick: () -> Unit) {
             Gap(8)
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill("${fa(set.totalQuestions)} از ${fa(set.officialQuestions)} سؤال", if (complete) t.positive else t.warning)
-                set.booklets.forEach { b -> Pill("دفترچهٔ ${fa(b.booklet.number)} · ${fa(b.minutes)}′", t.inkSoft) }
+                set.booklets.forEach { b -> Pill("دفترچهٔ ${fa(b.booklet.number)} · ${fa(b.minutes)} دقیقه", t.inkSoft) }
             }
         }
     }
 }
 
+/**
+ * سربرگ صفحه‌های آزمون به سبک «معلم ۲۸» (HeroHeader: گرادیان رنگ اصلی، ستاره‌های کم‌رنگ، خط رنگین پایین).
+ * داخل LazyColumnِ با فاصلهٔ ۱۶/۸ قرار می‌گیرد و با bleed لبه‌به‌لبه کشیده می‌شود.
+ */
 @Composable
 internal fun ExamTopBar(title: String, subtitle: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
-    val t = appTokens
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.clip(RoundedCornerShape(12.dp)).background(t.surface).clickable(onClick = onBack).padding(horizontal = 12.dp, vertical = 8.dp)
-        ) { Text("بازگشت", style = MaterialTheme.typography.labelLarge, color = t.inkSoft) }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = t.ink)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
-        }
-        trailing?.invoke()
-    }
-    Spacer(Modifier.height(4.dp))
+    com.example.ui.m28.HeroHeader(
+        title = title,
+        subtitle = subtitle.orEmpty(),
+        modifier = Modifier.bleed(horizontal = 16.dp, top = 8.dp),
+        onBack = onBack,
+        trailing = trailing,
+    )
+    Spacer(Modifier.height(12.dp))
 }
 
 @Composable

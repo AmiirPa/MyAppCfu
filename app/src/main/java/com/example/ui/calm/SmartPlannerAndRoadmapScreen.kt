@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -512,6 +513,55 @@ private fun SmartPlannerHeroHeader(
     val doneSlots = studySlots.count { it.isCompleted }
     val todayFraction = if (studySlots.isEmpty()) 0f else doneSlots.toFloat() / studySlots.size
 
+    if (m28Look()) {
+        // m28: «معلم ۲۸» planner header — gradient hero, ring of today, three stat chips and the personalise pill
+        com.example.ui.m28.HeroHeader(
+            title = "برنامه‌ریز هوشمند و نقشهٔ راه",
+            subtitle = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
+            modifier = Modifier.testTag("planner_hero"),
+            trailing = {
+                com.example.ui.m28.ProgressRing(todayFraction, modifier = Modifier.size(62.dp), stroke = 6.dp) {
+                    Text("${faDigits((todayFraction * 100).toInt())}٪", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                }
+            }
+        ) {
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val h = com.example.ui.m28.IdentityBands
+                com.example.ui.m28.StatChip(com.example.ui.m28.AppIcons.Timer, "${faDigits(plan.daysToNahaee1406)} روز", "تا نهایی ۱۴۰۶", h[2], Modifier.weight(1f))
+                com.example.ui.m28.StatChip(com.example.ui.m28.AppIcons.Plan, "${faDigits(plan.daysToKonkoor1406)} روز", "تا کنکور ۱۴۰۶", h[0], Modifier.weight(1f))
+                com.example.ui.m28.StatChip(com.example.ui.m28.AppIcons.Roadmap, "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪", "تکمیل نقشه راه", h[1], Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            val fg = if (configExpanded) colors.onPrimary else colors.primary
+            Surface(
+                onClick = onToggleConfig,
+                shape = RoundedCornerShape(50),
+                color = if (configExpanded) colors.primary else colors.primary.copy(alpha = 0.08f),
+                border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().testTag("planner_toggle_config_btn")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Filled.Tune, contentDescription = "تنظیم هوشمند برنامه", tint = fg, modifier = Modifier.size(18.dp))
+                    Text(
+                        text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = fg,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -621,6 +671,7 @@ private fun SmartPlannerHeroHeader(
 @Composable
 private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    if (m28Look()) { com.example.ui.m28.StatChip(com.example.ui.m28.AppIcons.Timer, value, label, colors.primary, modifier); return }
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = colors.surfaceContainer,
@@ -854,6 +905,7 @@ private fun PlannerSectionSwitcher(
         KONKUR_SETTINGS to "تنظیمات برنامه"
     ) else emptyList()
     val shortName = mapOf(1 to "نقشهٔ راه", 2 to "هفتگی", KONKUR_SETTINGS to "تنظیمات")
+    val m28 = m28Look()
     val segments = main + overflow.filter { it.first == selected }.map { Triple(it.first, shortName[it.first] ?: it.second, 1f) }
     var menu by remember { mutableStateOf(false) }
     Row(
@@ -866,8 +918,9 @@ private fun PlannerSectionSwitcher(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(colors.onSurface.copy(alpha = if (colors.background.red < 0.5f) 0.08f else 0.05f))
+                .clip(if (m28) RoundedCornerShape(50) else RoundedCornerShape(12.dp))
+                .background(if (m28) colors.primary.copy(alpha = 0.08f) else colors.onSurface.copy(alpha = if (colors.background.red < 0.5f) 0.08f else 0.05f))
+                .then(if (m28) Modifier.border(1.dp, colors.primary.copy(alpha = 0.30f), RoundedCornerShape(50)) else Modifier)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -875,8 +928,8 @@ private fun PlannerSectionSwitcher(
                 val isSelected = selected == idx
                 Surface(
                     onClick = { if (!isSelected) onSelect(idx) },
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isSelected) colors.surface else Color.Transparent,
+                    shape = if (m28) RoundedCornerShape(50) else RoundedCornerShape(8.dp),
+                    color = if (isSelected) (if (m28) colors.primary else colors.surface) else Color.Transparent,
                     shadowElevation = 0.dp,
                     modifier = Modifier
                         .weight(w)
@@ -887,8 +940,8 @@ private fun PlannerSectionSwitcher(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (isSelected) colors.primary else colors.onSurfaceVariant,
+                            fontWeight = if (isSelected) (if (m28) FontWeight.Bold else FontWeight.SemiBold) else FontWeight.Medium,
+                            color = if (isSelected) (if (m28) colors.onPrimary else colors.primary) else colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

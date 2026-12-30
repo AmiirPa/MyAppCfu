@@ -129,7 +129,8 @@ fun RootSchoolScreen(
         contentPadding = PaddingValues(bottom = 40.dp)
     ) {
         item(key = "hdr") {
-            BackHeader(
+            com.example.ui.m28look.M28SubjectHeader(
+                subjectId = activeSubject.id,
                 title = activeSubject.title,
                 subtitle = "${faDigits(completedIds.size)} از ${faDigits(RootSchoolData.lessons.size)} پایهٔ ریشه‌ای تکمیل شده",
                 onBack = onBack
@@ -312,7 +313,7 @@ private fun RootLessonCard(
                 }
                 Button(
                     onClick = onToggleDone,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = if (isDone) CalmSuccess else colors.primary),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {

@@ -141,13 +141,14 @@ fun ConceptMindMapView(map: ConceptMap, rootColor: Long, accent: Color, modifier
 @Composable
 fun ConceptDetailToggle(fullDetail: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().testTag("concept_detail_toggle"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        // «معلم ۲۸» chips: the selected one filled with the accent, the other tinted
+        com.example.ui.m28.AppChip(
             selected = !fullDetail,
             onClick = { onChange(false) },
             label = { Text("نقشهٔ خلاصه") },
             modifier = Modifier.testTag("concept_mode_summary")
         )
-        FilterChip(
+        com.example.ui.m28.AppChip(
             selected = fullDetail,
             onClick = { onChange(true) },
             label = { Text("جزئیات کامل") },

@@ -163,7 +163,7 @@ internal fun FarhangianInterviewTab(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 onClick = { activeTimerId = if (timingThis) null else q.id },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = androidx.compose.foundation.shape.CircleShape,
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
                                 Icon(if (timingThis) Icons.Filled.Pause else Icons.Outlined.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -172,7 +172,7 @@ internal fun FarhangianInterviewTab(
                             }
                             Button(
                                 onClick = { onToggleMastered(q.id) },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = androidx.compose.foundation.shape.CircleShape,
                                 colors = ButtonDefaults.buttonColors(containerColor = if (mastered) CalmSuccess else colors.primary),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {

@@ -110,13 +110,16 @@ fun KCard(
     // integration: inside the host app every planner card is the app's own card (same surface, corners, border, press)
     ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Card(modifier, onClick, gradient, padding, content); return }
     val k = LocalK.current
-    val shape = RoundedCornerShape(24.dp)
+    // «معلم ۲۸» card: 18dp corners, surfaceContainerLow, a soft accent wash and a thin accent border (ir.konkur.planner.ui.theme.M28Tokens)
+    val shape = RoundedCornerShape(ir.konkur.planner.ui.theme.M28Tokens.CardRadius)
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.985f else 1f, spring(stiffness = Spring.StiffnessMediumLow), label = "press")
+    val edge = accent ?: MaterialTheme.colorScheme.primary
     var m = modifier.scale(sc).clip(shape)
-    m = if (gradient) m.background(k.gradient) else m.background(if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest)
-    if (accent != null) m = m.background(Brush.horizontalGradient(listOf(Color.Transparent, accent.copy(alpha = 0.10f))))
+    m = if (gradient) m.background(k.gradient) else m.background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .background(Brush.linearGradient(listOf(edge.copy(alpha = 0.10f), Color.Transparent)))
+    if (!gradient) m = m.border(1.dp, edge.copy(alpha = 0.22f), shape)
     if (onClick != null) m = m.clickable(src, LocalIndication.current, onClick = onClick)
     CompositionLocalProvider(LocalContentColor provides if (gradient) Color.White else MaterialTheme.colorScheme.onSurface) {
         Column(m.padding(padding), content = content)

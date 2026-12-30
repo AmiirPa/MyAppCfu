@@ -1,5 +1,7 @@
 package com.example.ui.ai
 
+import com.example.ui.components.m28ext.m28Card
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -67,14 +70,14 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
     val picked = remember { mutableStateMapOf<String, Int>() }
 
     val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)
+    val aiHue = com.example.ui.components.m28ext.M28Hues.Purple
+    // «معلم ۲۸» FancyCard (accent wash + start bar + accent border)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.surfaceContainerLow)
-            .border(1.dp, c.outlineVariant, shape)
-            .padding(16.dp)
+            .m28Card(accent = c.primary, shape = shape)
+            .padding(start = 19.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)
             .testTag("ai_tutor_card"),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -82,16 +85,16 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
             Modifier.fillMaxWidth().clickable { open = !open },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
+            com.example.ui.m28.ColorEmblem(com.example.ui.m28.AppIcons.Ai, aiHue, 40.dp)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("معلم هوشمند", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("معلم هوشمند", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                 Text(
                     "بپرس تا ساده توضیح بدهد، یا چهار تست تمرینی بگیر. بدون کلید؛ ممکن است فیلترشکن لازم باشد.",
                     style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
                 )
             }
-            Text(if (open) "بستن" else "باز کن", style = MaterialTheme.typography.labelLarge, color = c.primary)
+            com.example.ui.m28.Pill(if (open) "بستن" else "باز کن", c.primary)
         }
         if (!open) return@Column
 
@@ -110,7 +113,7 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
             onValueChange = { input = it },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("ai_tutor_input"),
             placeholder = { Text("مثلاً: صیغه‌های ماضی عربی را ساده توضیح بده") },
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(14.dp)
         )
         FilledTonalButton(
             onClick = {
@@ -132,15 +135,19 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
                 }
             },
             enabled = !busy,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) { Text("بفرست") }
 
         Spacer(Modifier.height(4.dp))
-        Text("چهار تست تمرینی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(width = 14.dp, height = 6.dp).clip(RoundedCornerShape(percent = 50)).background(c.primary))
+            Spacer(Modifier.width(8.dp))
+            Text("چهار تست تمرینی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(subject, { subject = it }, Modifier.weight(1f), label = { Text("درس") }, singleLine = true, shape = RoundedCornerShape(10.dp))
-            OutlinedTextField(topic, { topic = it }, Modifier.weight(1f), label = { Text("مبحث") }, singleLine = true, shape = RoundedCornerShape(10.dp))
+            OutlinedTextField(subject, { subject = it }, Modifier.weight(1f), label = { Text("درس") }, singleLine = true, shape = RoundedCornerShape(14.dp))
+            OutlinedTextField(topic, { topic = it }, Modifier.weight(1f), label = { Text("مبحث") }, singleLine = true, shape = RoundedCornerShape(14.dp))
         }
         FilledTonalButton(
             onClick = {
@@ -154,7 +161,7 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
                 }
             },
             enabled = !quizBusy && subject.isNotBlank(),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             if (quizBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("بساز")
@@ -195,7 +202,7 @@ private fun Bubble(fromUser: Boolean, text: String) {
         color = if (fromUser) c.onPrimaryContainer else c.onSurface,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (fromUser) c.primaryContainer else c.surfaceContainerHigh)
             .padding(12.dp)
     )

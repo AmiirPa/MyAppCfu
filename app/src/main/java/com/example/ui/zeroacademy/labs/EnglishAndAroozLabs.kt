@@ -312,7 +312,7 @@ internal fun EnglishGrammarLab() {
                 Text("تبدیل جادویی معلوم ⇄ مجهول", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onSurface)
                 OutlinedButton(
                     onClick = { passiveView = !passiveView },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("en_swap_button")
                 ) {
                     Icon(Icons.Outlined.SwapHoriz, contentDescription = "جابه‌جایی", modifier = Modifier.size(18.dp))
@@ -533,7 +533,7 @@ internal fun AroozQafiehLab() {
             ) {
                 Button(
                     onClick = { isPlaying = !isPlaying },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = if (isPlaying) colors.error else colors.primary),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("arooz_play_button")
                 ) {
@@ -543,7 +543,7 @@ internal fun AroozQafiehLab() {
                 }
                 OutlinedButton(
                     onClick = { slowMode = !slowMode },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(if (slowMode) "آهسته" else "سریع")

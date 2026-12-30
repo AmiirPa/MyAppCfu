@@ -39,6 +39,10 @@ import androidx.compose.material.icons.filled.Highlight
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ReportProblem
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -250,208 +254,163 @@ fun GoldenKeyPointCalloutCard(
         label = "goldenBorderAnim"
     )
 
+    // «معلم ۲۸» lesson callout: tinted header band (gradient emblem + heading in the callout colour + small tag),
+    // then a lightly tinted body with a solid start stripe. Level colours follow Moalem28's callout hues.
+    val m28Base = level.m28Base()
+    val m28Tones = com.example.ui.m28.tonesOf(m28Base)
+    val calloutColor = m28Tones.text
+    val cleanTitle = (title ?: level.levelNameFa)
+        .replace("🎯", "")
+        .replace("🔴", "")
+        .replace("🟡", "")
+        .replace("🟢", "")
+        .replace("نکته‌سنجی و رمز", "نکته طلایی")
+        .trim()
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Card(
+        com.example.ui.components.m28ext.M28Callout(
+            title = BidiFormatter.applyPreferredDigits(cleanTitle),
+            icon = level.m28Icon(),
+            base = m28Base,
+            tag = "کلیدواژه حیاتی امتحان نهایی و کنکور",
             modifier = modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
                 .testTag("golden_keypoint_card_${level.name.lowercase()}"),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            border = BorderStroke(1.5.dp, animatedBorderColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (localHighlightActive) 2.dp else 1.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                // ۱. حاشیه متمایز ضخیم عمودی (Accent Callout Bar) برای جداسازی قطعی از متن
-                Box(
-                    modifier = Modifier
-                        .width(6.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    accentColor,
-                                    accentColor.copy(alpha = 0.5f)
-                                )
-                            )
-                        )
-                )
-
-                // ۲. محتوای داخلی کارت
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // سطر بالایی: آیکون تمیز، عنوان شیک و کلید کپی
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(32.dp),
-                            shape = CircleShape,
-                            color = accentColor.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = level.iconVector,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(17.dp)
-                                )
+            trailing = {
+                // ابزارهای تعاملی: کلید کپی
+                IconButton(
+                    onClick = {
+                        val fullTextToCopy = buildString {
+                            appendLine("【${title ?: level.levelNameFa}】")
+                            appendLine(keyPointText)
+                            if (!explanation.isNullOrBlank()) {
+                                appendLine()
+                                appendLine("توضیح: $explanation")
                             }
                         }
+                        // فرمول‌ها به شکل خوانای یونیکد کپی می‌شوند (نه کد خام LaTeX)
+                        clipboardManager.setText(AnnotatedString(com.example.ui.math.MathEngine.searchableText(fullTextToCopy)))
+                        isCopied = true
+                    },
+                    modifier = Modifier
+                        .size(32.dp)
+                        .testTag("golden_card_copy_btn")
+                ) {
+                    Icon(
+                        imageVector = if (isCopied) Icons.Default.Check else Icons.Default.ContentCopy,
+                        contentDescription = if (isCopied) "کپی شد" else "کپی نکته طلایی",
+                        tint = if (isCopied) calloutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+            }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ۳. متن اصلی نکته طلایی متمایز با هایلایت و خط‌کشی
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(
+                            width = 1.dp,
+                            color = if (localHighlightActive) animatedBorderColor.copy(alpha = 0.40f) else calloutColor.copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(12.dp)
+                        ),
+                    color = if (localHighlightActive) {
+                        level.markerHighlightColor.copy(alpha = if (isDark) 0.18f else 0.40f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        BiDiText(
+                            text = keyPointText,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                lineHeight = 24.sp
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            isUnderlineEnabled = localUnderlineActive,
+                            isHighlighterEnabled = localHighlightActive
+                        )
+                    }
+                }
 
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        val cleanTitle = (title ?: level.levelNameFa)
-                            .replace("🎯", "")
-                            .replace("🔴", "")
-                            .replace("🟡", "")
-                            .replace("🟢", "")
-                            .replace("نکته‌سنجی و رمز", "نکته طلایی")
-                            .trim()
-
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = BidiFormatter.applyPreferredDigits(cleanTitle),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = accentColor
-                            )
-                            Text(
-                                text = "کلیدواژه حیاتی امتحان نهایی و کنکور",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 14.sp
-                            )
-                        }
-
-                        // ابزارهای تعاملی: کلید کپی
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    val fullTextToCopy = buildString {
-                                        appendLine("【${title ?: level.levelNameFa}】")
-                                        appendLine(keyPointText)
-                                        if (!explanation.isNullOrBlank()) {
-                                            appendLine()
-                                            appendLine("توضیح: $explanation")
-                                        }
-                                    }
-                                    // فرمول‌ها به شکل خوانای یونیکد کپی می‌شوند (نه کد خام LaTeX)
-                                    clipboardManager.setText(AnnotatedString(com.example.ui.math.MathEngine.searchableText(fullTextToCopy)))
-                                    isCopied = true
-                                },
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .testTag("golden_card_copy_btn")
+                // ۴. برچسب‌ها و تگ‌های تستی (در صورت وجود) — قرص‌های «معلم ۲۸»
+                if (tags.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        tags.forEach { tag ->
+                            Surface(
+                                shape = CircleShape,
+                                color = com.example.ui.m28.containerOf(calloutColor),
+                                border = BorderStroke(1.dp, calloutColor.copy(alpha = 0.35f))
                             ) {
-                                Icon(
-                                    imageVector = if (isCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                    contentDescription = if (isCopied) "کپی شد" else "کپی نکته طلایی",
-                                    tint = if (isCopied) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp)
+                                Text(
+                                    text = "#$tag",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = com.example.ui.m28.onContainerOf(calloutColor),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
                                 )
                             }
                         }
                     }
+                }
 
-                    // ۳. متن اصلی نکته طلایی متمایز با هایلایت و خط‌کشی
+                // ۵. توضیحات تشریحی و نکته‌سنجی تکمیلی
+                if (!explanation.isNullOrBlank()) {
                     Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(
-                                width = 1.dp,
-                                color = if (localHighlightActive) accentColor.copy(alpha = 0.35f) else Color.Transparent,
-                                shape = RoundedCornerShape(10.dp)
-                            ),
-                        color = if (localHighlightActive) {
-                            level.markerHighlightColor.copy(alpha = if (isDark) 0.18f else 0.40f)
-                        } else {
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-                        },
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, calloutColor.copy(alpha = 0.22f)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             BiDiText(
-                                text = keyPointText,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    lineHeight = 24.sp
+                                text = explanation,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    lineHeight = 22.sp
                                 ),
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 isUnderlineEnabled = localUnderlineActive,
                                 isHighlighterEnabled = localHighlightActive
                             )
                         }
                     }
-
-                    // ۴. برچسب‌ها و تگ‌های تستی (در صورت وجود)
-                    if (tags.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            tags.forEach { tag ->
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = accentColor.copy(alpha = 0.12f),
-                                    border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.3f))
-                                ) {
-                                    Text(
-                                        text = "#$tag",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = accentColor,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // ۵. توضیحات تشریحی و نکته‌سنجی تکمیلی
-                    if (!explanation.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-                            border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                                Column(
-                                    modifier = Modifier.padding(9.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    BiDiText(
-                                        text = explanation,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            lineHeight = 22.sp
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        isUnderlineEnabled = localUnderlineActive,
-                                        isHighlighterEnabled = localHighlightActive
-                                    )
-                                }
-                            }
-                    }
                 }
             }
         }
     }
+}
+
+/** «معلم ۲۸» callout hue of a level (red trap / amber caution / green rule / gold star / blue concept). */
+private fun GoldenPointLevel.m28Base(): Color = when (this) {
+    GoldenPointLevel.TRAFFIC_RED -> com.example.ui.components.m28ext.M28Hues.Red
+    GoldenPointLevel.TRAFFIC_YELLOW -> com.example.ui.components.m28ext.M28Hues.Amber
+    GoldenPointLevel.TRAFFIC_GREEN -> com.example.ui.components.m28ext.M28Hues.Green
+    GoldenPointLevel.GOLDEN_STAR -> com.example.ui.components.m28ext.M28Hues.Gold
+    GoldenPointLevel.CONCEPT_LAMP -> com.example.ui.components.m28ext.M28Hues.Blue
+}
+
+/** «معلم ۲۸» icon of a level (rounded / duotone set). */
+private fun GoldenPointLevel.m28Icon(): ImageVector = when (this) {
+    GoldenPointLevel.TRAFFIC_RED -> androidx.compose.material.icons.Icons.Rounded.ReportProblem
+    GoldenPointLevel.TRAFFIC_YELLOW -> androidx.compose.material.icons.Icons.Rounded.Bolt
+    GoldenPointLevel.TRAFFIC_GREEN -> androidx.compose.material.icons.Icons.Rounded.CheckCircle
+    GoldenPointLevel.GOLDEN_STAR -> androidx.compose.material.icons.Icons.Rounded.Star
+    GoldenPointLevel.CONCEPT_LAMP -> com.example.ui.m28.AppIcons.TabTips
 }
 
 /**

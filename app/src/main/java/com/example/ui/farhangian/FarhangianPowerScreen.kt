@@ -78,12 +78,13 @@ import com.example.ui.calm.faDigits
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import kotlin.math.roundToInt
 
+/** آیکن دوتونِ «معلم ۲۸» هر زبانه (ic_m_f_* / ic_m_tile_*). */
 private fun iconForTab(tab: FarhangianPowerTab): ImageVector = when (tab) {
-    FarhangianPowerTab.COMMAND -> Icons.Outlined.Assessment
-    FarhangianPowerTab.MOCK_EXAM -> Icons.Outlined.Quiz
-    FarhangianPowerTab.IQ_GYM -> Icons.Outlined.Psychology
-    FarhangianPowerTab.INTERVIEW -> Icons.Outlined.RecordVoiceOver
-    FarhangianPowerTab.HABITS -> Icons.Outlined.Checklist
+    FarhangianPowerTab.COMMAND -> com.example.ui.m28.AppIcons.FSelection
+    FarhangianPowerTab.MOCK_EXAM -> com.example.ui.m28.AppIcons.Test
+    FarhangianPowerTab.IQ_GYM -> com.example.ui.m28.AppIcons.FIq
+    FarhangianPowerTab.INTERVIEW -> com.example.ui.m28.AppIcons.FInterview
+    FarhangianPowerTab.HABITS -> com.example.ui.m28.AppIcons.FPersonality
 }
 
 @Composable
@@ -107,7 +108,7 @@ fun FarhangianPowerGroupRow(
     com.example.ui.calm.GroupRow(
         title = "آزمون و ابزارهای فرهنگیان",
         subtitle = "آزمون ۳۰ سؤالی، هوش، مصاحبه و تخمین شانس قبولی",
-        icon = Icons.Outlined.School,
+        icon = com.example.ui.m28.AppIcons.subject("farhangian"),
         tint = CalmSuccess,
         trailingText = rankTitle,
         onClick = { onOpenTab(FarhangianPowerTab.COMMAND) },
@@ -145,36 +146,46 @@ fun FarhangianPowerScreen(
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         item(key = "hdr") {
-            BackHeader(
+            // سربرگ «معلم ۲۸» به رنگ هویت «فرهنگیان»، با زبانه‌ها (چیپ‌های گرد) داخل سربرگ
+            val tones = com.example.ui.m28.subjectTones("farhangian")
+            com.example.ui.m28.HeroHeader(
                 title = selectedTab.title,
                 subtitle = selectedTab.subtitle,
-                onBack = onBack
-            )
-        }
-
-        item(key = "tabs") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 8.dp)
-                    .testTag("farhangian_power_tabs"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                onBack = onBack,
+                tint = tones.band,
+                tint2 = tones.band2,
+                icon = com.example.ui.m28.AppIcons.subject("farhangian"),
             ) {
-                FarhangianPowerTab.entries.forEach { tab ->
-                    FilterChip(
-                        selected = tab == selectedTab,
-                        onClick = { selectedTab = tab },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("fp_tab_${tab.id}"),
-                        leadingIcon = { Icon(iconForTab(tab), contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        label = { Text(tab.shortTitle, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.primary,
-                            selectedLabelColor = colors.onPrimary,
-                            selectedLeadingIconColor = colors.onPrimary
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(vertical = 10.dp)
+                        .testTag("farhangian_power_tabs"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FarhangianPowerTab.entries.forEach { tab ->
+                        val sel = tab == selectedTab
+                        FilterChip(
+                            selected = sel,
+                            onClick = { selectedTab = tab },
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("fp_tab_${tab.id}"),
+                            leadingIcon = { Icon(iconForTab(tab), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            label = { Text(tab.shortTitle, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = tones.band.copy(alpha = 0.08f),
+                                labelColor = colors.onSurface,
+                                selectedContainerColor = tones.band,
+                                selectedLabelColor = tones.onBand,
+                                selectedLeadingIconColor = tones.onBand
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true, selected = sel,
+                                borderColor = tones.band.copy(alpha = 0.35f), selectedBorderColor = tones.band
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

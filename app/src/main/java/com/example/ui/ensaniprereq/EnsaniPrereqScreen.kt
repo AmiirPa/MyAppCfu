@@ -207,8 +207,8 @@ fun EnsaniPrereqScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusPill(text = "آمادگی دهم: ${faDigits(readinessPct)}٪", color = Color(0xFF0F766E))
-                        StatusPill(text = "${faDigits(doneCount)} از ${faDigits(totalTopics)} مبحث", color = Color(0xFFB45309))
+                        StatusPill(text = "آمادگی دهم: ${faDigits(readinessPct)}٪", color = MaterialTheme.colorScheme.primary)
+                        StatusPill(text = "${faDigits(doneCount)} از ${faDigits(totalTopics)} مبحث", color = com.example.ui.m28look.M28Hue.Orange)
                     }
                     Text(
                         text = "پیشنهاد بعدی تو: گام ${faDigits(nextRecommendedStage.order)} (${nextRecommendedStage.shortTitle})",
@@ -220,13 +220,13 @@ fun EnsaniPrereqScreen(
                     ThinProgress(
                         fraction = if (totalTopics == 0) 0f else doneCount.toFloat() / totalTopics,
                         height = 7.dp,
-                        barColor = Color(0xFF0F766E),
+                        barColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.fillMaxWidth(0.82f)
                     )
                     Button(
                         onClick = { selectedStageId = nextRecommendedStage.id },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0F766E)),
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("ensani_prereq_continue_btn")
@@ -261,7 +261,7 @@ fun EnsaniPrereqScreen(
                             .testTag("ensani_filter_${tab.name.lowercase()}"),
                         label = { Text(tab.label, maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0F766E),
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = Color.White
                         )
                     )
@@ -404,7 +404,7 @@ private fun EnsaniPrereqStageDetailView(
                     if (onOpenZeroTrack != null && stage.relatedZeroTrackId != null) {
                         OutlinedButton(
                             onClick = { onOpenZeroTrack(stage.relatedZeroTrackId) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Icon(Icons.Outlined.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -524,8 +524,8 @@ private fun EnsaniPrereqStageDetailView(
             item(key = "next_stage") {
                 Button(
                     onClick = { onOpenStage(nextStage.id) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0F766E)),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .padding(horizontal = ScreenPadding, vertical = 10.dp)
                         .fillMaxWidth()

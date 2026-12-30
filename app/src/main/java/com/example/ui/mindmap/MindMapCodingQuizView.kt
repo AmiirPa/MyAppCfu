@@ -314,7 +314,7 @@ fun MindMapCodingQuizScreen(
                         Spacer(Modifier.height(4.dp))
                         Button(
                             onClick = { runSeed = Random.nextInt() },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -326,7 +326,7 @@ fun MindMapCodingQuizScreen(
                         }
                         OutlinedButton(
                             onClick = onBack,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -342,7 +342,7 @@ fun MindMapCodingQuizScreen(
     }
 
     val q = questions[currentIndex]
-    val accent = readableAccent(Color(q.sourceMap.colorHex))
+    val accent = com.example.ui.m28.subjectColor(q.sourceMap.id)
     val answered = selectedOption != null
     val isRight = selectedOption == q.correctIndex
 
@@ -353,11 +353,20 @@ fun MindMapCodingQuizScreen(
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         item {
-            BackHeader(
+            // سربرگ صفحهٔ سؤال «معلم ۲۸»: رنگ هویت درس، «سؤال n از N» و نوار پیشرفت داخل سربرگ
+            com.example.ui.m28look.M28SubjectHeader(
                 title = title,
                 subtitle = "سؤال ${faDigits(currentIndex + 1)} از ${faDigits(questions.size)} · درست: ${faDigits(correctCount)}",
+                subjectId = if (targetMaps.size == 1) targetMaps.first().id else q.sourceMap.id,
                 onBack = onBack
-            )
+            ) {
+                Spacer(Modifier.height(10.dp))
+                com.example.ui.m28.SmoothBar(
+                    progress = (currentIndex + if (answered) 1 else 0).toFloat() / questions.size.coerceAtLeast(1),
+                    color = accent
+                )
+                Spacer(Modifier.height(4.dp))
+            }
         }
         item {
             Column(
@@ -366,11 +375,6 @@ fun MindMapCodingQuizScreen(
                     .padding(horizontal = ScreenPadding, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                ThinProgress(
-                    fraction = (currentIndex + if (answered) 1 else 0).toFloat() / questions.size.coerceAtLeast(1),
-                    height = 6.dp,
-                    barColor = accent
-                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -393,7 +397,7 @@ fun MindMapCodingQuizScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Quiz,
+                            imageVector = com.example.ui.m28.AppIcons.Test,
                             contentDescription = "سؤال آزمون",
                             tint = accent,
                             modifier = Modifier.size(22.dp)
@@ -412,13 +416,13 @@ fun MindMapCodingQuizScreen(
                     val picked = selectedOption == idx
                     val isOptCorrect = idx == q.correctIndex
                     val bg = when {
-                        !answered -> colors.surface
+                        !answered -> colors.surfaceContainerLow
                         isOptCorrect -> CalmSuccess.copy(alpha = 0.16f)
                         picked && !isOptCorrect -> colors.error.copy(alpha = 0.14f)
                         else -> colors.surface.copy(alpha = 0.55f)
                     }
                     val border = when {
-                        !answered -> colors.outlineVariant.copy(alpha = 0.65f)
+                        !answered -> colors.outline.copy(alpha = 0.45f)
                         isOptCorrect -> CalmSuccess
                         picked && !isOptCorrect -> colors.error
                         else -> colors.outlineVariant.copy(alpha = 0.3f)
@@ -450,7 +454,7 @@ fun MindMapCodingQuizScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(26.dp)
+                                    .size(30.dp)
                                     .clip(CircleShape)
                                     .background(
                                         when {
@@ -517,7 +521,7 @@ fun MindMapCodingQuizScreen(
                             if (isRight && q.sourceCard.id !in memorizedIds) {
                                 OutlinedButton(
                                     onClick = { onMarkMemorized(q.sourceCard.id) },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = CircleShape,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = CalmSuccess, modifier = Modifier.size(18.dp))
@@ -534,8 +538,8 @@ fun MindMapCodingQuizScreen(
                                         finished = true
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = accent),
-                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = com.example.ui.m28.readableOn(accent)),
+                                shape = CircleShape,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)

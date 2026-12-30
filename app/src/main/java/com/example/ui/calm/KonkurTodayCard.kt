@@ -3,6 +3,7 @@ package com.example.ui.calm
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,18 +37,14 @@ import ir.konkur.planner.bridge.PlannerToday
 fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String) -> Unit, onOpenPlan: () -> Unit, maxRows: Int = 6) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
-    Surface(
-        shape = RoundedCornerShape(Minimal.card),
-        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
-        shadowElevation = 0.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Space.screen, vertical = Space.s)
-            .testTag("konkur_today_card")
-    ) {
-        Column(Modifier.padding(Space.l)) {
+    val m28 = m28Look()
+    val planHue = com.example.ui.m28.IdentityBands[0]
+    val inner: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (m28) {
+                    com.example.ui.m28.ColorEmblem(com.example.ui.m28.AppIcons.Plan, planHue, 38.dp)
+                    Spacer(Modifier.width(10.dp))
+                }
                 Text("برنامه‌ی امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 val list = sessions.orEmpty()
                 if (list.isNotEmpty()) {
@@ -65,7 +62,26 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
                 }
             }
             TextButton(onClick = onOpenPlan, modifier = Modifier.align(Alignment.End).testTag("konkur_today_open")) { Text("همه‌ی برنامه") }
-        }
+    }
+    if (m28) {
+        // m28: «معلم ۲۸» card (plan hue wash + side bar) with the plan emblem
+        M28CalmCard(
+            Modifier.padding(horizontal = Space.screen, vertical = Space.s).testTag("konkur_today_card"),
+            null, false, planHue, PaddingValues(Space.l), inner
+        )
+        return
+    }
+    Surface(
+        shape = RoundedCornerShape(Minimal.card),
+        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        shadowElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen, vertical = Space.s)
+            .testTag("konkur_today_card")
+    ) {
+        Column(Modifier.padding(Space.l), content = inner)
     }
 }
 

@@ -179,14 +179,14 @@ internal fun SamaeeEyeLab() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { showEarHint = !showEarHint },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
                     Text(if (showEarHint) "بستن سرنخ گوشی" else "سرنخ گوشی")
                 }
                 OutlinedButton(
                     onClick = { showEyeHint = !showEyeHint },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
                     Text(if (showEyeHint) "بستن سرنخ چشمی" else "سرنخ چشمی")
@@ -242,7 +242,7 @@ internal fun SamaeeEyeLab() {
                             showEarHint = false
                             showEyeHint = false
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = androidx.compose.foundation.shape.CircleShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text("بیت بعدی")

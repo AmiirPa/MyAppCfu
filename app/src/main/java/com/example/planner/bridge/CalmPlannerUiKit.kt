@@ -38,6 +38,15 @@ import ir.konkur.planner.bridge.PlannerUiKit
  */
 object CalmPlannerUiKit : PlannerUiKit {
 
+    /**
+     * «معلم ۲۸» restyle: in the default look (no LookSkin chosen in «ظاهر») the planner's pills, bars, empty states,
+     * icon tiles, subject badges and short segmented controls are the m28 components (ui/m28), like the rest of the
+     * app; a chosen LookSkin keeps the calm components. Cards / headers / section titles / buttons go through the calm
+     * components, which follow the m28 look themselves.
+     */
+    @Composable
+    private fun m28(): Boolean = com.example.ui.calm.LocalLookSkin.current == null
+
     @Composable
     override fun Card(modifier: Modifier, onClick: (() -> Unit)?, tonal: Boolean, padding: Dp, content: @Composable ColumnScope.() -> Unit) {
         val c = MaterialTheme.colorScheme
@@ -95,18 +104,29 @@ object CalmPlannerUiKit : PlannerUiKit {
         com.example.ui.calm.SecondaryAction(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
 
     @Composable
-    override fun Pill(text: String, color: Color, modifier: Modifier) =
-        com.example.ui.calm.StatusPill(text = text, color = color, modifier = modifier)
+    override fun Pill(text: String, color: Color, modifier: Modifier) {
+        if (m28()) com.example.ui.m28.Pill(text = text, color = color, modifier = modifier)
+        else com.example.ui.calm.StatusPill(text = text, color = color, modifier = modifier)
+    }
 
     @Composable
     override fun Progress(fraction: Float, modifier: Modifier, color: Color, height: Dp) =
-        com.example.ui.calm.ThinProgress(
+        if (m28()) com.example.ui.m28.SmoothBar(
+            progress = fraction,
+            color = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color,
+            modifier = modifier,
+            height = maxOf(height, 6.dp)
+        ) else com.example.ui.calm.ThinProgress(
             fraction = fraction, modifier = modifier, height = height,
             barColor = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
         )
 
     @Composable
     override fun Empty(icon: ImageVector, title: String?, text: String, modifier: Modifier) {
+        if (m28()) {
+            com.example.ui.m28.EmptyState(icon = icon, title = if (title.isNullOrBlank()) text else title, hint = if (title.isNullOrBlank()) "" else text, modifier = modifier)
+            return
+        }
         Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             com.example.ui.calm.EmptyStateView(message = if (title.isNullOrBlank()) text else "$title\n$text")
         }
@@ -115,17 +135,22 @@ object CalmPlannerUiKit : PlannerUiKit {
     @Composable
     override fun IconTile(icon: ImageVector, color: Color, size: Dp) {
         val accent = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
+        if (m28()) { com.example.ui.m28.IconBadge(icon = icon, color = accent, size = size); return }
         com.example.ui.calm.GemTile(accent = accent, size = size, shape = RoundedCornerShape(size * 0.32f)) {
             Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.53f))
         }
     }
 
     @Composable
-    override fun SubjectBadge(hostSubjectId: String, size: Dp, modifier: Modifier) =
-        com.example.ui.calm.SubjectSvgBadge(subjectId = hostSubjectId, size = size, iconSize = size * 0.55f, modifier = modifier)
+    override fun SubjectBadge(hostSubjectId: String, size: Dp, modifier: Modifier) {
+        if (m28()) com.example.ui.m28.SubjectEmblem(hostSubjectId, size = size, modifier = modifier)
+        else com.example.ui.calm.SubjectSvgBadge(subjectId = hostSubjectId, size = size, iconSize = size * 0.55f, modifier = modifier)
+    }
 
+    // the «معلم ۲۸» duotone subject icon (ic_m_s_*), as in the app's lesson lists
     override fun subjectIcon(hostSubjectId: String): ImageVector? =
-        runCatching { com.example.ui.calm.CalmSvgIcons.forSubject(hostSubjectId) }.getOrNull()
+        runCatching { com.example.ui.m28.AppIcons.subject(hostSubjectId) }.getOrNull()
+            ?: runCatching { com.example.ui.calm.CalmSvgIcons.forSubject(hostSubjectId) }.getOrNull()
 
     @Composable
     override fun reduceMotion(): Boolean = !com.example.ui.calm.transitionsEnabled()
@@ -142,7 +167,9 @@ object CalmPlannerUiKit : PlannerUiKit {
     @Composable
     override fun Segmented(labels: List<String>, selectedIndex: Int, modifier: Modifier, onSelect: (Int) -> Unit): Boolean {
         androidx.compose.foundation.layout.Box(modifier) {
-            com.example.ui.calm.Segmented(labels, selectedIndex, "planner_seg", onSelect)
+            // m28 sliding pill tabs for short sets; longer sets keep the calm control (it wraps onto two rows)
+            if (m28() && labels.size in 1..3) com.example.ui.m28.SlidingTabs(labels, labels.map { null }, selectedIndex, MaterialTheme.colorScheme.primary, onSelect = onSelect)
+            else com.example.ui.calm.Segmented(labels, selectedIndex, "planner_seg", onSelect)
         }
         return true
     }

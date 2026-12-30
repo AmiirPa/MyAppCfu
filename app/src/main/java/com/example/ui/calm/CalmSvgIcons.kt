@@ -1379,6 +1379,8 @@ fun SubjectSvgBadge(
     modifier: Modifier = Modifier
 ) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    // m28: the «معلم ۲۸» subject emblem (subject gradient tile + white duotone icon)
+    if (m28Look()) { M28SubjectBadge(subjectId, size, meta.shortTitle, modifier); return }
     val tint = readableAccent(meta.color)
     val shape = RoundedCornerShape(size * 0.28f)
     Box(
@@ -1436,6 +1438,8 @@ fun SvgIconBox(
     circular: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    // m28: «معلم ۲۸» IconBadge (tinted container + thin tinted border)
+    if (m28Look()) { M28IconBox(icon, readableAccent(tint), size, iconSize, circular, modifier); return }
     val skinKind = LocalLookSkin.current?.kind
     val shape = when {
         skinKind == SkinKind.TILES -> CircleShape

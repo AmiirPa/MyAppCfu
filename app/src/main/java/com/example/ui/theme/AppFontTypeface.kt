@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * قلم انتخابی برنامه به‌صورت Typeface اندرویدی، برای جاهایی که Compose نیست (ویجت، فایل PDF کتاب).
- * پیش‌فرض «فونت گوشی» (Typeface.DEFAULT)؛ فونت واردشدهٔ کاربر اگر هست برنده است.
+ * پیش‌فرض وزیرمتن (مثل «معلم ۲۸»)؛ «فونت گوشی» = Typeface.DEFAULT؛ فونت واردشدهٔ کاربر اگر هست برنده است.
  */
 object AppFontTypeface {
     enum class Weight { REGULAR, MEDIUM, BOLD }

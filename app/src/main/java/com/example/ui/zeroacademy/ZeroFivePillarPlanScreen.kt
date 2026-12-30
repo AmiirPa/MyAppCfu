@@ -601,7 +601,7 @@ private fun PlanStepCard(
 
                 OutlinedButton(
                     onClick = onOpenModule,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .fillMaxWidth()

@@ -1,5 +1,7 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -29,14 +31,15 @@ data class Crumb(val label: String, val onClick: (() -> Unit)?)
 fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
     if (crumbs.size < 2) return
     val colors = MaterialTheme.colorScheme
+    val m28 = m28Look()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = ScreenPadding, vertical = 2.dp)
+            .padding(horizontal = ScreenPadding, vertical = if (m28) 6.dp else 2.dp)
             .testTag("breadcrumbs"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (m28) 4.dp else 2.dp)
     ) {
         crumbs.forEachIndexed { i, c ->
             val isLast = i == crumbs.lastIndex
@@ -47,9 +50,11 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
                 color = if (isLast) colors.onSurface else colors.primary,
                 maxLines = 1,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(if (m28) RoundedCornerShape(50) else RoundedCornerShape(8.dp))
+                    // m28: «معلم ۲۸» crumbs = small tinted chips with a thin primary border
+                    .then(if (m28 && !isLast) Modifier.background(colors.primary.copy(alpha = 0.08f)).border(1.dp, colors.primary.copy(alpha = 0.30f), RoundedCornerShape(50)) else Modifier)
                     .then(if (!isLast && c.onClick != null) Modifier.clickable { c.onClick?.invoke() } else Modifier)
-                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                    .padding(horizontal = if (m28) 10.dp else 4.dp, vertical = 4.dp)
             )
             if (!isLast) Text("›", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }

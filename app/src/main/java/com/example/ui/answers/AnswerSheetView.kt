@@ -3,6 +3,11 @@ package com.example.ui.answers
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import com.example.ui.components.m28ext.m28Readable
+import com.example.ui.components.m28ext.m28Soft
+import com.example.ui.m28.danger
+import com.example.ui.m28.isDark
+import com.example.ui.m28.success
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,12 +60,10 @@ import com.example.ui.components.BidiFormatter
 private val MIN_BODY = 15.sp
 
 @Composable
-private fun answerGreen(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF6FBF94) else Color(0xFF2F8F63)
+private fun answerGreen(): Color = MaterialTheme.colorScheme.success // «معلم ۲۸» success
 
 @Composable
-private fun answerRed(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFE08A63) else Color(0xFFB04A3D)
+private fun answerRed(): Color = MaterialTheme.colorScheme.danger // «معلم ۲۸» danger
 
 /** فقط پوشش نازکی روی موتور ریاضی اپ (MathAwareText)؛ رندر فرمول و BiDi مال همان موتور است، نه این فایل. */
 @Composable
@@ -98,12 +101,14 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
     val body = MaterialTheme.typography.bodyLarge.let { if (it.fontSize < MIN_BODY) it.copy(fontSize = MIN_BODY) else it }
     val ink = c.onSurface
     val soft = c.onSurfaceVariant
+    val tipHue = com.example.ui.components.m28ext.M28Hues.Amber
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showChip) {
             Row(
                 Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .background(green.copy(alpha = 0.14f))
+                    .border(1.dp, green.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -126,10 +131,10 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
                             .padding(top = 3.dp)
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(c.primary.copy(alpha = 0.12f)),
+                            .background(c.primary),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(AnswerSheetParser.fa(i + 1), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.primary)
+                        Text(AnswerSheetParser.fa(i + 1), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, color = c.onPrimary)
                     }
                     AnswerText(step, style = body, color = ink, modifier = Modifier.weight(1f))
                 }
@@ -142,12 +147,15 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(c.primary.copy(alpha = 0.07f))
+                    .m28Soft(tipHue, RoundedCornerShape(16.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("نکته", style = MaterialTheme.typography.labelLarge.copy(fontSize = MIN_BODY), fontWeight = FontWeight.Bold, color = c.primary)
+                // «معلم ۲۸» tip callout: amber emblem + heading
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.example.ui.m28.ColorEmblem(com.example.ui.m28.AppIcons.TabTips, tipHue, 28.dp)
+                    Text("نکته", style = MaterialTheme.typography.labelLarge.copy(fontSize = MIN_BODY), fontWeight = FontWeight.Black, color = m28Readable(tipHue))
+                }
                 AnswerText(tip, style = body, color = ink)
             }
         }
@@ -172,24 +180,24 @@ fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boole
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(tone?.copy(alpha = 0.10f) ?: Color.Transparent)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(14.dp))
+            .background(tone?.copy(alpha = if (c.isDark) 0.28f else 0.16f) ?: c.surfaceContainerLow)
+            .border(if (tone != null) 2.dp else 1.dp, tone ?: c.outline.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             Modifier
-                .size(26.dp)
+                .size(30.dp)
                 .clip(CircleShape)
-                .background(tone ?: c.surfaceVariant)
-                .let { if (tone == null) it.border(1.dp, c.outlineVariant, CircleShape) else it },
+                .background(tone ?: c.primary.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
             when {
                 isCorrect -> Icon(Icons.Filled.Check, contentDescription = "پاسخ درست", tint = Color.White, modifier = Modifier.size(16.dp))
                 isMine -> Icon(Icons.Filled.Close, contentDescription = "پاسخ شما", tint = Color.White, modifier = Modifier.size(16.dp))
-                else -> Text(AnswerSheetParser.fa(number), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                else -> Text(AnswerSheetParser.fa(number), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.primary)
             }
         }
         AnswerText(

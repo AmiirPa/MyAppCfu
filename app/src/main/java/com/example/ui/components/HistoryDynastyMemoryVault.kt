@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -123,11 +124,12 @@ fun HistoryDynastyMemoryVault(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("history_dynasty_memory_vault"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            .testTag("history_dynasty_memory_vault")
+            // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border + soft lift)
+            .m28Card(accent = accentColor, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

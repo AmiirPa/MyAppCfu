@@ -30,6 +30,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -252,6 +255,36 @@ fun MinimalHeroSurface(
         com.example.ui.calm.SkinHeroSurface(clickableMod.heightIn(min = minHeight), contentPadding, content)
         return
     }
+    if (!flat) {
+        // «معلم ۲۸» (default look): the countdown-card surface — 18dp corners, accent wash, accent border, soft lift.
+        val m28Shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)
+        val m28Base = modifier
+            .fillMaxWidth()
+            .let { if (tag != null) it.testTag(tag) else it }
+            .heightIn(min = minHeight)
+        val interaction = remember { MutableInteractionSource() }
+        Box(
+            m28Base
+                .then(if (onClick != null) Modifier.minimalPress(interaction) else Modifier)
+                .m28Card(accent = accent, shape = m28Shape, bar = false)
+                .then(
+                    if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
+                    else Modifier
+                )
+        ) {
+            if (backdrop != null) {
+                backdrop(Modifier.matchParentSize())
+                val veil = c.surfaceContainerLow
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(Brush.verticalGradient(0f to veil.copy(alpha = 0.80f), 1f to veil.copy(alpha = 0.96f)))
+                )
+            }
+            Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
+        }
+        return
+    }
     val surfaceColor = if (flat) Color.Transparent else if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest
     val borderColor = if (isDark) c.outlineVariant.copy(alpha = 0.50f) else c.outlineVariant.copy(alpha = 0.65f)
     Surface(
@@ -293,11 +326,16 @@ fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier, i
         if (icon != null) {
             androidx.compose.material3.Icon(icon, contentDescription = null, tint = dot, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
+        } else if (com.example.ui.calm.LocalLookSkin.current == null) {
+            // «معلم ۲۸» section dash (accent → secondary)
+            val sec = MaterialTheme.colorScheme.secondary
+            Box(Modifier.size(width = 14.dp, height = 6.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(dot, sec))))
+            Spacer(Modifier.width(8.dp))
         }
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = dot,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -337,12 +375,13 @@ fun ArtMedallion(
 @Composable
 fun GlassIconButton(onClick: () -> Unit, description: String, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
+    val m28 = com.example.ui.calm.LocalLookSkin.current == null
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = c.surfaceContainerHigh.copy(alpha = 0.92f),
-        border = BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.72f)),
-        shadowElevation = 1.dp,
+        color = if (m28) c.primary.copy(alpha = 0.10f) else c.surfaceContainerHigh.copy(alpha = 0.92f),
+        border = if (m28) null else BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.72f)),
+        shadowElevation = if (m28) 0.dp else 1.dp,
         modifier = modifier
             .minimumInteractiveComponentSize()
             .size(40.dp)
@@ -351,7 +390,7 @@ fun GlassIconButton(onClick: () -> Unit, description: String, modifier: Modifier
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
+                if (m28) Icons.AutoMirrored.Rounded.ArrowBack else Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = null,
                 tint = c.onSurface,
                 modifier = Modifier.size(20.dp)
@@ -369,8 +408,10 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 5.5.dp, label: Stri
         animationSpec = if (reduce) tween(0) else tween(540, easing = Motion.Emphasized),
         label = "heroRing"
     )
-    val trackColor = c.surfaceContainerHigh
+    // «معلم ۲۸» ring: 14 % primary track, primary → secondary sweep, black-weight label.
+    val trackColor = c.primary.copy(alpha = 0.14f)
     val fillColor = c.primary
+    val sweep = remember(c.primary, c.secondary) { Brush.sweepGradient(listOf(c.primary, c.secondary, c.primary)) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
@@ -379,15 +420,17 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 5.5.dp, label: Stri
             val tl = Offset(inset, inset)
             drawArc(trackColor, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             if (animated > 0.005f) {
-                drawArc(fillColor, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                rotate(-90f) {
+                    drawArc(sweep, 0f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                }
             }
         }
         if (label != null) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = c.onSurface
+                fontWeight = FontWeight.Black,
+                color = fillColor
             )
         }
     }
@@ -403,18 +446,20 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
         label = "heroBar"
     )
     val fillColor = c.primary
+    val fillEnd = remember(fillColor) { lerp(fillColor, Color.White, 0.35f) }
     Box(
         modifier
             .fillMaxWidth()
-            .height(6.dp)
+            .height(8.dp)
             .clip(CircleShape)
-            .background(c.surfaceContainerHigh)
+            .background(fillColor.copy(alpha = 0.16f))
             .drawBehind {
                 if (animated > 0.005f) {
                     val wpx = (size.width * animated).coerceAtLeast(size.height)
-                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - wpx else 0f
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val left = if (rtl) size.width - wpx else 0f
                     drawRoundRect(
-                        color = fillColor,
+                        brush = Brush.horizontalGradient(if (rtl) listOf(fillEnd, fillColor) else listOf(fillColor, fillEnd), startX = left, endX = left + wpx),
                         topLeft = Offset(left, 0f),
                         size = Size(wpx, size.height),
                         cornerRadius = CornerRadius(size.height / 2, size.height / 2)
@@ -446,8 +491,9 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = fal
 fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
-    val accents = remember(c.primary, c.secondary, c.tertiary) {
-        listOf(c.primary, c.tertiary, c.secondary)
+    // «معلم ۲۸»: stat colours from the 8-slot harmony of the accent (like the home stat chips)
+    val accents = remember(c.primary, c.secondary, c.tertiary, c.surfaceContainer) {
+        listOf(c.primary, c.tertiary, c.secondary, com.example.ui.m28.harmonyOf(c.primary, 3, isDark, c.surfaceContainer))
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
         val perItem = (maxWidth - 8.dp * (stats.size - 1).coerceAtLeast(0)) / stats.size.coerceAtLeast(1)
@@ -466,34 +512,15 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .clip(shape)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            chipAccent.copy(alpha = if (isDark) 0.16f else 0.08f),
-                                            c.surfaceContainer.copy(alpha = if (isDark) 0.9f else 0.95f)
-                                        )
-                                    )
-                                )
-                                .border(hairline(), chipAccent.copy(alpha = if (isDark) 0.36f else 0.24f), shape)
-                                .drawWithCache {
-                                    val barBrush = Brush.horizontalGradient(
-                                        listOf(chipAccent, Vivid.hueShift(chipAccent, 24f))
-                                    )
-                                    onDrawBehind {
-                                        drawRoundRect(
-                                            brush = barBrush,
-                                            topLeft = Offset(10.dp.toPx(), 0f),
-                                            size = Size((size.width - 20.dp.toPx()).coerceAtLeast(0f), 2.5.dp.toPx()),
-                                            cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
-                                        )
-                                    }
-                                }
+                                // «معلم ۲۸» StatChip: accent-tinted container + 1dp accent border
+                                .background(lerp(c.surfaceContainerLow, chipAccent, if (isDark) 0.16f else 0.08f))
+                                .border(1.dp, chipAccent.copy(alpha = 0.30f), shape)
                                 .padding(horizontal = 10.dp, vertical = 10.dp)
                         ) {
                             Text(
                                 value,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Black,
                                 color = chipAccent,
                                 maxLines = 3
                             )

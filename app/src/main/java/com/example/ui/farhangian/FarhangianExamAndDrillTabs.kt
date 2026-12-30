@@ -124,7 +124,7 @@ internal fun FarhangianMockExamTab(
                         finished = false
                         started = true
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("farhangian_start_mock")
                 ) {
                     Text("شروع آزمون زمان‌دار (۵۰ امتیاز XP)", fontWeight = FontWeight.Bold)
@@ -184,7 +184,7 @@ internal fun FarhangianMockExamTab(
                         finished = false
                         started = true
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text("آزمون دوباره")
@@ -230,7 +230,7 @@ internal fun FarhangianMockExamTab(
             StatusPill(text = "${faDigits(answers.size)} از ${faDigits(questions.size)} پاسخ داده", color = colors.secondary)
             OutlinedButton(
                 onClick = { finishNow() },
-                shape = RoundedCornerShape(12.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("farhangian_finish_mock")
             ) {
                 Text("اتمام")
@@ -292,14 +292,14 @@ internal fun FarhangianMockExamTab(
                 OutlinedButton(
                     onClick = { if (currentIdx > 0) currentIdx -= 1 },
                     enabled = currentIdx > 0,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
                     Text("قبلی")
                 }
                 Button(
                     onClick = { if (currentIdx < questions.lastIndex) currentIdx += 1 else finishNow() },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {

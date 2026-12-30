@@ -153,6 +153,19 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
 ) {
     item(key = "hub_h_$key") { SectionHeader(title) }
     item(key = "hub_g_$key") {
+        if (m28Look()) {
+            // m28: each door is a «معلم ۲۸» list card (icon badge in its own identity hue)
+            val bands = com.example.ui.m28.IdentityBands
+            val base = (key.hashCode() and 0x7fffffff) % bands.size
+            Column {
+                entries.forEachIndexed { i, e ->
+                    com.example.ui.m28.M28ListCard(e.icon, e.title, e.subtitle, bands[(base + i * 3) % bands.size], Modifier.testTag(e.tag)) {
+                        nav.push(e.route)
+                    }
+                }
+            }
+            return@item
+        }
         GroupCard {
             entries.forEachIndexed { i, e ->
                 GroupRow(

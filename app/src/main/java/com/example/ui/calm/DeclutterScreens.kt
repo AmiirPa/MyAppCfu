@@ -426,6 +426,50 @@ fun ExpandableFolderHeader(
     val accent = readableAccent(tint)
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
+    if (m28Look()) {
+        // m28: folder = «معلم ۲۸» card (colour emblem, bold title, count, smooth bar)
+        M28CalmCard(
+            modifier = modifier
+                .padding(horizontal = ScreenPadding, vertical = 5.dp)
+                .keypadFocusRing(RoundedCornerShape(18.dp))
+                .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+                .semantics {
+                    role = Role.Button
+                    contentDescription = "$title، " + (if (expanded) "باز، برای بستن بزنید" else "بسته، برای باز کردن بزنید")
+                },
+            onClick = onToggle,
+            tonal = expanded,
+            accent = accent,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                com.example.ui.m28.ColorEmblem(icon, accent, 42.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (!badge.isNullOrBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    com.example.ui.m28.M28BadgeChip(badge, accent)
+                }
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            if (fraction > 0f) {
+                Spacer(Modifier.height(8.dp))
+                com.example.ui.m28.SmoothBar(fraction, color = accent, height = 6.dp)
+            }
+        }
+        return
+    }
     val shape = skinCardShape(RoundedCornerShape(Minimal.card))
     val isDark = c.background.red < 0.5f
     Surface(
@@ -461,8 +505,11 @@ fun ExpandableFolderHeader(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SvgIconBox(icon = icon, tint = accent, size = 38.dp, iconSize = 19.dp)
-                Spacer(Modifier.width(12.dp))
+                // keypad (240dp): no icon box, so the folder title keeps one line
+                if (!com.example.ui.calm.ds.CompactUi.on) {
+                    SvgIconBox(icon = icon, tint = accent, size = 38.dp, iconSize = 19.dp)
+                    Spacer(Modifier.width(12.dp))
+                }
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = title,

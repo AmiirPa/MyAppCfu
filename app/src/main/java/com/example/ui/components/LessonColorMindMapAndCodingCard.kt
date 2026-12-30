@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.example.ui.calm.ds.contrastOn
 import com.example.ui.calm.ds.hairline
+import com.example.ui.components.m28ext.M28CardRadius
+import com.example.ui.components.m28ext.m28Card
 import com.example.ui.components.mindmap.MindContrast
 import com.example.ui.components.mindmap.toMindNode
 import androidx.compose.ui.graphics.Path
@@ -130,12 +132,13 @@ fun LessonColorMindMapAndCodingSuite(
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .testTag("lesson_color_mindmap_coding_suite"),
-            shape = RoundedCornerShape(22.dp),
+                .testTag("lesson_color_mindmap_coding_suite")
+                // «معلم ۲۸» FancyCard surface (accent wash + accent border + soft lift)
+                .m28Card(accent = accentColor, shape = RoundedCornerShape(M28CardRadius), bar = false),
+            shape = RoundedCornerShape(M28CardRadius),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                containerColor = Color.Transparent
             ),
-            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
@@ -146,17 +149,12 @@ fun LessonColorMindMapAndCodingSuite(
             ) {
                 // ── سرتیتر ساده (آمار و نشان «۱۰۰٪» حذف شد: شلوغی بی‌فایده) ──
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Icon(
-                        imageVector = Icons.Default.AccountTree,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    com.example.ui.m28.SubjectEmblem(com.example.ui.m28.AppIcons.TabMap, com.example.ui.m28.tonesOf(accentColor), 36.dp)
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "نقشه و کد حفظی درس",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
@@ -1759,9 +1757,11 @@ private fun solidFill(c: Color): Color =
 internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (Int) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     val fill = Color(MindContrast.darkFillForWhiteText(accent.toArgb().toLong() and 0xFFFFFFFFL))
+    // «معلم ۲۸» lesson tabs: a capsule track tinted by the accent, the selected tab a filled pill.
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(percent = 50),
+        color = com.example.ui.m28.containerOf(accent).copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
         modifier = Modifier.fillMaxWidth().testTag("lesson_tools_segmented")
     ) {
         Row(
@@ -1769,8 +1769,8 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             val segs = listOf(
-                Triple(0, "نقشه", Icons.Default.AccountTree),
-                Triple(1, "کد حفظی", Icons.Default.Key),
+                Triple(0, "نقشه", com.example.ui.m28.AppIcons.TabMap),
+                Triple(1, "کد حفظی", com.example.ui.m28.AppIcons.TabCodes),
                 Triple(2, if (activeTab == 2) "دیدن = زدن" else "بیشتر ⋯", Icons.Default.Bolt)
             )
             segs.forEach { (idx, label, icon) ->
@@ -1778,7 +1778,7 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     Surface(
                         onClick = { if (idx == 2) menuOpen = true else onSelect(idx) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(percent = 50),
                         color = if (selected) fill else Color.Transparent,
                         modifier = Modifier
                             .fillMaxSize()
@@ -1850,13 +1850,13 @@ private fun MeaningfulCodesSection(lesson: ZeroLesson, accent: Color) {
             return@Column
         }
         curated.forEach { cm ->
-            Surface(
-                color = accent.copy(alpha = 0.07f),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+            // «معلم ۲۸» code card: gradient header (title) + body
+            com.example.ui.components.m28ext.M28CodeCard(
+                title = cm.topic,
+                accent = accent,
+                kind = cm.kind.label
             ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(cm.topic, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (cm.kind == com.example.data.curriculum.MnemonicKind.CONTRAST && cm.items.size >= 2) {
                         // جدول تفکیک: ستون راست = نشانه، ستون چپ = حکم
                         cm.items.forEach { (left, right) ->
@@ -1884,8 +1884,9 @@ private fun MeaningfulCodesSection(lesson: ZeroLesson, accent: Color) {
         }
         stepCodes.forEach { (title, code) ->
             Surface(
-                color = accent.copy(alpha = 0.05f),
-                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

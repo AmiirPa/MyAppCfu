@@ -89,13 +89,8 @@ fun TodayPlanCard(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Surface(
-            shape = RoundedCornerShape(Minimal.card),
-            color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
-            border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
-            shadowElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        // m28: the same rows inside a «معلم ۲۸» card (plan hue wash + side bar) instead of the flat surface
+        PlanCardFrame(isDark) {
             Column {
                 shown.forEachIndexed { i, item ->
                     val lesson = lessonById.getValue(item.lessonId)
@@ -203,3 +198,21 @@ fun KonkoorSubjectsProgress(
 }
 
 fun archiveCaption(count: Int): String = "${faDigits(count)} درس · $ARCHIVE_SECTION_SUBTITLE"
+
+
+/** Frame of the «برنامهٔ امروز» rows: a «معلم ۲۸» card in the default look, else the flat calm surface. */
+@Composable
+private fun PlanCardFrame(isDark: Boolean, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    if (m28Look()) {
+        M28CalmCard(Modifier, null, false, com.example.ui.m28.IdentityBands[0], androidx.compose.foundation.layout.PaddingValues(0.dp)) { content() }
+        return
+    }
+    Surface(
+        shape = RoundedCornerShape(Minimal.card),
+        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        shadowElevation = 0.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) { content() }
+}

@@ -70,7 +70,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.ui.components.m28ext.M28CardRadius
+import com.example.ui.components.m28ext.m28Card
+import com.example.ui.components.m28ext.m28Soft
+import com.example.ui.m28.containerOf
+import com.example.ui.m28.danger
+import com.example.ui.m28.fixContrast
+import com.example.ui.m28.onContainerOf
+import com.example.ui.m28.readableOn
+import com.example.ui.m28.success
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -186,44 +196,31 @@ private val LocalTokens = staticCompositionLocalOf<AppTokens> {
     error("AppDesignScope را بالای محتوا بگذار")
 }
 
-/** رنگ تاکیدی را از تم بگیر، ولی روشنایی سطوح را خودمان کنترل می‌کنیم. */
+/**
+ * «معلم ۲۸»: every token comes from the app's Moalem28 colour scheme (warm neutrals tinted by the accent), so the
+ * exam screens match the rest of the app in both themes. positive / warning = the scheme's success / danger.
+ */
 private fun buildTokens(scheme: ColorScheme): AppTokens {
     val isDark = scheme.surface.luminance() < 0.5f
-    return if (isDark) {
-        AppTokens(
-            isDark = true,
-            surface = Color(0xFF111A24),
-            surfaceAlt = Color(0xFF16212D),
-            hairline = Color(0xFF22303F),
-            ink = Color(0xFFE9EFF7),
-            inkSoft = Color(0xFFA7B4C4),
-            inkFaint = Color(0xFF6E7C8B),
-            accent = scheme.primary,
-            accentSoft = scheme.primary.copy(alpha = 0.16f),
-            positive = Color(0xFF6FBF94),
-            warning = Color(0xFFE08A63)
-        )
-    } else {
-        AppTokens(
-            isDark = false,
-            surface = Color(0xFFFFFDF9),
-            surfaceAlt = Color(0xFFF5F1E8),
-            hairline = Color(0xFFE4DBCB),
-            ink = Color(0xFF141A22),
-            inkSoft = Color(0xFF4C5563),
-            inkFaint = Color(0xFF8B93A1),
-            accent = scheme.primary,
-            accentSoft = scheme.primary.copy(alpha = 0.12f),
-            positive = Color(0xFF2F8F63),
-            warning = Color(0xFFB04A3D)
-        )
-    }
+    return AppTokens(
+        isDark = isDark,
+        surface = scheme.surfaceContainerLow,
+        surfaceAlt = scheme.surfaceContainer,
+        hairline = scheme.outlineVariant,
+        ink = scheme.onSurface,
+        inkSoft = scheme.onSurfaceVariant,
+        inkFaint = scheme.outline,
+        accent = scheme.primary,
+        accentSoft = scheme.primary.copy(alpha = if (isDark) 0.18f else 0.12f),
+        positive = scheme.success,
+        warning = scheme.danger
+    )
 }
 
 @Composable
 fun AppDesignScope(content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val tokens = remember(scheme.surface, scheme.primary, scheme.secondary) {
+    val tokens = remember(scheme.surface, scheme.primary, scheme.secondary, scheme.surfaceContainerLow, scheme.onSurface) {
         buildTokens(scheme)
     }
     CompositionLocalProvider(LocalTokens provides tokens) { content() }
@@ -278,11 +275,14 @@ fun SectionLabel(
         modifier = modifier.fillMaxWidth().padding(top = Space.xl, bottom = Space.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(t.accent))
+        Box(
+            Modifier.size(width = 14.dp, height = 6.dp).clip(CircleShape)
+                .background(Brush.horizontalGradient(listOf(t.accent, MaterialTheme.colorScheme.secondary)))
+        )
         Spacer(Modifier.width(Space.s))
         Text(
             text = text,
-            style = Type.caption(),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = t.inkSoft,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -313,18 +313,15 @@ fun ContentCard(
     content: @Composable () -> Unit
 ) {
     val t = appTokens
-    val shape = RoundedCornerShape(Radius.m)
-    Row(
+    val shape = RoundedCornerShape(M28CardRadius)
+    // «معلم ۲۸» FancyCard: accent wash + start bar (only when an accent is given) + accent border + soft lift
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(t.surface)
-            .border(1.dp, t.hairline, shape)
+            .m28Card(accent = accent ?: t.accent, shape = shape, bar = accent != null)
+            .padding(start = if (accent != null) Space.l + 3.dp else Space.l, end = Space.l, top = Space.l, bottom = Space.l)
     ) {
-        if (accent != null) {
-            Box(Modifier.width(3.dp).heightIn(min = 48.dp).background(accent))
-        }
-        Box(Modifier.padding(Space.l).fillMaxWidth()) { content() }
+        Box(Modifier.fillMaxWidth()) { content() }
     }
 }
 
@@ -352,7 +349,7 @@ fun LessonRow(
         label = "lesson-progress"
     )
     val numberBg by animateColorAsState(
-        targetValue = if (done) t.positive else t.surfaceAlt,
+        targetValue = if (done) t.positive else accent.copy(alpha = 0.14f),
         animationSpec = tween(Motion.QUICK),
         label = "lesson-number"
     )
@@ -360,9 +357,7 @@ fun LessonRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(t.surface)
-            .border(1.dp, if (done) t.positive.copy(alpha = 0.35f) else t.hairline, shape)
+            .m28Card(accent = if (done) t.positive else accent, shape = RoundedCornerShape(16.dp), bar = false, lift = false)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button) { onClick() } else Modifier
             )
@@ -372,14 +367,14 @@ fun LessonRow(
         Box(
             modifier = Modifier
                 .size(30.dp)
-                .clip(RoundedCornerShape(Radius.s))
+                .clip(CircleShape)
                 .background(numberBg),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = toPersianDigits(index),
-                style = Type.caption(),
-                color = if (done) Color.White else t.inkSoft,
+                style = Type.caption().copy(fontWeight = FontWeight.Black),
+                color = if (done) Color.White else fixContrast(accent, t.surface, 4.5f),
                 maxLines = 1
             )
         }
@@ -438,14 +433,15 @@ fun ProgressLine(
             .fillMaxWidth()
             .height(height)
             .clip(CircleShape)
-            .background(t.hairline)
+            .background((color ?: t.accent).copy(alpha = 0.16f))
     ) {
+        val fill = color ?: t.accent
         Box(
             Modifier
                 .fillMaxWidth(p)
                 .height(height)
                 .clip(CircleShape)
-                .background(color ?: t.accent)
+                .background(Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.lerp(fill, Color.White, 0.35f), fill)))
         )
     }
 }
@@ -477,8 +473,7 @@ fun FormulaBlock(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = Space.xs)
-                        .clip(RoundedCornerShape(Radius.s))
-                        .background(t.surfaceAlt)
+                        .m28Soft(t.accent, RoundedCornerShape(12.dp))
                         .padding(horizontal = Space.m, vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -519,9 +514,9 @@ fun QuizOption(
     onClick: (() -> Unit)? = null
 ) {
     val t = appTokens
-    val shape = RoundedCornerShape(Radius.s)
+    val shape = RoundedCornerShape(14.dp)
     val borderColor = when (state) {
-        OptionState.Idle -> t.hairline
+        OptionState.Idle -> MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
         OptionState.Selected -> t.accent
         OptionState.Correct -> t.positive
         OptionState.Wrong -> t.warning
@@ -529,8 +524,8 @@ fun QuizOption(
     val fill = when (state) {
         OptionState.Idle -> t.surface
         OptionState.Selected -> t.accentSoft
-        OptionState.Correct -> t.positive.copy(alpha = 0.12f)
-        OptionState.Wrong -> t.warning.copy(alpha = 0.12f)
+        OptionState.Correct -> t.positive.copy(alpha = if (t.isDark) 0.28f else 0.18f)
+        OptionState.Wrong -> t.warning.copy(alpha = if (t.isDark) 0.28f else 0.16f)
     }
     val animatedBorder by animateColorAsState(borderColor, tween(Motion.QUICK), label = "opt-border")
     val animatedFill by animateColorAsState(fill, tween(Motion.QUICK), label = "opt-fill")
@@ -540,24 +535,30 @@ fun QuizOption(
             .fillMaxWidth()
             .clip(shape)
             .background(animatedFill)
-            .border(1.5.dp, animatedBorder, shape)
+            .border(if (state == OptionState.Correct || state == OptionState.Wrong) 2.dp else 1.dp, animatedBorder, shape)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.RadioButton) { onClick() } else Modifier
             )
-            .padding(horizontal = Space.m, vertical = Space.m),
-        verticalAlignment = Alignment.Top
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        val revealed = state == OptionState.Correct || state == OptionState.Wrong
+        val badge = when (state) {
+            OptionState.Correct -> t.positive
+            OptionState.Wrong -> t.warning
+            else -> t.accent
+        }
         Box(
             modifier = Modifier
-                .size(22.dp)
-                .clip(RoundedCornerShape(Radius.s - 4.dp))
-                .background(animatedBorder.copy(alpha = 0.16f)),
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(if (revealed || state == OptionState.Selected) badge else badge.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = toPersianDigits(index),
-                style = Type.caption(),
-                color = animatedBorder,
+                style = Type.caption().copy(fontWeight = FontWeight.Bold),
+                color = if (revealed || state == OptionState.Selected) readableOn(badge) else fixContrast(badge, t.surface, 4.5f),
                 maxLines = 1
             )
         }
@@ -597,14 +598,14 @@ fun Pill(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(c.copy(alpha = 0.12f))
+            .background(containerOf(c))
             .border(1.dp, c.copy(alpha = 0.35f), CircleShape)
-            .padding(horizontal = Space.m, vertical = Space.xs)
+            .padding(horizontal = 10.dp, vertical = Space.xs)
     ) {
         Text(
             text = text,
-            style = Type.caption(),
-            color = c,
+            style = Type.caption().copy(fontWeight = FontWeight.Bold),
+            color = onContainerOf(c),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

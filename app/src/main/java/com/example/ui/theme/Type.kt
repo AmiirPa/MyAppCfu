@@ -54,8 +54,8 @@ private fun createDualFontFamily(
 )
 
 /*
- * قلم وزیرمتن (Regular / Medium / Bold)؛ یکی از قلم‌های قابل انتخاب. پیش‌فرض برنامه «فونت گوشی» است
- * (BuiltInFontPreset.SYSTEM) و متن عربی هم به‌طور پیش‌فرض همان قلم برنامه را می‌گیرد.
+ * قلم وزیرمتن (Regular / Medium / Bold / Black)؛ از بازطراحی «معلم ۲۸» قلم پیش‌فرض برنامه است
+ * (BuiltInFontPreset.DEFAULT) و متن عربی هم به‌طور پیش‌فرض همان قلم برنامه را می‌گیرد.
  */
 val VazirmatnFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn, FontWeight.Light),
@@ -64,7 +64,7 @@ val VazirmatnFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn_medium, FontWeight.SemiBold),
     Font(R.font.vazirmatn_bold, FontWeight.Bold),
     Font(R.font.vazirmatn_bold, FontWeight.ExtraBold),
-    Font(R.font.vazirmatn_bold, FontWeight.Black)
+    Font(R.font.vazirmatn_black, FontWeight.Black)   // m28: real Black weight, as in «معلم ۲۸» (big numbers)
 )
 val VazirmatnBoldFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn_medium, FontWeight.Normal),
@@ -76,8 +76,8 @@ val VazirmatnBoldFontFamily: FontFamily = FontFamily(
 )
 
 /**
- * قلم‌های فارسی برنامه. «فونت گوشی» (SYSTEM) قلم خود اندروید است و پیش‌فرض؛ بقیه قلم‌های داخلی برنامه‌اند
- * (همه با مجوز آزاد OFL). مقدار ذخیره‌شدهٔ ناشناخته به «فونت گوشی» برمی‌گردد.
+ * قلم‌های فارسی برنامه. وزیرمتن پیش‌فرض است (مثل «معلم ۲۸»)؛ «فونت گوشی» (SYSTEM) قلم خود اندروید است؛ بقیه قلم‌های داخلی برنامه‌اند
+ * (همه با مجوز آزاد OFL). مقدار ذخیره‌شدهٔ ناشناخته به پیش‌فرض (وزیرمتن) برمی‌گردد.
  * شناسهٔ منابع (res) برای جاهایی است که Typeface اندرویدی می‌خواهند (ویجت، PDF)؛ ۰ یعنی قلم گوشی.
  */
 enum class BuiltInFontPreset(
@@ -87,8 +87,8 @@ enum class BuiltInFontPreset(
     @param:FontRes val mediumRes: Int = regularRes,
     @param:FontRes val boldRes: Int = regularRes
 ) {
-    SYSTEM(persianTitle = "فونت گوشی", persianSubtitle = "پیش‌فرض؛ قلم خود اندروید"),
-    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "خوانا و مدرن", regularRes = R.font.vazirmatn, mediumRes = R.font.vazirmatn_medium, boldRes = R.font.vazirmatn_bold),
+    SYSTEM(persianTitle = "فونت گوشی", persianSubtitle = "قلم خود اندروید"),
+    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "پیش‌فرض؛ خوانا و مدرن (قلم «معلم ۲۸»)", regularRes = R.font.vazirmatn, mediumRes = R.font.vazirmatn_medium, boldRes = R.font.vazirmatn_bold),
     ESTEDAD(persianTitle = "استعداد", persianSubtitle = "گرد و نرم، برای متن بلند", regularRes = R.font.estedad, boldRes = R.font.estedad_bold),
     SHABNAM(persianTitle = "شبنم", persianSubtitle = "ساده و سبک", regularRes = R.font.shabnam, boldRes = R.font.shabnam_bold),
     NOON(persianTitle = "نون", persianSubtitle = "کتابی و رسمی", regularRes = R.font.noon);
@@ -105,7 +105,8 @@ enum class BuiltInFontPreset(
     }
 
     companion object {
-        val DEFAULT = SYSTEM
+        /** m28 restyle (user decision 1405/10/09): the default is Vazirmatn, exactly like «معلم ۲۸». */
+        val DEFAULT = VAZIRMATN
     }
 }
 

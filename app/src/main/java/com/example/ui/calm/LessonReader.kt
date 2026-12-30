@@ -196,7 +196,18 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val prep = prepState?.takeIf { it.lessonId == raw.id }
     if (prep == null) {
         Column(Modifier.fillMaxSize()) {
-            BackHeader(raw.title, onBack = { nav.pop() })
+            // m28: while the lesson is prepared, the same coloured «معلم ۲۸» header as the ready reader (default look only)
+            if (LocalLookSkin.current == null) {
+                val sid = remember(raw.id) { raw.normalizedSubjectId() }
+                com.example.ui.m28.M28LessonHeader(
+                    subjectId = sid,
+                    title = raw.title,
+                    subtitle = remember(raw.id) { lessonBreadcrumb(raw, sid) },
+                    progress = 0f,
+                    progressLine = "",
+                    onBack = { nav.pop() },
+                )
+            } else BackHeader(raw.title, onBack = { nav.pop() })
             CatalogLoadingSkeleton()
         }
         return
@@ -293,7 +304,45 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     ReaderPaperTheme(modes.paper) {
     com.example.ui.calm.pagestyles.PageStyleTheme(readingMode) {
     Column(modifier = Modifier.fillMaxSize().testTag("lesson_reader_root")) {
-        // ── سربرگ آرام با آیکون SVG درس ──
+        // ── m28 (restyle «عین معلم ۲۸»): سربرگ رنگی درس با نشان درس، نوار پیشرفت، زبانه‌ها و تراشه‌ها ──
+        // ظاهرهای ویژه (LookSkin) و سبک‌های صفحه همان سربرگ آرام قبلی را دارند.
+        val parts = remember(sections) { sections.map { sectionPart(it) } }
+        var showOutline by remember { mutableStateOf(false) }
+        var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val m28Header = LocalLookSkin.current == null && !readingMode.isPageStyle
+        if (m28Header) {
+            val bookmarked = progress?.isBookmarked == true
+            com.example.ui.m28.M28LessonHeader(
+                subjectId = subject.id,
+                title = lesson.title,
+                subtitle = remember(lesson.id) { lessonBreadcrumb(lesson, subject.id) },
+                progress = if (finished || sections.isEmpty()) 1f else (index + 1f) / sections.size,
+                progressLine = if (finished) "درس تمام شد" else if (sections.isEmpty()) "" else sectionCounterLabel(sections[index]),
+                onBack = { nav.pop() },
+                trailing = {
+                    Row {
+                        IconButton(onClick = { nav.push(Route.LessonMemorize(lesson.id)) }, modifier = Modifier.testTag("lesson_memorize_btn")) {
+                            Icon(com.example.ui.m28.AppIcons.TabTips, contentDescription = "حفظ‌کردنی‌های این درس", tint = com.example.ui.m28.subjectTones(subject.id).text)
+                        }
+                        IconButton(onClick = { viewModel.toggleBookmark(lesson) }) {
+                            Icon(
+                                if (bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                                contentDescription = "نشان کردن",
+                                tint = if (bookmarked) accent else com.example.ui.m28.subjectTones(subject.id).text
+                            )
+                        }
+                    }
+                },
+                tabs = listOf("درسنامه" to com.example.ui.m28.AppIcons.TabText, "حفظی‌ها" to com.example.ui.m28.AppIcons.TabCodes),
+                selectedTab = 0,
+                onTab = { i -> if (i == 1) nav.push(Route.LessonMemorize(lesson.id)) },
+                chips = buildList {
+                    if (!finished && sections.size > 1) add(com.example.ui.m28.M28Chip("بخش‌ها", com.example.ui.m28.AppIcons.TabMap, sections.size, "m28_chip_outline") { showOutline = true })
+                    if (prep.hasPrerequisites) add(com.example.ui.m28.M28Chip("پیش‌نیازها", com.example.ui.m28.AppIcons.TabTips, null, "m28_chip_prereq") { showStuck = true })
+                    add(com.example.ui.m28.M28Chip("حفظی", com.example.ui.m28.AppIcons.TabFreq, null, "m28_chip_memo") { nav.push(Route.LessonMemorize(lesson.id)) })
+                }
+            )
+        } else {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -339,9 +388,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 )
             }
         }
+        }
         // ── v7 درس مصوّر: نشانگر گام‌ها (هر بخش به رنگ نوع خودش) ──
-        val parts = remember(sections) { sections.map { sectionPart(it) } }
-        var showOutline by remember { mutableStateOf(false) }
         if (readingMode.isPageStyle) {
             // سبک‌های صفحه: نوار نازک پیشرفت به‌جای نشانگر قطعه‌قطعه (همان کار: لمس = فهرست بخش‌ها)
             com.example.ui.calm.pagestyles.PageProgressBar(
@@ -360,7 +408,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 2.dp),
                 onClick = if (!finished && sections.size > 1) ({ showOutline = true }) else null
             )
-        } else {
+        } else if (!m28Header) {
         LessonStepTrack(
             parts = parts,
             current = index,
@@ -380,7 +428,6 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         }
 
         // ── عنوان بخش فعلی + «مشکل دارم / پیش‌نیازها» + فهرست بخش‌ها، در یک ردیف ──
-        var showStuck by remember(lesson.id) { mutableStateOf(false) }
         // lesson-perf: PrerequisiteGraphResolver.resolve در آماده‌سازی پس‌زمینه
         val hasPrerequisites = prep.hasPrerequisites
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
@@ -2186,9 +2233,12 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
         title.contains("سخت") -> c.tertiaryContainer.copy(alpha = 0.55f) to c.onTertiaryContainer
         else -> c.primaryContainer.copy(alpha = 0.45f) to c.onPrimaryContainer
     }
+    val m28 = m28Look()
     Surface(
-        shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.m),
+        shape = if (m28) RoundedCornerShape(18.dp) else RoundedCornerShape(com.example.ui.calm.ds.Radius.m),
         color = bg,
+        // m28: «معلم ۲۸» callout edge — a thin border in the box's own colour
+        border = if (m28) androidx.compose.foundation.BorderStroke(1.dp, fg.copy(alpha = 0.30f)) else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {

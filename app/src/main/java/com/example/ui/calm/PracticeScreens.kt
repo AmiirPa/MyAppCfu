@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -88,6 +89,10 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
         buildPathState(memoPrefs.startStage, memoLessons, memoLessonById, uiState.lessonProgressMap).nextLesson
     }
 
+    if (m28Look()) {
+        M28PracticeScreen(queueSize = queue.size, uiState = uiState, nav = nav, asPage = asPage, memoNext = memoNext)
+        return
+    }
     androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 36.dp)
@@ -112,8 +117,9 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                 .testTag("practice_hero"),
             contentPadding = PaddingValues(16.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            val reviewInteraction = remember { MutableInteractionSource() }
+            val reviewTexts: @Composable (Modifier) -> Unit = { m ->
+                Column(m) {
                     Text(
                         "مرور هوشمند امروز",
                         style = MaterialTheme.typography.titleMedium,
@@ -128,8 +134,8 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         color = colors.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.width(12.dp))
-                val reviewInteraction = remember { MutableInteractionSource() }
+            }
+            val reviewButton: @Composable (Modifier) -> Unit = { m ->
                 Button(
                     onClick = { nav.push(Route.Review) },
                     interactionSource = reviewInteraction,
@@ -139,7 +145,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         contentColor = colors.onPrimary
                     ),
                     elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-                    modifier = Modifier
+                    modifier = m
                         .heightIn(min = 48.dp)
                         .pressScale(reviewInteraction, 0.965f)
                         .testTag("practice_review_button")
@@ -147,8 +153,25 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     Text(
                         text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
+                }
+            }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // keypad / narrow screens: button under the title (it squeezed the title to one word per line)
+                if (maxWidth.value < 300f * androidx.compose.ui.platform.LocalDensity.current.fontScale) {
+                    Column {
+                        reviewTexts(Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(10.dp))
+                        reviewButton(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        reviewTexts(Modifier.weight(1f))
+                        Spacer(Modifier.width(12.dp))
+                        reviewButton(Modifier)
+                    }
                 }
             }
         }
@@ -390,9 +413,9 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                 onClick = { flipped = !flipped },
                 accentBorder = if (flipped) CalmSuccess else accent,
                 contentPadding = PaddingValues(24.dp),
-                modifier = Modifier.heightIn(min = 240.dp)
+                modifier = Modifier.heightIn(min = if (m28Look()) 300.dp else 240.dp)
             ) {
-              Box(Modifier.fillMaxWidth().heightIn(min = 192.dp)) {
+              Box(Modifier.fillMaxWidth().heightIn(min = if (m28Look()) 252.dp else 192.dp)) {
                 AnimatedContent(
                     targetState = flipped,
                     transitionSpec = {
@@ -421,6 +444,18 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                     }
                 }
               }
+            }
+            if (m28Look()) {
+                // m28: the deck at a glance under the card (the page was empty below it)
+                Spacer(Modifier.height(16.dp))
+                com.example.ui.calm.art.HeroStats(
+                    listOf(
+                        faDigits(deck.size) to "کارت در این دسته",
+                        faDigits(index) to "مرور شده",
+                        faDigits((deck.size - index).coerceAtLeast(0)) to "مانده"
+                    ),
+                    modifier = Modifier.testTag("flashcard_deck_stats")
+                )
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1039,6 +1074,127 @@ private fun StyledQuiz(
                 if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
                 modifier = Modifier.fillMaxWidth()
             ) { onPrimary() }
+        }
+    }
+}
+
+
+/**
+ * m28 (restyle «عین معلم ۲۸»): the practice tab in the «آزمون» look — hero header with the smart-review card,
+ * each practice door as its own «معلم ۲۸» list card (duotone icon badge), the «بیشتر» fold, then «تست هر درس»
+ * with one subject tile per subject (→ that subject's short quiz). Every door and test tag of the classic tab is kept.
+ */
+@Composable
+private fun M28PracticeScreen(
+    queueSize: Int,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    asPage: Boolean,
+    memoNext: com.example.data.curriculum.ZeroLesson?
+) {
+    val colors = MaterialTheme.colorScheme
+    val subjects = remember(uiState.subjects) { uiState.subjects.filter { it.id != "farhangian" } }
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 36.dp)
+    ) {
+        item(key = "practice_content") {
+            Column(Modifier.fillMaxWidth()) {
+                com.example.ui.m28.HeroHeader(
+                    title = "تمرین و آزمون",
+                    subtitle = "مرور هوشمند، تست و فلش‌کارت",
+                    onBack = if (asPage) ({ nav.pop() }) else null
+                ) {
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = { nav.push(Route.PickSubject(forQuiz = true)) },
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("practice_m28_quick_quiz")
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("آزمون کوتاه از یک درس", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                CalmCard(
+                    modifier = Modifier
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                        .testTag("practice_hero"),
+                    accentBorder = colors.tertiary,
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                  androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // narrow screens / large text: the button goes under the title instead of squeezing it word by word
+                    val stacked = maxWidth.value < 300f * androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val reviewButton: @Composable (Modifier) -> Unit = { m ->
+                        Button(
+                            onClick = { nav.push(Route.Review) },
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.tertiary, contentColor = com.example.ui.m28.readableOn(colors.tertiary)),
+                            modifier = m.heightIn(min = 48.dp).testTag("practice_review_button")
+                        ) {
+                            Text(if (queueSize == 0) "وضعیت مرور" else "شروع مرور", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            com.example.ui.m28.ColorEmblem(com.example.ui.m28.AppIcons.Review, colors.tertiary, 46.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("مرور هوشمند امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = colors.onSurface)
+                                Text(
+                                    if (queueSize == 0) "امروز مروری نمانده" else "${faDigits(queueSize)} مورد برای مرور",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
+                            if (!stacked) {
+                                Spacer(Modifier.width(8.dp))
+                                reviewButton(Modifier)
+                            }
+                        }
+                        if (stacked) {
+                            Spacer(Modifier.height(10.dp))
+                            reviewButton(Modifier.fillMaxWidth())
+                        }
+                    }
+                  }
+                }
+                Spacer(Modifier.height(4.dp))
+                val h = com.example.ui.m28.IdentityBands
+                com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Test, "آزمون کوتاه", "۱۰ سؤال تستی با پاسخ تشریحی", h[3], Modifier.testTag("practice_quiz")) {
+                    nav.push(Route.PickSubject(forQuiz = true))
+                }
+                com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Flash, "فلش‌کارت", "مرور سریع نکات و رمزها", h[8 % h.size], Modifier.testTag("practice_flash")) {
+                    nav.push(Route.PickSubject(forQuiz = false))
+                }
+                com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Memo, "حفظ‌کردنی‌ها", "نکات قطعی کتاب‌ها به تفکیک هر درس", h[5], Modifier.testTag("practice_memo_row")) {
+                    nav.push(Route.Memorize(null))
+                }
+                com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Past, "کنکور و نهایی", "آرشیو دفترچه سال‌های قبل", h[2], Modifier.testTag("practice_exam")) {
+                    nav.push(Route.Tool(ToolId.EXAM_ARCHIVE))
+                }
+                MoreFold("practice_more_fold", Modifier.padding(top = 6.dp)) {
+                    com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Roadmap, "سنجش سطح", "تشخیص نقطهٔ شروع دقیق", h[0], Modifier.testTag("practice_diag")) {
+                        nav.push(Route.Tool(ToolId.DIAGNOSTIC))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    MemorizablesQuickCard(nextLesson = memoNext, nav = nav)
+                }
+            }
+        }
+        if (subjects.isNotEmpty()) {
+            item(key = "m28_subject_quiz_title") { com.example.ui.m28.SectionTitle("تست هر درس") }
+            items(subjects, key = { "m28_quiz_${it.id}" }) { meta ->
+                com.example.ui.m28.M28SubjectTile(
+                    id = meta.id,
+                    title = meta.shortTitle.ifBlank { meta.title },
+                    line = "آزمون کوتاه همین درس با پاسخ تشریحی",
+                    progress = null,
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("practice_subject_quiz_${meta.id}"),
+                    onClick = { nav.push(Route.Quiz(meta.id)) }
+                )
+            }
         }
     }
 }

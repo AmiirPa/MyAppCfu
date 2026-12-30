@@ -44,12 +44,13 @@ val CalmSuccess: Color @Composable get() =
 
 val CalmShapes = calmShapes(1f)
 
+/** m28: the «معلم ۲۸» corner scale (8 / 12 / 16 / 20, cards 18), scaled by the «گوشه‌ها» setting. */
 fun calmShapes(factor: Float): Shapes = Shapes(
     extraSmall = RoundedCornerShape((8 * factor).dp),
     small = RoundedCornerShape((12 * factor).dp),
     medium = RoundedCornerShape((16 * factor).dp),
-    large = RoundedCornerShape((18 * factor).dp),
-    extraLarge = RoundedCornerShape((24 * factor).dp)
+    large = RoundedCornerShape((20 * factor).dp),
+    extraLarge = RoundedCornerShape((28 * factor).dp)
 )
 
 val minimalShapes = Shapes(
@@ -97,19 +98,21 @@ internal fun calmTypography(
         )
     }
     return Typography(
-        displayLarge = s(38, 52, FontWeight.Bold, isUiChrome = true),
-        displayMedium = s(32, 44, FontWeight.Bold, isUiChrome = true),
-        displaySmall = s(26, 38, FontWeight.Bold, isUiChrome = true),
-        headlineLarge = s(24, 35, FontWeight.Bold, isUiChrome = true),
-        headlineMedium = s(21, 31, FontWeight.Bold, isUiChrome = true),
-        headlineSmall = s(18, 28, FontWeight.Bold, isUiChrome = true),
-        titleLarge = s(17, 26, FontWeight.Bold, isUiChrome = true),
-        titleMedium = s(15, 23, FontWeight.SemiBold, isUiChrome = true),
-        titleSmall = s(13, 21, FontWeight.SemiBold, isUiChrome = true),
-        bodyLarge = s(16, 28),
-        bodyMedium = s(14, 24),
-        bodySmall = s(12, 20, isUiChrome = true),
-        labelLarge = s(13, 20, FontWeight.SemiBold, isUiChrome = true),
+        // m28 (restyle «عین معلم ۲۸»): the «معلم ۲۸» type scale (ui/m28/M28Theme.kt typography()); the user's font,
+        // size, line spacing and weight settings still apply on top of it.
+        displayLarge = s(52, 64, FontWeight.Bold, isUiChrome = true),
+        displayMedium = s(44, 56, FontWeight.Bold, isUiChrome = true),
+        displaySmall = s(34, 46, FontWeight.Bold, isUiChrome = true),
+        headlineLarge = s(28, 40, FontWeight.Bold, isUiChrome = true),
+        headlineMedium = s(25, 36, FontWeight.Bold, isUiChrome = true),
+        headlineSmall = s(22, 34, FontWeight.Bold, isUiChrome = true),
+        titleLarge = s(19, 30, FontWeight.Bold, isUiChrome = true),
+        titleMedium = s(16, 27, FontWeight.Bold, isUiChrome = true),
+        titleSmall = s(15, 24, FontWeight.Medium, isUiChrome = true),
+        bodyLarge = s(16, 30),
+        bodyMedium = s(14, 25),
+        bodySmall = s(13, 22, isUiChrome = true),
+        labelLarge = s(14, 20, FontWeight.Medium, isUiChrome = true),
         labelMedium = s(12, 18, FontWeight.Medium, isUiChrome = true),
         labelSmall = s(11, 16, FontWeight.Medium, isUiChrome = true)
     )
@@ -224,18 +227,15 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, lookSkin) {
         // visual-redesign: ظاهرهای تازه رنگ‌های خودشان را دارند (انتخاب «رنگ» برای ظاهرهای قبلی می‌ماند)
         if (lookSkin != null) return@remember lookSkin.scheme(dark).let { if (amoled) it.amoledBlack() else it }
-        val base = if (dynamicEnabled) {
-            (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
+        if (dynamicEnabled) {
+            val base = (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
             else androidx.compose.material3.dynamicLightColorScheme(context)).copy(surfaceTint = Color.Transparent)
-        } else {
-            calmPalette.scheme(dark)
+            return@remember if (amoled) base.amoledBlack() else base.toMinimalModern(dark, true)
         }
-        when {
-            amoled -> base.amoledBlack()
-            // رنگ‌های زمینه‌دار (کرم، سبز ملایم، آبی ملایم) زمینهٔ خودشان را نگه می‌دارند
-            calmPalette.keepsBackground && !dynamicEnabled -> base
-            else -> base.toMinimalModern(dark, dynamicEnabled)
-        }
+        // m28 (restyle «عین معلم ۲۸»): the «معلم ۲۸» scheme (warm neutrals tinted by one accent, contrast-checked
+        // primary / secondary / tertiary). Default «مریمی» = the «معلم ۲۸» turquoise; another chosen colour becomes the accent.
+        val base = com.example.ui.m28.m28ColorScheme(dark, if (calmPalette == com.example.ui.calm.ds.CalmPalette.SAGE) null else calmPalette.swatch)
+        if (amoled) base.amoledBlack() else base
     }
 
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
@@ -295,6 +295,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
             typography = typography,
             shapes = remember(ui.cornerStyle) { calmShapes(ui.cornerStyle.factor.coerceIn(0.85f, 1.15f)) }
         ) {
+            // m28: icon set + colour harmony for the «معلم ۲۸» components (ui/m28)
+            com.example.ui.m28.M28Bind(colorScheme, dark || lookSkin?.alwaysDark == true)
             ProvideTextStyle(typography.bodyMedium) { content() }
         }
     }

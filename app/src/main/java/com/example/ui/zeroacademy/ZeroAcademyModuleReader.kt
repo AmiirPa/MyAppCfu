@@ -121,7 +121,8 @@ internal fun ZeroAcademyModuleStudio(
             .fillMaxSize()
             .testTag("zero_module_studio_${mod.id}")
     ) {
-        BackHeader(
+        com.example.ui.m28look.M28SubjectHeader(
+            subjectId = mod.track.mappedSubjectId,
             title = mod.title,
             subtitle = "${mod.track.shortTitle} · ${mod.badge}",
             onBack = onBackToTrack,
@@ -863,7 +864,7 @@ internal fun WorkedExampleCard(
             if (!allShown) {
                 OutlinedButton(
                     onClick = onRevealNext,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = accent),
                     modifier = Modifier
@@ -1041,7 +1042,7 @@ internal fun QuickCheckCard(
         OutlinedButton(
             onClick = onSubmit,
             enabled = selectedOption != null,
-            shape = RoundedCornerShape(14.dp),
+            shape = androidx.compose.foundation.shape.CircleShape,
             border = BorderStroke(1.dp, if (selectedOption != null) accent else colors.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()

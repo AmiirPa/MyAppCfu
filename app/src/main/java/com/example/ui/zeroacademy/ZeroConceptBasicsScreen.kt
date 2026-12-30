@@ -341,7 +341,8 @@ private fun ConceptLessonReader(
         contentPadding = PaddingValues(bottom = 40.dp)
     ) {
         item(key = "hdr") {
-            BackHeader(
+            com.example.ui.m28look.M28SubjectHeader(
+                subjectId = lesson.subject.track.mappedSubjectId,
                 title = lesson.title,
                 subtitle = "${lesson.subject.title} · ${lesson.levelTag} · ${faDigits(lesson.estimatedMinutes)} دقیقه",
                 onBack = onBack
@@ -540,7 +541,7 @@ private fun ConceptLessonReader(
                 )
                 OutlinedButton(
                     onClick = onOpenNextModule,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .fillMaxWidth()

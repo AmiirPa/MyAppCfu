@@ -58,6 +58,11 @@ fun subjectArtKind(subjectId: String): SubjectArtKind = when (subjectId) {
 
 @Composable
 fun SubjectIllustration(subjectId: String, modifier: Modifier = Modifier, accent: Color? = null) {
+    // «معلم ۲۸»: the subject emblem (gradient tile + duotone subject icon) in the default look.
+    if (com.example.ui.calm.LocalLookSkin.current == null) {
+        androidx.compose.foundation.layout.Box(modifier) { com.example.ui.m28.SubjectEmblem(subjectId, size = 44.dp) }
+        return
+    }
     SubjectSvgBadge(subjectId = subjectId, size = 44.dp, iconSize = 22.dp, modifier = modifier)
 }
 
@@ -77,6 +82,10 @@ fun SubjectKindIllustration(kind: SubjectArtKind, modifier: Modifier = Modifier,
         SubjectArtKind.FONOON -> "fonoon"
         SubjectArtKind.LANGUAGE -> "english"
         SubjectArtKind.GENERAL -> "farhangian"
+    }
+    if (com.example.ui.calm.LocalLookSkin.current == null) {
+        androidx.compose.foundation.layout.Box(modifier) { com.example.ui.m28.SubjectEmblem(subjectId, size = 44.dp) }
+        return
     }
     SubjectSvgBadge(subjectId = subjectId, size = 44.dp, iconSize = 22.dp, modifier = modifier)
 }

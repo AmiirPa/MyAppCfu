@@ -458,7 +458,7 @@ internal fun GentleStepByStepReader(
                                 Button(
                                     onClick = { vm.completeAndAdvance(mod.id) },
                                     colors = ButtonDefaults.buttonColors(containerColor = successColor),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 52.dp)
@@ -473,7 +473,7 @@ internal fun GentleStepByStepReader(
                                 }
                                 OutlinedButton(
                                     onClick = { currentIndex = 0 },
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 48.dp)
@@ -516,7 +516,7 @@ internal fun GentleStepByStepReader(
                         OutlinedButton(
                             onClick = { if (safeIndex > 0) currentIndex = safeIndex - 1 },
                             enabled = safeIndex > 0,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .weight(0.36f)
                                 .heightIn(min = 50.dp)
@@ -529,7 +529,7 @@ internal fun GentleStepByStepReader(
                         Button(
                             onClick = { if (safeIndex < deck.lastIndex) currentIndex = safeIndex + 1 },
                             colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onAccent),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = androidx.compose.foundation.shape.CircleShape,
                             modifier = Modifier
                                 .weight(0.64f)
                                 .heightIn(min = 50.dp)

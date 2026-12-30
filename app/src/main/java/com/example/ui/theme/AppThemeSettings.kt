@@ -257,7 +257,7 @@ class AppThemeController(context: Context) {
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     init {
-        // نسخهٔ ۵۸٫۳: یک بار، قلم همهٔ برنامه «فونت گوشی» می‌شود (فونت واردشدهٔ کاربر می‌ماند) — پیش از خواندن تنظیمات پایین
+        // نسخهٔ ۵۸٫۳ + بازطراحی «معلم ۲۸»: یک بار، قلم پیش‌فرض (اکنون وزیرمتن) اعمال می‌شود (فونت واردشدهٔ کاربر می‌ماند) — پیش از خواندن تنظیمات پایین
         SystemFontMigration.runOnce(appContext)
     }
 

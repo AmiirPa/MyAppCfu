@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ui.design.appTokens
 
-/** اجزای مشترک ظاهر «کاغذی و آرام» حالت آزمون؛ همهٔ رنگ‌ها از توکن‌های طراحی (appTokens). */
+/** اجزای مشترک حالت آزمون به سبک «معلم ۲۸» (ui/m28 + ui/m28look)؛ رنگ‌ها از تم (appTokens / colorScheme). */
 
 internal fun fa(n: Int): String = n.toString().map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
 
@@ -49,51 +49,30 @@ internal fun clock(seconds: Int): String {
 
 internal val OPTION_DIGITS = listOf("۱", "۲", "۳", "۴")
 
+/**
+ * کارت آزمون به سبک «معلم ۲۸» (FancyCard): سطح surfaceContainerLow، گوشهٔ ۱۸، رنگ‌مایهٔ ملایم و نوار رنگی کنارهٔ شروع.
+ * [wash] رنگ تأکید کارت است (پیش‌فرض: رنگ اصلی تم)؛ [strip] دیگر نوار بالایی نمی‌کشد چون نوار کناری همیشه هست.
+ */
 @Composable
 internal fun PaperCard(
     modifier: Modifier = Modifier,
     wash: Color? = null,
     strip: Boolean = false,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val t = appTokens
-    Box(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(t.surface)
-            .border(1.dp, t.hairline, RoundedCornerShape(18.dp))
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            if (strip && wash != null) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .background(wash.copy(alpha = 0.55f))
-                )
-            }
-            Box(Modifier.padding(18.dp)) { content() }
-        }
-    }
+    com.example.ui.m28look.M28Panel(
+        modifier = modifier,
+        accent = wash ?: MaterialTheme.colorScheme.primary,
+        onClick = onClick,
+    ) { content() }
 }
 
 
+/** قرص «معلم ۲۸»: زمینهٔ رنگی کم‌رنگ، متن خوانا، حاشیهٔ نازک؛ [filled] = نوار پررنگ با متن سفید. */
 @Composable
 internal fun Pill(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
-    Box(
-        modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(if (filled) color else color.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = if (filled) Color.White else color
-        )
-    }
+    com.example.ui.m28look.M28Tag(text = text, color = color, modifier = modifier, filled = filled)
 }
 
 /** برچسب ثابت و روشن «تخمینی» کنار تراز و رتبه. */
@@ -102,6 +81,7 @@ internal fun EstimateBadge() {
     Pill("تخمینی", appTokens.warning)
 }
 
+/** دکمهٔ «معلم ۲۸»: اصلی = قرص پررنگ (Button)، فرعی = قرص خط‌دار (OutlinedButton). */
 @Composable
 internal fun SoftButton(
     text: String,
@@ -110,27 +90,7 @@ internal fun SoftButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    val t = appTokens
-    val bg = when {
-        !enabled -> t.surfaceAlt
-        primary -> t.accent
-        else -> t.accentSoft
-    }
-    val fg = when {
-        !enabled -> t.inkFaint
-        primary -> Color.White
-        else -> t.accent
-    }
-    Box(
-        modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(bg)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = fg, textAlign = TextAlign.Center)
-    }
+    com.example.ui.m28look.M28Button(text = text, modifier = modifier, primary = primary, enabled = enabled, onClick = onClick)
 }
 
 /** یک حباب پاسخنامه. */
@@ -141,15 +101,15 @@ internal fun Bubble(label: String, filled: Boolean, size: Int = 30, onClick: (()
         Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(if (filled) t.ink else Color.Transparent)
-            .border(1.4.dp, if (filled) t.ink else t.inkSoft, CircleShape)
+            .background(if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
+            .border(1.4.dp, if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), CircleShape)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (filled) t.surface else t.inkSoft,
+            color = if (filled) MaterialTheme.colorScheme.onPrimary else t.inkSoft,
             fontWeight = FontWeight.Bold
         )
     }
@@ -164,18 +124,10 @@ internal fun KeyValueRow(key: String, value: String, valueColor: Color? = null) 
     }
 }
 
+/** عنوان بخش به سبک «معلم ۲۸»: خط‌تیرهٔ کوچک رنگی + برچسب پررنگ. */
 @Composable
 internal fun SectionTitle(text: String, trailing: String? = null) {
-    val t = appTokens
-    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(2.dp))
-                .background(t.accent.copy(alpha = 0.75f))
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.inkSoft, modifier = Modifier.weight(1f))
-        if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelMedium, color = t.inkFaint)
-    }
+    com.example.ui.m28look.M28SectionLabel(text = text, trailing = trailing)
 }
 
 @Composable

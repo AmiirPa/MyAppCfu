@@ -39,7 +39,7 @@ object KonkurApp {
     /** cheap: stores the application context. Safe to call many times. */
     fun attach(ctx: Context) {
         if (app != null) return
-        val a = ctx.applicationContext as? Application ?: return
+        val a = (ctx as? Application) ?: (ctx.applicationContext as? Application) ?: return
         app = a
         // merge: the host app's weak lessons reach every plan input (read lazily from the planner's prefs)
         // v58.1: plus the weak lessons of the planner's own per-topic test results (TopicWeak)

@@ -292,7 +292,7 @@ fun LearningPathScreen(
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
                                     .testTag("learning_path_exam_archive_btn_${selectedStep.stepNumber}"),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = androidx.compose.foundation.shape.CircleShape
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Assignment,

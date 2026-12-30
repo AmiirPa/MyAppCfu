@@ -31,7 +31,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.example.ui.m28look.M28Card as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -487,7 +487,7 @@ private fun AroozProsodyLabView() {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         currentVerse.phoneticSyllables.forEach { (syl, sign) ->
-                            val badgeColor = if (sign == "U") Color(0xFF0284C7) else SubjectAroozColor
+                            val badgeColor = if (sign == "U") com.example.ui.m28look.M28Hue.Blue else SubjectAroozColor
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = badgeColor.copy(alpha = 0.14f)
@@ -2295,7 +2295,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFBE185D).copy(alpha = 0.10f)
+                    containerColor = com.example.ui.m28look.M28Hue.Magenta.copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2306,7 +2306,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("💰 ۱. ماشین حل مسائل اقتصاد دهم (سود حسابداری و سود ویژه اقتصادی)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFBE185D)
+                        color = com.example.ui.m28look.M28Hue.Magenta
                     )
                     Text(
                         text = BidiFormatter.formatMixedPersianText(
@@ -2356,7 +2356,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (economicProfit >= 0) Color(0xFF059669) else Color(0xFFDC2626)
+                                color = if (economicProfit >= 0) com.example.ui.m28look.M28Hue.Green else com.example.ui.m28look.M28Hue.Danger
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(
@@ -2379,7 +2379,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF7C3AED).copy(alpha = 0.10f)
+                    containerColor = com.example.ui.m28look.M28Hue.Purple.copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2390,7 +2390,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🧠 ۲. رادار ضد قاطی کردن روان‌شناسی یازدهم (تداخل حافظه و مراحل پیاژه)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF7C3AED)
+                        color = com.example.ui.m28look.M28Hue.Purple
                     )
                     val scenarios = listOf(
                         "تداخل پیش‌گستر (قدیم -> جدید)",
@@ -2441,7 +2441,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF059669).copy(alpha = 0.10f)
+                    containerColor = com.example.ui.m28look.M28Hue.Green.copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2452,7 +2452,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🏛️ ۳. رادار ۳ رویکرد جامعه‌شناسی ۳ دوازدهم (تبیینی، تفسیری، انتقادی)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF059669)
+                        color = com.example.ui.m28look.M28Hue.Green
                     )
                     val approaches = listOf(
                         "۱. تبیینی / پوزیتیویستی (کنت و دورکیم)",
@@ -2511,7 +2511,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFB45309).copy(alpha = 0.10f)
+                    containerColor = com.example.ui.m28look.M28Hue.Orange.copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2522,7 +2522,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🌍 ۴. ماشین تبدیل سال به قرن (تاریخ) و اختلاف ساعت دو نصف‌النهار (جغرافیا)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFB45309)
+                        color = com.example.ui.m28look.M28Hue.Orange
                     )
                     SliderRow(
                         label = "انتخاب سال تاریخی (مثلاً امضای فرمان مشروطه ۱۲۸۵ ش): سال $historicalYear",
@@ -2559,7 +2559,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309)
+                                color = com.example.ui.m28look.M28Hue.Orange
                             )
                         }
                     }

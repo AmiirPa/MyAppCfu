@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ابزارک به سبک پیکسل: رنگ‌های جایگزین (اندروید ۱۱ و قدیمی‌تر، بدون رنگ پویا) — حالت روز -->
+<!-- ابزارک «هوشمند/پیکسل» زیر اندروید ۱۲ (بدون رنگ پویا): رنگ‌های «معلم ۲۸» (فیروزه‌ای، سطوح گرم خنثی). -->
 <resources>
-    <color name="widget_pixel_bg">#FFF1F3EE</color>
-    <color name="widget_pixel_inner">#FFFFFFFF</color>
-    <color name="widget_pixel_primary">#FF3F6E5B</color>
+    <color name="widget_pixel_bg">#FFECF3F0</color>
+    <color name="widget_pixel_inner">#FFF6F8F5</color>
+    <color name="widget_pixel_primary">#FF00796B</color>
     <color name="widget_pixel_on_primary">#FFFFFFFF</color>
-    <color name="widget_pixel_secondary_btn">#FFDCE7E0</color>
-    <color name="widget_pixel_on_secondary_btn">#FF1A2A22</color>
-    <color name="widget_pixel_text">#FF1B1C1A</color>
-    <color name="widget_pixel_text_2">#FF4F5651</color>
-    <color name="widget_pixel_track">#FFDCE2DD</color>
+    <color name="widget_pixel_secondary_btn">#FFD2E5E1</color>
+    <color name="widget_pixel_on_secondary_btn">#FF0B3A33</color>
+    <color name="widget_pixel_text">#FF1B1C1B</color>
+    <color name="widget_pixel_text_2">#FF63676A</color>
+    <color name="widget_pixel_track">#FFD2E5E1</color>
 </resources>

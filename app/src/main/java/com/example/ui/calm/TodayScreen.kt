@@ -319,6 +319,84 @@ fun TodayScreen(
     // clean-ui: چیزهای اضافه (شمارش معکوس، مرور مضارع، پایهٔ لازم، هفتهٔ من، پیوندها) پشت یک «بیشتر»؛ هیچ کدام حذف نشده
     var moreOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val moreRow: @Composable () -> Unit = { MoreFoldRow("today_more_fold", moreOpen, onToggle = { moreOpen = !moreOpen }) }
+    // ── m28 (restyle «عین معلم ۲۸»): سربرگ «سلام»، کارت روزشمار کنکور، کاشی‌های رنگی و حلقه‌های پیشرفت درس‌ها ──
+    val m28 = LocalLookSkin.current == null
+    val m28Tiles = remember(nav) {
+        listOf(
+            com.example.ui.m28.M28Tile("درس‌ها", { com.example.ui.m28.AppIcons.Books }, 1, "m28_tile_subjects") { nav.goToSubjectsRoot() },
+            com.example.ui.m28.M28Tile("تست", { com.example.ui.m28.AppIcons.Test }, 3, "m28_tile_quiz") { nav.push(Route.PickSubject(forQuiz = true)) },
+            com.example.ui.m28.M28Tile("فلش‌کارت", { com.example.ui.m28.AppIcons.Flash }, 8, "m28_tile_flash") { nav.push(Route.Flashcards(null)) },
+            com.example.ui.m28.M28Tile("حفظی‌ها", { com.example.ui.m28.AppIcons.Memo }, 5, "m28_tile_memo") { nav.push(Route.Memorize(null)) },
+            com.example.ui.m28.M28Tile("برنامه", { com.example.ui.m28.AppIcons.Plan }, 0, "m28_tile_plan") { nav.openPlan() },
+            com.example.ui.m28.M28Tile("مرور", { com.example.ui.m28.AppIcons.Review }, 4, "m28_tile_review") { nav.push(Route.Review) },
+            com.example.ui.m28.M28Tile("منابع", { com.example.ui.m28.AppIcons.Subjects }, 7, "m28_tile_resources") { nav.push(Route.Resources) },
+            com.example.ui.m28.M28Tile("ظاهر", { com.example.ui.m28.AppIcons.Theme }, 6, "m28_tile_look") { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
+        )
+    }
+    val m28Rings by androidx.compose.runtime.produceState<List<com.example.ui.m28.M28SubjectProgress>>(emptyList(), uiState.subjects, all, progress) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                if (all.isNotEmpty()) {
+                    buildSubjectSummaries(uiState.subjects, all, progress).map { sm ->
+                        com.example.ui.m28.M28SubjectProgress(sm.meta.id, sm.meta.shortTitle.ifBlank { sm.meta.title }, sm.fraction, "${faDigits(sm.total)} درس")
+                    }
+                } else {
+                    // m28: the rings show at once (before the whole curriculum is loaded): each subject from the catalog,
+                    // its total from the per-subject cache when that subject is already loaded, read lessons from progress.
+                    m28QuickRings(uiState.subjects, progress)
+                }
+            }.getOrDefault(emptyList())
+        }
+    }
+    val examAttempts by viewModel.adaptiveExamAttempts.collectAsStateWithLifecycle()
+    val m28Week by androidx.compose.runtime.produceState<M28WeekData?>(null, uiState.completedStudyDays, focusMinutes, progress, examAttempts) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { computeM28Week(todayCtx, uiState.completedStudyDays, focusMinutes, progress, examAttempts) }.getOrNull()
+        }
+    }
+    val m28WeekCard: @Composable () -> Unit = {
+        val w = m28Week ?: M28WeekData.EMPTY
+        com.example.ui.m28.M28WeekCard(
+            minutes = w.minutes,
+            today = w.today,
+            streak = streak,
+            lessonsWeek = w.lessons,
+            quizzesWeek = w.quizzes,
+            studiedDays = w.studied,
+            onClick = { nav.push(Route.Progress) }
+        )
+    }
+    val m28Week_: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+        if (m28) {
+            item(key = "m28_week", contentType = "m28_week") { m28WeekCard() }
+        }
+    }
+    val m28Top: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+        if (m28) {
+            item(key = "m28_header", contentType = "m28_header") {
+                // m28: «سلام» exactly like «معلم ۲۸» (the time-of-day greeting stays in the classic header of the LookSkins)
+                com.example.ui.m28.M28HomeHeader(title = "سلام", subtitle = remember { com.example.ui.m28.jalaliToday() })
+            }
+            item(key = "m28_countdown", contentType = "m28_countdown") {
+                com.example.ui.m28.M28CountdownCard(
+                    daysLeft = daysLeft,
+                    dateLine = "تا کنکور " + remember(todayCtx) { runCatching { ir.konkur.planner.bridge.HostExamDates.konkurLabel(todayCtx) }.getOrDefault("۱۱ تیر ۱۴۰۶") },
+                    studyLine = "امروز ${faDigits(focusMinutes)} دقیقه، ${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس", // no «·»: it reads as a Persian zero
+                    progress = path.fraction,
+                    onClick = { nav.push(Route.Tool(ToolId.PATH_100)) }
+                )
+            }
+            item(key = "m28_tiles", contentType = "m28_tiles") { com.example.ui.m28.M28QuickTiles(m28Tiles) }
+        }
+    }
+    val m28Rings_: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+        if (m28 && m28Rings.isNotEmpty()) {
+            item(key = "m28_rings_t", contentType = "m28_rings_t") { com.example.ui.m28.SectionTitle("پیشرفت درس‌های من") }
+            item(key = "m28_rings", contentType = "m28_rings") {
+                com.example.ui.m28.M28SubjectRings(m28Rings) { id -> nav.push(Route.Subject(id)) }
+            }
+        }
+    }
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     val twoColumns = availWidthDp >= 680
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -329,6 +407,7 @@ fun TodayScreen(
         contentPadding = PaddingValues(top = Space.s, bottom = Space.xxxl)
     ) {
         // «ظاهر و چیدمان» › «یک فهرست خانه»: بخش‌های دیگر این‌جا (نوار پایین در این چیدمان نیست)
+        m28Top()
         homeSections?.let { go -> item(key = "home_sections", contentType = "home_sections") { HomeSectionsList(go) } }
         if (twoColumns) {
             item(key = "cols", contentType = "cols") {
@@ -342,6 +421,8 @@ fun TodayScreen(
                         if (hasPlanCard) todayPlan() else planLink()
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
+                        // tablet: the week card fills the second column (it was empty under «بیشتر»)
+                        if (m28) m28WeekCard()
                         moreRow()
                         if (moreOpen) {
                             Column(Modifier.testTag("today_more_fold_content"), verticalArrangement = Arrangement.spacedBy(Space.stack)) {
@@ -355,10 +436,13 @@ fun TodayScreen(
                     }
                 }
             }
+            m28Rings_()
         } else {
             item(key = "next", contentType = "next") { next() }
             if (hasPlanCard) item(key = "plan", contentType = "plan") { todayPlan() }
             else item(key = "plan_link", contentType = "plan_link") { planLink() }
+            m28Week_()
+            m28Rings_()
             item(key = "more_fold", contentType = "more_fold") { moreRow() }
             if (moreOpen) {
                 item(key = "hdr", contentType = "hdr") { Box(Modifier.testTag("today_more_fold_content")) { header() } }
@@ -589,6 +673,10 @@ private fun NextLessonCardView(
         TodayPick.Kind.FOUNDATION -> "پایهٔ لازم"
         TodayPick.Kind.WEAKNESS -> "برای نقطه‌ضعفت"
         TodayPick.Kind.PATH -> if (done > 0) "ادامهٔ مسیر" else "پیشنهاد امروز"
+    }
+    if (m28Look()) {
+        M28NextLessonCard(title, subjectId, meta.shortTitle, caption, reason, kindLabel, estimatedMinutes, done, total, focusMinutes, onOpen)
+        return
     }
     Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -914,4 +1002,165 @@ private fun WeekCardBody(
             }
         }
     }
+}
+
+
+// ── m28 (restyle «عین معلم ۲۸»): کارت «همین یک قدم امروز»، کارت «این هفته» و حلقه‌های فوری پیشرفت درس‌ها ──
+
+/** «همین یک قدم امروز» in the «معلم ۲۸» look: section title + kind pill, a card with the subject emblem (ring = path). */
+@Composable
+private fun M28NextLessonCard(
+    title: String,
+    subjectId: String,
+    subjectTitle: String,
+    caption: String,
+    reason: String,
+    kindLabel: String,
+    estimatedMinutes: Int,
+    done: Int,
+    total: Int,
+    focusMinutes: Int,
+    onOpen: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val tones = com.example.ui.m28.subjectTones(subjectId)
+    val pathFraction = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else null
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = Space.screen)) {
+            com.example.ui.m28.SectionTitle("همین یک قدم امروز", Modifier.weight(1f))
+            com.example.ui.m28.Pill(kindLabel, tones.text, Modifier.padding(top = 12.dp))
+        }
+        CalmCard(
+            modifier = Modifier
+                .padding(horizontal = Space.screen, vertical = 4.dp)
+                .testTag("today_next_lesson_card"),
+            onClick = onOpen,
+            accentBorder = tones.text,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("today_next_lesson_hero")) {
+                com.example.ui.m28.SubjectEmblem(subjectId, 50.dp, progress = pathFraction)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(subjectTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = tones.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (caption.isNotBlank()) {
+                        Text(
+                            caption,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("today_next_lesson_book")
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)
+            if (reason.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(reason, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(12.dp))
+            QuickFocusTimerRow(accent = tones.text, focusMinutes = focusMinutes)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("حدود ${faDigits(estimatedMinutes)} دقیقه", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                    if (pathFraction != null) {
+                        Spacer(Modifier.height(4.dp))
+                        com.example.ui.m28.SmoothBar(pathFraction, color = tones.text, modifier = Modifier.widthIn(max = 160.dp), height = 6.dp)
+                    }
+                }
+                Spacer(Modifier.width(Space.m))
+                PrimaryAction(
+                    text = if (done > 0) "ادامه" else "شروع",
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    onClick = onOpen,
+                    modifier = Modifier.testTag("today_start_button")
+                )
+            }
+        }
+    }
+}
+
+/** Data of the home «این هفته» card; [minutes] and [studied] are indexed Saturday = 0 … Friday = 6. */
+private data class M28WeekData(
+    val minutes: List<Int>,
+    val today: Int,
+    val studied: Set<Int>,
+    val lessons: Int,
+    val quizzes: Int
+) {
+    companion object {
+        val EMPTY: M28WeekData
+            get() {
+                val t = StreakCalculator.todayEpochDay()
+                return M28WeekData(List(7) { 0 }, (((t + 5) % 7 + 7) % 7).toInt(), emptySet(), 0, 0)
+            }
+    }
+}
+
+/**
+ * This week (Saturday … today) from the app's own records: focus minutes per day (the focus-session store of the
+ * active account; today also counts the planner minutes the ViewModel merged), study days, lessons completed this
+ * week (progress «updatedAt») and quizzes started this week. Nothing is invented: a day without a record is 0.
+ */
+private fun computeM28Week(
+    ctx: android.content.Context,
+    studyDays: Set<Long>,
+    focusToday: Int,
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress>,
+    attempts: List<com.example.data.adaptive.ExamAttempt>
+): M28WeekData {
+    val today = StreakCalculator.todayEpochDay()
+    val todayIdx = (((today + 5) % 7 + 7) % 7).toInt() // epoch day 0 (1970-01-01) was a Thursday → Saturday = 0
+    val sat = today - todayIdx
+    val store = runCatching {
+        com.example.data.focus.FocusSessionStore(ctx, accountId = com.example.data.local.ActiveAccount.uid)
+    }.getOrNull()
+    val minutes = MutableList(7) { i ->
+        val d = sat + i
+        if (d > today) 0 else (runCatching { store?.netFocusMinutes(d) }.getOrNull() ?: 0)
+    }
+    minutes[todayIdx] = maxOf(minutes[todayIdx], focusToday)
+    val studied = (0 until 7).filter { (sat + it) in studyDays }.toSet()
+    val zone = java.util.TimeZone.getDefault()
+    val lessons = progress.values.count { p ->
+        if (!p.isCompleted) return@count false
+        val ms = p.updatedAt?.toDate()?.time ?: return@count false
+        val day = Math.floorDiv(ms + zone.getOffset(ms), 86_400_000L)
+        day in sat..today
+    }
+    val quizzes = attempts.count { it.startedAtEpochDay in sat..today }
+    return M28WeekData(minutes, todayIdx, studied, lessons, quizzes)
+}
+
+/** Subject rings before the curriculum is fully loaded (catalog order by group; totals from the per-subject cache). */
+private fun m28QuickRings(
+    subjects: List<com.example.data.curriculum.SubjectMeta>,
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress>
+): List<com.example.ui.m28.M28SubjectProgress> {
+    val doneBySubject = HashMap<String, Int>()
+    progress.values.forEach { p ->
+        if (p.isCompleted && p.subjectId.isNotBlank()) {
+            val sid = SubjectCatalog.getSubjectById(p.subjectId).id
+            doneBySubject[sid] = (doneBySubject[sid] ?: 0) + 1
+        }
+    }
+    return subjects.map { meta ->
+        val ready = FlashcardAndQuizBank.lessonsForSubjectIfReady(meta.id)
+        val total = ready?.size ?: 0
+        val doneCount = if (ready != null) ready.count { progress[it.id]?.isCompleted == true } else (doneBySubject[meta.id] ?: 0)
+        com.example.ui.m28.M28SubjectProgress(
+            meta.id,
+            meta.shortTitle.ifBlank { meta.title },
+            if (total > 0) (doneCount.toFloat() / total).coerceIn(0f, 1f) else 0f,
+            when {
+                total > 0 -> "${faDigits(total)} درس"
+                doneCount > 0 -> "${faDigits(doneCount)} درس خوانده"
+                else -> ""
+            }
+        )
+    }.sortedBy { subjectGroupOf(it.id).ordinal }
 }

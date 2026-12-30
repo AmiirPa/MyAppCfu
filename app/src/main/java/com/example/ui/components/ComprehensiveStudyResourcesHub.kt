@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.components.m28ext.m28Card
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -142,11 +143,12 @@ fun ComprehensiveStudyResourcesHubCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("comprehensive_study_resources_hub_card"),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            .testTag("comprehensive_study_resources_hub_card")
+            // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border + soft lift)
+            .m28Card(accent = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius)),
+        shape = RoundedCornerShape(com.example.ui.components.m28ext.M28CardRadius),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

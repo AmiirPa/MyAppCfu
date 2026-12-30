@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.calm.ds.Minimal
+import com.example.ui.components.m28ext.m28Card
 import com.example.ui.calm.ds.hairline
 import com.example.ui.calm.readableAccent
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -75,7 +76,7 @@ fun ArtHeaderStrip(
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = c.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -110,13 +111,16 @@ fun ArtSectionFrame(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val shape = RoundedCornerShape(Minimal.card)
+    val m28 = com.example.ui.calm.LocalLookSkin.current == null && !com.example.ui.calm.flatLook()
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .let { if (tag != null) it.testTag(tag) else it },
+            .let { if (tag != null) it.testTag(tag) else it }
+            // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border)
+            .let { if (m28) it.m28Card(accent = readableAccent(accent), shape = shape) else it },
         shape = shape,
-        color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.75f)),
+        color = if (m28) Color.Transparent else if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = if (m28) null else BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.75f)),
         shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -148,13 +152,16 @@ fun ExpandableArtEntry(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val shape = RoundedCornerShape(Minimal.card)
+    val m28 = com.example.ui.calm.LocalLookSkin.current == null && !com.example.ui.calm.flatLook()
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .let { if (tag != null) it.testTag(tag) else it },
+            .let { if (tag != null) it.testTag(tag) else it }
+            // «معلم ۲۸» FancyCard surface (accent wash + start bar + accent border)
+            .let { if (m28) it.m28Card(accent = readableAccent(accent), shape = shape) else it },
         shape = shape,
-        color = if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
-        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.75f)),
+        color = if (m28) Color.Transparent else if (dark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = if (m28) null else BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (dark) 0.65f else 0.75f)),
         shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth()) {
