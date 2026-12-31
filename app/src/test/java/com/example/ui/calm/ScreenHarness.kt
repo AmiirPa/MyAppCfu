@@ -53,6 +53,7 @@ abstract class ShotCore(private val suffix: String) {
         while (System.currentTimeMillis() < end) {
             Thread.sleep(40)
             looper.idleFor(java.time.Duration.ofMillis(80))
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
         }
     }
 
@@ -69,9 +70,17 @@ abstract class ShotCore(private val suffix: String) {
             allQuizQuestions = FlashcardAndQuizBank.quizQuestions
         )
         val nav = CalmNavigator()
+        // v76: under Robolectric a composition does not recompose after its first frame once an effect suspends
+        // (produceState / offMain results never land: M28LoadersTest.compositionCoroutineProbe prints a..e = 0). The
+        // screens draw their caches at once, so the harness fills the caches the async pages read (jobs, Moalem28 extras,
+        // the planner's lesson list) and composes the screen a second time after the settle (ViewModels keep their data).
+        com.example.ui.calm.M28JobsStore.load(ctx)
+        com.example.ui.calm.M28ExtrasStore.load(ctx)
+        runCatching { com.example.ui.m28.planner.PlanContentCache.put(state.allLessons.size to state.allQuizQuestions.size, com.example.ui.m28.planner.Content.build(state)) }
+            .onFailure { println("PLAN-CONTENT failed: $it") }
         val controller = org.robolectric.Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
-        activity.setContent {
+        val screen: @Composable () -> Unit = {
             MyApplicationTheme {
                 CalmTheme {
                     com.example.ui.keypad.KeypadModeScope {
@@ -81,6 +90,7 @@ abstract class ShotCore(private val suffix: String) {
                 }
             }
         }
+        activity.setContent(content = screen)
         val root = activity.window.decorView
         fun snap(): Bitmap = Bitmap.createBitmap(root.width.coerceAtLeast(1), root.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
         fun sig(b: Bitmap): Long {
@@ -93,6 +103,10 @@ abstract class ShotCore(private val suffix: String) {
         // Wait for real data: first the minimum settle, then until [ready] holds (curriculum / lesson prep finished on
         // the background dispatchers) and the frame stops changing (loading bars and skeleton shimmer animate), max [maxWaitMs].
         pump(settleMs)
+        // a new ComposeView = a new composition (setContent on the old view would only ask for a recomposition)
+        activity.findViewById<android.view.ViewGroup>(android.R.id.content).removeAllViews()
+        activity.setContent(content = screen)
+        pump(1500)
         val t0 = System.currentTimeMillis()
         var last = 0L; var stable = 0
         while (System.currentTimeMillis() - t0 < maxWaitMs) {
