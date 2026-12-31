@@ -587,6 +587,8 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     // v70 smoothness: ordering, books/chapters, the «from zero» book and its tracks are built on Dispatchers.Default
     // (and cached per subject + catalog instance), not in the first frame of the page on the UI thread; until then the
     // page shows its header and the same loading card as while the catalog loads.
+    // v78.1: a data error while building the page is logged and shown as an error state, never rethrown on the UI thread.
+    var detailError by remember(subjectId) { mutableStateOf(false) }
     val detailData by androidx.compose.runtime.produceState(
         SubjectDetailCache.ifReady(subjectId, source), subjectId, source
     ) {
@@ -595,8 +597,15 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         // Dispatchers.IO, not Default: on 2–4 core phones the catalog/glossary warm-ups can hold every Default thread
         // for seconds, and this page must not wait behind them (the build itself is ~40 ms of CPU).
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { SubjectDetailCache.build(subjectId, source, meta.shortTitle) }.getOrNull()
-        } ?: SubjectDetailCache.build(subjectId, source, meta.shortTitle)
+            runCatching { SubjectDetailCache.build(subjectId, source, meta.shortTitle) }
+                .onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e; logOpenError("subject $subjectId", e) }
+                .getOrNull()
+        }
+        if (value == null) detailError = true
+    }
+    if (detailError && detailData == null) {
+        OpenErrorPage(meta.shortTitle, nav)
+        return
     }
     val loadingLessons = isSubjectLoading(subjectId, source) || detailData == null
     val lessons = detailData?.lessons ?: emptyList()
@@ -1065,7 +1074,7 @@ private fun BookFeatureCard(
 fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
-    val book = remember(subjectId, bookKey, source) {
+    val book = remember(subjectId, bookKey, source) { runCatching {
         val lessons = subjectLessonsInOrder(subjectId, source)
         if (bookKey == com.example.data.curriculum.Grade.SUB_ZERO.name) {
             val zLessons = lessons.filter { it.isFromZeroFoundation() }
@@ -1081,7 +1090,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
         } else {
             buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
         }
-    }
+    }.onFailure { e -> logOpenError("book $subjectId/$bookKey", e) }.getOrNull() }
     val chapterFolderState = book?.let { rememberOpenChapterState(it, uiState.lessonProgressMap) }
     val m28Book = m28Look()
     if (m28SubjectPort() && book != null) {
@@ -1765,8 +1774,12 @@ internal object SubjectDetailCache {
         val lessons = subjectLessonsInOrder(subjectId, source)
         val books = buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source))
         val zeroLessons = lessons.filter { it.isFromZeroFoundation() }
+        // v78.1 crash fix: the zero book is always keyed SUB_ZERO (the key BookScreen opens). Arabic's «پایه از صفر» lessons
+        // (arabic0-00-paye-*) carry grade G10, so buildBooks(...).firstOrNull() made a "G10" book — the same key as
+        // «عربی، زبان قرآن ۱» — and the subject page's LazyColumn threw "Key src_G10 was already used" (app closed).
         val zeroBook = if (zeroLessons.isEmpty()) null
-        else buildBooks(subjectId, zeroLessons, cacheable = false).firstOrNull()
+        else buildBooks(subjectId, zeroLessons, cacheable = false).singleOrNull()
+            ?.takeIf { it.grade == com.example.data.curriculum.Grade.SUB_ZERO }
             ?: BookGroup(
                 key = com.example.data.curriculum.Grade.SUB_ZERO.name,
                 title = "پایه از صفر $shortTitle",
@@ -1778,5 +1791,27 @@ internal object SubjectDetailCache {
         val nonZeroBooks = books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
         val tracks = runCatching { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }.getOrDefault(emptyList())
         return SubjectDetailData(source, lessons, zeroLessons, zeroBook, nonZeroBooks, tracks).also { cache[subjectId] = it }
+    }
+}
+
+
+/* ───────────── v78.1: opening a subject / book / lesson never closes the app on a data error ───────────── */
+
+/** Logs a data error of a page that could not open (logcat tag MyAppCfuOpen); the page then shows [OpenErrorPage]. */
+internal fun logOpenError(what: String, e: Throwable) {
+    runCatching { android.util.Log.e("MyAppCfuOpen", "could not open $what", e) }
+}
+
+/** Error state of a page whose data could not be built (instead of crashing). */
+@Composable
+internal fun OpenErrorPage(title: String, nav: CalmNavigator) {
+    Column(Modifier.fillMaxSize().testTag("open_error_page")) {
+        BackHeader(title, onBack = { nav.pop() })
+        com.example.ui.m28.EmptyState(
+            com.example.ui.m28.AppIcons.Notes,
+            "این صفحه باز نشد",
+            "اطلاعات این بخش خطا داشت. برگرد و دوباره امتحان کن؛ اگر تکرار شد، از «تنظیمات › گزارش آخرین خطا» خبر بده.",
+            MaterialTheme.colorScheme.error,
+        )
     }
 }

@@ -93,7 +93,15 @@ internal fun m28SubjectBooks(d: SubjectDetailData?): List<BookGroup> {
         d.zeroBook?.let { add(it) }
         // A subject without high-school books lists its other books here (otherwise they sit in the folded card).
         if (byStage[SchoolStage.HIGH].isNullOrEmpty()) { addAll(byStage[SchoolStage.MIDDLE].orEmpty()); addAll(byStage[SchoolStage.ELEMENTARY].orEmpty()) }
-    }
+    }.distinctByKeyLogged("books") { it.key } // v78.1: lazy keys "src_<key>" must be unique (duplicate = crash)
+}
+
+/** v78.1: drops (and logs) items whose lazy-list key repeats; a repeated key in a LazyColumn closes the app. */
+internal inline fun <T> List<T>.distinctByKeyLogged(what: String, key: (T) -> String): List<T> {
+    val seen = HashSet<String>()
+    val out = filter { seen.add(key(it)) }
+    if (out.size != size) runCatching { android.util.Log.e("MyAppCfuOpen", "duplicate $what keys dropped: ${size - out.size}") }
+    return out
 }
 
 /** Middle-school and elementary books of a subject that has high-school books: one folded «سایر پایه‌ها» card. */
@@ -119,7 +127,7 @@ internal fun m28SubjectTopics(d: SubjectDetailData?): List<M28Topic> {
             val t = if (syntheticChapter(ch.title)) b.title else ch.title
             M28Topic("${b.key}:${ch.key}", if (several && b.grade != Grade.SUB_ZERO) "$t (${b.grade.label})" else t, cl)
         }
-    }
+    }.distinctByKeyLogged("topics") { it.key }
 }
 
 /** Literal port of Moalem28 `SubjectScreen` (StudyScreens.kt). */

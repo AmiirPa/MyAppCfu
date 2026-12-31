@@ -187,6 +187,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     // تا آن لحظه اسکلت سبک. بار دوم از کش، بی‌درنگ.
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val warmParams = rememberReadingWarmParams(MaterialTheme.colorScheme.primary)
+    // v78.1: a lesson whose preparation throws is logged and shown as an error page (not an endless skeleton / crash).
+    var prepError by remember(raw.id) { mutableStateOf(false) }
     val prepState by androidx.compose.runtime.produceState(
         LessonReaderPrepCache.ifReady(raw.id, uiState.allLessons), raw.id, uiState.allLessons
     ) {
@@ -195,10 +197,16 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             LessonReaderPrepCache.load(raw, uiState.allLessons, uiState.lessonProgressMap, appContext, warmParams)
         }.getOrElse { e ->
             if (e is kotlinx.coroutines.CancellationException) throw e
+            logOpenError("lesson ${raw.id}", e)
+            prepError = true
             null
         } ?: value
     }
     val prep = prepState?.takeIf { it.lessonId == raw.id }
+    if (prep == null && prepError) {
+        OpenErrorPage(raw.title, nav)
+        return
+    }
     if (prep == null) {
         Column(Modifier.fillMaxSize()) {
             // m28: while the lesson is prepared, the same coloured «معلم ۲۸» header as the ready reader (default look only)
