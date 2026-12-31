@@ -625,10 +625,17 @@ internal fun HQuizHome(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav
 }
 
 @Composable
-internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, source: String? = null) {
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
-    val seed = rememberSaveable(subjectId, count) { Random.nextInt() }
-    val pool: List<QuizQuestionItem>? = remember(uiState.allQuizQuestions, seed) {
+    val past = M28PastQuiz.isPast(source)
+    val seed = rememberSaveable(subjectId, count, source) { Random.nextInt() }
+    // v77: past booklets (Hanofer HPastHome «آزمون ترکیبی ۳۰ سؤالی») — built off the main thread
+    val pastPool = androidx.compose.runtime.produceState<List<QuizQuestionItem>?>(null, source, seed) {
+        if (past) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            M28PastQuiz.pool(source!!).let { if (source == M28PastQuiz.ALL) it.shuffled(Random(seed)) else it }.let { if (count > 0) it.take(count) else it }
+        }
+    }.value
+    val pool: List<QuizQuestionItem>? = if (past) pastPool else remember(uiState.allQuizQuestions, seed) {
         if (uiState.allQuizQuestions.isEmpty()) null
         else hPool(uiState, subjectId).shuffled(Random(seed)).let { if (count > 0) it.take(count) else it }
     }
@@ -638,7 +645,7 @@ internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewMode
     )) { mutableStateMapOf<Int, Int>() }
     var index by rememberSaveable(subjectId, seed) { mutableIntStateOf(0) }
     var finished by rememberSaveable(subjectId, seed) { mutableStateOf(false) }
-    val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "آزمون جامع"
+    val title = if (past) "ادوار" else subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "آزمون جامع"
     HLayer {
         val h = H.c; val t = H.t
         val band = subjectId?.let { subjectBand(it) } ?: h.accent

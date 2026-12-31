@@ -98,7 +98,8 @@ fun ToolHost(
             onBack = { nav.pop() },
             onOpenLesson = openLesson,
             onOpenLegacyArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "legacy")) },
-            onRecordSubject = { sid, title, c, n -> viewModel.submitExamResult(sid, title, c, n) }
+            onRecordSubject = { sid, title, c, n -> viewModel.submitExamResult(sid, title, c, n) },
+            onRunQuiz = { src, n -> nav.push(Route.Quiz(null, n, ordered = src != M28PastQuiz.ALL, source = src)) },
         )
         return
     }

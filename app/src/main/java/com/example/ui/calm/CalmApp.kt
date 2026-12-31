@@ -191,8 +191,9 @@ sealed interface Route {
     data class Lesson(val lessonId: String) : Route { override val key get() = "lesson/$lessonId" }
     data object Review : Route { override val key get() = "review" }
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
-    data class Quiz(val subjectId: String?, val count: Int = 10, val ordered: Boolean = false, val wrongOnly: Boolean = false) : Route {
-        override val key get() = (if (count == 10) "quiz/$subjectId" else "quiz/$subjectId/$count") + (if (ordered) "/o" else "") + (if (wrongOnly) "/w" else "")
+    /** [source] (v77): a past-booklet pool for the Moalem28 runner («pastall» / «past:<set>» / «pastsec:<set>|<booklet>|<i>», see M28PastQuiz). */
+    data class Quiz(val subjectId: String?, val count: Int = 10, val ordered: Boolean = false, val wrongOnly: Boolean = false, val source: String? = null) : Route {
+        override val key get() = (if (count == 10) "quiz/$subjectId" else "quiz/$subjectId/$count") + (if (ordered) "/o" else "") + (if (wrongOnly) "/w" else "") + (source?.let { "/s:$it" } ?: "")
     }
     /** v74: Moalem28 QuizSetupScreen («تست <درس>»: source / order / count, «سؤال‌های غلط من»). */
     data class QuizSetup(val subjectId: String) : Route { override val key get() = "quizset/$subjectId" }
@@ -249,7 +250,8 @@ sealed interface Route {
             is OptionalLibrary -> listOf("optlib", route.sectionId ?: NULL_TOKEN).joinToString(SEP)
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is Quiz -> (listOf("quiz", route.subjectId ?: NULL_TOKEN) +
-                (if (route.count != 10 || route.ordered || route.wrongOnly) listOf(route.count.toString(), route.ordered.toString(), route.wrongOnly.toString()) else emptyList())).joinToString(SEP)
+                (if (route.count != 10 || route.ordered || route.wrongOnly || route.source != null) listOf(route.count.toString(), route.ordered.toString(), route.wrongOnly.toString()) else emptyList()) +
+                (route.source?.let { listOf(it) } ?: emptyList())).joinToString(SEP)
             is QuizSetup -> listOf("quizset", route.subjectId).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
             Saved -> "saved"
@@ -292,6 +294,7 @@ sealed interface Route {
                     parts.getOrNull(2)?.toIntOrNull() ?: 10,
                     parts.getOrNull(3)?.toBooleanStrictOrNull() ?: false,
                     parts.getOrNull(4)?.toBooleanStrictOrNull() ?: false,
+                    parts.getOrNull(5)?.takeIf { M28PastQuiz.isPast(it) },
                 )
                 "quizset" -> parts.getOrNull(1)?.let { QuizSetup(it) }
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
@@ -890,7 +893,7 @@ internal fun RouteContent(
         }
         is Route.Review -> if (m28Look()) M28ReviewScreen(viewModel, uiState, nav) else ReviewScreen(viewModel, uiState, nav)
         is Route.Flashcards -> if (hanoferOn()) HFlash(route.subjectId, viewModel, uiState, nav) else if (m28Look() && rememberReadingStyle().forCards() == ReadingStyle.VERTICAL) M28FlashcardScreen(route.subjectId, viewModel, uiState, nav) else FlashcardScreen(route.subjectId, viewModel, uiState, nav)
-        is Route.Quiz -> if (hanoferOn()) HQuizRun(route.subjectId, route.count, viewModel, uiState, nav) else if (m28Look() && rememberReadingStyle().forCards() == ReadingStyle.VERTICAL) M28QuizRunScreen(route.subjectId, route.count, route.ordered, route.wrongOnly, viewModel, uiState, nav)
+        is Route.Quiz -> if (hanoferOn()) HQuizRun(route.subjectId, route.count, viewModel, uiState, nav, route.source) else if (route.source != null || (m28Look() && rememberReadingStyle().forCards() == ReadingStyle.VERTICAL)) M28QuizRunScreen(route.subjectId, route.count, route.ordered, route.wrongOnly, viewModel, uiState, nav, route.source)
             else QuizScreen(route.subjectId, viewModel, uiState, nav, count = if (route.count <= 0) 60 else route.count)
         is Route.QuizSetup -> M28QuizSetupScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> if (m28Look() && !com.example.ui.m28.Compact.on) M28PickSubjectScreen(route.forQuiz, uiState, nav, viewModel) else PickSubjectScreen(route.forQuiz, uiState, nav, viewModel)

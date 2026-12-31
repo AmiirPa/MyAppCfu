@@ -319,7 +319,9 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
                 id = s.id, title = s.title,
                 line = (if (n > 0) "${n.fa()} سؤال" else "آزمون کوتاه با پاسخ تشریحی") + (last?.let { " • آخرین: ${it.fa()}٪" } ?: ""),
                 progress = last?.let { (it / 100f).coerceIn(0f, 1f) },
-                badge = subjectGroupOf(s.id).shortLabel,
+                // v77: Moalem28 SubjectTile `share` badge — the subjects examined in every Konkur group carry
+                // «مشترک در همه رشته‌ها» (ShareBadge, globe); the others have none (Moalem28 shows none for one job)
+                share = if (s.id in M28_COMMON_SUBJECTS) "مشترک در همه رشته‌ها" else null,
                 modifier = Modifier.testTag("practice_subject_quiz_${s.id}"),
             ) { if (m28Setup) nav.push(Route.QuizSetup(s.id)) else nav.push(Route.Quiz(s.id, count)) }
         }

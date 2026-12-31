@@ -58,6 +58,8 @@ fun ExamHubScreen(
     onRecordSubject: (subjectId: String, title: String, correct: Int, total: Int) -> Unit,
     /** first page (screenshot harness: "intro:<id>") */
     initialScreen: String = "hub",
+    /** v77: runs a past pool in the Moalem28 quiz runner (source per M28PastQuiz, count; 0 = all). */
+    onRunQuiz: ((source: String, count: Int) -> Unit)? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(initialScreen) }
     AppDesignScope {
@@ -71,6 +73,7 @@ fun ExamHubScreen(
                     if (com.example.ui.calm.m28Look() && !com.example.ui.calm.hanoferOn()) M28PastExamScreen(
                         set = set,
                         canResume = ExamSessionStore.isActive(set.id),
+                        onRunQuiz = onRunQuiz,
                         onBack = { screen = "hub" },
                         onStart = { ExamSessionStore.start(set); screen = "session:${set.id}" },
                         onResume = { screen = "session:${set.id}" }
@@ -124,6 +127,7 @@ fun ExamHubScreen(
                     NahaeePaperScreen(paper = paper, onBack = { screen = "nahaee" }, onOpenLesson = onOpenLesson)
                 } ?: run { screen = "nahaee" }
                 else -> if (com.example.ui.calm.m28Look()) M28PastHome(
+                    onRunQuiz = onRunQuiz,
                     onBack = onBack, onOpenSet = { screen = "intro:$it" }, onOpenNahaee = { screen = "nahaee" }, onOpenLegacyArchive = onOpenLegacyArchive
                 ) else HubList(
                     onBack = onBack,
@@ -312,12 +316,13 @@ private fun ExamIntroScreen(
  * the نهایی papers and the old archive.
  */
 @Composable
-private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenNahaee: () -> Unit, onOpenLegacyArchive: () -> Unit) {
+private fun M28PastHome(onRunQuiz: ((String, Int) -> Unit)?, onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenNahaee: () -> Unit, onOpenLegacyArchive: () -> Unit) {
     val sets = remember { ExamCatalog1406.sets }
     val groupOf: (ExamCatalog1406.ExamSet) -> String = { if (it.kind == ExamCatalog1406.Kind.KONKOOR) "کنکور سراسری" else "فرهنگیان" }
     val groups = remember(sets) { sets.map(groupOf).distinct() + "امتحان نهایی" }
     var sel by rememberSaveable { mutableStateOf("") }
     val totalQ = remember(sets) { sets.sumOf { it.totalQuestions } }
+    val keyed = androidx.compose.runtime.produceState(0) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.example.ui.calm.M28PastQuiz.keyedCount() } }.value
     // v76: keypad 240×320 → literal Moalem28 Hanofer HPastHome (band-5 HTopBar, group HChips, one HRow per booklet)
     if (com.example.ui.calm.hanoferOn()) {
         com.example.ui.calm.HLayer {
@@ -325,6 +330,8 @@ private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenN
             com.example.ui.calm.HScreen(
                 title = "اصل سؤالات ادوار", subtitle = "${fa(sets.size)} دفترچه • ${fa(totalQ)} سؤال", band = h.band(5), onBack = onBack,
                 header = {
+                    if (keyed > 0 && onRunQuiz != null) com.example.ui.calm.HButton("آزمون ترکیبی ۳۰ سؤالی", h.band(5), icon = androidx.compose.material.icons.Icons.Rounded.PlayArrow, modifier = Modifier.fillMaxWidth()) { onRunQuiz(com.example.ui.calm.M28PastQuiz.ALL, 30) }
+                    Spacer(Modifier.height(4.dp))
                     com.example.ui.m28.WrapRow(Modifier.fillMaxWidth(), spacing = 4.dp) {
                         com.example.ui.calm.HChip("همه", sel == "", h.band(5)) { sel = "" }
                         groups.forEach { g -> com.example.ui.calm.HChip(g, sel == g, h.band(5)) { sel = g } }
@@ -358,6 +365,11 @@ private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenN
                 com.example.ui.m28.WrapRow {
                     com.example.ui.m28.AppChip(selected = sel == "", onClick = { sel = "" }, label = { Text("همه") })
                     groups.forEach { g -> com.example.ui.m28.AppChip(selected = sel == g, onClick = { sel = g }, label = { Text(g) }) }
+                }
+                Spacer(Modifier.height(8.dp))
+                // v77: Moalem28 «آزمون ترکیبی ۳۰ سؤالی از ادوار» (keyed questions of every real booklet, Moalem28 quiz runner)
+                if (keyed > 0 && onRunQuiz != null) androidx.compose.material3.Button(onClick = { onRunQuiz(com.example.ui.calm.M28PastQuiz.ALL, 30) }, modifier = Modifier.testTag("past_mixed_quiz")) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, null); Text(" آزمون ترکیبی ۳۰ سؤالی از ادوار")
                 }
             },
         ) {
@@ -396,16 +408,17 @@ private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenN
 }
 
 /**
- * v76: literal Moalem28 NotesScreens.PastExamScreen layout for a booklet set: ScreenList «<عنوان>» + «n سؤال • …»,
- * header Button «شبیه‌ساز کل دفترچه» (MyAppCfu's timed session with its answer sheet; «ادامهٔ جلسهٔ نیمه‌تمام» when one
- * is open), SectionTitle per booklet, one FancyCard per subject section (IconBadge + title + range line + count Pill).
- * The session rules follow in a FancyCard. Moalem28's per-subject practice of a booklet has no counterpart (the
- * cards show the section, the whole-booklet simulator is the only run).
+ * v77: literal Moalem28 NotesScreens.PastExamScreen: ScreenList «<عنوان>» + «n سؤال • …», header Button
+ * «شبیه‌ساز کل دفترچه» (the whole set in the Moalem28 quiz runner, as Moalem28 quizRoute("past:<id>")),
+ * SectionTitle «تمرین درس‌به‌درس», one FancyCard per subject section (IconBadge + title + booklet line + count Pill)
+ * that opens that section in the quiz runner (Moalem28 «pastsec»). MyAppCfu extra after Moalem28's list, in the same
+ * style: the timed booklet session with its answer sheet («جلسهٔ زمان‌دار با پاسخنامه», resume when one is open).
  */
 @Composable
 private fun M28PastExamScreen(
     set: ExamCatalog1406.ExamSet,
     canResume: Boolean,
+    onRunQuiz: ((String, Int) -> Unit)?,
     onBack: () -> Unit,
     onStart: () -> Unit,
     onResume: () -> Unit
@@ -414,60 +427,64 @@ private fun M28PastExamScreen(
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("exam_intro_m28")) {
         com.example.ui.m28.ScreenList(
             title = set.title,
-            subtitle = "${fa(set.totalQuestions)} سؤال" + set.booklets.joinToString("") { b -> " • دفترچهٔ ${fa(b.booklet.number)}: ${fa(b.minutes)} دقیقه" },
+            subtitle = "${fa(set.totalQuestions)} سؤال" + if (set.subtitle.isNotBlank()) " • ${set.subtitle}" else "",
             onBack = onBack,
             header = {
                 Spacer(Modifier.height(10.dp))
-                com.example.ui.m28.WrapRow {
-                    if (canResume) {
-                        androidx.compose.material3.Button(onClick = onResume) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, null); Text(" ادامهٔ جلسهٔ نیمه‌تمام") }
-                        androidx.compose.material3.OutlinedButton(onClick = onStart) { Text("شروع دوباره از اول") }
-                    } else {
-                        androidx.compose.material3.Button(onClick = onStart, modifier = Modifier.testTag("exam_start")) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, null); Text(" شبیه‌ساز کل دفترچه") }
-                    }
-                }
+                androidx.compose.material3.Button(
+                    onClick = { if (onRunQuiz != null) onRunQuiz("past:${set.id}", set.totalQuestions) else if (canResume) onResume() else onStart() },
+                    modifier = Modifier.testTag("exam_start"),
+                ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, null); Text(" شبیه‌ساز کل دفترچه") }
             },
         ) {
+            item(key = "sec_t") { com.example.ui.m28.SectionTitle("تمرین درس‌به‌درس") }
             set.booklets.forEach { run ->
-                item(key = "bt_${run.booklet.number}") {
-                    com.example.ui.m28.SectionTitle("${run.booklet.title} • ${fa(run.minutes)} دقیقه")
-                }
                 run.booklet.sections.forEachIndexed { si, sec ->
                     val have = run.questions.count { it.section == sec }
-                    item(key = "sec_${run.booklet.number}_$si", contentType = "sec") {
+                    if (have > 0) item(key = "sec_${run.booklet.number}_$si", contentType = "sec") {
                         val sid = sec.subjectIds.firstOrNull().orEmpty()
                         val sc = if (sid.isNotBlank()) com.example.ui.m28.subjectColor(sid) else cs.primary
-                        com.example.ui.m28.FancyCard(accent = sc) {
+                        com.example.ui.m28.FancyCard(
+                            onClick = onRunQuiz?.let { f -> { f("pastsec:${set.id}|${run.booklet.number}|$si", have) } },
+                            accent = sc,
+                            modifier = Modifier.testTag("exam_sec_${run.booklet.number}_$si"),
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 com.example.ui.m28.IconBadge(com.example.ui.m28.subjectIcon(sid), sc, 34.dp)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(sec.title, fontWeight = FontWeight.Bold)
-                                    Text("سؤال ${fa(sec.from)} تا ${fa(sec.to)}", style = MaterialTheme.typography.labelSmall)
+                                    Text("${run.booklet.title} • سؤال ${fa(sec.from)} تا ${fa(sec.to)}", style = MaterialTheme.typography.labelSmall)
                                 }
-                                com.example.ui.m28.Pill(if (have == sec.count) "${fa(have)} سؤال" else "${fa(have)} از ${fa(sec.count)} سؤال", if (have == sec.count) sc else cs.tertiary)
+                                com.example.ui.m28.Pill("${fa(have)} سؤال", sc)
                             }
                         }
                     }
                 }
-                if (!run.isComplete) item(key = "miss_${run.booklet.number}") {
-                    Text(
-                        "${fa(run.missingCount)} سؤال این دفترچه (شکل‌دار یا بی‌کلید معتبر) در بانک نیست" +
-                            if (run.usesOfficialTime) "؛ زمان رسمی کامل حفظ شده است." else "؛ زمان به نسبت سؤال‌های موجود کم شده است (رسمی: ${fa(run.booklet.minutes)} دقیقه).",
-                        style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 2.dp),
-                    )
-                }
             }
-            item(key = "rules_t") { com.example.ui.m28.SectionTitle("قوانین جلسه") }
-            item(key = "rules") {
+            // MyAppCfu-only: the timed booklet session (official minutes, answer sheet, «برمی‌گردم»), same card style
+            item(key = "timed_t") { com.example.ui.m28.SectionTitle("جلسهٔ زمان‌دار با پاسخنامه") }
+            item(key = "timed") {
                 com.example.ui.m28.FancyCard(accent = cs.tertiary) {
+                    Text(set.booklets.joinToString(" • ") { b -> "${b.booklet.title}: ${fa(b.minutes)} دقیقه" }, fontWeight = FontWeight.Bold)
                     listOf(
                         "دفترچه‌ها به ترتیب رسمی می‌آیند؛ با پایان وقت یا تحویل، دفترچه جمع می‌شود و به آن برنمی‌گردید.",
-                        "پاسخ را روی پاسخنامه (حباب) یا با لمس گزینه بزنید؛ لمس دوباره پاک می‌کند.",
-                        "«برمی‌گردم» سؤال را علامت می‌زند تا در پاسخنامه پیدایش کنید.",
+                        "پاسخ را روی پاسخنامه (حباب) یا با لمس گزینه بزنید؛ لمس دوباره پاک می‌کند. «برمی‌گردم» سؤال را علامت می‌زند.",
                         "نمرهٔ منفی: هر ۳ پاسخ غلط اثر ۱ پاسخ درست را از بین می‌برد. نزدن، نمرهٔ منفی ندارد.",
                     ).forEach { line -> Text("• $line", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp)) }
+                    set.booklets.filter { !it.isComplete }.forEach { run ->
+                        Text("${run.booklet.title}: ${fa(run.missingCount)} سؤال (شکل‌دار یا بی‌کلید معتبر) در بانک نیست" + if (run.usesOfficialTime) "؛ زمان رسمی کامل است." else "؛ زمان به نسبت کم شده است.",
+                            style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    com.example.ui.m28.WrapRow {
+                        if (canResume) {
+                            androidx.compose.material3.Button(onClick = onResume, modifier = Modifier.testTag("exam_timed_resume")) { Text("ادامهٔ جلسهٔ نیمه‌تمام") }
+                            androidx.compose.material3.OutlinedButton(onClick = onStart) { Text("شروع دوباره از اول") }
+                        } else {
+                            androidx.compose.material3.OutlinedButton(onClick = onStart, modifier = Modifier.testTag("exam_timed_start")) { Text("شروع جلسهٔ زمان‌دار") }
+                        }
+                    }
                     Text("منبع: ${com.example.data.exam.SourceText.strip(set.sourceNote)}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
             }

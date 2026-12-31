@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,52 +59,46 @@ fun ExamResultScreen(
     val totalB = scores.sumOf { it.blank }
     val totalN = scores.sumOf { it.total }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp)) {
-        item {
-            ExamTopBar("کارنامهٔ جلسه", set.title, onBack)
-            PaperCard(wash = t.accent, strip = true) {
-                Column {
-                    Text("درصد کل (با نمرهٔ منفی)", style = MaterialTheme.typography.labelLarge, color = t.inkSoft)
-                    Gap(8)
-                    // سبک کارنامهٔ «معلم ۲۸»: حلقهٔ درصد + جام + درست/غلط/نزده
-                    val totalPct = ExamScoring1406.percentOf(totalC, totalW, totalN)
-                    val ringCol = when {
-                        totalPct >= 70 -> t.positive
-                        totalPct >= 40 -> MaterialTheme.colorScheme.primary
-                        else -> t.warning
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        com.example.ui.m28.ProgressRing(
-                            progress = (totalPct.coerceAtLeast(0.0) / 100.0).toFloat(),
-                            modifier = Modifier.size(104.dp),
-                            color = ringCol,
-                        ) {
-                            Text(pctText(totalPct), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = ringCol)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        com.example.ui.m28.TrophyArt(72.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("درست: ${fa(totalC)}", color = t.positive, fontWeight = FontWeight.Bold)
-                            Text("غلط: ${fa(totalW)}", color = t.warning, fontWeight = FontWeight.Bold)
-                            Text("نزده: ${fa(totalB)}", color = t.inkSoft)
-                        }
-                    }
-                    Gap(10)
-                    // Graphics Pro (2): سهم درست / غلط / نزده در یک نوار ترکیبی
-                    com.example.ui.calm.CompositionBar(listOf(totalC to t.positive, totalW to t.warning, totalB to t.inkFaint))
-                    Gap(8)
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Pill("درست ${fa(totalC)}", t.positive)
-                        Pill("غلط ${fa(totalW)}", t.warning)
-                        Pill("نزده ${fa(totalB)}", t.inkSoft)
-                    }
-                    val used = ExamSessionStore.usedSeconds.values.sum()
-                    if (used > 0) {
-                        Gap(6)
-                        Text("زمان مصرف‌شده: ${clock(used)}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
-                    }
+    // v77: Moalem28 QuizRunScreen result layout — ScreenList «نتیجه …» + «درصد با احتساب یک‌سوم نمره منفی», header
+    // ring + TrophyArt + درست/غلط/نزده, «بازگشت / مرور پاسخ‌ها» buttons; then MyAppCfu's per-subject table and تراز.
+    val totalPct = ExamScoring1406.percentOf(totalC, totalW, totalN)
+    val ringCol = when {
+        totalPct >= 70 -> t.positive
+        totalPct >= 40 -> MaterialTheme.colorScheme.primary
+        else -> t.warning
+    }
+    com.example.ui.m28.ScreenList(
+        title = "نتیجه ${set.title}",
+        subtitle = "درصد با احتساب یک‌سوم نمره منفی",
+        onBack = onBack,
+        header = {
+            Spacer(Modifier.height(12.dp))
+            com.example.ui.m28.WrapRow(spacing = 16.dp) {
+                com.example.ui.m28.ProgressRing((totalPct.coerceAtLeast(0.0) / 100.0).toFloat(), color = ringCol) {
+                    Text(pctText(totalPct), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = ringCol)
                 }
+                com.example.ui.m28.TrophyArt(84.dp)
+                Column {
+                    Text("درست: ${fa(totalC)}", color = t.positive, fontWeight = FontWeight.Bold)
+                    Text("غلط: ${fa(totalW)}", color = t.warning, fontWeight = FontWeight.Bold)
+                    Text("نزده: ${fa(totalB)}")
+                }
+            }
+        },
+    ) {
+        item(key = "actions") {
+            com.example.ui.m28.WrapRow(Modifier.padding(16.dp), spacing = 10.dp) {
+                androidx.compose.material3.Button(onClick = onBack) { Text("بازگشت") }
+                androidx.compose.material3.OutlinedButton(onClick = onReview) { Text("مرور پاسخ‌ها") }
+            }
+        }
+        item(key = "body") {
+          Column(Modifier.padding(horizontal = 16.dp)) {
+            com.example.ui.calm.CompositionBar(listOf(totalC to t.positive, totalW to t.warning, totalB to t.inkFaint))
+            val used = ExamSessionStore.usedSeconds.values.sum()
+            if (used > 0) {
+                Gap(6)
+                Text("زمان مصرف‌شده: ${clock(used)}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
             }
             SectionTitle("درصد هر درس")
             PaperCard {
@@ -146,10 +142,11 @@ fun ExamResultScreen(
             }
             SectionTitle("پاسخ‌های غلط و درس مرتبط", fa(wrong.size))
             if (wrong.isEmpty()) Text("پاسخ غلطی ندارید.", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft)
+          }
         }
         items(wrong, key = { it.number }) { q ->
             val link = KonkoorQuestionLessonMap1406.lessonFor(q.item.id)
-            PaperCard(Modifier.padding(bottom = 8.dp), wash = t.warning) {
+            PaperCard(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), wash = t.warning) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("سؤال ${fa(q.number)} · ${q.section.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))
@@ -173,9 +170,9 @@ fun ExamResultScreen(
                 }
             }
         }
-        item {
+        item(key = "review_all") {
             Gap(12)
-            SoftButton("مرور همهٔ سؤال‌ها با پاسخ تشریحی", Modifier.fillMaxWidth(), primary = true, onClick = onReview)
+            SoftButton("مرور همهٔ سؤال‌ها با پاسخ تشریحی", Modifier.padding(horizontal = 16.dp).fillMaxWidth(), primary = true, onClick = onReview)
         }
     }
 }
@@ -200,15 +197,22 @@ fun ExamReviewScreen(
             else -> true
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp)) {
-        item {
-            ExamTopBar("مرور پاسخ‌ها", set.title, onBack)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // v77: Moalem28 ScreenList with the AppChip filter row in the header (as PastHome / Books)
+    com.example.ui.m28.ScreenList(
+        title = "مرور پاسخ‌ها",
+        subtitle = "${set.title} • ${fa(shown.size)} سؤال",
+        onBack = onBack,
+        header = {
+            Spacer(Modifier.height(10.dp))
+            com.example.ui.m28.WrapRow {
                 listOf("همه", "غلط", "نزده", "علامت‌خورده").forEachIndexed { i, label ->
                     com.example.ui.m28.AppChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) })
                 }
             }
-            Gap(10)
+        },
+    ) {
+        if (shown.isEmpty()) item(key = "empty") {
+            com.example.ui.m28.EmptyState(androidx.compose.material.icons.Icons.Rounded.Inbox, "سؤالی در این فیلتر نیست", "فیلتر دیگری را انتخاب کن.")
         }
         items(shown, key = { it.number }) { q ->
             val a = answers[q.number]
@@ -218,7 +222,7 @@ fun ExamReviewScreen(
                 a == q.item.correctOptionIndex -> t.positive
                 else -> t.warning
             }
-            PaperCard(Modifier.padding(bottom = 10.dp), wash = reviewAccent) {
+            PaperCard(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), wash = reviewAccent) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${fa(q.number)}ـ ${q.section.title}", style = MaterialTheme.typography.labelLarge, color = t.accent, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

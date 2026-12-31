@@ -201,17 +201,19 @@ internal fun M28QuizRunScreen(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
+    source: String? = null,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
     val attempts by viewModel.adaptiveExamAttempts.collectAsStateWithLifecycle()
-    val seed = rememberSaveable(subjectId, count, ordered, wrongOnly) { Random.nextInt() }
+    val past = M28PastQuiz.isPast(source)
+    val seed = rememberSaveable(subjectId, count, ordered, wrongOnly, source) { Random.nextInt() }
     // The drawn ids are fixed for this run (rotation / a new attempt saved mid-run never reshuffles them).
-    val savedIds = rememberSaveable(subjectId, count, ordered, wrongOnly, saver = listSaver<MutableList<String>, String>(save = { it.toList() }, restore = { it.toMutableList() })) { mutableListOf() }
-    val pool by androidx.compose.runtime.produceState<List<QuizQuestionItem>?>(null, uiState.allQuizQuestions) {
-        if (uiState.allQuizQuestions.isEmpty()) return@produceState
+    val savedIds = rememberSaveable(subjectId, count, ordered, wrongOnly, source, saver = listSaver<MutableList<String>, String>(save = { it.toList() }, restore = { it.toMutableList() })) { mutableListOf() }
+    val pool by androidx.compose.runtime.produceState<List<QuizQuestionItem>?>(null, uiState.allQuizQuestions, source) {
+        if (!past && uiState.allQuizQuestions.isEmpty()) return@produceState
         value = withContext(Dispatchers.Default) {
             runCatching {
-                val all = subjectPool(uiState, subjectId)
+                val all = if (past) M28PastQuiz.pool(source!!) else subjectPool(uiState, subjectId)
                 if (savedIds.isNotEmpty()) {
                     val byId = all.associateBy { it.id }; savedIds.mapNotNull { byId[it] }
                 } else {
@@ -227,7 +229,12 @@ internal fun M28QuizRunScreen(
     val g = MaterialTheme.colorScheme.success
     val r = MaterialTheme.colorScheme.danger
     val tint = subjectId?.let { subjectTones(it).text } ?: MaterialTheme.colorScheme.primary
+    val pastTitle = androidx.compose.runtime.produceState(if (past) "ادوار" else "", source) {
+        if (past) value = withContext(Dispatchers.Default) { M28PastQuiz.title(source!!) }
+    }.value
+    val srcLabel = if (past) "ادوار" else "تألیفی"
     val title = when {
+        past -> pastTitle
         wrongOnly -> "سؤال‌های غلط " + (subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "من")
         subjectId == null -> "آزمون جامع"
         else -> SubjectCatalog.getSubjectById(subjectId).shortTitle
@@ -289,7 +296,7 @@ internal fun M28QuizRunScreen(
                 item(key = "actions") {
                     WrapRow(Modifier.padding(16.dp), spacing = 10.dp) {
                         Button(onClick = { nav.pop() }) { Text("بازگشت") }
-                        if (wrong > 0) OutlinedButton(onClick = { nav.pop(); nav.push(Route.Quiz(subjectId, 0, wrongOnly = true)) }) {
+                        if (wrong > 0 && !past) OutlinedButton(onClick = { nav.pop(); nav.push(Route.Quiz(subjectId, 0, wrongOnly = true)) }) {
                             Icon(Icons.Rounded.Replay, null); Spacer(Modifier.width(6.dp)); Text("مرور غلط‌ها")
                         }
                     }
@@ -301,8 +308,8 @@ internal fun M28QuizRunScreen(
                         FancyCard(accent = if (a == null || a == -1) Color.Gray else if (a == q.correctOptionIndex) g else r) {
                             Text("${(i + 1).fa()}. ${stemOf(q).fa()}", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
-                            Text("پاسخ درست: ${q.options[q.correctOptionIndex].fa()}", color = g, fontWeight = FontWeight.Bold)
-                            if (a != null && a != -1 && a != q.correctOptionIndex && a in q.options.indices) Text("پاسخ تو: ${q.options[a].fa()}", color = r)
+                            Text("پاسخ درست: ${com.example.data.exam.SourceText.strip(q.options[q.correctOptionIndex]).fa()}", color = g, fontWeight = FontWeight.Bold)
+                            if (a != null && a != -1 && a != q.correctOptionIndex && a in q.options.indices) Text("پاسخ تو: ${com.example.data.exam.SourceText.strip(q.options[a]).fa()}", color = r)
                             explainOf(q)?.let { Bullet(it.fa()) }
                         }
                     }
@@ -320,14 +327,14 @@ internal fun M28QuizRunScreen(
         val real = HashMap<String, Int>()
         qs.forEachIndexed { i, qq -> answers[i]?.takeIf { it >= 0 }?.let { real[qq.id] = it } }
         viewModel.submitExamAttempt(
-            buildQuizExamAttempt(questions = qs, answeredOptions = real, subjectId = subjectId ?: "mixed", title = "آزمون کوتاه $title", questionTimesSeconds = times.toMap())
+            buildQuizExamAttempt(questions = qs, answeredOptions = real, subjectId = subjectId ?: "mixed", title = if (past) title else "آزمون کوتاه $title", questionTimesSeconds = times.toMap())
         )
         finished = true
     }
     Box(Modifier.fillMaxSize().testTag("quiz_run")) {
         ScreenList(
             title = title,
-            subtitle = "سؤال ${(index + 1).fa()} از ${qs.size.fa()} • تألیفی",
+            subtitle = "سؤال ${(index + 1).fa()} از ${qs.size.fa()} • $srcLabel",
             onBack = { nav.pop() },
             tint = tint,
             header = {
@@ -339,6 +346,7 @@ internal fun M28QuizRunScreen(
                 Column {
                     FancyCard(accent = tint, modifier = Modifier.testTag("quiz_question_card")) {
                         Text(stemOf(q).fa(), style = MaterialTheme.typography.titleMedium, lineHeight = MaterialTheme.typography.titleMedium.lineHeight * 1.2f)
+                        if (past) com.example.ui.exam.ExamQuestionFigure(q.id)
                     }
                     q.options.forEachIndexed { oi, opt ->
                         M28OptionRow(oi, opt, chosen, q.correctOptionIndex, g, r, tint) {
@@ -412,7 +420,7 @@ private fun M28OptionRow(oi: Int, text: String, sel: Int?, answer: Int, g: Color
             }
         }
         Spacer(Modifier.width(10.dp))
-        Text(text.fa(), Modifier.weight(1f))
+        Text(com.example.data.exam.SourceText.strip(text).fa(), Modifier.weight(1f))
     }
 }
 

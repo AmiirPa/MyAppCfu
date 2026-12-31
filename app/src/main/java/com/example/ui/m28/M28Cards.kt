@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,6 +53,9 @@ fun M28SubjectTile(
     modifier: Modifier = Modifier,
     badge: String? = null,
     icon: ImageVector = AppIcons.subject(id),
+    /** v77: Moalem28 SubjectTile `share` — the ShareBadge label (globe = common to all, groups = several). */
+    share: String? = null,
+    shareAll: Boolean = true,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -82,6 +88,7 @@ fun M28SubjectTile(
         Column(Modifier.padding(horizontal = if (small) 8.dp else 14.dp, vertical = if (small) 5.dp else 10.dp)) {
             if (line.isNotBlank()) Text(line.fa(), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!badge.isNullOrBlank()) M28BadgeChip(badge, tn.text, Modifier.padding(top = 4.dp))
+            if (!share.isNullOrBlank()) M28ShareBadge(share, shareAll, Modifier.padding(top = 4.dp))
             if (progress != null) {
                 Spacer(Modifier.height(if (small) 5.dp else 8.dp))
                 SmoothBar(progress, color = tn.text, height = if (small) 5.dp else 7.dp)
@@ -230,5 +237,32 @@ fun M28WeekCard(
             StatChip(AppIcons.Notes, "$lessonsWeek", "درس این هفته", IdentityBands[1], Modifier.weight(1f))
             StatChip(AppIcons.Test, "$quizzesWeek", "آزمون", IdentityBands[3], Modifier.weight(1f))
         }
+    }
+}
+
+/**
+ * v77: literal Moalem28 Motion.ShareBadge: «همه» on the primary container (globe), «N رشته» on the secondary container
+ * (groups), 1 dp border at 35 %, labelSmall Black. The shimmer of the big variant is left out (no endless animation).
+ */
+@Composable
+fun M28ShareBadge(label: String, all: Boolean = true, modifier: Modifier = Modifier, big: Boolean = false, onClick: (() -> Unit)? = null) {
+    if (label.isBlank()) return
+    val cs = MaterialTheme.colorScheme
+    val bg = if (all) cs.primaryContainer else cs.secondaryContainer
+    val fg = if (all) cs.onPrimaryContainer else cs.onSecondaryContainer
+    Row(
+        modifier.clip(CircleShape)
+            .background(bg)
+            .border(1.dp, (if (all) cs.primary else cs.secondary).copy(alpha = 0.35f), CircleShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = if (big) 12.dp else 8.dp, vertical = if (big) 5.dp else 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.material3.Icon(
+            if (all) androidx.compose.material.icons.Icons.Rounded.Public else androidx.compose.material.icons.Icons.Rounded.Groups,
+            null, tint = fg, modifier = Modifier.size(if (big) 16.dp else 13.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(label.fa(), color = fg, style = if (big) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, maxLines = 1)
     }
 }
