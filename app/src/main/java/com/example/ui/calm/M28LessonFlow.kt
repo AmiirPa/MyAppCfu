@@ -393,6 +393,9 @@ internal class M28FlowActions(
     val onComplete: (Boolean) -> Unit,
     val onNext: (ZeroLesson) -> Unit,
     val onBack: () -> Unit,
+    /** v72: the bookmark moved here from the header (Moalem28's header has only the «Tт» text button). */
+    val bookmarked: Boolean = false,
+    val onBookmark: (() -> Unit)? = null,
 )
 
 @Composable
@@ -599,6 +602,7 @@ private fun DoneRows(col: Color, a: M28FlowActions) {
                 colors = ButtonDefaults.buttonColors(containerColor = col, contentColor = readableOn(col)),
             ) { Text("درس بعد") }
             OutlinedButton(onClick = a.onBack) { Text("برگشت") }
+            a.onBookmark?.let { ob -> OutlinedButton(onClick = ob, modifier = Modifier.testTag("m28_bookmark")) { Text(if (a.bookmarked) "نشان‌شده ✓" else "نشان کردن") } }
         }
     }
 }

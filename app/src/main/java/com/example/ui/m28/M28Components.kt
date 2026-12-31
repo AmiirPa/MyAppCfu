@@ -328,7 +328,7 @@ fun HeroHeader(
             Column(
                 Modifier.contentWidth().statusBarsPadding()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp), // v72: Moalem28's exact header padding
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) {
@@ -344,7 +344,8 @@ fun HeroHeader(
                 content()
             }
         }
-        Box(Modifier.fillMaxWidth().height(3.dp).background(bottomGrad))
+        Box(Modifier.fillMaxWidth().height(4.dp).background(bottomGrad))
+        if (icon == null) RainbowLine(Modifier.fillMaxWidth().height(2.dp))
     }
 }
 

@@ -29,6 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -357,34 +358,31 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         val m28Header = LocalLookSkin.current == null && !readingMode.isPageStyle
         if (m28Header) {
             val bookmarked = progress?.isBookmarked == true
+            // v72: literal Moalem28 LessonScreen header — subtitle «درس • فصل x از n», emblem ring = read share of the book,
+            // bar = position, «خوانده‌شده: …», one «Tт» button, tabs and equal-width study chips (bookmark moved to the end row).
+            val tones72 = com.example.ui.m28.subjectTones(subject.id)
+            val pos72 = remember(siblings, lesson.id) { siblings.indexOfFirst { it.id == lesson.id } }
+            val count72 = siblings.size.coerceAtLeast(1)
+            val readCount72 = remember(siblings, uiState.lessonProgressMap) { siblings.count { uiState.lessonProgressMap[it.id]?.isCompleted == true } }
+            val curRead72 = progress?.isCompleted == true
             com.example.ui.m28.M28LessonHeader(
                 subjectId = subject.id,
                 title = lesson.title,
-                subtitle = remember(lesson.id) { lessonBreadcrumb(lesson, subject.id) },
-                progress = if (finished || sections.isEmpty()) 1f else (index + 1f) / sections.size,
-                progressLine = if (finished) "درس تمام شد" else if (sections.isEmpty()) "" else sectionCounterLabel(sections[index]),
+                subtitle = if (pos72 >= 0) "${subject.shortTitle} • درس ${faDigits(pos72 + 1)} از ${faDigits(siblings.size)}"
+                    else remember(lesson.id) { lessonBreadcrumb(lesson, subject.id) },
+                progress = if (pos72 >= 0) (pos72 + 1f) / count72 else if (finished || sections.isEmpty()) 1f else (index + 1f) / sections.size,
+                emblemProgress = readCount72.toFloat() / count72,
+                progressLine = "خوانده‌شده: ${faDigits(readCount72)} از ${faDigits(siblings.size)} درس" + if (curRead72) " • این درس ✓" else "",
                 onBack = { nav.pop() },
                 trailing = {
-                    Row {
-                        if (m28Flow) ReadingStyleQuickSwitch(lessonId = lesson.id) else
-                        IconButton(onClick = { nav.push(Route.LessonMemorize(lesson.id)) }, modifier = Modifier.testTag("lesson_memorize_btn")) {
-                            Icon(com.example.ui.m28.AppIcons.TabTips, contentDescription = "حفظ‌کردنی‌های این درس", tint = com.example.ui.m28.subjectTones(subject.id).text)
-                        }
-                        IconButton(onClick = { viewModel.toggleBookmark(lesson) }) {
-                            Icon(
-                                if (bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                                contentDescription = "نشان کردن",
-                                tint = if (bookmarked) accent else com.example.ui.m28.subjectTones(subject.id).text
-                            )
-                        }
-                    }
+                    ReadingStyleQuickSwitch(lessonId = lesson.id, icon = Icons.Rounded.TextFields, tint = tones72.text)
                 },
                 tabs = listOf("درسنامه" to com.example.ui.m28.AppIcons.TabText, "حفظی‌ها" to com.example.ui.m28.AppIcons.TabCodes),
                 selectedTab = 0,
                 onTab = { i -> if (i == 1) nav.push(Route.LessonMemorize(lesson.id)) },
                 chips = buildList {
                     if (!finished && sections.size > 1) add(com.example.ui.m28.M28Chip("بخش‌ها", com.example.ui.m28.AppIcons.TabMap, sections.size, "m28_chip_outline") { showOutline = true })
-                    if (prep.hasPrerequisites) add(com.example.ui.m28.M28Chip("پیش‌نیازها", com.example.ui.m28.AppIcons.TabTips, null, "m28_chip_prereq") { showStuck = true })
+                    if (prep.hasPrerequisites) add(com.example.ui.m28.M28Chip("پیش‌نیاز", com.example.ui.m28.AppIcons.TabTips, prerequisiteLinks.size.takeIf { it > 0 }, "m28_chip_prereq") { showStuck = true })
                     add(com.example.ui.m28.M28Chip("حفظی", com.example.ui.m28.AppIcons.TabFreq, null, "m28_chip_memo") { nav.push(Route.LessonMemorize(lesson.id)) })
                 }
             )
@@ -795,6 +793,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                             },
                             onNext = { n -> nav.openLesson(n.id) },
                             onBack = { nav.pop() },
+                            bookmarked = bookmarkedNow,
+                            onBookmark = { viewModel.toggleBookmark(lesson) },
                         )
                     }
                     androidx.compose.runtime.CompositionLocalProvider(LocalNotInBookLessonId provides lesson.id) {

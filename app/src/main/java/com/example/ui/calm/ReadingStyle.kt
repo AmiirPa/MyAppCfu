@@ -291,14 +291,17 @@ private fun Modifier.clip16(): Modifier = this.clip(RoundedCornerShape(12.dp))
 fun ReadingStyleQuickSwitch(
     modifier: Modifier = Modifier,
     lessonId: String? = null,
-    preview: com.example.ui.calm.pagestyles.StylePreviewSource? = null
+    preview: com.example.ui.calm.pagestyles.StylePreviewSource? = null,
+    /** v72: the m28 lesson header shows Moalem28's «Tт» (تنظیم متن) icon in the subject colour instead. */
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    tint: androidx.compose.ui.graphics.Color? = null,
 ) {
     val ctx = LocalContext.current
     val current = rememberReadingStyle(lessonId)
     var open by androidx.compose.runtime.remember { mutableStateOf(false) }
     Box(modifier) {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("reading_style_switch")) {
-            Icon(current.icon, contentDescription = "سبک خواندن: ${current.label}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(icon ?: current.icon, contentDescription = if (icon != null) "تنظیم متن" else "سبک خواندن: ${current.label}", tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (open) {
             val perLesson = lessonId != null && ReadingStyleState.lessonOverride(ctx, lessonId) != null

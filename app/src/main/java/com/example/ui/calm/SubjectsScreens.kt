@@ -632,6 +632,12 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     }
 
     val m28Detail = m28Look()
+    if (m28SubjectPort()) {
+        // v72: literal port of Moalem28's SubjectScreen (M28SubjectScreens.kt); MyAppCfu-only extras (search, breadcrumbs,
+        // «شروع از صفر» folder, stage folders, review group) are not on this page any more — the books are its «منابع».
+        M28SubjectScreen(subjectId, meta.shortTitle, meta.title, detailData, loadingLessons, progress, done, lessons.size, nav)
+        return
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("subject_detail_screen_$subjectId"),
         contentPadding = PaddingValues(bottom = 32.dp)
@@ -1072,6 +1078,11 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
     }
     val chapterFolderState = book?.let { rememberOpenChapterState(it, uiState.lessonProgressMap) }
     val m28Book = m28Look()
+    if (m28SubjectPort() && book != null) {
+        // v72: literal port of Moalem28's NotesSubjectScreen (درسنامه list), lessons grouped by سرفصل.
+        M28BookNotesScreen(subjectId, meta.shortTitle, book, uiState.lessonProgressMap, nav)
+        return
+    }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
             if (book != null) {

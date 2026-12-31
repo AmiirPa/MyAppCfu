@@ -164,6 +164,7 @@ abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
     @Test fun s01_home() = shoot("01_home", "today_next_lesson_card", settleMs = 30_000) { vm, st, nav -> TabWithBar(CalmTab.TODAY, vm, st, nav) }
     @Test fun s02_subjects() = shoot("02_subjects", "subjects_quick_links") { vm, st, nav -> TabWithBar(CalmTab.SUBJECTS, vm, st, nav) }
     @Test fun s03_subject_farsi() = shoot("03_subject_farsi", ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }) { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
+    @Test fun s03b_book_farsi() = shoot("03b_book_farsi", ready = { FlashcardAndQuizBank.allLessons.size > 1000 }) { vm, st, nav -> RouteWith(Route.Book("farsi", "G10"), vm, st, nav) }
     @Test fun s04_lesson() = prepLesson().let { shoot("04_lesson", "lesson_outline_btn", ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
     @Test fun s05_quiz() = shoot("05_quiz") { vm, st, nav -> RouteWith(Route.Quiz("arabic"), vm, st, nav) }
     @Test fun s06_practice() = shoot("06_practice", "practice_hero") { vm, st, nav -> TabWithBar(CalmTab.PRACTICE, vm, st, nav) }
@@ -189,6 +190,7 @@ class ScreenHarnessDarkTest : ScreenHarnessBase("dark")
 abstract class ScreenHarnessTallBase(suffix: String) : ShotCore(suffix) {
     @Test fun t01_home_full() = shoot("01b_home_full", settleMs = 30_000) { vm, st, nav -> CalmTabPage(CalmTab.TODAY, vm, st, nav, null) }
     // v69: the lesson body (Moalem28 renderer) on a tall page, so headers / lists / tip boxes / tables are in the shot
+    @Test fun t03_subject_full() = shoot("03c_subject_full", ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }, settleMs = 20_000) { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
     @Test fun t04_lesson_full() = prepLesson().let { shoot("04b_lesson_full", ready = lessonReady, settleMs = 30_000) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
     // v71: a lesson with headings + a real table + examples, on the tall page
     @Test fun t04c_lesson_tables() = TABLE_LESSON.let { id -> println("TABLE_LESSON=$id"); prepLesson(id); shoot("04c_lesson_tables", ready = readyFor(id), settleMs = 30_000) { vm, st, nav -> LessonReaderScreen(id, vm, st, nav) } }

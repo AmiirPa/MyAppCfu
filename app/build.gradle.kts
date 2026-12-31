@@ -21,16 +21,16 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 71
-        versionName = "71.0"
+        versionCode = 72
+        versionName = "72.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // CI build number: every CI build gets a higher versionCode and a visible build tag,
     // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
     System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-        defaultConfig.versionCode = 710000 + build
-        defaultConfig.versionName = "71.0-b$build"
+        defaultConfig.versionCode = 720000 + build
+        defaultConfig.versionName = "72.0-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -131,6 +131,9 @@ tasks.withType<Test> {
     // -PtestHeap=2g on small machines (sandbox: tools/screens.sh); CI keeps 4g.
     maxHeapSize = (project.findProperty("testHeap") as String?) ?: "4g"
     jvmArgs("-Xss16m")
+    // v72: sandbox runs can pass -PtestForks=1 -PtestForkEvery=150 (the v71 full run lost its Gradle daemon to memory).
+    maxParallelForks = (project.findProperty("testForks") as String?)?.toInt() ?: 1
+    (project.findProperty("testForkEvery") as String?)?.toLong()?.let { setForkEvery(it) }
     // tools/screens.sh: ScreenHarness writes its PNGs here; a local Maven dir for Robolectric's android-all jar.
     (project.findProperty("screensDir") as String?)?.let { systemProperty("screensDir", it) }
     (project.findProperty("robolectricM2") as String?)?.let { systemProperty("maven.repo.local", it) }

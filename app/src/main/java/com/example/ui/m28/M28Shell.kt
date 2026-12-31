@@ -2,6 +2,8 @@ package com.example.ui.m28
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -202,9 +204,12 @@ fun M28LessonHeader(
     onTab: (Int) -> Unit = {},
     chips: List<M28Chip> = emptyList(),
     below: @Composable () -> Unit = {},
+    /** v72: the emblem ring shows the subject's read share (Moalem28: «خوانده‌شده»), the bar the position in the book. */
+    emblemProgress: Float? = null,
 ) {
     val t = subjectTones(subjectId)
     val cs = MaterialTheme.colorScheme
+    // v72: literal port of Moalem28 LessonScreen's HeroHeader block (NotesScreens.kt).
     HeroHeader(
         title = title,
         subtitle = subtitle,
@@ -215,56 +220,63 @@ fun M28LessonHeader(
         icon = subjectIcon(subjectId),
         trailing = trailing,
         compactTitleLines = 1,
-        titleMaxLines = 3,
     ) {
-        Spacer(Modifier.height(if (Compact.on) 2.dp else 6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!Compact.on) {
-                SubjectEmblem(subjectIcon(subjectId), t, 46.dp, progress)
+        val compact = Compact.on
+        // Small screens: the subtitle already says «درس x از n»; the progress row is dropped to save height.
+        if (!compact) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SubjectEmblem(subjectIcon(subjectId), t, 46.dp, emblemProgress ?: progress)
                 Spacer(Modifier.width(10.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                SmoothBar(progress, color = t.text, height = if (Compact.on) 5.dp else 9.dp)
-                if (progressLine.isNotBlank()) {
+                Column(Modifier.weight(1f)) {
+                    SmoothBar(progress, color = t.text)
                     Spacer(Modifier.height(4.dp))
                     Text(progressLine.fa(), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1)
                 }
             }
         }
-        // v70 keypad (240×320): header = one title line + subtitle + thin bar; tabs and chips are collapsed (the same
-        // actions stay on the trailing icons and the body's outline row) so the lesson body is visible above the fold.
-        if (tabs.isNotEmpty() && !Compact.on) {
-            Spacer(Modifier.height(10.dp))
+        if (tabs.size > 1 || chips.isNotEmpty()) {
+            Spacer(Modifier.height(if (compact) 3.dp else 10.dp))
+            // Segmented tabs with a sliding indicator (درسنامه / حفظی‌ها).
             SlidingTabs(tabs.map { it.first }, tabs.map { it.second }, selectedTab, t.text, Modifier.testTag("m28_lesson_tabs"), onTab)
         }
-        if (chips.isNotEmpty() && !Compact.on) {
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                chips.forEach { c -> M28CountChip(c, t.text) }
-            }
+        if (chips.isNotEmpty()) {
+            Spacer(Modifier.height(if (compact) 3.dp else 8.dp))
+            M28StudyChips(chips, t)
         }
         below()
-        Spacer(Modifier.height(if (Compact.on) 2.dp else 6.dp))
     }
 }
 
+/** Literal port of Moalem28 `StudyChips` (LessonExtras.kt): equal-width pills, icon (not on small screens), label, count. */
 @Composable
-private fun M28CountChip(c: M28Chip, color: Color) {
+private fun M28StudyChips(chips: List<M28Chip>, tones: SubjectTones) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier.testTag(c.tag).pressable(c.onClick).clip(shape)
-            .background(color.copy(alpha = if (cs.isDark) 0.14f else 0.08f))
-            .border(1.dp, color.copy(alpha = 0.45f), shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        c.icon?.let { Icon(it, null, tint = color, modifier = Modifier.size(18.dp)) }
-        Text(c.label.fa(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        c.count?.let { n ->
-            Box(Modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 1.dp)) {
-                Text(n.fa(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, color = color)
+    val compact = Compact.on
+    // Narrow or large-font phones: no chip icons, so the labels are not cut («بخ…»).
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val noIcons = compact || conf.screenWidthDp < 380 || conf.fontScale > 1.15f
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp)) {
+        chips.forEach { c ->
+            val shape = RoundedCornerShape(50)
+            val fg = tones.text
+            Row(
+                Modifier.weight(1f).heightIn(min = if (compact) 30.dp else 36.dp).testTag(c.tag).focusRing(shape).clip(shape)
+                    .background(tones.text.copy(alpha = if (cs.isDark) 0.14f else 0.08f))
+                    .border(1.dp, tones.text.copy(alpha = 0.45f), shape)
+                    .clickable(onClick = c.onClick)
+                    .padding(horizontal = if (compact) 4.dp else 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+            ) {
+                if (!noIcons && c.icon != null) { Icon(c.icon, null, Modifier.size(16.dp), tint = fg); Spacer(Modifier.width(3.dp)) }
+                Text(c.label.fa(), color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                c.count?.let { n ->
+                    Spacer(Modifier.width(4.dp))
+                    Box(
+                        Modifier.clip(CircleShape).background(tones.text.copy(alpha = 0.16f)).padding(horizontal = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(n.fa(), color = fg, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1) }
+                }
             }
         }
     }

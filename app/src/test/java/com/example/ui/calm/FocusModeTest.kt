@@ -57,7 +57,11 @@ class FocusModeTest {
         rule.setContent {
             MyApplicationTheme { CalmTheme { Surface(color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize()) { LessonReaderScreen(lessonId, vm, state, nav) } } } }
         }
-        rule.waitUntil(60_000) { rule.onAllNodesWithTag("lesson_outline_btn").fetchSemanticsNodes().isNotEmpty() }
+        // v71+: the default VERTICAL reader is the Moalem28 lesson list, which has no outline row (its «بخش‌ها» chip is in the header)
+        rule.waitUntil(60_000) {
+            rule.onAllNodesWithTag("lesson_outline_btn").fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodesWithTag("m28_chip_outline", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
         repeat(nexts) {
             rule.runOnUiThread { com.example.ui.keypad.KeypadKeys.reader?.invoke(com.example.ui.keypad.ReaderKey.NEXT) }
             rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
