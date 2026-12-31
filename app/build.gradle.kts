@@ -138,6 +138,11 @@ tasks.withType<Test> {
     (project.findProperty("testForkEvery") as String?)?.toLong()?.let { setForkEvery(it) }
     // tools/screens.sh: ScreenHarness writes its PNGs here; a local Maven dir for Robolectric's android-all jar.
     (project.findProperty("screensDir") as String?)?.let { systemProperty("screensDir", it) }
+    // v78: CI run 53042591154 hit the 55-min limit; the Robolectric screenshot classes (*ShotsTest) are slow and
+    // only produce PNGs for local review, so the default run skips them. Local shot runs pass -PscreensDir or -PincludeShots.
+    if (project.findProperty("screensDir") == null && project.findProperty("includeShots") == null) {
+        filter { excludeTestsMatching("*ShotsTest"); isFailOnNoMatchingTests = false }
+    }
     (project.findProperty("robolectricM2") as String?)?.let { systemProperty("maven.repo.local", it) }
     testLogging {
         events("passed", "failed", "skipped")
