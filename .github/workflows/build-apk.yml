@@ -42,7 +42,7 @@ env:
 jobs:
   build-apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 80
     outputs:
       version_name: ${{ steps.version.outputs.version_name }}
       build_number: ${{ github.run_number }}
@@ -247,7 +247,7 @@ jobs:
   official-release:
     if: github.event_name == 'workflow_dispatch' && inputs.official_release
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - name: Checkout project
         uses: actions/checkout@v5

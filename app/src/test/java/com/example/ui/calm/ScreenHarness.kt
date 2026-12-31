@@ -74,7 +74,6 @@ abstract class ShotCore(private val suffix: String) {
         // (produceState / offMain results never land: M28LoadersTest.compositionCoroutineProbe prints a..e = 0). The
         // screens draw their caches at once, so the harness fills the caches the async pages read (jobs, Moalem28 extras,
         // the planner's lesson list) and composes the screen a second time after the settle (ViewModels keep their data).
-        com.example.ui.calm.M28JobsStore.load(ctx)
         com.example.ui.calm.M28ExtrasStore.load(ctx)
         runCatching { com.example.ui.m28.planner.PlanContentCache.put(state.allLessons.size to state.allQuizQuestions.size, com.example.ui.m28.planner.Content.build(state)) }
             .onFailure { println("PLAN-CONTENT failed: $it") }
@@ -191,9 +190,7 @@ abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
     @Test fun s10_exam_hub() = shoot("10_exam_hub") { vm, st, nav -> RouteWith(Route.Tool(ToolId.EXAM_ARCHIVE), vm, st, nav) }
     @Test fun s11_farhangian() = shoot("11_farhangian") { _, _, _ -> com.example.ui.farhangian.FarhangianPowerScreen(onBack = {}) }
     // v76: Moalem28 ports added in v74–v76
-    @Test fun s13_psych() = shoot("14_psych", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.COUNSELING, "m28psych"), vm, st, nav) }
     @Test fun s14_timer() = shoot("15_timer", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.FOCUS_TIMER), vm, st, nav) }
-    @Test fun s15_advice() = shoot("16_advice", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.COUNSELING, "m28advice"), vm, st, nav) }
     @Test fun s16_books() = shoot("17_books", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Resources, vm, st, nav) }
     @Test fun s17_domains() = shoot("18_domains", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ALL_LESSONS), vm, st, nav) }
     @Test fun s18_settings() = shoot("19_settings", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ADVANCED_SETTINGS), vm, st, nav) }

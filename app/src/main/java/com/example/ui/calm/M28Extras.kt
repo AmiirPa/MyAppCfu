@@ -51,32 +51,29 @@ import com.example.ui.m28.fs.FactSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/*
- * v74: data of two Moalem28 home cards that MyAppCfu had no source for, copied verbatim from Moalem28's
- * assets/content.json into the new asset m28_extras.json («tips» → «نکته امروز», «advice» → «مشاوره: ماده ۲۸ یا
- * فرهنگیان؟» + the literal Moalem28 AdviceScreen). Parsed once, off the main thread.
+/**
+ * v78: «نکته امروز» of the Moalem28-style home card. MyAppCfu copies only Moalem28's LOOK: the v74 asset
+ * m28_extras.json (Moalem28's Article-28 tips and «مشاوره: ماده ۲۸ یا فرهنگیان؟» advice) is removed. The tips now come
+ * from MyAppCfu's own Konkur planner tip bank (planner assets data/tips.json.gz, ir.konkur.planner.data.Tips), general
+ * study tips only (no soldier-teacher / recruitment lines on the home card). Loaded once, off the main thread.
  */
-internal data class M28AdviceSection(val id: String, val title: String, val emoji: String, val summary: String, val blocks: List<String>)
-internal data class M28Extras(val tips: List<String>, val advice: List<M28AdviceSection>)
+internal data class M28Extras(val tips: List<String>)
 
 internal object M28ExtrasStore {
     @Volatile private var cached: M28Extras? = null
+    private val notOnHome = listOf("سرباز معلم", "استخدام", "ماده ۲۸", "ماده 28")
     fun peek() = cached
     fun load(ctx: Context): M28Extras {
         cached?.let { return it }
         val e = runCatching {
-            val o = org.json.JSONObject(ctx.assets.open("m28_extras.json").bufferedReader().use { it.readText() })
-            val tipsA = o.optJSONArray("tips")
-            val tips = List(tipsA?.length() ?: 0) { tipsA!!.getString(it) }
-            val advA = o.optJSONArray("advice")
-            val adv = List(advA?.length() ?: 0) { i ->
-                val a = advA!!.getJSONObject(i)
-                val bl = a.optJSONArray("blocks")
-                M28AdviceSection(a.optString("id"), a.optString("title"), a.optString("emoji"), a.optString("summary"),
-                    List(bl?.length() ?: 0) { j -> bl!!.getJSONObject(j).optString("text") })
-            }
-            M28Extras(tips, adv)
-        }.getOrDefault(M28Extras(emptyList(), emptyList()))
+            val tips = ir.konkur.planner.data.Tips.all(ctx.applicationContext)
+                .asSequence()
+                .filter { t -> t.category != "سرباز معلم" && notOnHome.none { t.text.contains(it) } }
+                .map { it.text.trim() }
+                .filter { it.length in 20..260 }
+                .toList()
+            M28Extras(tips)
+        }.getOrDefault(M28Extras(emptyList()))
         cached = e
         return e
     }
@@ -88,25 +85,9 @@ internal fun rememberM28Extras(): M28Extras? {
     // v76: cached value at once; otherwise loaded off the main thread with a timeout (never an endless blank page)
     val v by produceState<M28Extras?>(M28ExtrasStore.peek()) {
         if (value != null) return@produceState
-        value = com.example.ui.m28.planner.PlannerViewModel.offMain(8_000) { M28ExtrasStore.load(ctx) }?.getOrNull() ?: M28Extras(emptyList(), emptyList())
+        value = com.example.ui.m28.planner.PlannerViewModel.offMain(8_000) { M28ExtrasStore.load(ctx) }?.getOrNull() ?: M28Extras(emptyList())
     }
     return v
-}
-
-/** Moalem28 home «مشاوره: ماده ۲۸ یا فرهنگیان؟» card. */
-@Composable
-internal fun M28AdviceHomeCard(onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    FancyCard(onClick = onClick, accent = cs.secondary, modifier = Modifier.testTag("m28_home_advice")) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(AppIcons.Advice, cs.secondary, 38.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("مشاوره: ماده ۲۸ یا فرهنگیان؟", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text("سربازی، بومی بودن، ظرفیت شهرستان‌ها، برنامه‌ی موازی و منابع", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
-            }
-        }
-    }
 }
 
 /** Moalem28 home «نکته امروز» card (tip of the day by day of year). */
@@ -127,56 +108,6 @@ internal fun M28TipCard(tip: String) {
 internal fun tipOfToday(tips: List<String>): String =
     if (tips.isEmpty()) "" else tips[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % tips.size]
 
-/** Literal port of Moalem28 AdviceScreen (sections fold open, chip index, FactSheet blocks); book chips dropped. */
-@Composable
-internal fun M28AdviceScreen(nav: CalmNavigator) {
-    val ex = rememberM28Extras()
-    val sections = ex?.advice.orEmpty()
-    var openIds by rememberSaveable { mutableStateOf("guide") }
-    val open = openIds.split(',').filter { it.isNotBlank() }.toSet()
-    fun toggle(id: String) { openIds = (if (id in open) open - id else open + id).joinToString(",") }
-    val colors = com.example.ui.m28.Harmony.colors
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("m28_advice_screen")) {
-        ScreenList(title = "مشاوره", subtitle = "ماده ۲۸ یا فرهنگیان، سربازی، بومی، ظرفیت‌ها، منابع", onBack = { nav.pop() }) {
-            if (ex != null && sections.isEmpty()) {
-                item(key = "empty") { com.example.ui.m28.EmptyState(AppIcons.Advice, "محتوای مشاوره در این نسخه نیست", "", MaterialTheme.colorScheme.primary) }
-                return@ScreenList
-            }
-            item(key = "index") {
-                WrapRow(Modifier.padding(horizontal = 16.dp), spacing = 6.dp) {
-                    sections.forEach { s -> AppChip(selected = s.id in open, onClick = { toggle(s.id) }, label = { Text((s.emoji + " " + s.title).trim().fa()) }) }
-                }
-            }
-            sections.forEachIndexed { si, s ->
-                val col = colors[si % colors.size]
-                val isOpen = s.id in open
-                item(key = "h_${s.id}", contentType = "advice_header") {
-                    FancyCard(onClick = { toggle(s.id) }, accent = col) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (s.emoji.isNotBlank()) { Text(s.emoji, style = MaterialTheme.typography.titleLarge); Spacer(Modifier.width(10.dp)) }
-                            Column(Modifier.weight(1f)) {
-                                Text(s.title.fa(), fontWeight = FontWeight.Black, color = col)
-                                if (s.summary.isNotBlank()) Text(s.summary.fa(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Icon(if (isOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-                if (isOpen) s.blocks.forEachIndexed { bi, b ->
-                    item(key = "b_${s.id}_$bi", contentType = "advice_block") { FancyCard(accent = col) { FactSheet(b, col) } }
-                }
-            }
-            item(key = "foot") {
-                Text(
-                    "ملاک نهایی همیشه متن دفترچه‌ی سال آزمون است. مواردی که «(با منبع چک شود)» دارند تأیید رسمی نشده‌اند.".fa(),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-            }
-        }
-    }
-}
-
 /**
  * v75: Moalem28 home «اپ‌های قبول شو» card (same FancyCard / IconBadge(Qabul) / titleSmall + labelMedium). Moalem28's
  * three Qabulsho apps (43 MB of assets, teacher-recruitment exams) are not copied; the card opens MyAppCfu's
@@ -190,7 +121,7 @@ internal fun M28QabulHomeCard(onClick: () -> Unit) {
             IconBadge(AppIcons.Qabul, cs.primary, 38.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("آزمون‌های قبول شو", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("آزمون‌های ادوار", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text("کنکور سراسری • امتحان نهایی • فرهنگیان", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
             }
         }

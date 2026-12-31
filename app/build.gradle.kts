@@ -21,16 +21,16 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 77
-        versionName = "77.0"
+        versionCode = 78
+        versionName = "78.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // CI build number: every CI build gets a higher versionCode and a visible build tag,
     // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
     System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-        defaultConfig.versionCode = 770000 + build
-        defaultConfig.versionName = "77.0-b$build"
+        defaultConfig.versionCode = 780000 + build
+        defaultConfig.versionName = "78.0-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -127,7 +127,9 @@ android {
 }
 
 tasks.withType<Test> {
-    timeout.set(Duration.ofMinutes((project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 40L))
+    // v78: 40 → 55 min (CI run 53016664151: 742 tests on the 2-core runner hit 40 min; 20 of them were four AppNotIdle
+    // hangs, now fixed in M28Bind). The build-apk job allows 80 min for tests + release build.
+    timeout.set(Duration.ofMinutes((project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 55L))
     // -PtestHeap=2g on small machines (sandbox: tools/screens.sh); CI keeps 4g.
     maxHeapSize = (project.findProperty("testHeap") as String?) ?: "4g"
     jvmArgs("-Xss16m")

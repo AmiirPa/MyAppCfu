@@ -122,6 +122,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // v78: debug builds log every disk read/write and network call made on the main thread (logcat «StrictMode»),
+        // so a regression in startup or lesson opening shows up at once; release builds are untouched.
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(
+                android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build()
+            )
+        }
         // راه‌اندازی سبک: هیچ کاتالوگ فرعی، پیش‌بارگذاری دیسک یا بنر سنگینی در شروع برنامه بارگذاری نمی‌شود.
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.

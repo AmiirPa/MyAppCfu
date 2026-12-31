@@ -11,31 +11,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import com.example.ui.calm.psychFit
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** v76: the data the planner / psych / advice screens load off the main thread must arrive (they showed «در حال بارگذاری…» for ever). */
+/** v76: the data the planner screens and the home tip card load off the main thread must arrive (they showed «در حال بارگذاری…» for ever). */
 @RunWith(RobolectricTestRunner::class)
 class M28LoadersTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
 
-    @Test fun jobsAssetLoadsOnMainAndIo() {
-        val main = com.example.ui.calm.M28JobsStore.load(ctx)
-        println("JOBS main=${main.size}")
-        assertTrue("m28_jobs.json has jobs", main.isNotEmpty())
-        val io = runBlocking { withTimeout(10_000) { withContext(Dispatchers.IO) { com.example.ui.calm.M28JobsStore.load(ctx) } } }
-        assertTrue(io.isNotEmpty())
-        assertTrue("psych fits", main.any { com.example.ui.calm.PsychGroups.contains(it.psychFit) })
-    }
-
     @Test fun extrasAssetLoads() {
         val e = runBlocking { withTimeout(10_000) { withContext(Dispatchers.IO) { com.example.ui.calm.M28ExtrasStore.load(ctx) } } }
-        println("EXTRAS tips=${e.tips.size} advice=${e.advice.size}")
-        assertTrue(e.advice.isNotEmpty() && e.tips.isNotEmpty())
+        println("EXTRAS tips=${e.tips.size}")
+        // v78: «نکته امروز» comes from MyAppCfu's own Konkur tip bank; none of Moalem28's Article-28 content may reach it
+        assertTrue(e.tips.isNotEmpty())
+        val banned = listOf("ماده ۲۸", "ماده 28", "استخدام", "سرباز معلم", "مشاور واحد آموزشی", "معلم ۲۸")
+        assertTrue("no Article-28 wording in the home tips", e.tips.none { t -> banned.any { t.contains(it) } })
     }
 
     @Test fun plannerContentBuilds() {
@@ -72,32 +65,6 @@ class M28LoadersTest {
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
             looper.idle()
         }
-    }
-
-    @Volatile private var seenJobs: List<Any>? = null
-
-    /** The same path the psych screen takes: produceState in a composition, first load on a background thread. */
-    @Test fun jobsArriveInComposition() {
-        com.example.ui.calm.M28JobsStore.clearCache()
-        val controller = org.robolectric.Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
-        controller.get().setContent {
-            val j = com.example.ui.calm.rememberM28Jobs()
-            androidx.compose.runtime.SideEffect { seenJobs = j }
-        }
-        pump(20_000) { seenJobs != null || com.example.ui.calm.M28JobsStore.peek() != null }
-        // Robolectric runs no composition effect past its first frame (see compositionCoroutineProbe), so the async load
-        // itself is covered by jobsAssetLoadsOnMainAndIo; here: with a warm cache a new composition draws the jobs at once
-        // (the screen's re-entry path, no loading page).
-        println("COMPOSE jobs cache after effect=${com.example.ui.calm.M28JobsStore.peek()?.size}")
-        com.example.ui.calm.M28JobsStore.load(ctx)
-        if (seenJobs == null) {
-            controller.get().findViewById<android.view.ViewGroup>(android.R.id.content).removeAllViews()
-            controller.get().setContent { val j = com.example.ui.calm.rememberM28Jobs(); androidx.compose.runtime.SideEffect { seenJobs = j } }
-            pump(2_000) { seenJobs != null }
-        }
-        println("COMPOSE jobs=${seenJobs?.size}")
-        assertTrue("jobs arrive in a composition", (seenJobs?.size ?: 0) > 0)
-        controller.pause().stop().destroy()
     }
 
     /** The planner tab: lesson list + saved plan must arrive (no endless «در حال بارگذاری…»). */

@@ -245,7 +245,8 @@ fun MyApplicationTheme(
             typography = activeTypography,
             shapes = com.example.ui.m28.M28Shapes
         ) {
-            com.example.ui.m28.M28Bind(colorScheme, resolvedDarkTheme)
+            // v78: icons only; CalmTheme (always inside in the app) publishes the colour harmony — two publishers fought for ever
+            com.example.ui.m28.M28Bind(colorScheme, resolvedDarkTheme, publishHarmony = false)
             ProvideTextStyle(
                 value = activeTypography.bodyMedium.copy(
                     fontFamily = activeFontFamily,

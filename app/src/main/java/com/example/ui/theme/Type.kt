@@ -88,7 +88,7 @@ enum class BuiltInFontPreset(
     @param:FontRes val boldRes: Int = regularRes
 ) {
     SYSTEM(persianTitle = "فونت گوشی", persianSubtitle = "قلم خود اندروید"),
-    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "پیش‌فرض؛ خوانا و مدرن (قلم «معلم ۲۸»)", regularRes = R.font.vazirmatn, mediumRes = R.font.vazirmatn_medium, boldRes = R.font.vazirmatn_bold),
+    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "پیش‌فرض؛ خوانا و مدرن", regularRes = R.font.vazirmatn, mediumRes = R.font.vazirmatn_medium, boldRes = R.font.vazirmatn_bold),
     ESTEDAD(persianTitle = "استعداد", persianSubtitle = "گرد و نرم، برای متن بلند", regularRes = R.font.estedad, boldRes = R.font.estedad_bold),
     SHABNAM(persianTitle = "شبنم", persianSubtitle = "ساده و سبک", regularRes = R.font.shabnam, boldRes = R.font.shabnam_bold),
     NOON(persianTitle = "نون", persianSubtitle = "کتابی و رسمی", regularRes = R.font.noon);

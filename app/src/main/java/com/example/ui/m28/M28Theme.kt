@@ -262,10 +262,20 @@ fun m28Typography(ff: FontFamily, bold: Boolean = false, align: androidx.compose
 
 /** Publishes the harmony (drawing code) and binds the icon set; call once inside any theme that uses the M28 look. */
 @Composable
-fun M28Bind(scheme: ColorScheme, dark: Boolean) {
+fun M28Bind(scheme: ColorScheme, dark: Boolean, publishHarmony: Boolean = true) {
     AppIcons.bind(LocalContext.current.resources)
-    val harmonyNow = remember(scheme.primary, scheme.surfaceContainer, dark) { harmonyList(scheme.primary, dark, scheme.surfaceContainer) }
-    if (Harmony.colors != harmonyNow) Harmony.colors = harmonyNow
+    // v78 (CI AppNotIdle «Compose did not get idle … infinite composition loop»): MyApplicationTheme and CalmTheme both
+    // bound here, each READ Harmony.colors during composition and wrote its own list when it differed. Under a look whose
+    // scheme differs from the base theme (every skin look, or a palette change) the two wrote in turn for ever — an
+    // endless recomposition storm on the phone too (jank, battery). Now only the innermost theme publishes (the outer one
+    // passes publishHarmony = false), the read does not subscribe, and the write happens after composition.
+    if (publishHarmony) {
+        val harmonyNow = remember(scheme.primary, scheme.surfaceContainer, dark) { harmonyList(scheme.primary, dark, scheme.surfaceContainer) }
+        androidx.compose.runtime.SideEffect {
+            val cur = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { Harmony.colors }
+            if (cur != harmonyNow) Harmony.colors = harmonyNow
+        }
+    }
     // v68: the m28 motion switch follows «کاهش حرکت», the phone's «حذف انیمیشن‌ها», keypad mode and low-RAM phones
     // (Android 8.1 Hanofer): it was never set, so m28 components animated even with animations off.
     val ctx = LocalContext.current
@@ -330,7 +340,10 @@ fun M28Theme(
     val scheme = remember(scheme0, compact, dark) { if (compact) highContrast(scheme0, dark) else scheme0 }
     // Publish the harmony for drawing code (Vivid) and match the system bar icons to the theme.
     val harmonyNow = remember(scheme.primary, scheme.surfaceContainer, dark) { harmonyList(scheme.primary, dark, scheme.surfaceContainer) }
-    if (Harmony.colors != harmonyNow) Harmony.colors = harmonyNow
+    androidx.compose.runtime.SideEffect {
+        val cur = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { Harmony.colors }
+        if (cur != harmonyNow) Harmony.colors = harmonyNow
+    }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {

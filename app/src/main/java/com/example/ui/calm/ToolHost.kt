@@ -103,14 +103,6 @@ fun ToolHost(
         )
         return
     }
-    if (route.tool == ToolId.COUNSELING && route.arg == "m28psych") {
-        M28PsychScreen(nav)
-        return
-    }
-    if (route.tool == ToolId.COUNSELING && route.arg == "m28advice") {
-        M28AdviceScreen(nav)
-        return
-    }
     if (route.tool == ToolId.FOCUS_TIMER) {
         M28FocusTimerScreen(viewModel, nav, uiState)
         return
