@@ -294,6 +294,8 @@ fun HeroHeader(
     /** Subject screens (v2.5): the subject's icon, drawn as a big faint watermark, and its gradient partner colour. */
     icon: ImageVector? = null,
     tint2: Color? = null,
+    /** v69: a long lesson title on a narrow / large-font phone stays at this many lines (the lesson card repeats it in full). */
+    titleMaxLines: Int = Int.MAX_VALUE,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
@@ -334,7 +336,7 @@ fun HeroHeader(
                         Spacer(Modifier.width(2.dp))
                     }
                     Column(Modifier.weight(1f).padding(start = if (onBack == null) 6.dp else 0.dp)) {
-                        Text(title.fa(), color = cs.onBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(title.fa(), color = cs.onBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         if (subtitle.isNotBlank()) Text(subtitle.fa(), color = cs.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     if (trailing != null) { Spacer(Modifier.width(10.dp)); trailing() }
@@ -702,11 +704,8 @@ fun AdaptiveGrid(
     cell: @Composable (index: Int) -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val fit = ((maxWidth + spacing) / (minCell + spacing)).toInt().coerceIn(1, maxColumns.coerceAtLeast(1))
-        // Balanced rows (responsive): as few rows as fit, then the fewest equal-width columns that still fill them,
-        // so 8 tiles are 4+4 (not 5+3) on a phone, 8 in one row on a tablet, 3+3+2 on a 240dp keypad phone.
-        val rows = if (count <= 0) 1 else (count + fit - 1) / fit
-        val cols = if (count <= 0) fit else ((count + rows - 1) / rows).coerceIn(1, fit)
+        // v69: literal «معلم ۲۸» column rule (as many ≥minCell columns as fit; 8 tiles = 5+3 on a 412dp phone)
+        val cols = ((maxWidth + spacing) / (minCell + spacing)).toInt().coerceIn(1, maxColumns.coerceAtLeast(1))
         Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
             (0 until count).chunked(cols).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(spacing)) {

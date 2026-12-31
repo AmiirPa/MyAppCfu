@@ -518,6 +518,9 @@ fun KeypadModeScope(content: @Composable () -> Unit) {
     val navFocus = remember { FocusRequester() }
     // پیش از ساختن فرزندان (State است؛ هر جا خوانده شده با عوض شدن حالت دوباره ساخته می‌شود)
     CompactUi.on = active
+    // v69: the «معلم ۲۸» components (ui/m28) read their own small-screen flag; it was never set, so keypad phones got
+    // the full-size m28 headers (a lesson title one word per line on 240dp). Keep both flags in step.
+    com.example.ui.m28.Compact.on = active
 
     val scheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography

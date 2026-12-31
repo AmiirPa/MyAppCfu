@@ -146,7 +146,7 @@ fun KonkurPlannerSection(
             val appState by vm.appPrefs.collectAsStateWithLifecycle()
             val app = appState
             if (app == null) {
-                ir.konkur.planner.ui.theme.KonkurThemeHosted { if (ui == null) Splash() }
+                ir.konkur.planner.ui.theme.KonkurThemeHosted { if (ui == null) Splash() else HostedLoading() }
                 return@Box
             }
             // one app: digits like the host app everywhere (its «اعداد فارسی»; Persian when it cannot be read) — the
@@ -159,7 +159,7 @@ fun KonkurPlannerSection(
             ir.konkur.planner.ui.theme.KonkurThemeHosted(if (ui != null) ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS else app.statusColors) {
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val p = profile
-                if (p == null) { if (ui == null) Splash() }
+                if (p == null) { if (ui == null) Splash() else HostedLoading() }
                 else {
                     val nav = rememberNavController()
                     // a pushed planner screen hides the host's section switcher (one header, one navigation, like the app)
@@ -452,5 +452,15 @@ fun PushedTab(title: String, onBack: () -> Unit, content: @Composable () -> Unit
     Column(Modifier.fillMaxSize()) {
         ir.konkur.planner.ui.components.ScreenHeader(title, onBack = onBack)
         Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) { content() }
+    }
+}
+
+
+/** v69: inside the app, while the planner's saved data loads: one quiet line instead of an empty page. */
+@Composable
+private fun HostedLoading() {
+    Box(androidx.compose.ui.Modifier.fillMaxSize().padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
+        Text("در حال آماده کردن برنامه…", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
     }
 }

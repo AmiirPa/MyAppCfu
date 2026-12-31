@@ -620,10 +620,10 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                     }
                 },
                 accent = accent,
-                modifier = Modifier.padding(horizontal = ScreenPadding)
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp)
             )
         } else {
-            ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
+            ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp), height = 5.dp, barColor = accent)
         }
         // «سبک خواندن»: یک سؤال در هر کارت/صفحه یا فهرست جمع‌وجور. ثبت پاسخ و زمان دقیقاً همان کد پایین.
         val quizStyle = rememberReadingStyle().forCards()
@@ -652,6 +652,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
         }
         val q = questions[index]
         val chosen = answers[q.id] ?: -1
+        val m28Quiz = m28Look()
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -712,13 +713,23 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                     com.example.ui.answers.AnswerSheetBlock(q.zeroLevelSolution, q.shortcutTechnique, q.correctOptionIndex)
                 }
             }
+            if (m28Quiz) {
+                // v69: «معلم ۲۸» QuizRun — the action sits right under the options (no empty gap above a pinned bar)
+                Spacer(Modifier.height(16.dp))
+                PrimaryAction(
+                    if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
+                    modifier = Modifier.fillMaxWidth()
+                ) { index++ }
+            }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp)) {
-            PrimaryAction(
-                if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
-                modifier = Modifier.fillMaxWidth()
-            ) { index++ }
+        if (!m28Quiz) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp)) {
+                PrimaryAction(
+                    if (chosen == -1) "رد شو" else if (index == questions.lastIndex) "دیدن نتیجه" else "سؤال بعدی",
+                    modifier = Modifier.fillMaxWidth()
+                ) { index++ }
+            }
         }
     }
 }

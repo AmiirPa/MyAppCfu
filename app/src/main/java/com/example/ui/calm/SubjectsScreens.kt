@@ -152,8 +152,9 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     }
 
     val availWidthDp = LocalScreenWidthDp.current ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val columns = if (availWidthDp >= 680) 2 else 1
     val m28Root = m28Look()
+    // v69: «معلم ۲۸» tile grid rule (≥250dp cells, at most 3 columns); the calm look keeps 1–2 columns
+    val columns = if (m28Root) ((availWidthDp - 32 + 10) / 260).coerceIn(1, 3) else if (availWidthDp >= 680) 2 else 1
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -324,7 +325,15 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                             SubjectGroup.FOUNDATION -> "اول تا نهم مدرسه"
                             else -> if (doneLessons > 0) "${faDigits(doneLessons)} از ${faDigits(totalLessons)} خوانده‌شده" else "مجموعاً ${faDigits(totalLessons)} درس‌نامه"
                         }
-                        item(key = "g_${group.name}") {
+                        // v69: «معلم ۲۸» notes home — the main groups are a section title over their open subject tiles
+                        // (no folder to tap); «پایه» and «اختیاری» stay folded folders (MyAppCfu extras).
+                        val m28Open = m28Root && group != SubjectGroup.FOUNDATION
+                        if (m28Open) {
+                            item(key = "g_${group.name}") {
+                                com.example.ui.m28.SectionTitle("${group.title} ($groupSub)", Modifier.testTag("folder_group_${group.name.lowercase()}"))
+                            }
+                            subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                        } else item(key = "g_${group.name}") {
                             ExpandableFolderHeader(
                                 title = group.title,
                                 subtitle = groupSub,
@@ -337,7 +346,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                                 tag = "folder_group_${group.name.lowercase()}"
                             )
                         }
-                        if (isOpen) {
+                        if (isOpen && !m28Open) {
                             subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
                         }
                     }
@@ -545,10 +554,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
     } else {
         val rows = list.chunked(columns)
         items(rows, key = { r -> keyPrefix + r.joinToString("+") { it.meta.id } }) { r ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding / 2)) {
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(horizontal = ScreenPadding / 2)) {
                 r.forEach { s ->
                     PrefetchSubjectWhenVisible(s.meta.id)
-                    Box(Modifier.weight(1f)) {
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
                         SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }, hPad = ScreenPadding / 2)
                     }
                 }

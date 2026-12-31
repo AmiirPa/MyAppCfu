@@ -50,9 +50,14 @@ fun LessonTable(model: LessonTableModel, accent: Color, modifier: Modifier = Mod
     val c = MaterialTheme.colorScheme
     val isDark = c.background.red < 0.5f
     val accent2 = Vivid.hueShift(accent, 24f)
-    val grid = accent.copy(alpha = if (isDark) 0.24f else 0.18f)
-    val outerBorder = accent.copy(alpha = if (isDark) 0.45f else 0.34f)
-    val shape = RoundedCornerShape(16.dp)
+    // v69: «معلم ۲۸» table tones (NotesScreens.tableTones): header = surface washed with the accent and a
+    // contrast-fixed accent ink, zebra rows a faint wash, hairline outlineVariant grid, 14dp corners
+    val m28 = com.example.ui.calm.m28Look()
+    val m28Head = com.example.ui.m28.lerpColor(c.surfaceContainer, accent, if (isDark) 0.34f else 0.20f)
+    val m28HeadFg = com.example.ui.m28.fixContrast(if (isDark) com.example.ui.m28.lerpColor(accent, Color.White, 0.65f) else com.example.ui.m28.lerpColor(accent, Color.Black, 0.45f), m28Head, 4.5f)
+    val grid = if (m28) c.outlineVariant else accent.copy(alpha = if (isDark) 0.24f else 0.18f)
+    val outerBorder = if (m28) c.outlineVariant else accent.copy(alpha = if (isDark) 0.45f else 0.34f)
+    val shape = RoundedCornerShape(if (m28) 14.dp else 16.dp)
     BoxWithConstraints(modifier.fillMaxWidth().testTag("lesson_table")) {
         val natural = maxWidth / model.columns
         val cell = if (natural < MIN_CELL) MIN_CELL else natural
@@ -68,8 +73,9 @@ fun LessonTable(model: LessonTableModel, accent: Color, modifier: Modifier = Mod
             model.header?.let { h ->
                 GridRow(
                     h, cell, grid, header = true, accent = accent, conj = model.isConjugation,
-                    headerBrush = Brush.horizontalGradient(listOf(accent, accent2)),
-                    bg = accent
+                    headerBrush = if (m28) null else Brush.horizontalGradient(listOf(accent, accent2)),
+                    bg = if (m28) m28Head else accent,
+                    ink = if (m28) m28HeadFg else null
                 )
             }
             model.rows.forEachIndexed { i, r ->
@@ -79,7 +85,8 @@ fun LessonTable(model: LessonTableModel, accent: Color, modifier: Modifier = Mod
                 GridRow(
                     r, cell, grid, header = false, accent = accent, conj = model.isConjugation,
                     headerBrush = null,
-                    bg = if (i % 2 == 1) accent.copy(alpha = if (isDark) 0.08f else 0.045f) else c.surface
+                    bg = if (m28) (if (i % 2 == 1) com.example.ui.m28.lerpColor(c.surfaceContainer, accent, if (isDark) 0.09f else 0.05f) else c.surfaceContainer)
+                    else if (i % 2 == 1) accent.copy(alpha = if (isDark) 0.08f else 0.045f) else c.surface
                 )
             }
         }
@@ -95,9 +102,10 @@ private fun GridRow(
     accent: Color,
     conj: Boolean,
     headerBrush: Brush?,
-    bg: Color
+    bg: Color,
+    ink: Color? = null
 ) {
-    val headerInk = contrastOn(accent)
+    val headerInk = ink ?: contrastOn(accent)
     val rowModifier = Modifier
         .height(IntrinsicSize.Min)
         .let { if (headerBrush != null) it.background(headerBrush) else it.background(bg) }
@@ -128,7 +136,7 @@ private fun GridRow(
                 BiDiText(
                     text = text,
                     style = if (header) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (header || num != null) FontWeight.Bold else null,
+                    fontWeight = if (header && ink != null) FontWeight.Black else if (header || num != null) FontWeight.Bold else null,
                     color = if (header) headerInk else MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f, fill = false),

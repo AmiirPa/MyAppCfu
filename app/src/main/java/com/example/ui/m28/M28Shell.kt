@@ -91,7 +91,7 @@ fun M28CountdownCard(
     val cs = MaterialTheme.colorScheme
     FancyCard(modifier = modifier.testTag("m28_countdown_card"), accent = cs.primary, onClick = onClick) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val roomy = maxWidth >= 380.dp // book art only where the two text lines still fit on one line each
+            val roomy = maxWidth >= 330.dp // v69: literal «معلم ۲۸» rule (art beside the text from 330dp)
             val tiny = maxWidth < 260.dp // keypad phones (240dp): one compact block, no ring, so the tiles stay on screen
             val ring = 76.dp
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +106,7 @@ fun M28CountdownCard(
                         Text(studyLine.fa(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = cs.onSurface, maxLines = if (tiny) 1 else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
-                if (roomy && !Compact.on) { Spacer(Modifier.width(8.dp)); BookArt(68.dp) }
+                if (roomy && !Compact.on) BookArt(76.dp)
                 if (!tiny) {
                 Spacer(Modifier.width(6.dp))
                 ProgressRing(progress, modifier = Modifier.size(ring), stroke = 7.dp) {
@@ -130,7 +130,7 @@ fun M28QuickTiles(tiles: List<M28Tile>, modifier: Modifier = Modifier) {
     val small = Compact.on || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 300
     AdaptiveGrid(
         tiles.size, minCell = if (small) 60.dp else 72.dp,
-        modifier = modifier.padding(horizontal = if (small) 6.dp else 16.dp, vertical = if (small) 2.dp else 4.dp).testTag("m28_quick_tiles"),
+        modifier = modifier.padding(horizontal = if (small) 6.dp else 12.dp, vertical = if (small) 2.dp else 4.dp).testTag("m28_quick_tiles"),
         spacing = if (small) 4.dp else 6.dp, maxColumns = 8,
     ) { i ->
         val t = tiles[i]
@@ -156,7 +156,7 @@ fun M28QuickTile(label: String, icon: ImageVector, color: Color, modifier: Modif
     ) {
         ColorEmblem(icon, color, if (compact) 28.dp else 40.dp)
         Spacer(Modifier.height(if (compact) 2.dp else 6.dp))
-        Text(label.fa(), style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = true, color = cs.onSurface)
+        Text(label.fa(), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = true, color = cs.onSurface)
     }
 }
 
@@ -215,6 +215,7 @@ fun M28LessonHeader(
         icon = subjectIcon(subjectId),
         trailing = trailing,
         compactTitleLines = 1,
+        titleMaxLines = 3,
     ) {
         Spacer(Modifier.height(if (Compact.on) 2.dp else 6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

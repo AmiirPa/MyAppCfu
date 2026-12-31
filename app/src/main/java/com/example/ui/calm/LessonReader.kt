@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1140,21 +1143,34 @@ private fun ReadingTextBody(raw: String, accent: Color, cardBullets: Boolean) {
                         isHeading -> Modifier.fillMaxWidth().padding(top = 6.dp)
                         else -> Modifier.fillMaxWidth()
                     }
-                    Box(lineBox) {
+                    // v69: «معلم ۲۸» lesson body (NotesScreens.RenderBlock): «#»/«📖 …:» lines are section headers on a tinted
+                    // band with the accent bar, «•»/«-»/«۱.» lines are list rows with an accent bullet, «>»/«⚠️»/«💡» lines are
+                    // a tip box, plain lines are paragraphs at bodyLarge rhythm (line height ×1.25). The line itself (and the
+                    // user's long-press marks keyed on it) is unchanged; only its leading marker is dropped from the display.
+                    val m28Kind = if (m28Look() && LocalLookSkin.current == null) m28LineKind(block.line) else M28LineKind.NONE
+                    val shown = remember(styled, m28Kind) { if (m28Kind == M28LineKind.NONE) styled else m28StripMarker(styled, m28Kind) }
+                    val m28HeadColor = com.example.ui.m28.fixContrast(accent, MaterialTheme.colorScheme.background, 4.5f)
+                    val m28Lh = (style.fontSize.value * (30f / 16f) * when (m28Kind) { M28LineKind.LIST -> 1.12f; M28LineKind.PARAGRAPH -> 1.25f; else -> 1.0f }).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) }
+                    val m28LineStyle = when (m28Kind) {
+                        M28LineKind.HEADING -> MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black, textDirection = TextDirection.Rtl, fontFamily = style.fontFamily)
+                        M28LineKind.TIP -> MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium, textDirection = TextDirection.Rtl, fontFamily = style.fontFamily, fontSize = style.fontSize * 0.94f)
+                        else -> style.copy(textDirection = TextDirection.Rtl, lineHeight = if (style.lineHeight.isSp && style.lineHeight.value > m28Lh.value) style.lineHeight else m28Lh)
+                    }
+                    M28LineFrame(m28Kind, accent, lineBox) {
                     Text(
-                        text = styled,
+                        text = shown,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .markerTints(styled, { layoutHolder[0] }, markPalette)
-                            .importantUnderlines(styled, { layoutHolder[0] }, markPalette.underlineOn)
+                            .markerTints(shown, { layoutHolder[0] }, markPalette)
+                            .importantUnderlines(shown, { layoutHolder[0] }, markPalette.underlineOn)
                             .then(
-                                Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
+                                Modifier.pointerInput(block.line, markScope?.lessonId, shown) {
                                     detectTapGestures(
                                         onTap = { pos ->
                                             // لمس روی اصطلاح فنی ← تعریف ساده در برگهٔ پایینی
                                             val layout = layoutHolder[0] ?: return@detectTapGestures
                                             val o = layout.getOffsetForPosition(pos)
-                                            val term = styled.getStringAnnotations(GLOSSARY_TAG, o, o).firstOrNull()?.item
+                                            val term = shown.getStringAnnotations(GLOSSARY_TAG, o, o).firstOrNull()?.item
                                                 ?: return@detectTapGestures
                                             glossary?.let { g -> g.entries[term]?.let { e -> g.onTap(e) } }
                                         },
@@ -1167,7 +1183,7 @@ private fun ReadingTextBody(raw: String, accent: Color, cardBullets: Boolean) {
                                     )
                                 }
                             ),
-                        style = if (isHeading) {
+                        style = if (m28Kind != M28LineKind.NONE) m28LineStyle else if (isHeading) {
                             style.copy(
                                 textDirection = TextDirection.Rtl,
                                 fontSize = style.fontSize * 0.86f,
@@ -1175,7 +1191,7 @@ private fun ReadingTextBody(raw: String, accent: Color, cardBullets: Boolean) {
                                 fontWeight = FontWeight.Bold
                             )
                         } else style.copy(textDirection = TextDirection.Rtl),
-                        color = if (isHeading) accent else onSurface,
+                        color = if (m28Kind == M28LineKind.HEADING) m28HeadColor else if (m28Kind != M28LineKind.NONE) onSurface else if (isHeading) accent else onSurface,
                         textAlign = textAlign,
                         onTextLayout = { layoutHolder[0] = it }
                     )
@@ -2129,12 +2145,12 @@ fun OptionCard(
     val border = when (state) {
         OptionState.CORRECT -> BorderStroke(2.dp, CalmSuccess)
         OptionState.WRONG -> BorderStroke(2.dp, c.error)
-        else -> BorderStroke(1.dp, c.outlineVariant)
+        else -> BorderStroke(1.dp, if (m28Look()) c.outline.copy(alpha = 0.45f) else c.outlineVariant)
     }
     val containerColor = when (state) {
         OptionState.CORRECT -> CalmSuccess.copy(alpha = 0.11f)
         OptionState.WRONG -> c.error.copy(alpha = 0.10f)
-        else -> c.surface
+        else -> if (m28Look()) c.surfaceContainerLow else c.surface
     }
     val arabicFont = com.example.ui.calm.reading.currentArabicFont()
     val formatted = remember(text, arabicFont) {
@@ -2145,7 +2161,8 @@ fun OptionCard(
     Surface(
         onClick = onClick,
         enabled = state == OptionState.IDLE,
-        shape = MaterialTheme.shapes.medium,
+        // v69: «معلم ۲۸» OptionRow — 14dp corners, surfaceContainerLow, outline 45%, number on a tinted disc
+        shape = if (m28Look()) RoundedCornerShape(14.dp) else MaterialTheme.shapes.medium,
         color = containerColor,
         border = border,
         modifier = Modifier.fillMaxWidth()
@@ -2163,7 +2180,7 @@ fun OptionCard(
                     color = when (state) {
                         OptionState.CORRECT -> CalmSuccess
                         OptionState.WRONG -> c.error
-                        else -> c.surfaceVariant
+                        else -> if (m28Look()) c.primary.copy(alpha = 0.14f) else c.surfaceVariant
                     },
                     modifier = Modifier.size(30.dp)
                 ) {
@@ -2185,7 +2202,7 @@ fun OptionCard(
                                 text = faDigits(optionNumber ?: 1),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = c.onSurfaceVariant
+                                color = if (m28Look()) c.primary else c.onSurfaceVariant
                             )
                         }
                     }
@@ -2458,4 +2475,85 @@ private fun KeyPointsExampleSection(s: LessonSection.Example, accent: Color) {
     if (open) { ExampleSection(s, accent); return }
     SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
     SecondaryAction("باز کردن این مثال", modifier = Modifier.fillMaxWidth()) { open = true }
+}
+
+
+/* ───────────── v69: «معلم ۲۸» lesson line kinds (NotesScreens.parseBlocks / RenderBlock) ───────────── */
+
+internal enum class M28LineKind { NONE, PARAGRAPH, HEADING, LIST, TIP }
+
+private val M28_NUMBERED = Regex("^[0-9۰-۹]+[.)]\\s.*")
+
+/** Moalem28's block rules on one MyAppCfu lesson line. */
+internal fun m28LineKind(line: String): M28LineKind {
+    val t = line.trim()
+    if (t.isEmpty()) return M28LineKind.PARAGRAPH
+    return when {
+        t.startsWith("#") -> M28LineKind.HEADING
+        isInlineHeadingLine(t) -> M28LineKind.HEADING
+        t.startsWith("•") || t.startsWith("- ") || t.startsWith("* ") -> M28LineKind.LIST
+        M28_NUMBERED.matches(t) -> M28LineKind.LIST
+        t.startsWith(">") || t.startsWith("⚠") || t.startsWith("💡") -> M28LineKind.TIP
+        else -> M28LineKind.PARAGRAPH
+    }
+}
+
+/** Drops the leading «#»/«•»/«-»/«*»/«>» marker (numbers stay, like Moalem28), keeping every span. */
+internal fun m28StripMarker(s: AnnotatedString, kind: M28LineKind): AnnotatedString {
+    val txt = s.text
+    var i = 0
+    while (i < txt.length && txt[i].isWhitespace()) i++
+    val start = i
+    when (kind) {
+        M28LineKind.HEADING -> while (i < txt.length && txt[i] == '#') i++
+        M28LineKind.LIST -> if (i < txt.length && (txt[i] == '•' || txt[i] == '-' || txt[i] == '*')) i++
+        M28LineKind.TIP -> if (i < txt.length && txt[i] == '>') i++
+        else -> Unit
+    }
+    if (i == start) return if (start == 0) s else s.subSequence(start, txt.length)
+    while (i < txt.length && txt[i].isWhitespace()) i++
+    return if (i >= txt.length) s else s.subSequence(i, txt.length)
+}
+
+/** The frame Moalem28 draws around one block: header band, bullet row or tip box; a paragraph is the bare line. */
+@Composable
+internal fun M28LineFrame(kind: M28LineKind, accent: Color, fallback: Modifier, content: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val compact = com.example.ui.m28.Compact.on
+    when (kind) {
+        M28LineKind.HEADING -> Row(
+            Modifier.padding(top = if (compact) 4.dp else 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(accent.copy(alpha = if (cs.background.luminance() < 0.5f) 0.12f else 0.07f)).padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(width = 5.dp, height = 22.dp).clip(CircleShape).background(
+                    com.example.ui.m28.compactBrush(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(accent, com.example.ui.m28.lerpColor(accent, cs.secondary, 0.5f))), accent,
+                    ),
+                ),
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.weight(1f)) { content() }
+        }
+        M28LineKind.LIST -> Row(Modifier.fillMaxWidth()) {
+            Text(if (compact) "• " else "•  ", color = accent, fontWeight = FontWeight.Black, style = MaterialTheme.typography.bodyLarge)
+            Box(Modifier.weight(1f)) { content() }
+        }
+        M28LineKind.TIP -> {
+            val shape = RoundedCornerShape(14.dp)
+            Column(
+                Modifier.fillMaxWidth().clip(shape).background(cs.primary.copy(alpha = 0.07f))
+                    .border(if (compact) 2.dp else 1.5.dp, cs.primary.copy(alpha = 0.5f), shape).padding(if (compact) 7.dp else 12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(androidx.compose.material.icons.Icons.Rounded.Lightbulb, null, tint = cs.primary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("نکته", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = cs.primary)
+                }
+                Box(Modifier.padding(top = 6.dp)) { content() }
+            }
+        }
+        else -> Box(fallback) { content() }
+    }
 }

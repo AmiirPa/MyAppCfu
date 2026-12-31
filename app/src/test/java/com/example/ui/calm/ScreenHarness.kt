@@ -176,6 +176,8 @@ class ScreenHarnessDarkTest : ScreenHarnessBase("dark")
 /** Home on a very tall window, so the whole page (week card, subject rings, «بیشتر» fold) is in one shot. */
 abstract class ScreenHarnessTallBase(suffix: String) : ShotCore(suffix) {
     @Test fun t01_home_full() = shoot("01b_home_full", settleMs = 30_000) { vm, st, nav -> CalmTabPage(CalmTab.TODAY, vm, st, nav, null) }
+    // v69: the lesson body (Moalem28 renderer) on a tall page, so headers / lists / tip boxes / tables are in the shot
+    @Test fun t04_lesson_full() = prepLesson().let { shoot("04b_lesson_full", ready = lessonReady, settleMs = 30_000) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -216,6 +218,7 @@ abstract class ScreenHarnessCompactBase(suffix: String) : ShotCore(suffix) {
     @Test fun k02_subjects() = shoot("k02_subjects_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.SUBJECTS, vm, st, nav, null) }
     @Test fun k03_subject() = shoot("k03_subject_keypad", keypad = true) { vm, st, nav -> RouteContent(Route.Subject("farsi"), vm, st, nav, null, null, onSelectTab = {}, onMessage = {}) }
     @Test fun k04_practice() = shoot("k04_practice_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.PRACTICE, vm, st, nav, null) }
+    @Test fun k05_lesson() = prepLesson().let { shoot("k05_lesson_keypad", keypad = true, ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
 }
 
 @RunWith(RobolectricTestRunner::class)
