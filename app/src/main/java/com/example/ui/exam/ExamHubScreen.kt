@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -113,7 +114,9 @@ fun ExamHubScreen(
                     BackHandler { screen = "nahaee" }
                     NahaeePaperScreen(paper = paper, onBack = { screen = "nahaee" }, onOpenLesson = onOpenLesson)
                 } ?: run { screen = "nahaee" }
-                else -> HubList(
+                else -> if (com.example.ui.calm.m28Look()) M28PastHome(
+                    onBack = onBack, onOpenSet = { screen = "intro:$it" }, onOpenNahaee = { screen = "nahaee" }, onOpenLegacyArchive = onOpenLegacyArchive
+                ) else HubList(
                     onBack = onBack,
                     onOpenSet = { screen = "intro:$it" },
                     onOpenNahaee = { screen = "nahaee" },
@@ -287,6 +290,67 @@ private fun ExamIntroScreen(
                 SoftButton("شروع دوباره از اول", Modifier.fillMaxWidth(), onClick = onStart)
             } else {
                 SoftButton("شروع جلسه", Modifier.fillMaxWidth(), primary = true, onClick = onStart)
+            }
+        }
+    }
+}
+
+
+/**
+ * v74: literal port of Moalem28 NotesScreens.PastHomeScreen: ScreenList «اصل سؤالات ادوار» + «n دفترچه • m سؤال»,
+ * AppChip group filter (همه / کنکور سراسری / فرهنگیان / امتحان نهایی), «کلیدها …» note, one FancyCard per booklet set
+ * (title Black + «n سؤال • دفترچه‌ها» labelMedium, accent vividFor(group)). MyAppCfu extras in the same card style:
+ * the نهایی papers and the old archive.
+ */
+@Composable
+private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenNahaee: () -> Unit, onOpenLegacyArchive: () -> Unit) {
+    val sets = remember { ExamCatalog1406.sets }
+    val groupOf: (ExamCatalog1406.ExamSet) -> String = { if (it.kind == ExamCatalog1406.Kind.KONKOOR) "کنکور سراسری" else "فرهنگیان" }
+    val groups = remember(sets) { sets.map(groupOf).distinct() + "امتحان نهایی" }
+    var sel by rememberSaveable { mutableStateOf("") }
+    val totalQ = remember(sets) { sets.sumOf { it.totalQuestions } }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("exam_hub_m28")) {
+        com.example.ui.m28.ScreenList(
+            title = "اصل سؤالات ادوار",
+            subtitle = "کنکور، فرهنگیان و نهایی • ${fa(sets.size)} دفترچه • ${fa(totalQ)} سؤال",
+            onBack = onBack,
+            header = {
+                Spacer(Modifier.height(10.dp))
+                com.example.ui.m28.WrapRow {
+                    com.example.ui.m28.AppChip(selected = sel == "", onClick = { sel = "" }, label = { Text("همه") })
+                    groups.forEach { g -> com.example.ui.m28.AppChip(selected = sel == g, onClick = { sel = g }, label = { Text(g) }) }
+                }
+            },
+        ) {
+            item(key = "note") { Text("نمره با منفی (هر ۳ غلط = ۱ درست)؛ " + KonkoorExamBlueprint1406.SOURCE_NOTE, Modifier.padding(horizontal = 22.dp, vertical = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            val list = sets.filter { sel == "" || groupOf(it) == sel }
+            list.forEach { e ->
+                item(key = "set_${e.id}", contentType = "set") {
+                    com.example.ui.m28.FancyCard(onClick = { onOpenSet(e.id) }, accent = com.example.ui.m28.vividFor(groupOf(e))) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(e.title, fontWeight = FontWeight.Black)
+                                Text(
+                                    "${fa(e.totalQuestions)} سؤال از ${fa(e.officialQuestions)} • " + e.booklets.joinToString(" • ") { b -> "دفترچهٔ ${fa(b.booklet.number)}: ${fa(b.minutes)} دقیقه" },
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                            if (ExamSessionStore.isActive(e.id)) com.example.ui.m28.Pill("ادامه")
+                        }
+                    }
+                }
+            }
+            if (sel == "" || sel == "امتحان نهایی") item(key = "nahaee") {
+                com.example.ui.m28.FancyCard(onClick = onOpenNahaee, accent = com.example.ui.m28.vividFor("امتحان نهایی")) {
+                    Text("امتحان نهایی دوازدهم (تشریحی)", fontWeight = FontWeight.Black)
+                    Text("${fa(NahaeeBlueprint1406.subjects.size)} درس با بارم‌بندی رسمی • ${fa(NahaeeRealPapers1406.papers.size)} برگهٔ واقعی با پاسخ نمونه", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            if (sel == "") item(key = "legacy") {
+                com.example.ui.m28.FancyCard(onClick = onOpenLegacyArchive, accent = MaterialTheme.colorScheme.outline) {
+                    Text("آرشیو قدیمی", fontWeight = FontWeight.Black)
+                    Text("آرشیو تست‌ها و شبیه‌سازهای قبلی", style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }

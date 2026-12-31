@@ -84,6 +84,7 @@ fun ProfileScreen(
         StreakCalculator.currentStreak(uiState.completedStudyDays)
     }
     val m28 = m28Look()
+    if (m28 && !com.example.ui.m28.Compact.on) { M28MoreScreen(uiState, nav); return }
     val profileHero: @Composable () -> Unit = {
         CalmCard(
             modifier = Modifier

@@ -191,7 +191,11 @@ sealed interface Route {
     data class Lesson(val lessonId: String) : Route { override val key get() = "lesson/$lessonId" }
     data object Review : Route { override val key get() = "review" }
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
-    data class Quiz(val subjectId: String?, val count: Int = 10) : Route { override val key get() = if (count == 10) "quiz/$subjectId" else "quiz/$subjectId/$count" }
+    data class Quiz(val subjectId: String?, val count: Int = 10, val ordered: Boolean = false, val wrongOnly: Boolean = false) : Route {
+        override val key get() = (if (count == 10) "quiz/$subjectId" else "quiz/$subjectId/$count") + (if (ordered) "/o" else "") + (if (wrongOnly) "/w" else "")
+    }
+    /** v74: Moalem28 QuizSetupScreen («تست <درس>»: source / order / count, «سؤال‌های غلط من»). */
+    data class QuizSetup(val subjectId: String) : Route { override val key get() = "quizset/$subjectId" }
     data class PickSubject(val forQuiz: Boolean) : Route { override val key get() = "pick/$forQuiz" }
     data object Saved : Route { override val key get() = "saved" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
@@ -244,7 +248,9 @@ sealed interface Route {
             Foundations -> "foundations"
             is OptionalLibrary -> listOf("optlib", route.sectionId ?: NULL_TOKEN).joinToString(SEP)
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
-            is Quiz -> listOf("quiz", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
+            is Quiz -> (listOf("quiz", route.subjectId ?: NULL_TOKEN) +
+                (if (route.count != 10 || route.ordered || route.wrongOnly) listOf(route.count.toString(), route.ordered.toString(), route.wrongOnly.toString()) else emptyList())).joinToString(SEP)
+            is QuizSetup -> listOf("quizset", route.subjectId).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
             Saved -> "saved"
             is Tool -> listOf("tool", route.tool.name, route.arg ?: NULL_TOKEN).joinToString(SEP)
@@ -281,7 +287,13 @@ sealed interface Route {
                 "foundations" -> Foundations
                 "optlib" -> OptionalLibrary(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "flash" -> Flashcards(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
-                "quiz" -> Quiz(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "quiz" -> Quiz(
+                    parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN },
+                    parts.getOrNull(2)?.toIntOrNull() ?: 10,
+                    parts.getOrNull(3)?.toBooleanStrictOrNull() ?: false,
+                    parts.getOrNull(4)?.toBooleanStrictOrNull() ?: false,
+                )
+                "quizset" -> parts.getOrNull(1)?.let { QuizSetup(it) }
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
                 "saved" -> Saved
                 "tool" -> {
@@ -841,10 +853,12 @@ internal fun RouteContent(
                 LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
             }
         }
-        is Route.Review -> ReviewScreen(viewModel, uiState, nav)
-        is Route.Flashcards -> FlashcardScreen(route.subjectId, viewModel, uiState, nav)
-        is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav, count = route.count)
-        is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav, viewModel)
+        is Route.Review -> if (m28Look()) M28ReviewScreen(viewModel, uiState, nav) else ReviewScreen(viewModel, uiState, nav)
+        is Route.Flashcards -> if (hanoferOn()) HFlash(route.subjectId, viewModel, uiState, nav) else if (m28Look() && rememberReadingStyle().forCards() == ReadingStyle.VERTICAL) M28FlashcardScreen(route.subjectId, viewModel, uiState, nav) else FlashcardScreen(route.subjectId, viewModel, uiState, nav)
+        is Route.Quiz -> if (hanoferOn()) HQuizRun(route.subjectId, route.count, viewModel, uiState, nav) else if (m28Look() && rememberReadingStyle().forCards() == ReadingStyle.VERTICAL) M28QuizRunScreen(route.subjectId, route.count, route.ordered, route.wrongOnly, viewModel, uiState, nav)
+            else QuizScreen(route.subjectId, viewModel, uiState, nav, count = if (route.count <= 0) 60 else route.count)
+        is Route.QuizSetup -> M28QuizSetupScreen(route.subjectId, viewModel, uiState, nav)
+        is Route.PickSubject -> if (m28Look() && !com.example.ui.m28.Compact.on) M28PickSubjectScreen(route.forQuiz, uiState, nav, viewModel) else PickSubjectScreen(route.forQuiz, uiState, nav, viewModel)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
         is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
@@ -881,12 +895,12 @@ internal fun CalmTabPage(
 ) {
     when (tab) {
         // امروز: فقط خلاصه (درس بعدی، جلسه‌های امروز، یک پیوند؛ بقیه پشت «بیشتر»)
-        CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+        CalmTab.TODAY -> if (hanoferOn()) HHome(viewModel, uiState, nav) else TodayScreen(viewModel, uiState, nav)
         // برنامه‌ریز کنکور (زیر اندروید ۸ برنامهٔ قبلی) — تب خودش
         CalmTab.PLANNER -> PlannerTabScreen(viewModel, uiState, nav, isCurrentPage)
         CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
-        CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
-        CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+        CalmTab.PRACTICE -> if (hanoferOn()) HQuizHome(viewModel, uiState, nav) else PracticeScreen(viewModel, uiState, nav)
+        CalmTab.ME -> if (hanoferOn()) HMore(nav) else ProfileScreen(viewModel, uiState, nav, currentUserId)
     }
 }
 

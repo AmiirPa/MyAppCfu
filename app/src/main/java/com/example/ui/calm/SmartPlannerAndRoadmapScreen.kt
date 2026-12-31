@@ -915,7 +915,15 @@ private const val KONKUR_SETTINGS = 12
 @Composable
 private fun M28PlannerChips(selected: Int, onSelect: (Int) -> Unit) {
     val items = listOf(0 to "امروز", KONKUR_LESSONS to "درس‌ها", KONKUR_TESTS to "آزمون و ابزار", 1 to "نقشهٔ راه", 2 to "هفتگی", KONKUR_SETTINGS to "تنظیمات")
-    com.example.ui.m28.WrapRow {
+    // v74: keypad (240×320) keeps the chips on one horizontally scrolling row (three wrapped rows took ~40% of the screen)
+    val compact = com.example.ui.m28.Compact.on || com.example.ui.calm.ds.CompactUi.on
+    val row: @Composable (@Composable () -> Unit) -> Unit = if (compact) { c ->
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).testTag("planner_chip_row"),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) { c() }
+    } else { c -> com.example.ui.m28.WrapRow { c() } }
+    row {
         items.forEach { (idx, label) ->
             com.example.ui.m28.AppChip(selected = selected == idx, onClick = { if (selected != idx) onSelect(idx) }, label = { Text(label) }, modifier = Modifier.testTag("planner_tab_$idx"))
         }

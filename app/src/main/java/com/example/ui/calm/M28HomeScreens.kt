@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -262,6 +264,7 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
         }
     }
     val cs = MaterialTheme.colorScheme
+    val m28Setup = m28Look()
     Box(Modifier.fillMaxSize().testTag("practice_hero")) {
     ScreenList(
         title = "آزمون",
@@ -302,7 +305,7 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
                 progress = last?.let { (it / 100f).coerceIn(0f, 1f) },
                 badge = subjectGroupOf(s.id).shortLabel,
                 modifier = Modifier.testTag("practice_subject_quiz_${s.id}"),
-            ) { nav.push(Route.Quiz(s.id, count)) }
+            ) { if (m28Setup) nav.push(Route.QuizSetup(s.id)) else nav.push(Route.Quiz(s.id, count)) }
         }
         if (attempts.isNotEmpty()) {
             item(key = "hist_t", contentType = "section") { SectionTitle("سابقه آزمون‌ها") }
@@ -334,7 +337,82 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
 
 @Composable
 internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator) {
-    ScreenList(title = "تایمر پومودورو", subtitle = "تمرکز و ثبت دقیقه‌های مطالعه", onBack = { nav.pop() }) {
-        item(key = "timer", contentType = "timer") { LiveFocusTimerStripCard(viewModel) }
+    // v74: literal port of Moalem28 TimerScreen: header ring (160–260 dp, digits sized from the ring), play/pause
+    // FilledIconButton + reset OutlinedIconButton, hint line; «زمان‌بندی» chips, «آمار مطالعه» card. MyAppCfu's timer
+    // (sharedPomodoroTimer) has one 25/5 schedule and no subject, so «زمان‌بندی» shows that one chip and the subject
+    // picker is not drawn. No pulse (no infinite animation); the ring glides linearly over each second while running.
+    val ps by com.example.ui.sharedPomodoroTimer.state.collectAsStateWithLifecycle()
+    val focusMinutes by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(ps.isRunning) { view.keepScreenOn = ps.isRunning; onDispose { view.keepScreenOn = false } }
+    val total = if (ps.isBreak) com.example.ui.PomodoroState.BREAK_SECONDS else com.example.ui.PomodoroState.FOCUS_SECONDS
+    val cs = MaterialTheme.colorScheme
+    val ringCol = if (ps.isBreak) cs.secondary else cs.primary
+    Box(Modifier.fillMaxSize().testTag("m28_timer_screen")) {
+    ScreenList(
+        title = "تایمر پومودورو",
+        subtitle = if (ps.isBreak) "استراحت — بلند شو، آب بخور" else "تمرکز روی: مطالعه آزاد",
+        onBack = { nav.pop() },
+        header = {
+            Spacer(Modifier.height(16.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val ring = (maxWidth * 0.62f).coerceIn(160.dp, 260.dp).coerceAtMost((androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.48f).dp.coerceAtLeast(140.dp))
+                val digitSize = with(androidx.compose.ui.platform.LocalDensity.current) { (ring * 0.22f).toPx().toSp() }
+                ProgressRing(ps.secondsLeft.toFloat() / total, modifier = Modifier.size(ring), stroke = ring * 0.07f, color = ringCol, durationMs = if (ps.isRunning) 1000 else 500, linear = ps.isRunning) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            String.format(java.util.Locale.US, "%02d:%02d", ps.secondsLeft / 60, ps.secondsLeft % 60).fa(),
+                            style = MaterialTheme.typography.displayMedium.copy(fontSize = digitSize, lineHeight = digitSize * 1.15f),
+                            fontWeight = FontWeight.Black, maxLines = 1, softWrap = false, color = ringCol,
+                        )
+                        Text(if (ps.isBreak) "استراحت" else "تمرکز", maxLines = 1, style = MaterialTheme.typography.labelLarge.copy(fontSize = digitSize * 0.38f))
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                androidx.compose.material3.FilledIconButton(
+                    onClick = { com.example.ui.sharedPomodoroTimer.toggle() },
+                    modifier = Modifier.size(64.dp).testTag("m28_timer_toggle"),
+                    colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = ringCol, contentColor = com.example.ui.m28.readableOn(ringCol)),
+                ) {
+                    androidx.compose.animation.Crossfade(ps.isRunning, animationSpec = androidx.compose.animation.core.tween(180), label = "pp") { r ->
+                        Icon(if (r) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (r) "توقف تایمر" else "شروع تایمر", modifier = Modifier.size(36.dp))
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                androidx.compose.material3.OutlinedIconButton(onClick = { com.example.ui.sharedPomodoroTimer.reset() }, modifier = Modifier.size(64.dp)) {
+                    Icon(Icons.Rounded.Refresh, "شروع دوباره تایمر", tint = cs.primary)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (ps.isBreak) "بعد از استراحت، تایمر برای جلسه بعدی منتظر تو می‌ماند."
+                else "می‌توانی بین صفحه‌های برنامه جابه‌جا شوی؛ تایمر ادامه می‌دهد و در پایان جلسه، دقیقه‌ها خودکار ثبت می‌شود.",
+                style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            )
+        },
+    ) {
+        item(key = "sched_t") { SectionTitle("زمان‌بندی") }
+        item(key = "sched") {
+            WrapRow(Modifier.padding(horizontal = 16.dp), spacing = 6.dp) {
+                AppChip(selected = true, onClick = {}, label = { Text("${(com.example.ui.PomodoroState.FOCUS_SECONDS / 60).fa()}/${(com.example.ui.PomodoroState.BREAK_SECONDS / 60).fa()} دقیقه") })
+            }
+        }
+        item(key = "stats_t") { SectionTitle("آمار مطالعه") }
+        item(key = "stats") {
+            FancyCard {
+                if (focusMinutes <= 0) EmptyState(AppIcons.Timer, "هنوز جلسه‌ای ثبت نشده", "اولین پومودورو را شروع کن!")
+                else Column(Modifier.padding(vertical = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("تمرکز ثبت‌شده امروز", Modifier.weight(1f))
+                        com.example.ui.m28.Pill("${focusMinutes.fa()} دقیقه", cs.primary)
+                    }
+                    com.example.ui.m28.SmoothBar((focusMinutes / 120f).coerceIn(0f, 1f), color = cs.primary, height = 5.dp, modifier = Modifier.padding(top = 3.dp))
+                }
+            }
+        }
+    }
     }
 }

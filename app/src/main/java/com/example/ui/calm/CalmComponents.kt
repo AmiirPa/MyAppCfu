@@ -720,11 +720,15 @@ fun ModernSearchField(
         },
         singleLine = true,
         shape = if (m28) RoundedCornerShape(18.dp) else RoundedCornerShape(999.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = if (m28) colors.surfaceContainerLow.copy(alpha = 0.7f) else colors.surfaceContainerLow,
-            unfocusedContainerColor = if (m28) colors.surfaceContainerLow.copy(alpha = 0.7f) else colors.surfaceContainerLow,
+        // v74: m28 = Moalem28's header search field (BooksScreen / NotesHome): no fill, onBackground text, border and cursor
+        colors = if (m28) OutlinedTextFieldDefaults.colors(
+            focusedTextColor = colors.onBackground, unfocusedTextColor = colors.onBackground,
+            focusedBorderColor = colors.onBackground, unfocusedBorderColor = colors.outline, cursorColor = colors.onBackground
+        ) else OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = colors.surfaceContainerLow,
+            unfocusedContainerColor = colors.surfaceContainerLow,
             focusedBorderColor = colors.primary.copy(alpha = 0.7f),
-            unfocusedBorderColor = if (m28) colors.outline else colors.outlineVariant.copy(alpha = 0.7f)
+            unfocusedBorderColor = colors.outlineVariant.copy(alpha = 0.7f)
         ),
         modifier = modifier.fillMaxWidth()
     )

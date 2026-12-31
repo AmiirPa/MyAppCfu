@@ -1,5 +1,10 @@
 package com.example.ui.calm
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Quiz
+
 import com.example.ui.keypad.keypadFocusRing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.focusRequester
@@ -30,6 +35,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -53,12 +59,13 @@ import com.example.ui.theme.NavLabelMode
 import com.example.ui.theme.rememberUiPrefs
 
 /** m28: the «معلم ۲۸» duotone icon of each bottom tab (res/drawable/ic_m_nav_*.xml). */
+// v74: the icons of the Moalem28 reference shots (rounded Material set: home, open book, «?» quiz card, 2×2 grid)
 fun CalmTab.m28Icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
-    CalmTab.TODAY -> com.example.ui.m28.AppIcons.NavHome
+    CalmTab.TODAY -> androidx.compose.material.icons.Icons.Rounded.Home
     CalmTab.PLANNER -> com.example.ui.m28.AppIcons.NavPlan
-    CalmTab.SUBJECTS -> com.example.ui.m28.AppIcons.NavLessons
-    CalmTab.PRACTICE -> com.example.ui.m28.AppIcons.NavQuiz
-    CalmTab.ME -> com.example.ui.m28.AppIcons.NavMore
+    CalmTab.SUBJECTS -> androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook
+    CalmTab.PRACTICE -> androidx.compose.material.icons.Icons.Rounded.Quiz
+    CalmTab.ME -> androidx.compose.material.icons.Icons.Rounded.GridView
 }
 
 /** v73: Moalem28's four bottom tabs («خانه · درسنامه · آزمون · بیشتر»); the planner opens from the home tile «برنامه». */
@@ -92,7 +99,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val dark = c.background.red < 0.5f
     val skin = LocalLookSkin.current
     val tabs = if (skin == null) M28_TABS else CalmTab.entries
-    if (skin == null && com.example.ui.calm.ds.CompactUi.on) { M28CompactBar(selected, onSelect); return }
+    // v74: keypad = Moalem28 Hanofer bottom bar (solid accent, yellow focus, «۱ خانه …»)
+    if (skin == null && com.example.ui.calm.ds.CompactUi.on) { if (LocalAppLook.current != AppLook.TEXT_ONLY) HBottomBar(selected, onSelect) else M28CompactBar(selected, onSelect); return }
     val narrowBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
 
     if (skin?.kind == SkinKind.TILES) {
@@ -127,6 +135,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
         }
         return
     }
+
+    if (skin == null) { M28NavigationBar(selected, onSelect); return }
 
     Surface(
         color = when (skin?.kind) {
@@ -353,4 +363,43 @@ private fun M28CompactBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
             }
         }
     }
+}
+
+
+/**
+ * v74: Moalem28 AppRoot bottom bar, literally: Material3 NavigationBar (surfaceContainerLow, no tonal elevation) with
+ * NavigationBarItem per tab (primaryContainer indicator, onPrimaryContainer icon, primary label), the label capped at
+ * font scale 1.3, and TabIcon (a one-shot 1.18× pop with a tilt that settles upright).
+ */
+@Composable
+private fun M28NavigationBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val labelStyle = MaterialTheme.typography.labelMedium.let { it.copy(fontSize = it.fontSize * (minOf(fs, 1.3f) / fs)) }
+    androidx.compose.material3.NavigationBar(containerColor = cs.surfaceContainerLow, tonalElevation = 0.dp, modifier = Modifier.testTag("app_bottom_nav_bar")) {
+        M28_TABS.forEach { t ->
+            val sel = t == selected
+            NavigationBarItem(
+                selected = sel,
+                onClick = { onSelect(t) },
+                icon = { M28TabIcon(t, sel) },
+                label = { Text(t.m28Label(), style = labelStyle, maxLines = 1) },
+                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                    indicatorColor = cs.primaryContainer, selectedIconColor = cs.onPrimaryContainer, selectedTextColor = cs.primary,
+                    unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                ),
+                modifier = Modifier.testTag("nav_tab_${t.name.lowercase()}"),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun M28TabIcon(t: CalmTab, selected: Boolean) {
+    val s by androidx.compose.animation.core.animateFloatAsState(
+        if (selected) 1.18f else 1f,
+        if (com.example.ui.m28.Motion.reduce) androidx.compose.animation.core.tween(0) else androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f),
+        label = "tabIcon",
+    )
+    Icon(t.m28Icon(), contentDescription = t.m28Label(), modifier = Modifier.graphicsLayer { scaleX = s; scaleY = s; rotationZ = if (selected) (s - 1.18f) * -60f else 0f })
 }

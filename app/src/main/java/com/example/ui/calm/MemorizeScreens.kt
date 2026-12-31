@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import com.example.ui.m28.adaptiveGridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -122,6 +123,7 @@ private object MemoSearchIndex {
 @Composable
 fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
+    val m28 = m28Look()
     val store = rememberMemorizedStore()
     val allLessons = uiState.allLessons
     val lessonById = remember(allLessons) {
@@ -213,7 +215,19 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             .testTag("memorize_hub_screen"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
-        item(key = "hdr") {
+        if (m28) item(key = "hdr") {
+            // v74: Moalem28 HeroHeader (girih backdrop) with the progress line and the header search field (NotesHome)
+            com.example.ui.m28.HeroHeader(
+                title = "حفظ‌کردنی‌ها",
+                subtitle = if (totalAll > 0) "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده" else "هرچیزی که قطعاً باید حفظ کنی؛ با شکل و جدول",
+                onBack = { nav.pop() },
+                modifier = Modifier.testTag("memorize_hero"),
+            ) {
+                if (totalAll > 0) { Spacer(Modifier.height(10.dp)); com.example.ui.m28.SmoothBar(doneAll.toFloat() / totalAll) }
+                Spacer(Modifier.height(10.dp))
+                ModernSearchField(value = query, onValueChange = { query = it }, placeholder = "جستجو در همهٔ حفظ‌کردنی‌ها (صیغه، فاعلاتن، آیه، فرمول، تاریخ…)", modifier = Modifier.testTag("memo_search"))
+            }
+        } else item(key = "hdr") {
             CalmIllustratedHero(
                 title = "حفظ‌کردنی‌ها",
                 subtitle = "هرچیزی که قطعاً باید حفظ کنی؛ در بخش هر درس با شکل و جدول",
@@ -243,7 +257,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 }
             )
         }
-        item(key = "search") {
+        if (!m28) item(key = "search") {
             ModernSearchField(
                 value = query,
                 onValueChange = { query = it },
@@ -364,7 +378,23 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             }
         } else {
             val byGroup = list.groupBy { it.group }
-            SubjectGroup.entries.forEach { group ->
+            if (m28) SubjectGroup.entries.forEach { group ->
+                val inGroup = byGroup[group].orEmpty()
+                if (inGroup.isNotEmpty()) {
+                    item(key = "memo_g_${group.name}") { com.example.ui.m28.SectionTitle("${group.title} (${faDigits(inGroup.size)})") }
+                    adaptiveGridItems(inGroup.size, minCell = 250.dp, keyPrefix = "memo_t_${group.name}", hPad = if (com.example.ui.m28.Compact.on) 6.dp else 16.dp, vPad = if (com.example.ui.m28.Compact.on) 2.dp else 4.dp, spacing = if (com.example.ui.m28.Compact.on) 4.dp else 10.dp, maxColumns = 3) { i ->
+                        val r = inGroup[i]
+                        val meta = SubjectCatalog.getSubjectById(r.subjectId)
+                        val doneInSubj = LessonMemo.countMemorizedKeys(r.allKeys, store.keys)
+                        com.example.ui.m28.M28SubjectTile(
+                            id = meta.id, title = meta.shortTitle,
+                            line = "${faDigits(r.total)} مورد" + (if (r.bookFigureCount > 0) " • ${faDigits(r.bookFigureCount)} شکل/جدول" else ""),
+                            progress = if (r.total > 0) doneInSubj.toFloat() / r.total else null,
+                            modifier = Modifier.testTag("memo_subject_${meta.id}"),
+                        ) { nav.push(Route.Memorize(meta.id)) }
+                    }
+                }
+            } else SubjectGroup.entries.forEach { group ->
                 val inGroup = byGroup[group].orEmpty()
                 if (inGroup.isNotEmpty()) {
                     item(key = "memo_g_${group.name}") {

@@ -107,12 +107,16 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         contentPadding = PaddingValues(bottom = Space.xxxl)
     ) {
         item(key = "hdr") {
-            BackHeader(
-                title = "تنظیمات",
-                subtitle = "همه‌چیز در ۴ گروه آرام و یکپارچه",
-                onBack = { nav.pop() }
-            )
-            QuietNote("هیچ تنظیمی حذف نشده؛ روی هر گروه بزن تا باز شود.")
+            // v74: Moalem28 SettingsScreen header; every group is an always-open SectionTitle + FancyCard (no fold)
+            if (m28Look()) BackHeader(title = "ظاهر و تنظیمات", subtitle = "حالت شب، رنگ‌ها، فونت و متن", onBack = { nav.pop() })
+            else {
+                BackHeader(
+                    title = "تنظیمات",
+                    subtitle = "همه‌چیز در ۴ گروه آرام و یکپارچه",
+                    onBack = { nav.pop() }
+                )
+                QuietNote("هیچ تنظیمی حذف نشده؛ روی هر گروه بزن تا باز شود.")
+            }
         }
 
         // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
@@ -273,6 +277,11 @@ private fun ExpandableSettingsGroup(
     content: @Composable () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    if (m28Look()) {
+        com.example.ui.m28.SectionTitle(title)
+        com.example.ui.m28.FancyCard(modifier = Modifier.testTag(tag), accent = tint) { content() }
+        return
+    }
     CalmCard(
         modifier = Modifier
             .padding(horizontal = Space.screen, vertical = 6.dp)
