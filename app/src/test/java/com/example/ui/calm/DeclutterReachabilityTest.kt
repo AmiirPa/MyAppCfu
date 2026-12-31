@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -302,6 +303,11 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun progressScreen_hasOldTodayLists() {
         val nav = CalmNavigator()
         host { RouteContent(Route.Progress, vm, state, nav, null, null, {}, {}) }
+        if (look == AppLook.CALM) {
+            // v75/v76: in the Moalem28 look «پیشرفت» is Moalem28 DomainsScreen (per-subject progress per domain)
+            waitTag("m28_domains_screen")
+            return
+        }
         waitTag("today_subject_progress")
         waitTag("today_insights")
     }
@@ -357,9 +363,17 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun settings_everyLookReachable_mainSixVisible() {
         val nav = CalmNavigator()
         host { CalmSettingsScreen(nav) }
-        // «ظاهر، رنگ و حرکت» is a closed group at first: open it
-        openFold("settings_group_appearance")
-        waitTag("look_preview")
+        if (look == AppLook.CALM) {
+            // v76: Moalem28 settings order — no closed appearance group; the look models are the «مدل ظاهر و چیدمان» card
+            waitTag("settings_group_appearance")
+            runCatching { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performScrollToNode(androidx.compose.ui.test.hasTestTag("look_calm")) }
+            rule.waitForIdle()
+        } else {
+            // «ظاهر، رنگ و حرکت» is a closed group at first: open it
+            openFold("settings_group_appearance")
+            waitTag("look_preview")
+        }
+        waitTag("look_calm")
         val shown = MAIN_LOOKS + look
         shown.forEach { l -> assertTrue("look ${l.name} visible", exists("look_${l.name.lowercase()}")) }
         val folded = AppLook.entries.filter { it !in shown }
