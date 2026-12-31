@@ -228,11 +228,20 @@ private fun domainIcon(g: SubjectGroup): String = when (g) {
     SubjectGroup.FOUNDATION -> "heart"
 }
 
+internal object M28DomainsCache {
+    @Volatile private var entry: Pair<Any, List<M28Domain>>? = null
+    fun peek(key: Any): List<M28Domain>? = entry?.let { (k, v) -> if (k == key) v else null }
+    fun put(key: Any, v: List<M28Domain>) { entry = key to v }
+}
+
 @Composable
 internal fun M28DomainsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val cols = gridColumns()
     var filter by rememberSaveable { mutableIntStateOf(0) } // 0 all, 1 common to all groups, 2 final-exam subjects
-    val domains by produceState(emptyList<M28Domain>(), uiState.allLessons, uiState.subjects, uiState.allQuizQuestions) {
+    val domKey = Triple(uiState.allLessons.size, uiState.subjects.size, uiState.allQuizQuestions.size)
+    // v76: last grouping cached (re-entry draws at once, no empty page while it is rebuilt)
+    val domains by produceState(M28DomainsCache.peek(domKey) ?: emptyList(), uiState.allLessons, uiState.subjects, uiState.allQuizQuestions) {
+        if (M28DomainsCache.peek(domKey) != null) return@produceState
         value = withContext(Dispatchers.Default) {
             val bySubject = uiState.allLessons
                 .filterNot { com.example.data.catalog.OptionalLibrary1406.isOptional(it.id) }
@@ -243,7 +252,7 @@ internal fun M28DomainsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 .groupBy { subjectGroupOf(it.id) }
                 .toSortedMap(compareBy { it.ordinal })
                 .map { (g, l) -> M28Domain(g, l) }
-        }
+        }.also { M28DomainsCache.put(domKey, it) }
     }
     val done = remember(uiState.lessonProgressMap) { uiState.lessonProgressMap.values.filter { it.isCompleted }.map { it.lessonId }.toHashSet() }
     val all = remember(domains) { domains.flatMap { it.subjects } }

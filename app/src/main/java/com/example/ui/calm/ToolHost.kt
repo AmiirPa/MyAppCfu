@@ -114,6 +114,11 @@ fun ToolHost(
         M28FocusTimerScreen(viewModel, nav, uiState)
         return
     }
+    // v76: Moalem28 DomainsScreen draws its own HeroHeader (no second «همهٔ درس‌ها» header above it)
+    if (route.tool == ToolId.ALL_LESSONS && m28Look()) {
+        M28DomainsScreen(uiState, nav)
+        return
+    }
     if (route.tool == ToolId.PATH_100) {
         LearningPathScreen(
             uiState = uiState,
