@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -181,6 +183,18 @@ abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
     @Test fun s16_books() = shoot("17_books", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Resources, vm, st, nav) }
     @Test fun s17_domains() = shoot("18_domains", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ALL_LESSONS), vm, st, nav) }
     @Test fun s18_settings() = shoot("19_settings", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ADVANCED_SETTINGS), vm, st, nav) }
+    @Test fun s19_exam_intro() = shoot("20_exam_intro", settleMs = 8_000) { _, _, _ ->
+        com.example.ui.exam.ExamHubScreen(onBack = {}, onOpenLesson = {}, onOpenLegacyArchive = {}, onRecordSubject = { _, _, _, _ -> },
+            initialScreen = "intro:" + com.example.data.exam.ExamCatalog1406.sets.first().id)
+    }
+    @Test fun s20_settings_extras() = shoot("21_settings_extras", settleMs = 6_000) { _, _, _ ->
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().padding(16.dp)) {
+            com.example.ui.m28.SectionTitle("رنگ هایلایت")
+            M28HighlightPicker()
+            com.example.ui.m28.SectionTitle("اطلاعات من")
+            com.example.ui.m28.FancyCard { M28NameAndTargetFields() }
+        }
+    }
     @Test fun s12_memorize() = shoot("12_memorize", settleMs = 45_000) { vm, st, nav -> RouteWith(Route.Memorize(null), vm, st, nav) }
 }
 

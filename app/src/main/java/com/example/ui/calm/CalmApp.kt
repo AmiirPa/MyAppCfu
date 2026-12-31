@@ -421,6 +421,8 @@ private fun CalmAppRootBody(
     val snackbar = remember { SnackbarHostState() }
     val nav = rememberSaveable(saver = CalmNavigator.Saver) { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
+    // v76: in the Moalem28 shell the planner is a page opened from a tab (home / بیشتر); back returns to that tab
+    var plannerFrom by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
     // حالت ذخیره‌شدهٔ نسخه‌های قبل: «PLAN» (تب قدیمی برنامه) → «برنامه‌ریز»؛ «TOOLS» و هر نام ناشناخته → «امروز»
     val tab = if (tabName == "PLAN") CalmTab.PLANNER else runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
     val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
@@ -456,6 +458,7 @@ private fun CalmAppRootBody(
     val selectTab: (CalmTab) -> Unit = { t ->
         val hadStack = nav.stack.isNotEmpty()
         nav.clear()
+        if (t == CalmTab.PLANNER && tabName != CalmTab.PLANNER.name && tabName != "PLAN") plannerFrom = tabName
         tabName = t.name
         // v68 (the user: «پرش داره»): a tap never slides the pager through pages any more (each slide composed a whole
         // heavy tab mid-animation). The tab switches at once and the new page fades in quickly (alpha only, one layer).
@@ -514,6 +517,7 @@ private fun CalmAppRootBody(
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
+    val m28ShellBack = LocalLookSkin.current == null
     // بازگشت پیش‌بینانه (Predictive Back) با پیش‌نمایش زنده
     PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY) { progress: Flow<BackEventCompat> ->
         try {
@@ -522,7 +526,10 @@ private fun CalmAppRootBody(
                 backSwipeEdge = event.swipeEdge
             }
             backProgress = 0f
-            if (!nav.pop()) selectTab(CalmTab.TODAY)
+            if (!nav.pop()) selectTab(
+                if (tab == CalmTab.PLANNER && m28ShellBack) runCatching { CalmTab.valueOf(plannerFrom) }.getOrDefault(CalmTab.TODAY).takeIf { it != CalmTab.PLANNER } ?: CalmTab.TODAY
+                else CalmTab.TODAY
+            )
         } catch (e: CancellationException) {
             backProgress = 0f
             throw e

@@ -182,6 +182,13 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     com.example.ui.calm.reading.FigureFontSettingsCard()
                 }
             }
+            // v76: Moalem28 «رنگ هایلایت» (HighlightPicker) — the m28 reader's highlights and «نکته تستی» boxes use it
+            item(key = "m28_hl") {
+                androidx.compose.foundation.layout.Column {
+                    com.example.ui.m28.SectionTitle("رنگ هایلایت")
+                    M28HighlightPicker()
+                }
+            }
             item(key = "m28_font") {
                 M28SetSection("فونت") {
                     PersianFontRow()
@@ -196,6 +203,8 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
             item(key = "m28_me") {
                 M28SetSection("اطلاعات من", "settings_group_study") {
+                    M28NameAndTargetFields()
+                    SettingDivider()
                     SettingLabel("نقطهٔ شروع")
                     Segmented(listOf("از صفر", "پایه‌ها را بلدم"), if (prefs.fromZero) 0 else 1, "start_level") { prefs.updateStartLevel(if (it == 0) StartLevel.FROM_ZERO else StartLevel.KNOWS_BASICS) }
                     SettingHint(if (prefs.fromZero) StartLevel.FROM_ZERO.subtitle else StartLevel.KNOWS_BASICS.subtitle)

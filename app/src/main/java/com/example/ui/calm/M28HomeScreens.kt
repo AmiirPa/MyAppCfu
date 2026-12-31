@@ -61,6 +61,8 @@ import com.example.ui.m28.ProgressRing
 import com.example.ui.m28.ScreenList
 import com.example.ui.m28.SectionTitle
 import com.example.ui.m28.WrapRow
+import com.example.ui.m28.success
+import com.example.ui.m28.danger
 import com.example.ui.m28.adaptiveGridItems
 import com.example.ui.m28.animatedInt
 import com.example.ui.m28.fa
@@ -162,8 +164,10 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
     val tileTags = listOf("m28_tile_notes", "m28_tile_quiz", "m28_tile_past", "m28_tile_timer", "m28_tile_plan", "m28_tile_subjects", "m28_tile_resources", "m28_tile_look")
 
     Box(Modifier.fillMaxSize().testTag("calm_today_screen")) {
+    // v76: Moalem28 «سلام <نام>» (name from «تنظیمات › اطلاعات من», kept only on this phone)
+    M28Profile.ensure(androidx.compose.ui.platform.LocalContext.current)
     ScreenList(
-        title = "سلام",
+        title = if (M28Profile.name.isBlank()) "سلام" else "سلام ${M28Profile.name}",
         subtitle = remember { com.example.ui.m28.jalaliToday() },
         trailing = if (Compact.on) null else ({ AppMark(Modifier.size(52.dp).shadow(6.dp, RoundedCornerShape(30), ambientColor = cs.primary, spotColor = cs.primary)) }),
     ) {
@@ -328,12 +332,14 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
                     val correct = r.questions.count { it.isCorrect }
                     val wrong = r.questions.count { !it.isCorrect && !it.wasSkipped }
                     val pct = if (total == 0) 0 else correct * 100 / total
-                    val col = if (pct >= 50) cs.tertiary else cs.error
+                    // v76: Moalem28 colours (green / red) and the Jalali date first in the line
+                    val col = if (pct >= 50) cs.success else cs.danger
+                    val date = remember(r.startedAtEpochDay) { runCatching { ir.konkur.planner.m28.Jalali.format(java.time.LocalDate.ofEpochDay(r.startedAtEpochDay)) + " • " }.getOrDefault("") }
                     FancyCard(accent = col) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.title.fa(), fontWeight = FontWeight.Bold)
-                                Text("درست ${correct.fa()}، غلط ${wrong.fa()}، از ${total.fa()}", style = MaterialTheme.typography.labelMedium)
+                                Text("${date}درست ${correct}، غلط ${wrong}، از ${total}".fa(), style = MaterialTheme.typography.labelMedium)
                             }
                             Text("${pct.fa()}٪", fontWeight = FontWeight.Black, color = col, style = MaterialTheme.typography.titleLarge)
                         }
@@ -348,18 +354,29 @@ internal fun M28QuizHomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
 /* ───────────────────────────── «تایمر» (home tile) ───────────────────────────── */
 
 @Composable
-internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator) {
-    // v74: literal port of Moalem28 TimerScreen: header ring (160–260 dp, digits sized from the ring), play/pause
-    // FilledIconButton + reset OutlinedIconButton, hint line; «زمان‌بندی» chips, «آمار مطالعه» card. MyAppCfu's timer
-    // (sharedPomodoroTimer) has one 25/5 schedule and no subject, so «زمان‌بندی» shows that one chip and the subject
-    // picker is not drawn. No pulse (no infinite animation); the ring glides linearly over each second while running.
+internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, uiState: com.example.ui.KonkoorUiState? = null) {
+    // v74/v76: literal port of Moalem28 TimerScreen: header ring (160–260 dp, digits sized from the ring), play/pause
+    // FilledIconButton + reset OutlinedIconButton, hint line; «زمان‌بندی» presets, «درس در حال مطالعه» subject chips and
+    // «آمار مطالعه هر درس» (M28TimerSubjects, local). No pulse (no infinite animation); the ring glides over each second.
     val ps by com.example.ui.sharedPomodoroTimer.state.collectAsStateWithLifecycle()
     val focusMinutes by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
     val view = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(ps.isRunning) { view.keepScreenOn = ps.isRunning; onDispose { view.keepScreenOn = false } }
     val total = if (ps.isBreak) ps.breakSeconds else ps.focusSeconds
     val cs = MaterialTheme.colorScheme
-    val ringCol = if (ps.isBreak) cs.secondary else cs.primary
+    // v76: Moalem28 «درس در حال مطالعه» — the Konkur specialised + general subjects; first visit = the first one
+    val sctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val subjects = remember(uiState?.subjects) {
+        uiState?.subjects.orEmpty().filter { subjectGroupOf(it.id) == SubjectGroup.SPECIALIZED || subjectGroupOf(it.id) == SubjectGroup.GENERAL }
+            .map { it.id to it.shortTitle.ifBlank { it.title } }
+    }
+    val storedSubject by M28TimerSubjects.subject(sctx).collectAsStateWithLifecycle()
+    val subjectSecs by M28TimerSubjects.seconds(sctx).collectAsStateWithLifecycle()
+    val subject = storedSubject?.takeIf { id -> id == "free" || subjects.any { it.first == id } } ?: subjects.firstOrNull()?.first ?: "free"
+    androidx.compose.runtime.LaunchedEffect(subject) { if (subject != storedSubject) M28TimerSubjects.setSubject(sctx, subject) }
+    val subjectTitle = subjects.firstOrNull { it.first == subject }?.second
+    val subjCol = if (subject == "free") cs.primary else com.example.ui.m28.subjectColor(subject)
+    val ringCol = if (ps.isBreak) cs.secondary else subjCol
     // v76: Moalem28 TimerScreen — notification permission (Android 13+) asked straight from the system, the first time
     // the timer is started (no explainer dialog, as in Moalem28)
     val tctx = androidx.compose.ui.platform.LocalContext.current
@@ -377,7 +394,7 @@ internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator
     Box(Modifier.fillMaxSize().testTag("m28_timer_screen")) {
     ScreenList(
         title = "تایمر پومودورو",
-        subtitle = if (ps.isBreak) "استراحت — بلند شو، آب بخور" else "تمرکز روی: مطالعه آزاد",
+        subtitle = if (ps.isBreak) "استراحت — بلند شو، آب بخور" else "تمرکز روی: ${subjectTitle ?: "مطالعه آزاد"}".fa(),
         onBack = { nav.pop() },
         header = {
             Spacer(Modifier.height(16.dp))
@@ -428,16 +445,43 @@ internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator
                 }
             }
         }
-        item(key = "stats_t") { SectionTitle("آمار مطالعه") }
+        if (subjects.isNotEmpty()) {
+            item(key = "subj_t") { SectionTitle("درس در حال مطالعه") }
+            item(key = "subj") {
+                WrapRow(Modifier.padding(horizontal = 16.dp), spacing = 6.dp) {
+                    subjects.forEach { (id, title) ->
+                        val sc = com.example.ui.m28.subjectColor(id)
+                        AppChip(
+                            selected = subject == id, onClick = { M28TimerSubjects.setSubject(sctx, id) }, color = sc,
+                            label = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(com.example.ui.m28.subjectIcon(id), null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(title.fa()) } },
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "stats_t") { SectionTitle("آمار مطالعه هر درس") }
         item(key = "stats") {
             FancyCard {
-                if (focusMinutes <= 0) EmptyState(AppIcons.Timer, "هنوز جلسه‌ای ثبت نشده", "اولین پومودورو را شروع کن!")
-                else Column(Modifier.padding(vertical = 4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("تمرکز ثبت‌شده امروز", Modifier.weight(1f))
-                        com.example.ui.m28.Pill("${focusMinutes.fa()} دقیقه", cs.primary)
+                // minutes per subject (Moalem28); minutes recorded before v76 (no subject) and today's total come from
+                // MyAppCfu's focus log, shown as «مطالعه آزاد» when nothing was counted per subject yet
+                val entries = remember(subjects, subjectSecs, focusMinutes) {
+                    val mins = subjectSecs.mapValues { it.value / 60 }.filterValues { it > 0 }
+                    val known = mins.filterKeys { it == "free" || subjects.any { s -> s.first == it } }
+                    val other = mins.filterKeys { it != "free" && subjects.none { s -> s.first == it } }.values.sum()
+                    val base = if (known.isEmpty() && other == 0 && focusMinutes > 0) mapOf("free" to focusMinutes) else known
+                    (base + if (other > 0) mapOf("\u0000other" to other) else emptyMap()).entries.sortedByDescending { it.value }
+                }
+                if (entries.isEmpty()) EmptyState(AppIcons.Timer, "هنوز جلسه‌ای ثبت نشده", "اولین پومودورو را شروع کن!")
+                val maxV = (entries.maxOfOrNull { it.value } ?: 1).coerceAtLeast(1)
+                entries.forEach { (k, v) ->
+                    val sc = if (k == "free" || k.startsWith("\u0000")) cs.primary else com.example.ui.m28.subjectColor(k)
+                    Column(Modifier.padding(vertical = 4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(subjects.firstOrNull { it.first == k }?.second?.fa() ?: if (k == "free") "مطالعه آزاد" else "سایر دروس", Modifier.weight(1f))
+                            com.example.ui.m28.Pill("${v.fa()} دقیقه", sc)
+                        }
+                        com.example.ui.m28.SmoothBar(v.toFloat() / maxV, color = sc, height = 5.dp, modifier = Modifier.padding(top = 3.dp))
                     }
-                    com.example.ui.m28.SmoothBar((focusMinutes / 120f).coerceIn(0f, 1f), color = cs.primary, height = 5.dp, modifier = Modifier.padding(top = 3.dp))
                 }
             }
         }

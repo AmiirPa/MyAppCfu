@@ -7,6 +7,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.calm.CalmNavigator
@@ -128,6 +130,13 @@ class NavHostController(private val nav: CalmNavigator, private val content: () 
     fun popBackStack() { nav.pop() }
 }
 
+/** The last built plan [Content] (one lesson set at a time), so reopening the planner tab draws at once. */
+internal object PlanContentCache {
+    @Volatile private var entry: Pair<Any, Content>? = null
+    fun peek(key: Any?): Content? = entry?.let { (k, c) -> if (key == null || k == key) c else null }
+    fun put(key: Any, c: Content) { entry = key to c }
+}
+
 fun quizRoute(key: String, n: Int): String = "quiz/$key/$n"
 
 /**
@@ -138,12 +147,37 @@ fun quizRoute(key: String, n: Int): String = "quiz/$key/$n"
 fun M28PlannerTab(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val ctx = LocalContext.current
     val lessonsKey = uiState.allLessons.size to uiState.allQuizQuestions.size
-    val content by produceState<Content?>(null, lessonsKey) {
-        value = withContext(Dispatchers.Default) { runCatching { Content.build(uiState) }.getOrNull() }
+    var retry by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // v76: the plan's lesson list is built once per lesson set (cached for re-entry), off the main thread, with a timeout:
+    // a failure or a timeout shows an error card with «تلاش دوباره» instead of «در حال بارگذاری…» for ever.
+    val loaded by produceState<Result<Content>?>(PlanContentCache.peek(lessonsKey)?.let { Result.success(it) }, lessonsKey, retry) {
+        PlanContentCache.peek(lessonsKey)?.let { value = Result.success(it); return@produceState }
+        if (uiState.allLessons.isEmpty()) { value = null; return@produceState }
+        value = null
+        val snapshot = uiState
+        value = PlannerViewModel.offMain(20_000) { Content.build(snapshot) }
+            ?.onSuccess { PlanContentCache.put(lessonsKey, it) }
+            ?: Result.failure(java.util.concurrent.TimeoutException())
     }
+    val content = loaded?.getOrNull()
     val c = content
     if (c == null) {
-        com.example.ui.m28.ScreenList(title = "برنامه‌ریز مطالعه", subtitle = "در حال بارگذاری…") {}
+        val err = loaded?.exceptionOrNull()
+        com.example.ui.m28.ScreenList(
+            title = "برنامه‌ریز مطالعه",
+            subtitle = if (err == null) "در حال بارگذاری…" else "فهرست درس‌ها آماده نشد",
+        ) {
+            if (err != null) item(key = "error") {
+                com.example.ui.m28.FancyCard(accent = androidx.compose.material3.MaterialTheme.colorScheme.error) {
+                    androidx.compose.material3.Text(
+                        if (err is java.util.concurrent.TimeoutException) "آماده کردن فهرست درس‌ها بیش از حد طول کشید." else "فهرست درس‌ها برای برنامه ساخته نشد.",
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    )
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(8.dp))
+                    androidx.compose.material3.Button(onClick = { retry++ }) { androidx.compose.material3.Text("تلاش دوباره") }
+                }
+            }
+        }
         return
     }
     val planDone = remember(uiState.lessonProgressMap) {
@@ -152,11 +186,12 @@ fun M28PlannerTab(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Cal
             p.lessonId to runCatching { java.time.Instant.ofEpochMilli((p.updatedAt?.seconds ?: 0L) * 1000L).atZone(zone).toLocalDate().toEpochDay() }.getOrDefault(0L)
         }
     }
-    val st = remember(planDone) { UserState(Content.JOB_ID, planDone, emptySet()) }
+    val target = com.example.ui.calm.M28Profile.target
+    val st = remember(planDone, target) { UserState(Content.JOB_ID, planDone, emptySet(), target = target) }
     var stateRef by remember { mutableStateOf(uiState) }
     stateRef = uiState
     val avm = remember(viewModel) { AppViewModel(viewModel) { stateRef } }
-    val hnav = remember(nav) { NavHostController(nav) { content } }
+    val hnav = remember(nav) { NavHostController(nav) { PlanContentCache.peek(null) } }
     @Suppress("UNUSED_VARIABLE") val unused = ctx
     PlannerScreen(c, st, avm, hnav)
 }

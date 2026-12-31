@@ -126,6 +126,10 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
+        // v76: Moalem28 timer — each recorded focus interval also counts for the subject chosen in the timer
+        val appCtx = applicationContext
+        com.example.ui.calm.M28Profile.ensure(appCtx)
+        sharedPomodoroTimer.focusSecondsListener = { secs -> com.example.ui.calm.M28TimerSubjects.add(appCtx, secs) }
         // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call.
         // perf-jank: installed on the IO thread that builds the ViewModel's dependencies (KonkoorDeps.build, which already
         // starts Firebase there), still before any screen — and so before any AI tutor call — is shown.

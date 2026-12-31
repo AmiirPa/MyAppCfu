@@ -76,6 +76,9 @@ class PomodoroTimer(
      */
     var sessionRecorder: FocusSessionRecorder? = null
 
+    /** v76: also told the seconds of every recorded focus interval (Moalem28-style per-subject minutes in the timer). */
+    var focusSecondsListener: ((Int) -> Unit)? = null
+
     /** وقفه‌های بازه تمرکز جاری (هر مکث = یک وقفه، فقط وقتی تمرکز واقعی انجام شده باشد). */
     private var focusInterruptions: Int = 0
 
@@ -116,6 +119,7 @@ class PomodoroTimer(
                         beforeTick.secondsLeft == 0 && afterTick.isBreak
                     ) {
                         val endedAt = System.currentTimeMillis()
+                        runCatching { focusSecondsListener?.invoke(beforeTick.focusSeconds) }
                         sessionRecorder?.onFocusIntervalEnded(
                             plannedFocusSeconds = beforeTick.focusSeconds,
                             actualFocusSeconds = beforeTick.focusSeconds,
@@ -143,6 +147,7 @@ class PomodoroTimer(
             val elapsed = before.focusSeconds - before.secondsLeft
             if (elapsed > 0) {
                 val endedAt = System.currentTimeMillis()
+                runCatching { focusSecondsListener?.invoke(elapsed) }
                 sessionRecorder?.onFocusIntervalEnded(
                     plannedFocusSeconds = before.focusSeconds,
                     actualFocusSeconds = elapsed,

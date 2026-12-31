@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -55,26 +57,49 @@ class PlannerViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
+    /** v76: generation or loading failed / timed out → the screen shows an error card with «تلاش دوباره» instead of hanging. */
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
     val schedule: StateFlow<Schedule?> = combine(_data.filterNotNull(), _inputs.filterNotNull(), _tick) { d, i, _ -> d to i }
         .debounce(40)
         .mapLatest { (d, i) ->
             _busy.value = true
-            val s = withContext(Dispatchers.Default) { runCatching { build(d, i) }.getOrNull() }
+            val r = offMain(GEN_TIMEOUT_MS) { build(d, i) }
             _busy.value = false
+            val s = r?.getOrNull()
+            _error.value = when {
+                r == null -> "چیدن برنامه بیش از حد طول کشید."
+                r.isFailure -> "برنامه چیده نشد (" + (r.exceptionOrNull()?.javaClass?.simpleName ?: "خطا") + ")."
+                else -> null
+            }
             s?.let { onGenerated(it, d) }
             s
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    init {
+    init { load() }
+
+    /**
+     * Reads m28_planner.json (or seeds it once from the Konkur planner). Never leaves [data] null: a slow or failing read
+     * or migration falls back to a fresh plan (an unreadable file is not overwritten until the user changes something).
+     */
+    private fun load() {
         viewModelScope.launch {
-            val d = withContext(Dispatchers.IO) {
-                runCatching { if (file.exists()) M28PlannerJson.decode(file.readText()) else null }.getOrNull()
-                    ?: runCatching { migrateFromKonkurPlanner() }.getOrNull()
-            }
+            val read = offMain(READ_TIMEOUT_MS) { if (file.exists()) M28PlannerJson.decode(file.readText()) else null }
+            val fromFile = read?.getOrNull()
+            val fileThere = read == null || read.isFailure || runCatching { file.exists() }.getOrDefault(false)
+            val d = fromFile ?: if (fileThere) null
+                else runCatching { withTimeoutOrNull(MIGRATE_TIMEOUT_MS) { withContext(Dispatchers.IO) { migrateFromKonkurPlanner() } } }.getOrNull()
             _data.value = d ?: PlannerData()
-            if (d != null && !file.exists()) scheduleSave()
+            if (d != null && fromFile == null) scheduleSave()
         }
+    }
+
+    /** «تلاش دوباره» on the error card: regenerate the plan. */
+    fun retry() {
+        _error.value = null
+        _tick.value++
     }
 
     /** One-time seed from the Konkur planner (:planner DataStore). Its data stays untouched and readable. */
@@ -122,7 +147,21 @@ class PlannerViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    companion object { const val FILE = "m28_planner.json" }
+    companion object {
+        const val FILE = "m28_planner.json"
+        private const val READ_TIMEOUT_MS = 6_000L
+        private const val MIGRATE_TIMEOUT_MS = 6_000L
+        private const val GEN_TIMEOUT_MS = 20_000L
+
+        /**
+         * Runs [block] on Dispatchers.Default in a detached job and waits at most [ms]: unlike withContext, a block that
+         * never returns cannot keep the caller (and the screen) waiting. null = timed out.
+         */
+        internal suspend fun <T> offMain(ms: Long, block: () -> T): Result<T>? {
+            val job = kotlinx.coroutines.CoroutineScope(Dispatchers.Default).async { runCatching(block) }
+            return withTimeoutOrNull(ms) { job.await() } ?: run { job.cancel(); null }
+        }
+    }
 
     // ------------------------------------------------------------ persistence
 

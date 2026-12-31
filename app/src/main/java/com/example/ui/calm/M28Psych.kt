@@ -96,6 +96,8 @@ internal val M28Job.psychParts: Pair<String, String>
 
 internal object M28JobsStore {
     @Volatile private var cached: List<M28Job>? = null
+    fun peek() = cached
+    internal fun clearCache() { cached = null }
     fun load(ctx: Context): List<M28Job> {
         cached?.let { return it }
         val list = runCatching {
@@ -117,7 +119,11 @@ internal object M28JobsStore {
 @Composable
 internal fun rememberM28Jobs(): List<M28Job>? {
     val ctx = LocalContext.current.applicationContext
-    val v by produceState<List<M28Job>?>(null) { value = withContext(Dispatchers.IO) { M28JobsStore.load(ctx) } }
+    // v76: cached value at once; otherwise loaded off the main thread with a timeout (never an endless blank page)
+    val v by produceState<List<M28Job>?>(M28JobsStore.peek()) {
+        if (value != null) return@produceState
+        value = com.example.ui.m28.planner.PlannerViewModel.offMain(8_000) { M28JobsStore.load(ctx) }?.getOrNull() ?: emptyList()
+    }
     return v
 }
 

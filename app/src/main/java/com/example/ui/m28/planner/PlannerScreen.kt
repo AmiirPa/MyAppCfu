@@ -130,6 +130,7 @@ private fun PlannerMain(c: Content, st: UserState, vm: AppViewModel, nav: NavHos
     var dragY by remember { mutableFloatStateOf(0f) }
     val heights = remember { mutableStateMapOf<String, Int>() }
     val busy by pvm.busy.collectAsStateWithLifecycle()
+    val genError by pvm.error.collectAsStateWithLifecycle()
 
     val subtitle = if (s == null) "در حال چیدن برنامه…" else
         "${c.job(st.jobId)?.title ?: ""} • ${s.daysLeft.coerceAtLeast(0)} روز تا آزمون" + if (s.examUserSet) "" else " (تاریخ فرضی)"
@@ -143,7 +144,15 @@ private fun PlannerMain(c: Content, st: UserState, vm: AppViewModel, nav: NavHos
         },
     ) {
         if (s == null) {
-            item(key = "loading") { FancyCard { Text("در حال چیدن برنامه…") } }
+            item(key = "loading") {
+                // v76: never a silent endless «در حال چیدن…»: a failed / timed-out generation says so and offers a retry
+                if (genError != null) FancyCard(accent = MaterialTheme.colorScheme.error) {
+                    Text(genError!!, fontWeight = FontWeight.Bold)
+                    Text("داده‌های برنامه سالم است؛ دوباره امتحان کن یا از «تنظیمات» برنامه را از نو بچین.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { pvm.retry() }) { Text("تلاش دوباره") }
+                } else FancyCard { Text("در حال چیدن برنامه…") }
+            }
             return@ScreenList
         }
         val off = dayOffset.coerceIn(0, s.days.lastIndex.coerceAtLeast(0))

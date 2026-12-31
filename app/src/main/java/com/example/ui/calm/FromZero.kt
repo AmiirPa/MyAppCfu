@@ -160,10 +160,14 @@ fun cleanLessonTitle(raw: String): String =
 private const val DEFAULT_KONKOOR_1406_EPOCH_DAY: Long = 21_001L
 
 fun konkoor1406EpochDay(context: Context?): Long =
-    context?.let { runCatching { HostExamDates.konkurEpochDay(it) }.getOrNull() } ?: DEFAULT_KONKOOR_1406_EPOCH_DAY
+    // v76: the approximate date the student typed in «تنظیمات › اطلاعات من» (Moalem28 target) wins when set
+    context?.let { c -> runCatching { M28Profile.targetEpochDay(c) }.getOrNull() }
+        ?: context?.let { runCatching { HostExamDates.konkurEpochDay(it) }.getOrNull() } ?: DEFAULT_KONKOOR_1406_EPOCH_DAY
 
 /** «تاریخ تخمینی · ۱۱ تیر ۱۴۰۶», or «تاریخ انتخابی تو · …» when the student picked another date in the planner */
 fun konkoor1406DateLine(context: Context): String = runCatching {
+    M28Profile.ensure(context)
+    if (M28Profile.targetEpochDay(context) != null) return@runCatching "تاریخ انتخابی تو · " + faDigits(M28Profile.target)
     val label = HostExamDates.konkurLabel(context)
     if (HostExamDates.konkurChosenByStudent(context)) "تاریخ انتخابی تو · $label" else "تاریخ تخمینی · $label"
 }.getOrDefault("تاریخ تخمینی · ۱۱ تیر ۱۴۰۶")

@@ -463,7 +463,8 @@ internal fun HHome(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     HLayer {
         val h = H.c; val t = H.t
         Box(Modifier.fillMaxSize().testTag("calm_today_screen")) {
-            HScreen(title = "سلام", subtitle = remember { com.example.ui.m28.jalaliToday() }, band = h.accent) {
+            M28Profile.ensure(androidx.compose.ui.platform.LocalContext.current)
+            HScreen(title = if (M28Profile.name.isBlank()) "سلام" else "سلام ${M28Profile.name}", subtitle = remember { com.example.ui.m28.jalaliToday() }, band = h.accent) {
                 item(key = "days") {
                     HFrame(Modifier.padding(horizontal = HPadH, vertical = 4.dp).fillMaxWidth().testTag("m28_countdown_card"), onClick = { nav.openPlan() }, frame = h.accent, frameWidth = 2.dp) { f ->
                         Row(verticalAlignment = Alignment.CenterVertically) {

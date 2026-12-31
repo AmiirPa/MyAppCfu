@@ -111,7 +111,7 @@ fun ToolHost(
         return
     }
     if (route.tool == ToolId.FOCUS_TIMER) {
-        M28FocusTimerScreen(viewModel, nav)
+        M28FocusTimerScreen(viewModel, nav, uiState)
         return
     }
     if (route.tool == ToolId.PATH_100) {

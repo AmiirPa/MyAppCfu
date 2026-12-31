@@ -59,9 +59,9 @@ fun highlightColors(hue: Float, dark: Boolean): HighlightColors {
 }
 
 @Composable
-@ReadOnlyComposable
 fun currentHighlight(): HighlightColors =
-    highlightColors(LocalReadPrefs.current.hlHue, MaterialTheme.colorScheme.isDark)
+    // v76: the hue chosen in «تنظیمات › رنگ هایلایت» (Moalem28 HighlightPicker), else the theme's default
+    highlightColors(com.example.ui.calm.M28Profile.hlHue ?: LocalReadPrefs.current.hlHue, MaterialTheme.colorScheme.isDark)
 
 // ---------- harmony: one family of colours derived from the theme accent ----------
 /** Background the theme draws on, used when a caller has none at hand. */

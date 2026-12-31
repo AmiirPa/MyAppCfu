@@ -191,6 +191,19 @@ internal fun MemoKindFilterRow(
     modifier: Modifier = Modifier
 ) {
     if (availableKinds.size <= 1) return
+    // v76: Moalem28 look — the kinds are AppChips in a wrapping row (as Moalem28's filter rows: Books / PastHome)
+    if (m28Look()) {
+        com.example.ui.m28.WrapRow(modifier.padding(horizontal = 16.dp, vertical = 2.dp).testTag("memo_kind_filter_row"), spacing = 6.dp) {
+            com.example.ui.m28.AppChip(selected = selectedKind == null, onClick = { onSelectKind(null) }, label = { Text("همه") }, modifier = Modifier.testTag("memo_kind_all"))
+            availableKinds.forEach { kind ->
+                com.example.ui.m28.AppChip(
+                    selected = selectedKind == kind, onClick = { onSelectKind(if (selectedKind == kind) null else kind) },
+                    label = { Text(kind.label) }, modifier = Modifier.testTag("memo_kind_${kind.name.lowercase()}"),
+                )
+            }
+        }
+        return
+    }
     HScrollRow(
         modifier = modifier.padding(vertical = 2.dp),
         contentPadding = PaddingValues(horizontal = ScreenPadding),

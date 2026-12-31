@@ -61,6 +61,7 @@ internal data class M28Extras(val tips: List<String>, val advice: List<M28Advice
 
 internal object M28ExtrasStore {
     @Volatile private var cached: M28Extras? = null
+    fun peek() = cached
     fun load(ctx: Context): M28Extras {
         cached?.let { return it }
         val e = runCatching {
@@ -84,7 +85,11 @@ internal object M28ExtrasStore {
 @Composable
 internal fun rememberM28Extras(): M28Extras? {
     val ctx = LocalContext.current.applicationContext
-    val v by produceState<M28Extras?>(null) { value = withContext(Dispatchers.IO) { M28ExtrasStore.load(ctx) } }
+    // v76: cached value at once; otherwise loaded off the main thread with a timeout (never an endless blank page)
+    val v by produceState<M28Extras?>(M28ExtrasStore.peek()) {
+        if (value != null) return@produceState
+        value = com.example.ui.m28.planner.PlannerViewModel.offMain(8_000) { M28ExtrasStore.load(ctx) }?.getOrNull() ?: M28Extras(emptyList(), emptyList())
+    }
     return v
 }
 
