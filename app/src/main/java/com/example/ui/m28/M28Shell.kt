@@ -231,12 +231,14 @@ fun M28LessonHeader(
                 }
             }
         }
-        if (tabs.isNotEmpty()) {
-            Spacer(Modifier.height(if (Compact.on) 4.dp else 10.dp))
+        // v70 keypad (240×320): header = one title line + subtitle + thin bar; tabs and chips are collapsed (the same
+        // actions stay on the trailing icons and the body's outline row) so the lesson body is visible above the fold.
+        if (tabs.isNotEmpty() && !Compact.on) {
+            Spacer(Modifier.height(10.dp))
             SlidingTabs(tabs.map { it.first }, tabs.map { it.second }, selectedTab, t.text, Modifier.testTag("m28_lesson_tabs"), onTab)
         }
-        if (chips.isNotEmpty()) {
-            Spacer(Modifier.height(if (Compact.on) 4.dp else 8.dp))
+        if (chips.isNotEmpty() && !Compact.on) {
+            Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 chips.forEach { c -> M28CountChip(c, t.text) }
             }

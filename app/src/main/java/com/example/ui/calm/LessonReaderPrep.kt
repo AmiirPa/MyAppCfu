@@ -96,7 +96,7 @@ internal object LessonReaderPrepCache {
         progress: Map<String, com.example.data.firebase.CloudLessonProgress>,
         context: Context,
         warm: ReadingWarmParams?
-    ): LessonReaderPrep = withContext(Dispatchers.Default) {
+    ): LessonReaderPrep = withContext(Dispatchers.IO) { // v70: IO pool — never queued behind Default warm-ups on 2–4 core phones
         val lesson = runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
         val sections = runCatching { buildSections(lesson) }.getOrDefault(emptyList())
         val links = runCatching { lesson.getPrerequisiteLinks(all) }.getOrDefault(emptyList())
@@ -107,6 +107,10 @@ internal object LessonReaderPrepCache {
         // واژه‌نامه فقط اگر از قبل ساخته شده فوراً خوانده می‌شود؛ اسکن کل درس‌ها هنگام باز شدن اجرا نمی‌شود.
         val gKey = lesson.id + "#" + System.identityHashCode(all)
         val glossary = glossaryJobs[gKey]?.takeIf { it.isCompleted }?.let { runCatching { it.await() }.getOrNull() }
+        // v70 smoothness: the text of the first two sections (intro + first step) is split into blocks and styled HERE,
+        // on Dispatchers.Default, before the reader shows anything — before, the first frame of the reader parsed it on
+        // the UI thread (prewarmRest only ran after that frame), which was the freeze on «ورود به درس».
+        if (warm != null) runCatching { prewarmSectionsText(lesson, sections.take(2), warm, glossary, context) }
         val prep = LessonReaderPrep(
             lessonId = raw.id,
             source = all,

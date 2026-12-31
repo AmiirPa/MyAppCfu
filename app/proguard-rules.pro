@@ -47,3 +47,22 @@
 -keepclassmembers class com.example.data.firebase.** { <init>(); *; }
 # Enum names are persisted in SharedPreferences and backstack strings (valueOf/entries)
 -keepclassmembers enum com.example.** { public static **[] values(); public static ** valueOf(java.lang.String); **[] $VALUES; public *; }
+
+# v70: R8 re-enabled for release (smoothness). Extra safety keeps:
+-keepclassmembers enum ir.konkur.** { public static **[] values(); public static ** valueOf(java.lang.String); **[] $VALUES; public *; }
+-keep class ir.konkur.planner.data.** { *; }
+-keep class ir.konkur.planner.db.** { *; }
+-keepclassmembers class * implements android.os.Parcelable { public static final ** CREATOR; }
+-keep class * extends androidx.work.ListenableWorker { <init>(...); }
+-keep class * extends android.content.BroadcastReceiver { <init>(...); }
+# kotlinx.serialization models of the planner/engine modules (serializers looked up through Companion)
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keepclassmembers class ir.konkur.** { *** Companion; }
+-keepclasseswithmembers class ir.konkur.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class ir.konkur.**$$serializer { *; }
+-keepclassmembers @kotlinx.serialization.Serializable class ir.konkur.** { <fields>; <init>(...); }
+-keepclassmembers class com.example.** { *** Companion; }
+-keepclasseswithmembers class com.example.** { kotlinx.serialization.KSerializer serializer(...); }
+# Planner host is instantiated by name from manifest meta-data (PlannerSync.host → Class.forName)
+-keep class com.example.planner.bridge.MainAppPlannerHost { <init>(); *; }
+-keep class * implements ir.konkur.planner.bridge.PlannerHost { <init>(); }

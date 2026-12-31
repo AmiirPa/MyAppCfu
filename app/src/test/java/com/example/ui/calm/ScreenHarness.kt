@@ -151,7 +151,7 @@ abstract class ShotCore(private val suffix: String) {
 abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
     @Test fun s01_home() = shoot("01_home", "today_next_lesson_card", settleMs = 30_000) { vm, st, nav -> TabWithBar(CalmTab.TODAY, vm, st, nav) }
     @Test fun s02_subjects() = shoot("02_subjects", "subjects_quick_links") { vm, st, nav -> TabWithBar(CalmTab.SUBJECTS, vm, st, nav) }
-    @Test fun s03_subject_farsi() = shoot("03_subject_farsi") { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
+    @Test fun s03_subject_farsi() = shoot("03_subject_farsi", ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }) { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
     @Test fun s04_lesson() = prepLesson().let { shoot("04_lesson", "lesson_outline_btn", ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
     @Test fun s05_quiz() = shoot("05_quiz") { vm, st, nav -> RouteWith(Route.Quiz("arabic"), vm, st, nav) }
     @Test fun s06_practice() = shoot("06_practice", "practice_hero") { vm, st, nav -> TabWithBar(CalmTab.PRACTICE, vm, st, nav) }
@@ -194,7 +194,7 @@ class ScreenHarnessTallDarkTest : ScreenHarnessTallBase("dark")
 abstract class ScreenHarnessSizeBase(suffix: String) : ShotCore(suffix) {
     @Test fun w01_home() = shoot("01_home", settleMs = 30_000) { vm, st, nav -> TabWithBar(CalmTab.TODAY, vm, st, nav) }
     @Test fun w02_subjects() = shoot("02_subjects") { vm, st, nav -> TabWithBar(CalmTab.SUBJECTS, vm, st, nav) }
-    @Test fun w03_subject() = shoot("03_subject_farsi") { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
+    @Test fun w03_subject() = shoot("03_subject_farsi", ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }) { vm, st, nav -> RouteWith(Route.Subject("farsi"), vm, st, nav) }
     @Test fun w04_lesson() = prepLesson().let { shoot("04_lesson", ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
     @Test fun w06_practice() = shoot("06_practice") { vm, st, nav -> TabWithBar(CalmTab.PRACTICE, vm, st, nav) }
     @Test fun w07_me() = shoot("07_me") { vm, st, nav -> TabWithBar(CalmTab.ME, vm, st, nav) }
@@ -216,7 +216,7 @@ class ScreenHarnessTabletLightTest : ScreenHarnessSizeBase("tablet800")
 abstract class ScreenHarnessCompactBase(suffix: String) : ShotCore(suffix) {
     @Test fun k01_home() = shoot("k01_home_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.TODAY, vm, st, nav, null) }
     @Test fun k02_subjects() = shoot("k02_subjects_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.SUBJECTS, vm, st, nav, null) }
-    @Test fun k03_subject() = shoot("k03_subject_keypad", keypad = true) { vm, st, nav -> RouteContent(Route.Subject("farsi"), vm, st, nav, null, null, onSelectTab = {}, onMessage = {}) }
+    @Test fun k03_subject() = shoot("k03_subject_keypad", keypad = true, ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }) { vm, st, nav -> RouteContent(Route.Subject("farsi"), vm, st, nav, null, null, onSelectTab = {}, onMessage = {}) }
     @Test fun k04_practice() = shoot("k04_practice_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.PRACTICE, vm, st, nav, null) }
     @Test fun k05_lesson() = prepLesson().let { shoot("k05_lesson_keypad", keypad = true, ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
 }

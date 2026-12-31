@@ -679,8 +679,7 @@ fun MindMapInteractiveGraph(
         AnimatedContent(
             targetState = selectedBranch,
             transitionSpec = {
-                (fadeIn(tween(240)) + slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it / 10 }) togetherWith
-                    (fadeOut(tween(150)) + slideOutVertically(tween(160)) { -it / 12 })
+                fadeIn(tween(150)) togetherWith fadeOut(tween(90))
             },
             label = "branch_detail_transition"
         ) { branch ->

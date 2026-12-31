@@ -200,8 +200,7 @@ internal fun GentleStepByStepReader(
                     val forward = targetState.first >= initialState.first
                     val enterX = if (forward) { it: Int -> -it / 6 } else { it: Int -> it / 6 }
                     val exitX = if (forward) { it: Int -> it / 6 } else { it: Int -> -it / 6 }
-                    (fadeIn(tween(220)) + slideInHorizontally(tween(260, easing = FastOutSlowInEasing), enterX)) togetherWith
-                        (fadeOut(tween(150)) + slideOutHorizontally(tween(180), exitX))
+                    fadeIn(tween(150)) togetherWith fadeOut(tween(90))
                 },
                 label = "gentle_card_transition",
                 modifier = Modifier.fillMaxWidth()

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
@@ -577,27 +578,26 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     // fast-startup: تا فهرست کامل آماده نیست، فقط همین درس روی Dispatchers.Default ساخته می‌شود (کش‌شده).
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
-    val loadingLessons = isSubjectLoading(subjectId, source)
-    val lessons = remember(subjectId, source) { subjectLessonsInOrder(subjectId, source) }
-    val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)) }
-    // هر کتاب دقیقاً جداگانه و سر جای خودش: پایه از صفر، دبستان، متوسطهٔ اول، دهم، یازدهم، دوازدهم.
-    val zeroLessons = remember(lessons) { lessons.filter { it.isFromZeroFoundation() } }
-    val zeroBook = remember(subjectId, zeroLessons) {
-        if (zeroLessons.isEmpty()) null
-        else buildBooks(subjectId, zeroLessons, cacheable = false).firstOrNull()
-            ?: BookGroup(
-                key = com.example.data.curriculum.Grade.SUB_ZERO.name,
-                title = "پایه از صفر ${meta.shortTitle}",
-                caption = "${faDigits(zeroLessons.size)} درس پایه",
-                grade = com.example.data.curriculum.Grade.SUB_ZERO,
-                chapters = buildChapters(zeroLessons, alreadySorted = true),
-                lessons = zeroLessons
-            )
+    // v70 smoothness: ordering, books/chapters, the «from zero» book and its tracks are built on Dispatchers.Default
+    // (and cached per subject + catalog instance), not in the first frame of the page on the UI thread; until then the
+    // page shows its header and the same loading card as while the catalog loads.
+    val detailData by androidx.compose.runtime.produceState(
+        SubjectDetailCache.ifReady(subjectId, source), subjectId, source
+    ) {
+        if (value != null) return@produceState
+        if (source.isEmpty()) return@produceState
+        // Dispatchers.IO, not Default: on 2–4 core phones the catalog/glossary warm-ups can hold every Default thread
+        // for seconds, and this page must not wait behind them (the build itself is ~40 ms of CPU).
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { SubjectDetailCache.build(subjectId, source, meta.shortTitle) }.getOrNull()
+        } ?: SubjectDetailCache.build(subjectId, source, meta.shortTitle)
     }
-    val nonZeroBooks = remember(books) {
-        books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
-    }
-    val zeroTracks = remember(subjectId) { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }
+    val loadingLessons = isSubjectLoading(subjectId, source) || detailData == null
+    val lessons = detailData?.lessons ?: emptyList()
+    val zeroLessons = detailData?.zeroLessons ?: emptyList()
+    val zeroBook = detailData?.zeroBook
+    val nonZeroBooks = detailData?.nonZeroBooks ?: emptyList()
+    val zeroTracks = detailData?.zeroTracks ?: emptyList()
     val progress = uiState.lessonProgressMap
     val done = remember(lessons, progress) { lessons.count { progress[it.id]?.isCompleted == true } }
     val fraction = if (lessons.isEmpty()) 0f else done.toFloat() / lessons.size
@@ -658,7 +658,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     com.example.ui.m28.SmoothBar(fraction, color = tones.text, height = 9.dp)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
+                        if (detailData == null) "" else "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -687,7 +687,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
+                                if (detailData == null) "" else "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -973,6 +973,36 @@ private fun BookFeatureCard(
     val m28 = m28Look()
     val tones = com.example.ui.m28.subjectTones(subjectId)
     val accent = if (m28) tones.text else readableAccent(SubjectCatalog.getSubjectById(subjectId).color)
+    if (m28) {
+        // v70: literally Moalem28's NotesSubjectScreen lesson row — FancyCard, 34dp disc (subject tint 15% + 1.5dp ring,
+        // the gradient band with a check once every lesson is read), bold title and one labelSmall tag line in the
+        // subject colour. On keypad/small screens FancyCard is its compact bordered row.
+        val allDone = total > 0 && done >= total
+        com.example.ui.m28.FancyCard(modifier = modifier, onClick = onClick, accent = accent) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(34.dp).clip(CircleShape).then(
+                        if (allDone) Modifier.bandBackground(tones, decor = false)
+                        else Modifier.background(accent.copy(alpha = 0.15f)).border(1.5.dp, accent.copy(alpha = 0.55f), CircleShape)
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (allDone) Icon(androidx.compose.material.icons.Icons.Filled.CheckCircle, null, tint = tones.onBand, modifier = Modifier.size(20.dp))
+                    else Text(gradeNumeral(book.grade), color = accent, fontWeight = FontWeight.Black)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(book.title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        listOfNotNull(bookEditionLabel(book.grade), "${faDigits(done)} از ${faDigits(total)} درس").joinToString(" • "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                    )
+                }
+            }
+        }
+        return
+    }
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp), accentBorder = if (m28) accent else null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // m28: the grade numeral on the subject's gradient tile (white), like the «معلم ۲۸» emblems
@@ -1687,5 +1717,44 @@ private fun FromZeroPathBanner(done: Int, total: Int, rawColor: Color, modifier:
             Spacer(Modifier.height(8.dp))
             ThinProgress(done.toFloat() / total, height = 4.dp, barColor = accent)
         }
+    }
+}
+
+
+/* ───────────── v70 smoothness: subject page data, built off the UI thread ───────────── */
+
+internal class SubjectDetailData(
+    val source: List<ZeroLesson>,
+    val lessons: List<ZeroLesson>,
+    val zeroLessons: List<ZeroLesson>,
+    val zeroBook: BookGroup?,
+    val nonZeroBooks: List<BookGroup>,
+    val zeroTracks: List<com.example.data.zeroacademy.ZeroTrack>,
+)
+
+internal object SubjectDetailCache {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, SubjectDetailData>()
+
+    fun ifReady(subjectId: String, source: List<ZeroLesson>): SubjectDetailData? =
+        cache[subjectId]?.takeIf { it.source === source }
+
+    fun build(subjectId: String, source: List<ZeroLesson>, shortTitle: String): SubjectDetailData {
+        ifReady(subjectId, source)?.let { return it }
+        val lessons = subjectLessonsInOrder(subjectId, source)
+        val books = buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source))
+        val zeroLessons = lessons.filter { it.isFromZeroFoundation() }
+        val zeroBook = if (zeroLessons.isEmpty()) null
+        else buildBooks(subjectId, zeroLessons, cacheable = false).firstOrNull()
+            ?: BookGroup(
+                key = com.example.data.curriculum.Grade.SUB_ZERO.name,
+                title = "پایه از صفر $shortTitle",
+                caption = "${faDigits(zeroLessons.size)} درس پایه",
+                grade = com.example.data.curriculum.Grade.SUB_ZERO,
+                chapters = buildChapters(zeroLessons, alreadySorted = true),
+                lessons = zeroLessons
+            )
+        val nonZeroBooks = books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
+        val tracks = runCatching { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }.getOrDefault(emptyList())
+        return SubjectDetailData(source, lessons, zeroLessons, zeroBook, nonZeroBooks, tracks).also { cache[subjectId] = it }
     }
 }

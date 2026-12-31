@@ -1070,10 +1070,7 @@ private fun StepByStepComposeGrammarAnimator(
                 AnimatedContent(
                     targetState = activeFrame,
                     transitionSpec = {
-                        (slideInHorizontally(animationSpec = tween(420)) { width -> width / 3 } +
-                            fadeIn(animationSpec = tween(420))) togetherWith
-                            (slideOutHorizontally(animationSpec = tween(320)) { width -> -width / 3 } +
-                                fadeOut(animationSpec = tween(320)))
+                        fadeIn(animationSpec = tween(150)) togetherWith fadeOut(animationSpec = tween(90))
                     },
                     label = "grammar_frame_transition"
                 ) { frame ->

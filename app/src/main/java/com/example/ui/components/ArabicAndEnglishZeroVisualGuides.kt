@@ -539,8 +539,7 @@ fun ArabicZeroToMasterVisualGuide(
                         AnimatedContent(
                             targetState = baab,
                             transitionSpec = {
-                                (slideInHorizontally(tween(240)) { it / 5 } + fadeIn(tween(240))) togetherWith
-                                    (slideOutHorizontally(tween(200)) { -it / 5 } + fadeOut(tween(200)))
+                                fadeIn(tween(150)) togetherWith fadeOut(tween(90))
                             },
                             label = "baab_visual_anim"
                         ) { b ->

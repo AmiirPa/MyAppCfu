@@ -468,7 +468,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 .padding(start = ScreenPadding, end = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (!finished && sections.isNotEmpty() && !sectionLabelOwnRow) {
+            // v70: with the «معلم ۲۸» header the section name is already under its bar, so this row has no label
+            // (on 360dp at font ×1.3 the squeezed label showed only «.»)
+            if (!finished && sections.isNotEmpty() && !sectionLabelOwnRow && !m28Header) {
                 val part = parts[index]
                 com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
                 Spacer(Modifier.width(8.dp))
@@ -489,8 +491,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             if (hasPrerequisites) StuckButton { showStuck = true }
             // «سبک خواندن»: تغییر سریع از داخل درس (همان تنظیم ذخیره‌شده)
             if (!finished) {
-                val previewSrc = remember(lesson.id, index, sections) {
-                    runCatching {
+                // v70 smoothness: the style-preview model of the current step is built on Dispatchers.Default
+                val previewSrc by androidx.compose.runtime.produceState<com.example.ui.calm.pagestyles.StylePreviewSource?>(null, lesson.id, index, sections) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching {
                         val st = (sections.getOrNull(index) as? LessonSection.Step)
                             ?: (sections.firstOrNull { it is LessonSection.Step } as? LessonSection.Step)
                         st?.let {
@@ -499,7 +502,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 com.example.ui.calm.pagestyles.StepModelCache.get(it.step.title, main), it.index, it.total
                             )
                         }
-                    }.getOrNull()
+                    }.getOrNull() }
                 }
                 ReadingStyleQuickSwitch(lessonId = lesson.id, preview = previewSrc)
             }
@@ -843,12 +846,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     if (reduceMotion) {
                         fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                     } else {
-                        val forward = targetState == -1 || targetState > initialState
-                        if (forward) {
-                            (slideInHorizontally(tween(240)) { -it / 8 } + fadeIn(tween(240))) togetherWith fadeOut(tween(150))
-                        } else {
-                            (slideInHorizontally(tween(240)) { it / 8 } + fadeIn(tween(240))) togetherWith fadeOut(tween(150))
-                        }
+                        // v70 smoothness: section change is a short cross-fade only (no slide)
+                        fadeIn(tween(140)) togetherWith fadeOut(tween(90))
                     }
                 },
                 label = "lessonSection"
@@ -924,8 +923,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = ScreenPadding, vertical = if (com.example.ui.m28.Compact.on) 3.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (com.example.ui.m28.Compact.on) 6.dp else 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val isLast = index == sections.lastIndex
@@ -1948,7 +1947,7 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     }
     AnimatedVisibility(
         visible = show,
-        enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
+        enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(150))
     ) {
         Column {
             LessonPartCard(LessonPart.SOLUTION, "راه‌حل قدم‌به‌قدم", tag = "lesson_example_solution") {
@@ -2114,7 +2113,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
     val reduceMotionCheck = com.example.ui.calm.art.reduceMotion()
     AnimatedVisibility(
         visible = chosen != -1,
-        enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
+        enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(150))
     ) {
         Column {
             Spacer(Modifier.height(18.dp))
@@ -2557,3 +2556,7 @@ internal fun M28LineFrame(kind: M28LineKind, accent: Color, fallback: Modifier, 
         else -> Box(fallback) { content() }
     }
 }
+
+
+/** v70 timing test hook: block-splits [raw] without the cache and returns the number of blocks. */
+internal fun readingBlockCountUncachedForTest(raw: String): Int = computeReadingBlocks(raw, true, null).size

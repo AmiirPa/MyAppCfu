@@ -665,8 +665,7 @@ fun TopRankersAndSocialTricksHub(
             AnimatedContent(
                 targetState = currentPlaybook,
                 transitionSpec = {
-                    (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(260))) togetherWith
-                        (slideOutHorizontally(tween(220)) { -it / 4 } + fadeOut(tween(220)))
+                    fadeIn(tween(150)) togetherWith fadeOut(tween(90))
                 },
                 label = "playbook_transition"
             ) { pb ->

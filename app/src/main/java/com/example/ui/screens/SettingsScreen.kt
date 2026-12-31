@@ -200,8 +200,7 @@ fun SettingsScreen(
                 transitionSpec = {
                     val forward = targetState.ordinal > initialState.ordinal
                     val d = if (forward) -1 else 1
-                    (androidx.compose.animation.slideInHorizontally(tween(280)) { d * it / 8 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
-                        androidx.compose.animation.fadeOut(tween(160))
+                    androidx.compose.animation.fadeIn(tween(150)) togetherWith androidx.compose.animation.fadeOut(tween(90))
                 },
                 label = "settingsPages"
             ) { page ->

@@ -582,8 +582,10 @@ private fun CalmAppRootBody(
                 if (!useNavigationRail && !homeList) {
                     AnimatedVisibility(
                         visible = !immersive,
-                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.90f, stiffness = 420f)) { it } + fadeIn(tween(220)),
-                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180, easing = com.example.ui.calm.ds.Motion.Exit)) { it } + fadeOut(tween(150))
+                        // v70 smoothness: the bottom bar appears/disappears at once. Its slide changed the height of the
+                        // page area on every frame of the lesson/subject open, so the whole new page re-measured per frame.
+                        enter = EnterTransition.None,
+                        exit = ExitTransition.None
                     ) {
                         CalmBottomBar(selected = selectedTab) { t -> selectTab(t) }
                     }
@@ -689,28 +691,10 @@ private fun CalmAppRootBody(
                                 if (reduceMotion) {
                                     (EnterTransition.None togetherWith ExitTransition.None).using(null)
                                 } else {
-                                    val inSpec = tween<Float>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
-                                    val outSpec = tween<Float>(NAV_EXIT_MS, easing = com.example.ui.calm.ds.Motion.Exit)
-                                    val slideInSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
-                                    val slideOutSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_EXIT_MS, easing = com.example.ui.calm.ds.Motion.Standard)
-                                    val targetImmersive = targetState.route.isImmersive()
-                                    val initialImmersive = initialState.route.isImmersive()
-                                    when {
-                                        targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(slideInSpec) { it / 14 } + fadeIn(inSpec)) togetherWith
-                                                fadeOut(outSpec)
-                                        targetState.depth < initialState.depth && initialImmersive ->
-                                            fadeIn(inSpec) togetherWith
-                                                (slideOutVertically(slideOutSpec) { it / 14 } + fadeOut(outSpec))
-                                        // جلو رفتن در RTL: صفحهٔ تازه از چپ سر می‌خورد و صفحهٔ قبلی نرم به راست می‌لغزد.
-                                        targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(slideInSpec) { -it / 6 } + fadeIn(inSpec)) togetherWith
-                                                (slideOutHorizontally(slideOutSpec) { it / 14 } + fadeOut(outSpec))
-                                        targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(slideInSpec) { it / 14 } + fadeIn(inSpec)) togetherWith
-                                                (slideOutHorizontally(slideOutSpec) { -it / 6 } + fadeOut(outSpec))
-                                        else -> fadeIn(tween(120)) togetherWith fadeOut(tween(NAV_EXIT_MS))
-                                    }.using(null)
+                                    // v70 smoothness: every screen change is one short cross-fade (150 ms in / 90 ms out), no
+                                    // slides — the slide + fade of the heavy lesson/subject pages was the «broken animation» on
+                                    // real phones (both pages composed and moved every frame). None under reduced motion.
+                                    (fadeIn(tween(NAV_ENTER_MS)) togetherWith fadeOut(tween(NAV_EXIT_MS))).using(null)
                                 }
                             },
                             label = "calmNav"
@@ -893,4 +877,4 @@ internal fun CalmTabPage(
 
 /** گذار ناوبری: سریع، تیز و بی‌درنگ. */
 private const val NAV_ENTER_MS = 150
-private const val NAV_EXIT_MS = 105
+private const val NAV_EXIT_MS = 90
