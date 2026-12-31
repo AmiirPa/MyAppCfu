@@ -375,7 +375,11 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 progressLine = "خوانده‌شده: ${faDigits(readCount72)} از ${faDigits(siblings.size)} درس" + if (curRead72) " • این درس ✓" else "",
                 onBack = { nav.pop() },
                 trailing = {
-                    ReadingStyleQuickSwitch(lessonId = lesson.id, icon = Icons.Rounded.TextFields, tint = tones72.text)
+                    // v77: literal Moalem28 LessonScreen «Tт» — IconButton «تنظیم متن» opens the settings page («نوشتار درسنامه»);
+                    // the per-lesson reading-style chooser stays reachable from settings › «نوشتار درسنامه»
+                    androidx.compose.material3.IconButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) }, modifier = Modifier.testTag("reading_style_switch")) {
+                        androidx.compose.material3.Icon(Icons.Rounded.TextFields, "تنظیم متن", tint = tones72.text)
+                    }
                 },
                 tabs = listOf("درسنامه" to com.example.ui.m28.AppIcons.TabText, "حفظی‌ها" to com.example.ui.m28.AppIcons.TabCodes),
                 selectedTab = 0,

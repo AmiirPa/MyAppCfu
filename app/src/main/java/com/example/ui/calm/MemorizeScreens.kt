@@ -20,6 +20,7 @@ import com.example.ui.m28.adaptiveGridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FilterAltOff
 import androidx.compose.material.icons.filled.MenuBook
@@ -786,14 +787,47 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     var onlyUnlearned by rememberSaveable(raw.id) { mutableStateOf(false) }
     val hasBook = remember(subjectId) { MemoBank.forSubject(subjectId).isNotEmpty() }
 
+    val m28Tab = m28Look()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("memorize_lesson_screen"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
-        item(key = "hdr") { BackHeader("حفظ‌کردنی‌های این درس", subtitle = lessonBreadcrumb(raw, subjectId), onBack = { nav.pop() }) }
-        item(key = "top") {
+        if (m28Tab) {
+            // v77: the lesson's «حفظی‌ها» tab drawn as Moalem28 LessonScreen's non-text tab: the same lesson HeroHeader
+            // (emblem ring, bar, «Tт», درسنامه / حفظی‌ها SlidingTabs with حفظی‌ها selected) + the one-line hint.
+            item(key = "hdr") {
+                com.example.ui.m28.M28LessonHeader(
+                    subjectId = subjectId,
+                    title = raw.title,
+                    subtitle = "${meta.shortTitle} • حفظی‌های این درس",
+                    progress = if (total > 0) doneN.toFloat() / total else 0f,
+                    emblemProgress = if (total > 0) doneN.toFloat() / total else 0f,
+                    progressLine = when {
+                        groups == null -> "در حال آماده‌سازی…"
+                        total == 0 -> "این درس بخش جداگانه ندارد؛ حفظی‌های ${meta.shortTitle}"
+                        else -> "حفظ‌شده: ${faDigits(doneN)} از ${faDigits(total)} مورد"
+                    },
+                    onBack = { nav.pop() },
+                    trailing = {
+                        androidx.compose.material3.IconButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) }) {
+                            androidx.compose.material3.Icon(Icons.Rounded.TextFields, "تنظیم متن", tint = com.example.ui.m28.subjectTones(subjectId).text)
+                        }
+                    },
+                    tabs = listOf("درسنامه" to com.example.ui.m28.AppIcons.TabText, "حفظی‌ها" to com.example.ui.m28.AppIcons.TabCodes),
+                    selectedTab = 1,
+                    onTab = { i -> if (i == 0) { if (cameFromLesson) nav.pop() else nav.openLesson(raw.id) } },
+                )
+            }
+            item(key = "hint") {
+                Text(
+                    "حفظی‌های این درس؛ اول از خودت بپرس «یادت هست؟»، بعد کارت را باز کن و هر مورد را که حفظ شدی تیک بزن.",
+                    Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+                )
+            }
+        } else item(key = "hdr") { BackHeader("حفظ‌کردنی‌های این درس", subtitle = lessonBreadcrumb(raw, subjectId), onBack = { nav.pop() }) }
+        if (!m28Tab) item(key = "top") {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp), contentPadding = PaddingValues(18.dp)) {
                 Text("پیش از مطالعه", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))

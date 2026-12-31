@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -117,6 +118,17 @@ fun rememberLessonLookup(lessonId: String, lessonById: Map<String, ZeroLesson>):
 /** اسکلت سادهٔ بدنهٔ صفحه تا دادهٔ درس از پس‌زمینه برسد. */
 @Composable
 fun CatalogLoadingSkeleton(modifier: Modifier = Modifier, blocks: Int = 4) {
+    if (m28Look()) {
+        // v77: Moalem28 skeleton (AppRoot splash): ShimmerBlock 54 dp + two 18 dp lines (the second shorter), per block
+        Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(blocks.coerceAtMost(3)) {
+                com.example.ui.m28.ShimmerBlock(height = 54.dp)
+                com.example.ui.m28.ShimmerBlock(height = 18.dp)
+                com.example.ui.m28.ShimmerBlock(Modifier.padding(end = 60.dp), height = 18.dp)
+            }
+        }
+        return
+    }
     Column(
         modifier.padding(horizontal = ScreenPadding, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

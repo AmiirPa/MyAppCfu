@@ -1152,6 +1152,19 @@ fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.
 @Composable
 fun QuietNote(text: String, modifier: Modifier = Modifier) {
     if (m28Look()) {
+        // v77: Moalem28 states — a loading line is its plain «در حال …» text (NotesScreens / HNote), a not-found / nothing-left
+        // line is its illustrated EmptyState; any other note stays a quiet card.
+        val loading = text.startsWith("در حال")
+        val empty = !loading && (text.contains("پیدا نشد") || text.contains("نمانده") || text.contains("در دسترس نیست") || text.startsWith("هنوز"))
+        if (loading) {
+            Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier.fillMaxWidth().padding(horizontal = ScreenPadding + 4.dp, vertical = 20.dp))
+            return
+        }
+        if (empty) {
+            com.example.ui.m28.EmptyState(Icons.Outlined.Inbox, text, "", MaterialTheme.colorScheme.primary, modifier.padding(horizontal = ScreenPadding))
+            return
+        }
         M28CalmCard(modifier.padding(horizontal = ScreenPadding, vertical = 10.dp), null, false, MaterialTheme.colorScheme.secondary, PaddingValues(horizontal = 18.dp, vertical = 16.dp)) {
             Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

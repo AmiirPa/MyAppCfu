@@ -671,7 +671,24 @@ private fun MindMapDetailView(
             .testTag("mind_map_detail_${map.id}"),
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
-        item(key = "header") {
+        if (m28) item(key = "header") {
+            // v77: Moalem28 LessonScreen header block for the map / codes host: HeroHeader in the subject colour, emblem ring
+            // (memorised share), bar, «حفظ‌شده …» line and SlidingTabs «مایند مپ / کدینگ» (no separate tab pill).
+            val share = if (map.memoryCodes.isEmpty()) 0f else doneInMap.toFloat() / map.memoryCodes.size
+            com.example.ui.m28.M28LessonHeader(
+                subjectId = map.id,
+                title = map.title,
+                subtitle = map.booksCovered.takeIf { it.isNotBlank() } ?: map.group.label,
+                progress = share,
+                emblemProgress = share,
+                progressLine = "حفظ‌شده: ${faDigits(doneInMap)} از ${faDigits(map.memoryCodes.size)} کدینگ • ${faDigits(map.branches.size)} شاخه",
+                onBack = onBack,
+                tabs = listOf("مایند مپ" to com.example.ui.m28.AppIcons.TabMap, "کدینگ" to com.example.ui.m28.AppIcons.TabCodes),
+                selectedTab = activeTab,
+                onTab = { activeTab = it },
+            )
+        }
+        if (!m28) item(key = "header") {
             com.example.ui.m28look.M28SubjectHeader(
                 subjectId = map.id,
                 title = map.title,
@@ -683,8 +700,8 @@ private fun MindMapDetailView(
             )
         }
 
-        // سوییچر تب اصلی: مایند مپ | کدینگ‌ها
-        item(key = "tabs") {
+        // سوییچر تب اصلی: مایند مپ | کدینگ‌ها (m28: the SlidingTabs live in the header)
+        if (!m28) item(key = "tabs") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

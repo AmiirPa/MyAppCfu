@@ -210,6 +210,12 @@ abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
         }
     }
     @Test fun s12_memorize() = shoot("12_memorize", settleMs = 45_000) { vm, st, nav -> RouteWith(Route.Memorize(null), vm, st, nav) }
+    // v77: past booklets in the Moalem28 quiz runner, the past home with «آزمون ترکیبی ۳۰ سؤالی», the lesson «حفظی‌ها» tab
+    @Test fun s21_past_mixed() = shoot("22_past_mixed", "quiz_run", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Quiz(null, 30, source = M28PastQuiz.ALL), vm, st, nav) }
+    @Test fun s22_past_section() = shoot("22b_past_section", "quiz_run", settleMs = 10_000) { vm, st, nav ->
+        RouteWith(Route.Quiz(null, 0, ordered = true, source = "pastsec:" + com.example.data.exam.ExamCatalog1406.sets.first().id + "|" + com.example.data.exam.ExamCatalog1406.sets.first().booklets.first().booklet.number + "|0"), vm, st, nav)
+    }
+    @Test fun s23_lesson_memo() = prepLesson().let { shoot("23_lesson_memo", "memorize_lesson_screen", ready = lessonReady, settleMs = 10_000) { vm, st, nav -> RouteWith(Route.LessonMemorize(LESSON), vm, st, nav) } }
 }
 
 @RunWith(RobolectricTestRunner::class)

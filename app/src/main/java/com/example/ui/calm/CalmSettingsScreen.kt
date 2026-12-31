@@ -121,6 +121,8 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         }
 
         // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
+        // v77: Moalem28 puts its «صفحه کوچک» card first under that SectionTitle; MyAppCfu's keypad-mode card is the counterpart
+        if (m28Order) item(key = "m28_small_t") { com.example.ui.m28.SectionTitle("صفحه کوچک") }
         item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
         if (m28Order) {
             // v76: Moalem28 SettingsScreen order and section titles: صفحه کوچک (above) · حالت نمایش · انیمیشن و حرکت ·
