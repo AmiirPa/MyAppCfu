@@ -126,20 +126,32 @@ abstract class ShotCore(private val suffix: String) {
     companion object {
         const val LESSON = "ar12-01-lesson1-la-nafy-jins"
         /** The lesson reader shows its loading header until LessonReaderPrep is ready (Dispatchers.Default). */
-        val lessonReady: () -> Boolean = { LessonReaderPrepCache.ifReady(LESSON, FlashcardAndQuizBank.allLessons) != null }
+        val lessonReady: () -> Boolean = { readyFor(LESSON)() }
+        /** v71: prep ready AND the «معلم ۲۸» block list built (or the reader not in the m28 list mode). */
+        fun readyFor(id: String): () -> Boolean = { LessonReaderPrepCache.ifReady(id, FlashcardAndQuizBank.allLessons) != null && m28LessonDocReady(id) }
+
+        /** v71: a lesson whose steps carry a real `|` table and worked examples (headings, table rows, tip boxes in one shot). */
+        val TABLE_LESSON: String by lazy {
+            FlashcardAndQuizBank.allLessons.firstOrNull { l ->
+                l.workedExamples.isNotEmpty() && l.steps.any { st -> st.simpleExplanation.lines().count { it.trim().startsWith("|") } >= 3 }
+            }?.id ?: LESSON
+        }
 
         /** Prepares the lesson off the UI before the shot (the reader then opens on its ready content); logs any failure. */
-        fun prepLesson() {
+        fun prepLesson(id: String = LESSON) {
             if (System.getProperty("screensDir").isNullOrBlank()) return
             val t0 = System.currentTimeMillis()
             val r = runCatching {
                 val all = FlashcardAndQuizBank.allLessons
-                val raw = all.first { it.id == LESSON }
-                kotlinx.coroutines.runBlocking {
+                val raw = all.first { it.id == id }
+                val prep = kotlinx.coroutines.runBlocking {
                     kotlinx.coroutines.withTimeout(180_000) {
                         LessonReaderPrepCache.load(raw, all, emptyMap(), ApplicationProvider.getApplicationContext(), null)
                     }
                 }
+                // v71: the «معلم ۲۸» block list on this thread too (a Robolectric background thread can stay parked
+                // on an earlier test's looper); every digit / mnemonic setting, titles = null like the bare reader
+                for (d in listOf(true, false)) for (m in listOf(true, false)) buildM28LessonDoc(prep.lesson, prep.sections, d, null, m)
             }
             println("PREP-LESSON ${System.currentTimeMillis() - t0}ms ok=${r.isSuccess} ${r.exceptionOrNull()?.let { it::class.java.name + ": " + it.message } ?: ""}")
             r.exceptionOrNull()?.printStackTrace(System.out)
@@ -178,6 +190,8 @@ abstract class ScreenHarnessTallBase(suffix: String) : ShotCore(suffix) {
     @Test fun t01_home_full() = shoot("01b_home_full", settleMs = 30_000) { vm, st, nav -> CalmTabPage(CalmTab.TODAY, vm, st, nav, null) }
     // v69: the lesson body (Moalem28 renderer) on a tall page, so headers / lists / tip boxes / tables are in the shot
     @Test fun t04_lesson_full() = prepLesson().let { shoot("04b_lesson_full", ready = lessonReady, settleMs = 30_000) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
+    // v71: a lesson with headings + a real table + examples, on the tall page
+    @Test fun t04c_lesson_tables() = TABLE_LESSON.let { id -> println("TABLE_LESSON=$id"); prepLesson(id); shoot("04c_lesson_tables", ready = readyFor(id), settleMs = 30_000) { vm, st, nav -> LessonReaderScreen(id, vm, st, nav) } }
 }
 
 @RunWith(RobolectricTestRunner::class)

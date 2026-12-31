@@ -19,6 +19,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.layout.width
@@ -278,9 +279,6 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val glossaryLookup = remember(glossaryData) {
         glossaryData?.let { (idx, terms) -> GlossaryLookup(idx, terms) { e -> glossaryEntry = e } }
     }
-    androidx.compose.runtime.LaunchedEffect(prep.lessonId, glossaryData != null, warmParams) {
-        LessonReaderPrepCache.prewarmRest(prep, warmParams, glossaryData, appContext)
-    }
     glossaryEntry?.let { e ->
         GlossarySheet(
             entry = e,
@@ -302,6 +300,50 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val focusOn = modes.focus || readingMode == ReadingStyle.PAGE_DARK_FOCUS || LocalLookSkin.current?.focus == true
     val readerFocus = remember(lesson.id) { ReaderFocus() }
     androidx.compose.runtime.SideEffect { readerFocus.enabled = focusOn }
+    // v71: «معلم ۲۸» reader — the default reading (vertical scroll, no special look / focus / paged / ruler) shows the
+    // whole lesson as ONE lazy list of small blocks (M28LessonFlow.kt), built on Dispatchers.Default; the other reading
+    // styles keep their section-by-section views.
+    var flowFailed by remember(lesson.id) { mutableStateOf(false) }
+    val m28Flow = LocalLookSkin.current == null && readingMode == ReadingStyle.VERTICAL && !focusOn &&
+        modes.flow != ReadingFlow.PAGED && !modes.ruler && !flowFailed
+    val flowDigits = LocalAppThemeController.current.usePersianDigits
+    val flowTitles = LocalLessonLinker.current?.titles
+    val flowMnemonics = LocalAppThemeController.current.showMnemonicsAndMemoryTricks
+    val flowDoc by androidx.compose.runtime.produceState<M28LessonDoc?>(
+        m28LessonDocCached(m28DocKey(lesson.id, flowDigits, flowTitles, flowMnemonics)), m28Flow, lesson.id, sections, flowDigits, flowTitles, flowMnemonics) {
+        if (!m28Flow || value != null) return@produceState
+        // Built on the IO pool (never queued behind the Default warm-ups that start with a lesson); if it is not ready
+        // within 4 s (normally well under 100 ms) the lesson opens in the section-by-section reader instead.
+        val job = M28FlowScope.async {
+            runCatching { buildM28LessonDoc(lesson, sections, flowDigits, flowTitles, flowMnemonics) }
+                .onFailure { e -> android.util.Log.w("M28LessonFlow", "block list failed for ${lesson.id}", e) }
+                .getOrNull()
+        }
+        value = kotlinx.coroutines.withTimeoutOrNull(4_000) { job.await() }
+        // a lesson whose blocks cannot be built opens in the section-by-section reader instead of a skeleton forever
+        if (value == null) flowFailed = true
+    }
+    val flowList = rememberSaveable(lesson.id, saver = androidx.compose.foundation.lazy.LazyListState.Saver) { androidx.compose.foundation.lazy.LazyListState() }
+    var flowJump by remember(lesson.id) { mutableIntStateOf(-1) }
+    // the section-by-section views pre-style every section in the background; the m28 list builds its own blocks
+    // (v71: skipped there, so the two background jobs do not fight over the 2 big cores while the lesson opens)
+    androidx.compose.runtime.LaunchedEffect(prep.lessonId, glossaryData != null, warmParams, m28Flow) {
+        if (!m28Flow) LessonReaderPrepCache.prewarmRest(prep, warmParams, glossaryData, appContext)
+    }
+    if (m28Flow) {
+        val doc = flowDoc
+        androidx.compose.runtime.LaunchedEffect(doc, flowList) {
+            if (doc == null) return@LaunchedEffect
+            androidx.compose.runtime.snapshotFlow { flowList.firstVisibleItemIndex }
+                .collect { fi -> val sec = doc.blocks.getOrNull(fi)?.sec ?: 0; if (sec != index) index = sec }
+        }
+        androidx.compose.runtime.LaunchedEffect(flowJump, doc) {
+            val j = flowJump
+            if (doc == null || j < 0) return@LaunchedEffect
+            flowList.scrollToItem(doc.sectionStart.getOrElse(j) { 0 })
+            flowJump = -1
+        }
+    }
 
     androidx.compose.runtime.CompositionLocalProvider(LocalLessonMarks provides markScope, LocalGlossary provides glossaryLookup) {
     ReaderPaperTheme(modes.paper) {
@@ -324,6 +366,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 onBack = { nav.pop() },
                 trailing = {
                     Row {
+                        if (m28Flow) ReadingStyleQuickSwitch(lessonId = lesson.id) else
                         IconButton(onClick = { nav.push(Route.LessonMemorize(lesson.id)) }, modifier = Modifier.testTag("lesson_memorize_btn")) {
                             Icon(com.example.ui.m28.AppIcons.TabTips, contentDescription = "حفظ‌کردنی‌های این درس", tint = com.example.ui.m28.subjectTones(subject.id).text)
                         }
@@ -462,7 +505,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 )
             }
         }
-        Row(
+        if (!m28Flow) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = ScreenPadding, end = 4.dp, top = 4.dp),
@@ -569,7 +612,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { index = secIdx; showOutline = false }
+                                .clickable { if (m28Flow) flowJump = secIdx else index = secIdx; showOutline = false }
                                 .background(if (isSelected) pAccent.copy(alpha = 0.10f) else Color.Transparent)
                                 .padding(horizontal = 24.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -729,7 +772,36 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 .onSizeChanged { viewportPx = (it.height - padPx).coerceAtLeast(1) },
             contentAlignment = Alignment.TopCenter
         ) {
-            if (useVPager) {
+            if (m28Flow) {
+                val doc = flowDoc
+                androidx.compose.runtime.SideEffect { keyScroll[0] = flowList }
+                if (doc == null) CatalogLoadingSkeleton()
+                else {
+                    val bookmarkedNow = progress?.isBookmarked == true
+                    val flowActions = remember(lesson.id, nextLesson?.id, progress?.isCompleted, bookmarkedNow, chosenOption) {
+                        M28FlowActions(
+                            lesson = lesson,
+                            nextLesson = nextLesson,
+                            completed = progress?.isCompleted == true,
+                            chosenOption = chosenOption,
+                            onChoose = { opt ->
+                                if (chosenOption == -1) {
+                                    chosenOption = opt
+                                    viewModel.recordMiniCheckAttempt(lesson, opt == lesson.miniCheck.correctIndex)
+                                }
+                            },
+                            onComplete = { done ->
+                                viewModel.saveLessonState(lesson, done, bookmarkedNow, progress?.userNote ?: "", progress?.masteryPercent ?: 0)
+                            },
+                            onNext = { n -> nav.openLesson(n.id) },
+                            onBack = { nav.pop() },
+                        )
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(LocalNotInBookLessonId provides lesson.id) {
+                        M28LessonList(doc, accent = com.example.ui.m28.subjectTones(subject.id).text, state = flowList, actions = flowActions)
+                    }
+                }
+            } else if (useVPager) {
                 // «کشویی عمودی»: هر بخش یک صفحهٔ کامل؛ کشیدن به بالا = بخش بعدی (یک حرکت کوتاه، بی‌حلقه).
                 Column(Modifier.fillMaxSize()) {
                     SyncedVerticalPager(
@@ -872,8 +944,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
         }
 
-        // ── قبلی / متوجه شدم ──
-        if (!finished) {
+        // ── قبلی / متوجه شدم ── (v71: the «معلم ۲۸» list ends with its own «این درس را خواندم» row)
+        if (!finished && !m28Flow) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             val barAccent = MaterialTheme.colorScheme.primary
             val curFocus = if (focusOn) readerFocus.section(index) else null
@@ -991,7 +1063,7 @@ internal fun PlannerReadShareLine(percent: Int, modifier: Modifier = Modifier) {
 private const val BoxChars = "│┌┐└┘├┤┬┴┼═║╔╗╚╝─|"
 private val PARAGRAPH_SPLIT_REGEX = Regex("\\n\\s*\\n")
 
-private sealed interface ReadingBlock {
+internal sealed interface ReadingBlock {
     data class DiagramOrTable(val rawText: String) : ReadingBlock
     data class LtrFormulaLine(val line: String) : ReadingBlock
     data class RtlTextLine(val line: String) : ReadingBlock
@@ -1001,7 +1073,7 @@ private sealed interface ReadingBlock {
 }
 
 /** شناسهٔ درس‌ها داخل متن، مثل (arozero-03-rokn-rhythm) — به‌جای نمایش انگلیسی، به دکمهٔ رفتن به همان درس تبدیل می‌شود. */
-private val LESSON_ID_REF_REGEX = Regex("\\s*[(（]\\s*([a-z0-9]+(?:[-_][a-z0-9]+)+)\\s*[)）]")
+internal val LESSON_ID_REF_REGEX = Regex("\\s*[(（]\\s*([a-z0-9]+(?:[-_][a-z0-9]+)+)\\s*[)）]")
 
 /** پیوند درس‌ها برای متن درس: عنوان هر درس و تابع باز کردن آن. */
 class LessonLinker(val titles: Map<String, String>, val open: (String) -> Unit)
@@ -1247,7 +1319,7 @@ internal fun trimLessonReaderCaches() {
     styledCache.clear()
 }
 
-private fun readingBlocksCached(raw: String, persianDigitsMode: Boolean, titles: Map<String, String>?): List<ReadingBlock> {
+internal fun readingBlocksCached(raw: String, persianDigitsMode: Boolean, titles: Map<String, String>?): List<ReadingBlock> {
     val key = BlocksKey(raw, persianDigitsMode, IdentityRef(titles))
     blocksCache.get(key)?.let { return it }
     return computeReadingBlocks(raw, persianDigitsMode, titles).also { blocksCache.put(key, it) }
@@ -1283,8 +1355,8 @@ internal fun rememberReadingWarmParams(accent: Color): ReadingWarmParams {
     val highlightBg = readingHighlightBg(controller, isDark)
     val decor = readingDecorFor(controller, isDark, com.example.ui.calm.reading.currentArabicFont())
     val palette = com.example.ui.calm.reading.rememberMarkPalette(accent)
-    return remember(persianDigitsMode, titles, accent, highlightBg, decor, palette) {
-        ReadingWarmParams(persianDigitsMode, titles, accent, highlightBg, decor, palette)
+    return remember(persianDigitsMode, titles, accent, highlightBg, decor, palette, controller.showMnemonicsAndMemoryTricks) {
+        ReadingWarmParams(persianDigitsMode, titles, accent, highlightBg, decor, palette, controller.showMnemonicsAndMemoryTricks)
     }
 }
 
@@ -1734,7 +1806,7 @@ private fun IntroPartLabel(text: String) {
 
 /** شکل‌های SVG/متحرک ثبت‌شده برای این درس در این جایگاه (docs/v7-figures.md). */
 @Composable
-private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
+internal fun LessonFiguresAt(lessonId: String, afterStep: Int) {
     val figs by androidx.compose.runtime.produceState(emptyList<com.example.data.figures.LessonFigure>(), lessonId, afterStep) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { com.example.data.figures.LessonFigureRegistry.forStep(lessonId, afterStep) }.getOrDefault(emptyList())
@@ -1750,7 +1822,7 @@ private val declutterRawStepsCache = object : LinkedHashMap<String, List<String>
     override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?): Boolean = size > 12
 }
 
-private fun declutterRawStepsFor(lesson: ZeroLesson): List<String> {
+internal fun declutterRawStepsFor(lesson: ZeroLesson): List<String> {
     synchronized(declutterRawStepsCache) { declutterRawStepsCache[lesson.id]?.let { return it } }
     val built = lesson.steps
         .filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
@@ -2088,7 +2160,7 @@ private fun FlatDivider() {
 }
 
 @Composable
-private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
+internal fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
     SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
     LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") { ReadingText(q.question); NotInBookFor(q.question) }

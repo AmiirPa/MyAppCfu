@@ -82,3 +82,15 @@ HSPLcom/example/ui/keypad/**;->**(**)**
 Lcom/example/ui/keypad/**;
 HSPLcom/example/ui/learn/**;->**(**)**
 HSPLcom/example/ui/farhangian/**;->**(**)**
+# v71 (copied from Moalem28's rules): ALL app UI code AOT from the first start (the lesson list renderer
+# ui/calm/M28LessonFlow*, every screen, card and header), plus the Kotlin text/collection helpers used by lesson
+# block building, and kotlinx.serialization (planner data). The giant generated content objects in data/ stay out.
+HSPLcom/example/ui/**;->**(**)**
+Lcom/example/ui/**;
+HSPLcom/example/MainActivity**;->**(**)**
+HSPLcom/example/data/curriculum/LessonDeclutter1406**;->**(**)**
+HSPLcom/example/data/curriculum/MnemonicPurge1406;->**(**)**
+HSPLkotlin/text/StringsKt**;->**(**)**
+HSPLkotlin/text/Regex**;->**(**)**
+HSPLkotlin/collections/CollectionsKt**;->**(**)**
+HSPLkotlinx/serialization/internal/**;->**(**)**

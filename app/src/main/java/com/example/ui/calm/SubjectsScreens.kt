@@ -805,7 +805,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                             total = bLessons.size,
                             onClick = { nav.push(Route.Book(subjectId, b.key)) },
                             modifier = Modifier
-                                .padding(start = ScreenPadding, end = ScreenPadding, top = 5.dp, bottom = 5.dp)
+                                .padding(horizontal = bookRowPad(), vertical = 5.dp)
                                 .testTag("book_${subjectId}_${b.key}")
                         )
                     }
@@ -846,7 +846,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                                 total = bLessons.size,
                                 onClick = { nav.push(Route.Book(subjectId, b.key)) },
                                 modifier = Modifier
-                                    .padding(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 4.dp)
+                                    .padding(horizontal = bookRowPad(), vertical = 4.dp)
                                     .testTag("book_${subjectId}_${b.key}")
                             )
                         }
@@ -883,6 +883,11 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         }
     }
 }
+
+/** v71: FancyCard (m28 book row) adds its own 16dp (6dp compact) side inset; the row lines up with the cards above. */
+@Composable
+private fun bookRowPad(): androidx.compose.ui.unit.Dp =
+    if (m28Look()) (ScreenPadding - (if (com.example.ui.m28.Compact.on) 6.dp else 16.dp)).coerceAtLeast(0.dp) else ScreenPadding
 
 /** عدد پایه روی جلد: «۱۰»، «۱۱»، «۱۲» یا «۰» برای پایه از صفر. */
 private fun gradeNumeral(grade: com.example.data.curriculum.Grade): String =
@@ -994,7 +999,7 @@ private fun BookFeatureCard(
                 Column(Modifier.weight(1f)) {
                     Text(book.title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOfNotNull(bookEditionLabel(book.grade), "${faDigits(done)} از ${faDigits(total)} درس").joinToString(" • "),
+                        listOfNotNull(bookEditionLabel(book.grade), "${faDigits(done)} از ${faDigits(total)} درس").joinToString("، "),
                         style = MaterialTheme.typography.labelSmall,
                         color = accent,
                     )

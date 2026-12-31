@@ -49,7 +49,9 @@ internal class ReadingWarmParams(
     val accent: androidx.compose.ui.graphics.Color,
     val highlightBg: androidx.compose.ui.graphics.Color?,
     val decor: ReadingDecor,
-    val palette: com.example.ui.calm.reading.MarkPalette
+    val palette: com.example.ui.calm.reading.MarkPalette,
+    /** v71: the «برای اینکه یادت بماند» setting, so the «معلم ۲۸» block list can be built here with the prep. */
+    val showMnemonics: Boolean = true,
 )
 
 internal object LessonReaderPrepCache {
@@ -110,6 +112,8 @@ internal object LessonReaderPrepCache {
         // v70 smoothness: the text of the first two sections (intro + first step) is split into blocks and styled HERE,
         // on Dispatchers.Default, before the reader shows anything — before, the first frame of the reader parsed it on
         // the UI thread (prewarmRest only ran after that frame), which was the freeze on «ورود به درس».
+        // v71: the «معلم ۲۸» block list (the default reader) is built here too, so the reader opens on its content
+        if (warm != null) runCatching { buildM28LessonDoc(lesson, sections, warm.persianDigits, warm.titles, warm.showMnemonics) }
         if (warm != null) runCatching { prewarmSectionsText(lesson, sections.take(2), warm, glossary, context) }
         val prep = LessonReaderPrep(
             lessonId = raw.id,
