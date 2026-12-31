@@ -102,6 +102,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
     val fontSummary = controller.customFontName ?: controller.selectedFontPreset.persianTitle
 
+    val m28Order = m28Look()
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("calm_settings_screen"),
         contentPadding = PaddingValues(bottom = Space.xxxl)
@@ -121,9 +122,96 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
 
         // «حالت هانوفر / گوشی دکمه‌ای» بالای تنظیمات: روی صفحهٔ ۲۴۰×۳۲۰ با یکی دو فشار کلید (۸ ← ↓ ← OK) پیدا می‌شود
         item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
+        if (m28Order) {
+            // v76: Moalem28 SettingsScreen order and section titles: صفحه کوچک (above) · حالت نمایش · انیمیشن و حرکت ·
+            // پالت رنگی · اعداد و چینش متن · نوشتار درسنامه · فونت · اطلاعات من; MyAppCfu-only controls after them
+            item(key = "m28_mode") {
+                M28SetSection("حالت نمایش", "settings_group_appearance") {
+                    val modeIndex = when {
+                        controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
+                        controller.themeMode == AppThemeMode.DARK -> 2
+                        controller.themeMode == AppThemeMode.LIGHT -> 1
+                        else -> 0
+                    }
+                    Segmented(listOf("خودکار", "روشن", "تیره", "مشکی"), modeIndex, "theme_mode") { i ->
+                        when (i) {
+                            0 -> { controller.updateThemeMode(AppThemeMode.SYSTEM); ui.updateAmoled(false) }
+                            1 -> { controller.updateThemeMode(AppThemeMode.LIGHT); ui.updateAmoled(false) }
+                            2 -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(false) }
+                            else -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(true) }
+                        }
+                    }
+                    if (dynamicSupported) SwitchRow("رنگ پویا (Material You)", "رنگ‌ها از تصویر زمینهٔ گوشی", controller.useDynamicColor, "switch_dynamic_color") { controller.updateDynamicColor(it) }
+                }
+            }
+            item(key = "m28_motion") {
+                M28SetSection("انیمیشن و حرکت") {
+                    SwitchRow("کاهش حرکت", "گذارهای صفحه ساده و بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
+                    SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
+                }
+            }
+            item(key = "m28_palette") {
+                M28SetSection("پالت رنگی") {
+                    val dynamicOn = controller.useDynamicColor && dynamicSupported
+                    ColorGrid(
+                        selected = prefs.palette, paletteEnabled = !dynamicOn, nightSelected = controller.themeMode == AppThemeMode.DARK,
+                        onSelect = { p -> if (controller.useDynamicColor) controller.updateDynamicColor(false); prefs.updatePalette(p) },
+                        onNight = { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(false) }
+                    )
+                }
+            }
+            item(key = "m28_digits") {
+                M28SetSection("اعداد و چینش متن") {
+                    SwitchRow("اعداد فارسی", "۱۲۳ به‌جای 123 در متن‌ها", controller.usePersianDigits, "switch_persian_digits") { controller.updatePersianDigits(it) }
+                    SliderRow(
+                        title = "فاصلهٔ خطوط", valueText = "${faDigits((controller.lineSpacingScale * 100).roundToInt())}٪",
+                        value = controller.lineSpacingScale, range = 0.9f..1.4f, steps = 4
+                    ) { controller.updateLineSpacingScale(it) }
+                }
+            }
+            item(key = "m28_reading") {
+                M28SetSection("نوشتار درسنامه", "settings_group_reading") {
+                    SettingLabel("اندازهٔ متن درس")
+                    Segmented(readingLabels, rIdx, "reading_size") { prefs.updateReadingScale(readingSteps[it]) }
+                    SwitchRow("خط زیر نکته‌های مهم", "یک خط صاف و تمیز زیر مطالب خیلی مهم (بدون کادر رنگی پشتش)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
+                    SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
+                    SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
+                    SettingDivider()
+                    ReadingStyleSettingsCard()
+                    com.example.ui.calm.reading.ArabicFontSettingsCard()
+                    com.example.ui.calm.reading.FigureFontSettingsCard()
+                }
+            }
+            item(key = "m28_font") {
+                M28SetSection("فونت") {
+                    PersianFontRow()
+                    SettingDivider()
+                    SettingLabel("ضخامت متن")
+                    Segmented(listOf("عادی", "نیمه‌پررنگ", "پررنگ"), controller.fontWeightLevel.coerceIn(0, 2), "font_weight") { controller.updateFontWeightLevel(it) }
+                    SliderRow(
+                        title = "اندازهٔ متن برنامه", valueText = "${faDigits((controller.fontScale * 100).roundToInt())}٪",
+                        value = controller.fontScale, range = 0.85f..1.15f, steps = 5
+                    ) { controller.updateFontScale(it) }
+                }
+            }
+            item(key = "m28_me") {
+                M28SetSection("اطلاعات من", "settings_group_study") {
+                    SettingLabel("نقطهٔ شروع")
+                    Segmented(listOf("از صفر", "پایه‌ها را بلدم"), if (prefs.fromZero) 0 else 1, "start_level") { prefs.updateStartLevel(if (it == 0) StartLevel.FROM_ZERO else StartLevel.KNOWS_BASICS) }
+                    SettingHint(if (prefs.fromZero) StartLevel.FROM_ZERO.subtitle else StartLevel.KNOWS_BASICS.subtitle)
+                    SliderRow(
+                        title = "هدف مطالعهٔ روزانه", valueText = "${faDigits(controller.dailyStudyGoalMinutes)} دقیقه",
+                        value = controller.dailyStudyGoalMinutes.toFloat(), range = 30f..300f, steps = 17
+                    ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
+                }
+            }
+            item(key = "m28_looks") {
+                M28SetSection("مدل ظاهر و چیدمان") { M28LookRows() }
+            }
+        }
 
                 // ───────── گروه ۱: ظاهر، رنگ و حرکت ─────────
-        item(key = "group_appearance") {
+        if (!m28Order) item(key = "group_appearance") {
             ExpandableSettingsGroup(
                 title = "ظاهر، رنگ و حرکت",
                 summary = "${prefs.palette.title} · $themeModeText · کاهش حرکت ${if (controller.reduceMotionEnabled) "روشن" else "خاموش"}",
@@ -142,7 +230,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         }
 
         // ───────── گروه ۲: متن، فونت و سبک خواندن ─────────
-        item(key = "group_reading") {
+        if (!m28Order) item(key = "group_reading") {
             ExpandableSettingsGroup(
                 title = "متن، فونت و سبک خواندن",
                 summary = "$fontSummary · اندازه ${readingLabels[rIdx]} · عربی و شکل‌ها",
@@ -190,7 +278,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         }
 
         // ───────── گروه ۳: درس، مطالعه و صفحه‌کلید ─────────
-        item(key = "group_study") {
+        if (!m28Order) item(key = "group_study") {
             ExpandableSettingsGroup(
                 title = "درس، مطالعه و صفحه‌کلید",
                 summary = "${if (prefs.fromZero) "از صفر" else "پایه‌ها را بلدم"} · هدف ${faDigits(controller.dailyStudyGoalMinutes)} دقیقه",
@@ -779,3 +867,38 @@ private fun ChoiceRowLink(title: String, value: String, tag: String, onClick: ()
     }
 }
 
+
+
+/** v76: one Moalem28 settings section: SectionTitle + FancyCard */
+@Composable
+private fun M28SetSection(title: String, tag: String? = null, content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.Column {
+        com.example.ui.m28.SectionTitle(title)
+        com.example.ui.m28.FancyCard(modifier = if (tag != null) Modifier.testTag(tag) else Modifier) { content() }
+    }
+}
+
+/** v76: MyAppCfu-only look models + navigation layout (the rest of LookAndLayoutChooser lives in the Moalem28 sections) */
+@Composable
+private fun M28LookRows() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    AppLookState.init(ctx)
+    val pinnedLook = remember { AppLookState.look }
+    val shownLooks = remember(pinnedLook) { AppLook.entries.filter { it in MAIN_LOOKS || it == pinnedLook } }
+    val lookRow: @Composable (AppLook) -> Unit = { look ->
+        ChoiceRow(
+            title = look.title + if (look == AppLook.CALM) " (پیش‌فرض)" else "",
+            subtitle = look.subtitle, selected = AppLookState.look == look, tag = "look_${look.name.lowercase()}"
+        ) { AppLookState.updateLook(ctx, look) }
+    }
+    shownLooks.forEach { lookRow(it) }
+    MoreFold("look_more_fold", inset = 0.dp) { AppLook.entries.filter { it !in shownLooks }.forEach { lookRow(it) } }
+    SettingDivider()
+    SettingLabel("چیدمان")
+    AppNavMode.entries.forEach { m ->
+        ChoiceRow(
+            title = m.title + if (m == AppNavMode.TABS) " (پیش‌فرض)" else "",
+            subtitle = m.subtitle, selected = AppLookState.navMode == m, tag = "nav_mode_${m.name.lowercase()}"
+        ) { AppLookState.updateNavMode(ctx, m) }
+    }
+}

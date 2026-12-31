@@ -24,11 +24,16 @@ import kotlinx.coroutines.launch
 data class PomodoroState(
     val secondsLeft: Int = FOCUS_SECONDS,
     val isRunning: Boolean = false,
-    val isBreak: Boolean = false
+    val isBreak: Boolean = false,
+    /** v76: Moalem28 «زمان‌بندی» presets (25/5, 45/10, 60/10, 75/15); default 25/5 as before */
+    val focusSeconds: Int = FOCUS_SECONDS,
+    val breakSeconds: Int = BREAK_SECONDS
 ) {
     companion object {
         const val FOCUS_SECONDS: Int = 25 * 60
         const val BREAK_SECONDS: Int = 5 * 60
+        /** Moalem28 Pomodoro.presets (work / break minutes) */
+        val PRESETS: List<Pair<Int, Int>> = listOf(25 to 5, 45 to 10, 60 to 10, 75 to 15)
     }
 
     fun tick(): PomodoroState {
@@ -38,7 +43,7 @@ data class PomodoroState(
         return copy(
             isRunning = false,
             isBreak = nextBreak,
-            secondsLeft = if (nextBreak) BREAK_SECONDS else FOCUS_SECONDS
+            secondsLeft = if (nextBreak) breakSeconds else focusSeconds
         )
     }
 }
@@ -86,7 +91,7 @@ class PomodoroTimer(
             tickerJob = null
             // مکث در طول یک بازه تمرکز که تمرکز واقعی در آن انجام شده = یک وقفه.
             // مکث پیش از شروع تمرکز (همه ثانیه‌ها باقی‌اند) وقفه نیست.
-            if (!before.isBreak && before.secondsLeft < PomodoroState.FOCUS_SECONDS) {
+            if (!before.isBreak && before.secondsLeft < before.focusSeconds) {
                 focusInterruptions++
             }
         } else {
@@ -112,8 +117,8 @@ class PomodoroTimer(
                     ) {
                         val endedAt = System.currentTimeMillis()
                         sessionRecorder?.onFocusIntervalEnded(
-                            plannedFocusSeconds = PomodoroState.FOCUS_SECONDS,
-                            actualFocusSeconds = PomodoroState.FOCUS_SECONDS,
+                            plannedFocusSeconds = beforeTick.focusSeconds,
+                            actualFocusSeconds = beforeTick.focusSeconds,
                             completed = true,
                             interruptions = focusInterruptions,
                             startedAtEpochMillis = focusStartedAtMillis ?: endedAt,
@@ -135,11 +140,11 @@ class PomodoroTimer(
         // رها کردن بازه تمرکز: اگر تمرکز واقعی انجام شده، با همان ثانیه‌ها
         // به‌عنوان جلسه نیمه‌کاره ثبت می‌شود؛ استراحت یا بازه صفرثانیه‌ای ثبت نمی‌شود.
         if (!before.isBreak && focusStartedAtMillis != null) {
-            val elapsed = PomodoroState.FOCUS_SECONDS - before.secondsLeft
+            val elapsed = before.focusSeconds - before.secondsLeft
             if (elapsed > 0) {
                 val endedAt = System.currentTimeMillis()
                 sessionRecorder?.onFocusIntervalEnded(
-                    plannedFocusSeconds = PomodoroState.FOCUS_SECONDS,
+                    plannedFocusSeconds = before.focusSeconds,
                     actualFocusSeconds = elapsed,
                     completed = false,
                     interruptions = focusInterruptions,
@@ -150,7 +155,16 @@ class PomodoroTimer(
         }
         focusStartedAtMillis = null
         focusInterruptions = 0
-        _state.value = PomodoroState()
+        _state.value = PomodoroState(secondsLeft = before.focusSeconds, focusSeconds = before.focusSeconds, breakSeconds = before.breakSeconds)
+    }
+
+    /** v76 (Moalem28 Pomodoro.setPreset): a new work/break schedule stops the timer and reloads a focus interval. */
+    fun setPreset(workMinutes: Int, breakMinutes: Int) {
+        val cur = _state.value
+        if (cur.focusSeconds == workMinutes * 60 && cur.breakSeconds == breakMinutes * 60) return
+        if (cur.isRunning) toggle()
+        reset()
+        _state.value = PomodoroState(secondsLeft = workMinutes * 60, focusSeconds = workMinutes * 60, breakSeconds = breakMinutes * 60)
     }
 }
 

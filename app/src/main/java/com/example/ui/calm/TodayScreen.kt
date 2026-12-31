@@ -799,7 +799,7 @@ private fun QuickFocusTimerRow(accent: Color, focusMinutes: Int) {
         val s = timer.secondsLeft % 60
         faDigits("%02d:%02d".format(m, s))
     }
-    val totalForPhase = if (timer.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
+    val totalForPhase = if (timer.isBreak) timer.breakSeconds else timer.focusSeconds
     val elapsed = (1f - (timer.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
     val isActive = timer.isRunning || timer.isBreak
     val timerTint = when {

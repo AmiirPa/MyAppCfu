@@ -145,6 +145,7 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
     }
     val dayName = remember { m28WeekdayName() }
     val extras = rememberM28Extras()
+    val psychJobs = rememberM28Jobs()
     val tip = remember(extras) { tipOfToday(extras?.tips.orEmpty()) }
     val tiles = remember(nav) {
         listOf<Triple<String, () -> androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>>(
@@ -216,6 +217,8 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
         // v74: Moalem28 «مشاوره: ماده ۲۸ یا فرهنگیان؟» card (data copied from Moalem28 into m28_extras.json)
         // v75: Moalem28 «اپ‌های قبول شو» card → MyAppCfu's exam archive (Qabulsho apps not copied: 43 MB)
         item(key = "qabulsho", contentType = "advice") { M28QabulHomeCard { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) } }
+        // v76: Moalem28 «با مدرک روانشناسی در کدام رشته‌ها…» card (jobs copied into m28_jobs.json)
+        if (!psychJobs.isNullOrEmpty()) item(key = "psych", contentType = "advice") { M28PsychHomeCard(psychJobs) { nav.push(Route.Tool(ToolId.COUNSELING, "m28psych")) } }
         if (extras?.advice?.isNotEmpty() == true) item(key = "advice", contentType = "advice") { M28AdviceHomeCard { nav.push(Route.Tool(ToolId.COUNSELING, "m28advice")) } }
         // v75: Moalem28 «دروس مشترک همه رشته‌ها» strip (فارسی، عربی، دین و زندگی، انگلیسی)
         m28CommonStrip(M28_COMMON_SUBJECTS.mapNotNull { id -> uiState.subjects.firstOrNull { it.id == id }?.let { id to it.title } }, nav)
@@ -354,9 +357,23 @@ internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator
     val focusMinutes by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
     val view = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(ps.isRunning) { view.keepScreenOn = ps.isRunning; onDispose { view.keepScreenOn = false } }
-    val total = if (ps.isBreak) com.example.ui.PomodoroState.BREAK_SECONDS else com.example.ui.PomodoroState.FOCUS_SECONDS
+    val total = if (ps.isBreak) ps.breakSeconds else ps.focusSeconds
     val cs = MaterialTheme.colorScheme
     val ringCol = if (ps.isBreak) cs.secondary else cs.primary
+    // v76: Moalem28 TimerScreen — notification permission (Android 13+) asked straight from the system, the first time
+    // the timer is started (no explainer dialog, as in Moalem28)
+    val tctx = androidx.compose.ui.platform.LocalContext.current
+    var askedNotif by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
+        runCatching { ir.konkur.planner.ui.NotificationAsk.markAsked(tctx) }
+    }
+    val startOrPause = {
+        val wasRunning = ps.isRunning
+        com.example.ui.sharedPomodoroTimer.toggle()
+        if (!wasRunning && android.os.Build.VERSION.SDK_INT >= 33 && !askedNotif &&
+            androidx.core.content.ContextCompat.checkSelfPermission(tctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) { askedNotif = true; runCatching { ir.konkur.planner.ui.NotificationAsk.markRequested(tctx) }; notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+    }
     Box(Modifier.fillMaxSize().testTag("m28_timer_screen")) {
     ScreenList(
         title = "تایمر پومودورو",
@@ -381,7 +398,7 @@ internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 androidx.compose.material3.FilledIconButton(
-                    onClick = { com.example.ui.sharedPomodoroTimer.toggle() },
+                    onClick = startOrPause,
                     modifier = Modifier.size(64.dp).testTag("m28_timer_toggle"),
                     colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = ringCol, contentColor = com.example.ui.m28.readableOn(ringCol)),
                 ) {
@@ -406,7 +423,9 @@ internal fun M28FocusTimerScreen(viewModel: KonkoorViewModel, nav: CalmNavigator
         item(key = "sched_t") { SectionTitle("زمان‌بندی") }
         item(key = "sched") {
             WrapRow(Modifier.padding(horizontal = 16.dp), spacing = 6.dp) {
-                AppChip(selected = true, onClick = {}, label = { Text("${(com.example.ui.PomodoroState.FOCUS_SECONDS / 60).fa()}/${(com.example.ui.PomodoroState.BREAK_SECONDS / 60).fa()} دقیقه") })
+                com.example.ui.PomodoroState.PRESETS.forEach { (w, b) ->
+                    AppChip(selected = ps.focusSeconds == w * 60 && ps.breakSeconds == b * 60, onClick = { com.example.ui.sharedPomodoroTimer.setPreset(w, b) }, label = { Text("${w.fa()}/${b.fa()} دقیقه") })
+                }
             }
         }
         item(key = "stats_t") { SectionTitle("آمار مطالعه") }

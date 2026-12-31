@@ -139,6 +139,11 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     }
 
     val byGroup = remember(filteredSummaries) { filteredSummaries.groupBy { it.group } }
+    // v76: keypad 240×320 → Moalem28 Hanofer HNotesHome
+    if (hanoferOn()) {
+        HNotesHome(allSummaries, searchQuery, { searchQuery = it }, matchingLessons, nav)
+        return
+    }
     // پیش‌فرض کاملاً خلوت: همهٔ پوشه‌ها بسته تا کاربر با یک نگاه کل ساختار برنامه را ببیند و گیج نشود.
     var openGroupKeys by rememberSaveable { mutableStateOf("") }
     val openGroups = remember(openGroupKeys) {
@@ -165,14 +170,15 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         if (m28Root) {
             // m28: «درسنامه‌ها» header of «معلم ۲۸» — title, counts and the search box inside the gradient header
             item(key = "m28_subjects_header") {
+                // v76: Moalem28 NotesHomeScreen texts — «درسنامه‌ها», «n درس • m فصل», «جست‌وجو در درسنامه‌ها»
                 val counts = if (allSummaries.isEmpty()) "دسته‌بندی کتاب‌ها و مسیر مطالعه"
-                else "${faDigits(allSummaries.size)} درس • ${faDigits(allSummaries.sumOf { it.total })} درس‌نامه"
-                com.example.ui.m28.HeroHeader(title = "درس‌ها", subtitle = counts) {
+                else "${faDigits(allSummaries.size)} درس • ${faDigits(allSummaries.sumOf { it.chapterCount })} فصل"
+                com.example.ui.m28.HeroHeader(title = "درسنامه‌ها", subtitle = counts) {
                     Spacer(Modifier.height(10.dp))
                     ModernSearchField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = "جستجو در همهٔ درس‌ها و مباحث…",
+                        placeholder = "جست‌وجو در درسنامه‌ها",
                         modifier = Modifier.testTag("subjects_search_input")
                     )
                     Spacer(Modifier.height(6.dp))

@@ -114,6 +114,15 @@ fun SmartPlannerAndRoadmapScreen(
     /** false while the tab pager keeps this page composed beside the one on screen (planner dialogs wait until shown) */
     active: Boolean = true
 ) {
+    // v76: the planner tab is the literal Moalem28 PlannerScreen (امروز / هفته / پیشرفت / تنظیمات / راهنما, 6-step wizard,
+    // its dialogs and PlanEngine) on MyAppCfu's lessons; the Konkur planner below stays for the other skins and its saved
+    // plan is only read (once) to seed the new one
+    if (m28SubjectPort()) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("smart_planner_roadmap_screen")) {
+            com.example.ui.m28.planner.M28PlannerTab(viewModel, uiState, nav)
+        }
+        return
+    }
     val context = LocalContext.current
     val store = remember(context) { PlannerProfileStore(context) }
     var profile by remember { mutableStateOf(store.loadProfile()) }

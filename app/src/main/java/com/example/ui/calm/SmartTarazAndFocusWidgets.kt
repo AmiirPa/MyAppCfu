@@ -76,7 +76,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
     val mins = timerState.secondsLeft / 60
     val secs = timerState.secondsLeft % 60
     val clockText = faDigits("%02d:%02d".format(mins, secs))
-    val totalForPhase = if (timerState.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
+    val totalForPhase = if (timerState.isBreak) timerState.breakSeconds else timerState.focusSeconds
     val elapsedFraction = (1f - (timerState.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
     val accent = when {
         timerState.isBreak -> CalmSuccess

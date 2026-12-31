@@ -851,7 +851,8 @@ private fun CalmAppRootBody(
         // ── clean-ui: اجازهٔ اعلان (اندروید ۱۳ به بالا) در اولین اجرا، با همان متن توضیح برنامه‌ریز؛ یک بار.
         // بعد از انتخاب سطح شروعِ اولین اجرا، تا دو پنجره روی هم باز نشوند.
         val onboardingOpen = calmPrefs.startLevel == null && uiState.completedLessonsCount == 0
-        if (!onboardingOpen && uiState.allLessons.isNotEmpty()) {
+        // v76: Moalem28 has no explainer: in its look the permission is asked by the system dialog when the timer first starts
+        if (!onboardingOpen && uiState.allLessons.isNotEmpty() && !m28SubjectPort()) {
             ir.konkur.planner.ui.NotificationPermissionAsk()
         }
     }

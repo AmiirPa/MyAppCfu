@@ -174,6 +174,13 @@ abstract class ScreenHarnessBase(suffix: String) : ShotCore(suffix) {
     @Test fun s09_flashcards() = shoot("09_flashcards") { vm, st, nav -> RouteWith(Route.Flashcards("history"), vm, st, nav) }
     @Test fun s10_exam_hub() = shoot("10_exam_hub") { vm, st, nav -> RouteWith(Route.Tool(ToolId.EXAM_ARCHIVE), vm, st, nav) }
     @Test fun s11_farhangian() = shoot("11_farhangian") { _, _, _ -> com.example.ui.farhangian.FarhangianPowerScreen(onBack = {}) }
+    // v76: Moalem28 ports added in v74–v76
+    @Test fun s13_psych() = shoot("14_psych", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.COUNSELING, "m28psych"), vm, st, nav) }
+    @Test fun s14_timer() = shoot("15_timer", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.FOCUS_TIMER), vm, st, nav) }
+    @Test fun s15_advice() = shoot("16_advice", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.COUNSELING, "m28advice"), vm, st, nav) }
+    @Test fun s16_books() = shoot("17_books", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Resources, vm, st, nav) }
+    @Test fun s17_domains() = shoot("18_domains", settleMs = 10_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ALL_LESSONS), vm, st, nav) }
+    @Test fun s18_settings() = shoot("19_settings", settleMs = 8_000) { vm, st, nav -> RouteWith(Route.Tool(ToolId.ADVANCED_SETTINGS), vm, st, nav) }
     @Test fun s12_memorize() = shoot("12_memorize", settleMs = 45_000) { vm, st, nav -> RouteWith(Route.Memorize(null), vm, st, nav) }
 }
 

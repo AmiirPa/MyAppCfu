@@ -309,6 +309,36 @@ private fun M28PastHome(onBack: () -> Unit, onOpenSet: (String) -> Unit, onOpenN
     val groups = remember(sets) { sets.map(groupOf).distinct() + "امتحان نهایی" }
     var sel by rememberSaveable { mutableStateOf("") }
     val totalQ = remember(sets) { sets.sumOf { it.totalQuestions } }
+    // v76: keypad 240×320 → literal Moalem28 Hanofer HPastHome (band-5 HTopBar, group HChips, one HRow per booklet)
+    if (com.example.ui.calm.hanoferOn()) {
+        com.example.ui.calm.HLayer {
+            val h = com.example.ui.calm.H.c
+            com.example.ui.calm.HScreen(
+                title = "اصل سؤالات ادوار", subtitle = "${fa(sets.size)} دفترچه • ${fa(totalQ)} سؤال", band = h.band(5), onBack = onBack,
+                header = {
+                    com.example.ui.m28.WrapRow(Modifier.fillMaxWidth(), spacing = 4.dp) {
+                        com.example.ui.calm.HChip("همه", sel == "", h.band(5)) { sel = "" }
+                        groups.forEach { g -> com.example.ui.calm.HChip(g, sel == g, h.band(5)) { sel = g } }
+                    }
+                    Text("نمره با منفی (هر ۳ غلط = ۱ درست).", style = com.example.ui.calm.H.t.small, color = h.ink2)
+                },
+            ) {
+                val list = sets.filter { sel == "" || groupOf(it) == sel }
+                list.forEachIndexed { i, e ->
+                    item(key = "hset_${e.id}") {
+                        com.example.ui.calm.HRow("${e.title}", h.band(i), onClick = { onOpenSet(e.id) }, icon = com.example.ui.m28.AppIcons.Past,
+                            sub = "${fa(e.totalQuestions)} سؤال" + e.booklets.joinToString("") { b -> " • دفترچهٔ ${fa(b.booklet.number)}: ${fa(b.minutes)} دقیقه" },
+                            trailing = if (ExamSessionStore.isActive(e.id)) "ادامه" else null)
+                    }
+                }
+                if (sel == "" || sel == "امتحان نهایی") item(key = "hnahaee") {
+                    com.example.ui.calm.HRow("امتحان نهایی دوازدهم (تشریحی)", h.band(list.size), onClick = onOpenNahaee, icon = com.example.ui.m28.AppIcons.Past,
+                        sub = "${fa(NahaeeBlueprint1406.subjects.size)} درس • ${fa(NahaeeRealPapers1406.papers.size)} برگهٔ واقعی")
+                }
+            }
+        }
+        return
+    }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("exam_hub_m28")) {
         com.example.ui.m28.ScreenList(
             title = "اصل سؤالات ادوار",
