@@ -21,6 +21,11 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.LocalLibrary
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Spellcheck
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +73,13 @@ internal fun M28MoreScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         MoreDoor("نشان‌شده‌ها", Icons.Rounded.Bookmark, "profile_saved_tile", "درس‌هایی که ذخیره کرده‌ای", uiState.bookmarkedLessonsCount) { nav.push(Route.Saved) },
         MoreDoor("گزارش پیشرفت", Icons.Rounded.Insights, "profile_progress_tile", "نمودار مطالعه و نقاط ضعف") { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
         MoreDoor("راهنمای اپ", Icons.Rounded.HelpOutline, "profile_app_guide_tile", "هر بخش اپ کجاست و چه کار می‌کند") { nav.push(Route.AppGuide) },
+        // v77: MyAppCfu's library tools (the old «کتابخانه و کارگاه‌ها» hub is not shown in the Moalem28 look, where
+        // «منابع» = Moalem28 BooksScreen) stay reachable as doors in the same style — nothing removed
+        MoreDoor("کتابخانهٔ کتاب‌های درسی", Icons.Rounded.LocalLibrary, "res_library", "خواندن PDF کتاب‌های رسمی داخل برنامه") { nav.push(Route.Tool(ToolId.LIBRARY)) },
+        MoreDoor("کارگاه‌های تعاملی", Icons.Rounded.Science, "res_labs", "۸ کارگاه، رمزهای حفظی و نکات مهم") { nav.push(Route.Tool(ToolId.LABS)) },
+        MoreDoor("واژه‌نامهٔ ساده", Icons.Rounded.Spellcheck, "res_jargon", "معنی سادهٔ اصطلاح‌های دشوار") { nav.push(Route.Tool(ToolId.JARGON, "all")) },
+        MoreDoor("واژگان و شعر", Icons.Rounded.Translate, "res_lexicon", "لغت، شعر و آرایه‌های فارسی و فنون") { nav.push(Route.Tool(ToolId.LEXICON)) },
+        MoreDoor("سلسله‌های تاریخ", Icons.Rounded.HistoryEdu, "res_history", "خط زمانی دوره‌های ایران و جهان") { nav.push(Route.Tool(ToolId.HISTORY_VAULT)) },
     )
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("calm_profile_screen")) {
         ScreenList(title = "بیشتر", subtitle = "") {

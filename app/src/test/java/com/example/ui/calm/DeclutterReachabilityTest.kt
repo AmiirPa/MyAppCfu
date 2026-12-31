@@ -68,6 +68,9 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         )
     }
 
+    /** v77: the Moalem28 look is every look without a skin except «فقط متن» (m28Look(): CALM, COMPACT, LARGE). */
+    private val m28: Boolean get() = look.skin == null && look != AppLook.TEXT_ONLY
+
     private val appCtx: android.content.Context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext()
 
     @Before
@@ -119,6 +122,8 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
 
     /** press [tag] and expect [expected] on top of the back stack */
     private fun press(nav: CalmNavigator, tag: String, expected: Route) {
+        // v77: a door further down a lazy list (Moalem28 «بیشتر» grid) is composed only once scrolled to
+        if (!exists(tag)) runCatching { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performScrollToNode(hasTestTag(tag)) }
         waitTag(tag)
         nav.clear()
         rule.onNodeWithTag(tag, useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
@@ -152,13 +157,16 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
             }
         } else {
             host { CalmBottomBar(selected = CalmTab.TODAY) { t -> picked += t } }
-            CalmTab.entries.forEach { t ->
+            // v77: the Moalem28 bar has Moalem28's four tabs (خانه، درسنامه، آزمون، بیشتر); the planner is the home «برنامه»
+            // tile / «بیشتر › پلنر مطالعه» (today_plannerLink_opensPlannerTab)
+            val tabs = if (m28) M28_TABS else CalmTab.entries
+            tabs.forEach { t ->
                 val tag = "nav_tab_${t.name.lowercase()}"
                 waitTag(tag)
                 rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
                 rule.waitForIdle()
             }
-            assertEquals(listOf(CalmTab.PLANNER, CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME), picked.filter { it != CalmTab.TODAY })
+            assertEquals(tabs.filter { it != CalmTab.TODAY }, picked.filter { it != CalmTab.TODAY })
         }
     }
 
@@ -198,6 +206,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         val nav = CalmNavigator()
         tabPage(CalmTab.PRACTICE, nav)
         waitTag("practice_hero") // old tile «تمرین و آزمون» (Route.Practice) = the tab itself
+        if (m28) {
+            // v77: Moalem28 QuizHomeScreen — «ادوار» card on the tab; «مرور امروز» only when reviews are due (Moalem28's
+            // «سؤال‌های غلط من» rule); flashcards / memorize / diagnostic are «بیشتر» doors in Moalem28's MoreScreen
+            // (those doors are pressed in oldTools_counseling_andStartLevel_areInMe)
+            press(nav, "practice_exam", Route.Tool(ToolId.EXAM_ARCHIVE))
+            return
+        }
         assertTrue(exists("practice_review_button"))
         press(nav, "practice_quiz", Route.PickSubject(forQuiz = true))
         press(nav, "practice_flash", Route.PickSubject(forQuiz = false))
@@ -220,6 +235,13 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     @Test
     fun oldTools_roadmapAndPaths_areInTodayPaths() {
         val nav = CalmNavigator()
+        if (m28) {
+            // v77: Moalem28 home — the countdown card opens «مسیر ۱۰۰ درصد»; «مسیر و نقشهٔ راه» is a «بیشتر» door
+            tabPage(CalmTab.TODAY, nav)
+            // (the «بیشتر» door is pressed in oldTools_counseling_andStartLevel_areInMe)
+            press(nav, "m28_countdown_card", Route.Tool(ToolId.PATH_100))
+            return
+        }
         tabPage(CalmTab.TODAY, nav)
         openFold("today_more_fold", folded = "today_paths_link")
         press(nav, "today_paths_link", Route.Paths)
@@ -253,6 +275,16 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     @Test
     fun library_keepsEveryResourceDoor() {
         val nav = CalmNavigator()
+        if (m28) {
+            // v77: «منابع» is Moalem28 BooksScreen; the library tools are «بیشتر» doors (all lessons = home «دروس» tile)
+            tabPage(CalmTab.ME, nav)
+            press(nav, "res_library", Route.Tool(ToolId.LIBRARY))
+            press(nav, "res_labs", Route.Tool(ToolId.LABS))
+            press(nav, "res_jargon", Route.Tool(ToolId.JARGON, "all"))
+            press(nav, "res_lexicon", Route.Tool(ToolId.LEXICON))
+            press(nav, "res_history", Route.Tool(ToolId.HISTORY_VAULT))
+            return
+        }
         host { RouteContent(Route.Resources, vm, state, nav, null, null, {}, {}) }
         press(nav, "res_library", Route.Tool(ToolId.LIBRARY))
         press(nav, "res_all_lessons", Route.Tool(ToolId.ALL_LESSONS))
@@ -267,6 +299,21 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun oldTools_counseling_andStartLevel_areInMe() {
         val nav = CalmNavigator()
         tabPage(CalmTab.ME, nav)
+        if (m28) {
+            // v77: Moalem28 MoreScreen — every door is one visible FancyCard (no «بیشتر» fold); same doors, same routes
+            press(nav, "profile_saved_tile", Route.Saved)
+            press(nav, "profile_all_progress_tile", Route.Progress)
+            press(nav, "profile_progress_tile", Route.Tool(ToolId.PROGRESS_REPORT))
+            press(nav, "profile_settings_tile", Route.Tool(ToolId.ADVANCED_SETTINGS))
+            press(nav, "profile_app_guide_tile", Route.AppGuide)
+            press(nav, "profile_counseling_tile", Route.Tool(ToolId.COUNSELING))
+            press(nav, "practice_flash", Route.PickSubject(forQuiz = false))
+            press(nav, "practice_memo_row", Route.Memorize(null))
+            press(nav, "practice_diag", Route.Tool(ToolId.DIAGNOSTIC))
+            press(nav, "today_paths_link", Route.Paths)
+            assertTrue("start level lives only inside Settings", !exists("profile_start_level"))
+            return
+        }
         // clean-ui: visible group = تنظیمات, نشان‌شده‌ها, گزارش پیشرفت
         press(nav, "profile_saved_tile", Route.Saved)
         press(nav, "profile_all_progress_tile", Route.Progress)
@@ -285,6 +332,16 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun today_keepsSummary_andOneAllLink() {
         val nav = CalmNavigator()
         tabPage(CalmTab.TODAY, nav)
+        if (m28) {
+            // v77: in the Moalem28 look «خانه» is Moalem28 HomeScreen — countdown card, one «برنامه» tile (the link to the
+            // planner tab), no per-subject list / insights / memorize card; «مسیر و نقشهٔ راه» is a «بیشتر» door
+            waitTag("m28_countdown_card")
+            waitTag("m28_tile_plan")
+            assertTrue("per-subject list must not be on Today", !exists("today_subject_progress"))
+            assertTrue("insights must not be on Today", !exists("today_insights"))
+            assertTrue("memorize card moved to تمرین", !exists("today_memorizables_card"))
+            return
+        }
         waitTag("today_next_lesson_card")
         // clean-ui: today's plan card, or one link to the «برنامه‌ریز» tab (v68 declutter, m28 look: the «برنامه» tile is
         // that link; the plan card itself sits behind «بیشتر»)
@@ -303,7 +360,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun progressScreen_hasOldTodayLists() {
         val nav = CalmNavigator()
         host { RouteContent(Route.Progress, vm, state, nav, null, null, {}, {}) }
-        if (look == AppLook.CALM) {
+        if (m28) {
             // v75/v76: in the Moalem28 look «پیشرفت» is Moalem28 DomainsScreen (per-subject progress per domain)
             waitTag("m28_domains_screen")
             return
@@ -351,6 +408,14 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
         var opened = 0
         nav.onPlanSelect = { opened++ }
         tabPage(CalmTab.TODAY, nav)
+        if (m28) {
+            // v77: Moalem28 home — the «برنامه» quick tile opens the planner tab (nav.openPlan)
+            waitTag("m28_tile_plan")
+            rule.onNodeWithTag("m28_tile_plan", useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
+            rule.waitForIdle()
+            assertEquals(1, opened)
+            return
+        }
         waitTag("today_next_lesson_card")
         if (exists("today_planner_link")) {
             rule.onNodeWithTag("today_planner_link", useUnmergedTree = true).apply { runCatching { performScrollTo() } }.performClick()
@@ -363,7 +428,7 @@ class DeclutterReachabilityTest(private val look: AppLook, private val navMode: 
     fun settings_everyLookReachable_mainSixVisible() {
         val nav = CalmNavigator()
         host { CalmSettingsScreen(nav) }
-        if (look == AppLook.CALM) {
+        if (m28) {
             // v76: Moalem28 settings order — no closed appearance group; the look models are the «مدل ظاهر و چیدمان» card
             waitTag("settings_group_appearance")
             runCatching { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performScrollToNode(androidx.compose.ui.test.hasTestTag("look_calm")) }
