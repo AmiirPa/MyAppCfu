@@ -73,7 +73,9 @@ fun KonkurPlannerSection(
     active: Boolean = true,
     hostVerseFont: androidx.compose.ui.text.font.FontFamily? = null,
     ui: ir.konkur.planner.bridge.PlannerUiKit? = null,
-    onRootChanged: (Boolean) -> Unit = {}
+    onRootChanged: (Boolean) -> Unit = {},
+    /** MyAppCfu v73: true while the planner shows its own setup wizard (the host then hides its header) */
+    onOnboarding: (Boolean) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     // one app: the host's subject icons, and (on every show) its week start, digits and subject colours
@@ -166,6 +168,7 @@ fun KonkurPlannerSection(
                     val entry by nav.currentBackStackEntryAsState()
                     val atRoot = entry?.destination?.route.let { it == null || it == "main" || it == "onboarding" }
                     LaunchedEffect(atRoot) { onRootChanged(atRoot) }
+                    LaunchedEffect(p.onboardingDone) { onOnboarding(!p.onboardingDone) }
                     val appP by vm.appPrefs.collectAsStateWithLifecycle()
                     // the host's section switcher picks the inner tab: back to the tab's root screen when it changes
                     LaunchedEffect(tab) { if (p.onboardingDone) runCatching { nav.popBackStack("main", false) } }

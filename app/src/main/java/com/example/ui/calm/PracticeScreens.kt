@@ -89,6 +89,12 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
         buildPathState(memoPrefs.startStage, memoLessons, memoLessonById, uiState.lessonProgressMap).nextLesson
     }
 
+    // v73: the «آزمون» tab is a literal port of Moalem28 QuizHomeScreen (M28HomeScreens.kt), keypad included;
+    // flashcards, حفظ‌کردنی‌ها, smart review and سنجش سطح moved to «بیشتر» (and the review queue button stays here)
+    if (m28SubjectPort()) {
+        M28QuizHomeScreen(viewModel, uiState, nav, asPage)
+        return
+    }
     if (m28Look()) {
         M28PracticeScreen(queueSize = queue.size, uiState = uiState, nav = nav, asPage = asPage, memoNext = memoNext)
         return
@@ -478,10 +484,11 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 }
 
 @Composable
-fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, count: Int = 10) {
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensurePracticeBankLoaded() }
     val quizSeed = rememberSaveable(subjectId) { Random.nextInt() }
-    val questions = remember(subjectId, quizSeed, uiState.allQuizQuestions) {
+    val n = count.coerceIn(1, 60)
+    val questions = remember(subjectId, quizSeed, uiState.allQuizQuestions, n) {
         val pool = if (subjectId != null && FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
             FlashcardAndQuizBank.quizQuestionsBySubject[subjectId].orEmpty()
         } else if (subjectId == null) {
@@ -491,17 +498,17 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
         }
         val valid = pool.filter { it.options.size >= 2 && it.correctOptionIndex in it.options.indices }
         val rng = Random(quizSeed)
-        if (valid.size <= 10) {
+        if (valid.size <= n) {
             valid.shuffled(rng)
         } else {
             val mutable = valid.toMutableList()
-            for (i in 0 until 10) {
+            for (i in 0 until n) {
                 val j = rng.nextInt(i, mutable.size)
                 val tmp = mutable[i]
                 mutable[i] = mutable[j]
                 mutable[j] = tmp
             }
-            mutable.subList(0, 10).toList()
+            mutable.subList(0, n).toList()
         }
     }
     var index by rememberSaveable(subjectId, quizSeed) { mutableIntStateOf(0) }

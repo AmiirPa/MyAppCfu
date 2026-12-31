@@ -324,7 +324,8 @@ fun HeroHeader(
     ) {
         Box {
             // v68 declutter (the user: «شلوغی شدید»): no girih stars in the headers any more; a subject keeps its faint icon
-            if (icon != null) SubjectWatermark(icon, tint, Modifier.matchParentSize())
+            // v73 «عین معلم ۲۸»: the girih-star backdrop is back (Moalem28 HeroHeader); it is static (drawWithCache, no loop)
+            if (icon != null) SubjectWatermark(icon, tint, Modifier.matchParentSize()) else AnimatedBackdrop(Modifier.matchParentSize())
             Column(
                 Modifier.contentWidth().statusBarsPadding()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))

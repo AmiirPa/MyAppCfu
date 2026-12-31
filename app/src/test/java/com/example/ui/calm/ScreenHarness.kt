@@ -113,7 +113,8 @@ abstract class ShotCore(private val suffix: String) {
     protected fun TabWithBar(tab: CalmTab, vm: KonkoorViewModel, st: KonkoorUiState, nav: CalmNavigator) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             Box(Modifier.weight(1f).fillMaxWidth()) { CalmTabPage(tab, vm, st, nav, null) }
-            CalmBottomBar(selected = tab) {}
+            // v73: in the Moalem28 shell the planner is a page without the bottom bar (like the app)
+            if (tab != CalmTab.PLANNER) CalmBottomBar(selected = tab) {}
         }
     }
 
@@ -214,6 +215,7 @@ abstract class ScreenHarnessSizeBase(suffix: String) : ShotCore(suffix) {
     @Test fun w04_lesson() = prepLesson().let { shoot("04_lesson", ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
     @Test fun w06_practice() = shoot("06_practice") { vm, st, nav -> TabWithBar(CalmTab.PRACTICE, vm, st, nav) }
     @Test fun w07_me() = shoot("07_me") { vm, st, nav -> TabWithBar(CalmTab.ME, vm, st, nav) }
+    @Test fun w08_planner() = ir.konkur.planner.KonkurApp.attach(ApplicationProvider.getApplicationContext()).let { _ -> shoot("08_planner_daily", settleMs = 20_000) { vm, st, nav -> TabWithBar(CalmTab.PLANNER, vm, st, nav) } }
 }
 
 /** Small phone 360×640dp at font scale 1.3. */
@@ -230,10 +232,12 @@ class ScreenHarnessTabletLightTest : ScreenHarnessSizeBase("tablet800")
 
 /** Small keypad phone (Hanofer-like 240×320dp) with «حالت هانوفر» (CompactUi) on. */
 abstract class ScreenHarnessCompactBase(suffix: String) : ShotCore(suffix) {
-    @Test fun k01_home() = shoot("k01_home_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.TODAY, vm, st, nav, null) }
+    @Test fun k01_home() = shoot("k01_home_keypad", keypad = true, settleMs = 20_000) { vm, st, nav -> TabWithBar(CalmTab.TODAY, vm, st, nav) }
     @Test fun k02_subjects() = shoot("k02_subjects_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.SUBJECTS, vm, st, nav, null) }
     @Test fun k03_subject() = shoot("k03_subject_keypad", keypad = true, ready = { SubjectDetailCache.ifReady("farsi", FlashcardAndQuizBank.allLessons) != null }) { vm, st, nav -> RouteContent(Route.Subject("farsi"), vm, st, nav, null, null, onSelectTab = {}, onMessage = {}) }
-    @Test fun k04_practice() = shoot("k04_practice_keypad", keypad = true) { vm, st, nav -> CalmTabPage(CalmTab.PRACTICE, vm, st, nav, null) }
+    @Test fun k04_practice() = shoot("k04_practice_keypad", keypad = true) { vm, st, nav -> TabWithBar(CalmTab.PRACTICE, vm, st, nav) }
+    @Test fun k06_planner() = ir.konkur.planner.KonkurApp.attach(ApplicationProvider.getApplicationContext()).let { _ -> shoot("k06_planner_keypad", keypad = true, settleMs = 20_000) { vm, st, nav -> TabWithBar(CalmTab.PLANNER, vm, st, nav) } }
+    @Test fun k07_more() = shoot("k07_more_keypad", keypad = true) { vm, st, nav -> TabWithBar(CalmTab.ME, vm, st, nav) }
     @Test fun k05_lesson() = prepLesson().let { shoot("k05_lesson_keypad", keypad = true, ready = lessonReady) { vm, st, nav -> LessonReaderScreen(LESSON, vm, st, nav) } }
 }
 
@@ -313,7 +317,6 @@ abstract class ScreenHarnessPlannerBase(suffix: String) : ShotCore(suffix) {
     private fun Section(tab: String) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             ir.konkur.planner.ui.KonkurPlannerSection(Modifier.weight(1f).fillMaxWidth(), tab = tab, ui = com.example.planner.bridge.CalmPlannerUiKit)
-            CalmBottomBar(selected = CalmTab.PLANNER) {}
         }
     }
 

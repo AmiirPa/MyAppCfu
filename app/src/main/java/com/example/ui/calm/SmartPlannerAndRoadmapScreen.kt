@@ -221,6 +221,7 @@ fun SmartPlannerAndRoadmapScreen(
     // a pushed planner screen (a settings page, a tool, the focus timer) hides the section switcher: like every other
     // inner screen of the app, its own header with the back button is the only bar
     var plannerAtRoot by remember { mutableStateOf(true) }
+    var plannerOnboarding by remember { mutableStateOf(false) }
     if (konkurAvailable && konkurTab != null) {
         val appFont = MaterialTheme.typography.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
         androidx.compose.foundation.layout.Column(
@@ -230,16 +231,23 @@ fun SmartPlannerAndRoadmapScreen(
         ) {
             // v68: no expand / shrink animation (it moved the whole planner up and down: «پرش»), and the planner tab now
             // opens with the same gradient header as «امروز» / «تمرین» / «من», the section switcher inside it
-            if (plannerAtRoot) {
+            // v73: while the planner's own setup wizard is open it is the only header (Moalem28 «تنظیم برنامه‌ریز»)
+            if (plannerAtRoot && (!plannerOnboarding || !m28SubjectPort())) {
                 androidx.compose.foundation.layout.Column {
-                    if (m28Look()) {
+                    if (m28SubjectPort()) {
+                        // v73: literal Moalem28 PlannerScreen header: «برنامه‌ریز مطالعه», «… روز تا آزمون», then every
+                        // section as a wrapping row of AppChips (Moalem28: امروز / هفته / پیشرفت / تنظیمات / راهنما)
+                        val pctx = androidx.compose.ui.platform.LocalContext.current
+                        val days = remember(pctx) { daysUntilKonkoor1406(pctx) }
                         com.example.ui.m28.HeroHeader(
-                            title = "برنامه‌ریز",
-                            subtitle = remember { com.example.ui.m28.jalaliToday() },
-                            modifier = Modifier.testTag("planner_tab_header")
+                            title = "برنامه‌ریز مطالعه",
+                            subtitle = "کنکور انسانی و فرهنگیان • ${days.coerceAtLeast(0)} روز تا آزمون",
+                            modifier = Modifier.testTag("planner_tab_header"),
+                            onBack = { nav.selectTab(CalmTab.TODAY) },
+                            compactTitleLines = 1
                         ) {
-                            Spacer(Modifier.height(10.dp))
-                            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+                            Spacer(Modifier.height(if (com.example.ui.m28.Compact.on) 3.dp else 10.dp))
+                            M28PlannerChips(selected = selectedSection, onSelect = { selectedSection = it })
                         }
                         Spacer(Modifier.height(4.dp))
                     } else {
@@ -281,7 +289,8 @@ fun SmartPlannerAndRoadmapScreen(
                 hostVerseFont = plannerVerseFont(com.example.ui.calm.reading.currentArabicFont().verseFamily, appFont),
                 // the app's own cards, headers, buttons, pills, progress bars, empty states and subject badges
                 ui = com.example.planner.bridge.CalmPlannerUiKit,
-                onRootChanged = { plannerAtRoot = it }
+                onRootChanged = { plannerAtRoot = it },
+                onOnboarding = { plannerOnboarding = it }
             )
         }
         return
@@ -315,6 +324,7 @@ fun SmartPlannerAndRoadmapScreen(
     }
     // perf: the roadmap (a pass over every lesson) is built only while «نقشهٔ راه» is the open section
     // speed: built off the main thread (a pass over every lesson); the previous phases stay shown while it rebuilds
+    val m28HeaderPort = m28SubjectPort()
     val roadmapWanted = onePlanner && selectedSection == 1
     val roadmapPhases by androidx.compose.runtime.produceState(
         initialValue = emptyList<com.example.data.adaptive.RoadmapPhaseView>(), roadmapWanted, uiState.allLessons, uiState.lessonProgressMap
@@ -356,7 +366,21 @@ fun SmartPlannerAndRoadmapScreen(
         }
 
         // ── سوئیچر ۳ بخشی مدرن (برنامه امروز / نقشه راه / هفتگی و ضرایب) ──
-        item(key = "planner_section_tabs") {
+        if (konkurAvailable && m28HeaderPort) item(key = "planner_section_tabs") {
+            val pctx = androidx.compose.ui.platform.LocalContext.current
+            val days = remember(pctx) { daysUntilKonkoor1406(pctx) }
+            com.example.ui.m28.HeroHeader(
+                title = "برنامه‌ریز مطالعه",
+                subtitle = "کنکور انسانی و فرهنگیان • ${days.coerceAtLeast(0)} روز تا آزمون",
+                modifier = Modifier.testTag("planner_tab_header"),
+                onBack = { nav.selectTab(CalmTab.TODAY) },
+                compactTitleLines = 1
+            ) {
+                Spacer(Modifier.height(if (com.example.ui.m28.Compact.on) 3.dp else 10.dp))
+                M28PlannerChips(selected = selectedSection, onSelect = { selectedSection = it })
+            }
+            Spacer(Modifier.height(4.dp))
+        } else item(key = "planner_section_tabs") {
             Spacer(Modifier.height(14.dp))
             PlannerSectionSwitcher(
                 selected = selectedSection,
@@ -886,6 +910,21 @@ private fun SmartProfileConfiguratorCard(
 private const val KONKUR_LESSONS = 10
 private const val KONKUR_TESTS = 11
 private const val KONKUR_SETTINGS = 12
+
+/** v73: Moalem28 planner tabs as AppChips in a WrapRow (all sections visible; «اعلان‌ها» opens the notification settings). */
+@Composable
+private fun M28PlannerChips(selected: Int, onSelect: (Int) -> Unit) {
+    val items = listOf(0 to "امروز", KONKUR_LESSONS to "درس‌ها", KONKUR_TESTS to "آزمون و ابزار", 1 to "نقشهٔ راه", 2 to "هفتگی", KONKUR_SETTINGS to "تنظیمات")
+    com.example.ui.m28.WrapRow {
+        items.forEach { (idx, label) ->
+            com.example.ui.m28.AppChip(selected = selected == idx, onClick = { if (selected != idx) onSelect(idx) }, label = { Text(label) }, modifier = Modifier.testTag("planner_tab_$idx"))
+        }
+        if (com.example.planner.bridge.PlannerLaunch.available) com.example.ui.m28.AppChip(
+            selected = false, onClick = { com.example.planner.bridge.PlannerLaunch.openRoute("notif_layout") },
+            label = { Text("اعلان‌ها") }, modifier = Modifier.testTag("planner_menu_notif")
+        )
+    }
+}
 
 /**
  * calm (the user «دلگیر، شلوغ، در هم برهم»): one compact segmented control instead of six scrolling filled pills with icons.

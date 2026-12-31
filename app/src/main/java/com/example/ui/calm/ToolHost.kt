@@ -102,6 +102,10 @@ fun ToolHost(
         )
         return
     }
+    if (route.tool == ToolId.FOCUS_TIMER) {
+        M28FocusTimerScreen(viewModel, nav)
+        return
+    }
     if (route.tool == ToolId.PATH_100) {
         LearningPathScreen(
             uiState = uiState,
@@ -172,7 +176,7 @@ fun ToolHost(
                     onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) },
                     onLoadMoreExams = { viewModel.loadMoreExamResults() }
                 )
-                ToolId.ADVANCED_SETTINGS -> Unit
+                ToolId.ADVANCED_SETTINGS, ToolId.FOCUS_TIMER -> Unit
                 ToolId.STAGED_PATH -> StagedLearningPathScreen(onOpenLesson = openLesson)
                 ToolId.LEXICON, ToolId.HISTORY_VAULT, ToolId.JARGON -> ScrollingToolColumn {
                     when (route.tool) {

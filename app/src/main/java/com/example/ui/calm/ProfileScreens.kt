@@ -113,7 +113,7 @@ fun ProfileScreen(
         item(key = "profile_content") {
             Column(Modifier.fillMaxWidth()) {
         ScreenTitle(
-            title = "من",
+            title = if (LocalLookSkin.current == null) "بیشتر" else "من",
             subtitle = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیره روی دستگاه"
         )
 
@@ -124,6 +124,14 @@ fun ProfileScreen(
             Spacer(Modifier.height(4.dp))
             // m28: the study summary stays in view (the tab was half empty with it behind «بیشتر»)
             profileHero()
+            // v73 (Moalem28 «بیشتر»): the planner and timer first, then the practice doors that left the «آزمون» tab
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Plan, "پلنر مطالعه", "برنامهٔ روزانه، درس‌ها و آزمون‌ها", h[0], Modifier.testTag("more_planner")) { nav.openPlan() }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Timer, "تایمر پومودورو", "تمرکز و ثبت دقیقه‌های مطالعه", h[5], Modifier.testTag("more_timer")) { nav.push(Route.Tool(ToolId.FOCUS_TIMER)) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Review, "مرور هوشمند", "مرورهای سررسیدهٔ امروز (جعبهٔ لایتنر)", h[4], Modifier.testTag("practice_review_row")) { nav.push(Route.Review) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Flash, "فلش‌کارت", "مرور سریع نکات و رمزها", h[8 % h.size], Modifier.testTag("practice_flash")) { nav.push(Route.PickSubject(forQuiz = false)) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Memo, "حفظ‌کردنی‌ها", "نکات قطعی کتاب‌ها به تفکیک هر درس", h[5], Modifier.testTag("practice_memo_row")) { nav.push(Route.Memorize(null)) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Roadmap, "سنجش سطح", "تشخیص نقطهٔ شروع دقیق", h[2], Modifier.testTag("practice_diag")) { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
+            com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Subjects, "مسیر و نقشهٔ راه", "مسیر ۱۰۰ درصد و نقشهٔ راه ۱۴۰۶", h[7 % h.size], Modifier.testTag("today_paths_link")) { nav.push(Route.Paths) }
             com.example.ui.m28.M28ListCard(com.example.ui.m28.AppIcons.Settings, "تنظیمات", "ظاهر، متن، سطح شروع، مطالعه و حساب", h[4], Modifier.testTag("profile_settings_tile")) {
                 nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             }
@@ -174,6 +182,21 @@ fun ProfileScreen(
                 onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
                 modifier = Modifier.testTag("profile_progress_tile")
             )
+        }
+
+        if (!m28) GroupCard(Modifier.padding(top = 8.dp)) {
+            // v73: the practice doors that left the «آزمون» tab (keypad / classic looks)
+            listOf(
+                Triple("پلنر مطالعه", com.example.ui.m28.AppIcons.Plan, "more_planner") to { nav.openPlan() },
+                Triple("تایمر پومودورو", com.example.ui.m28.AppIcons.Timer, "more_timer") to { nav.push(Route.Tool(ToolId.FOCUS_TIMER)) },
+                Triple("مرور هوشمند", com.example.ui.m28.AppIcons.Review, "practice_review_row") to { nav.push(Route.Review) },
+                Triple("فلش‌کارت", com.example.ui.m28.AppIcons.Flash, "practice_flash") to { nav.push(Route.PickSubject(forQuiz = false)) },
+                Triple("حفظ‌کردنی‌ها", com.example.ui.m28.AppIcons.Memo, "practice_memo_row") to { nav.push(Route.Memorize(null)) },
+                Triple("سنجش سطح", com.example.ui.m28.AppIcons.Roadmap, "practice_diag") to { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) },
+            ).forEachIndexed { i, (t, go) ->
+                if (i > 0) GroupDivider()
+                GroupRow(title = t.first, icon = t.second, tint = Tone.primary, onClick = go, modifier = Modifier.testTag(t.third))
+            }
         }
 
         MoreFold("profile_more_fold", Modifier.padding(top = 6.dp)) {
@@ -298,4 +321,5 @@ fun toolTitle(id: ToolId): String = when (id) {
     ToolId.ADVANCED_SETTINGS -> "تنظیمات"
     ToolId.JARGON -> "واژه‌نامهٔ ساده"
     ToolId.STAGED_PATH -> "مسیر مرحله‌ای کنکور ۱۴۰۶"
+    ToolId.FOCUS_TIMER -> "تایمر پومودورو"
 }

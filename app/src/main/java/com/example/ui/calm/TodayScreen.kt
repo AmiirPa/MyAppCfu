@@ -89,6 +89,11 @@ fun TodayScreen(
     nav: CalmNavigator,
     onOpenPlan: () -> Unit = { nav.openPlan() }
 ) {
+    // v73: literal port of Moalem28 HomeScreen (M28HomeScreens.kt) in the default look, keypad included
+    if (m28SubjectPort() && LocalHomeSections.current == null) {
+        M28HomeScreen(viewModel, uiState, nav)
+        return
+    }
     val prefs = LocalCalmPrefs.current
     val controller = LocalAppThemeController.current
     val focusMinutes by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
@@ -1101,7 +1106,7 @@ private fun M28NextLessonCard(
 }
 
 /** Data of the home «این هفته» card; [minutes] and [studied] are indexed Saturday = 0 … Friday = 6. */
-private data class M28WeekData(
+internal data class M28WeekData(
     val minutes: List<Int>,
     val today: Int,
     val studied: Set<Int>,
@@ -1122,7 +1127,7 @@ private data class M28WeekData(
  * active account; today also counts the planner minutes the ViewModel merged), study days, lessons completed this
  * week (progress «updatedAt») and quizzes started this week. Nothing is invented: a day without a record is 0.
  */
-private fun computeM28Week(
+internal fun computeM28Week(
     ctx: android.content.Context,
     studyDays: Set<Long>,
     focusToday: Int,
@@ -1153,7 +1158,7 @@ private fun computeM28Week(
 }
 
 /** Subject rings before the curriculum is fully loaded (catalog order by group; totals from the per-subject cache). */
-private fun m28QuickRings(
+internal fun m28QuickRings(
     subjects: List<com.example.data.curriculum.SubjectMeta>,
     progress: Map<String, com.example.data.firebase.CloudLessonProgress>
 ): List<com.example.ui.m28.M28SubjectProgress> {

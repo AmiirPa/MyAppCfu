@@ -58,7 +58,19 @@ fun CalmTab.m28Icon(): androidx.compose.ui.graphics.vector.ImageVector = when (t
     CalmTab.PLANNER -> com.example.ui.m28.AppIcons.NavPlan
     CalmTab.SUBJECTS -> com.example.ui.m28.AppIcons.NavLessons
     CalmTab.PRACTICE -> com.example.ui.m28.AppIcons.NavQuiz
-    CalmTab.ME -> com.example.ui.m28.AppIcons.NavMe
+    CalmTab.ME -> com.example.ui.m28.AppIcons.NavMore
+}
+
+/** v73: Moalem28's four bottom tabs («خانه · درسنامه · آزمون · بیشتر»); the planner opens from the home tile «برنامه». */
+val M28_TABS: List<CalmTab> = listOf(CalmTab.TODAY, CalmTab.SUBJECTS, CalmTab.PRACTICE, CalmTab.ME)
+
+/** Moalem28 tab labels (AppRoot.tabs). */
+fun CalmTab.m28Label(): String = when (this) {
+    CalmTab.TODAY -> "خانه"
+    CalmTab.PLANNER -> "برنامه"
+    CalmTab.SUBJECTS -> "درسنامه"
+    CalmTab.PRACTICE -> "آزمون"
+    CalmTab.ME -> "بیشتر"
 }
 
 fun CalmTab.glyph(): NavGlyph = when (this) {
@@ -78,8 +90,9 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val prefs = rememberUiPrefs()
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val tabs = CalmTab.entries
     val skin = LocalLookSkin.current
+    val tabs = if (skin == null) M28_TABS else CalmTab.entries
+    if (skin == null && com.example.ui.calm.ds.CompactUi.on) { M28CompactBar(selected, onSelect); return }
     val narrowBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
 
     if (skin?.kind == SkinKind.TILES) {
@@ -229,7 +242,7 @@ private fun CleanNavItem(
                 onClick()
             }
             .minimalPress(interaction)
-            .semantics { this.selected = selected; contentDescription = tab.label }
+            .semantics { this.selected = selected; contentDescription = if (skinKind == null) tab.m28Label() else tab.label }
             .testTag("nav_tab_${tab.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -289,7 +302,7 @@ private fun CleanNavItem(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(if (com.example.ui.calm.ds.CompactUi.on) 2.dp else 4.dp))
                 Text(
-                    text = tab.label,
+                    text = if (m28) tab.m28Label() else tab.label,
                     // clean-ui: ۵ تب، متن ۱۴sp (bodyMedium)؛ «حالت هانوفر» (فشرده، ۲۴۰dp): labelMedium مثل قبل
                     style = if (com.example.ui.calm.ds.CompactUi.on) MaterialTheme.typography.labelMedium else if (m28) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -301,6 +314,42 @@ private fun CleanNavItem(
                         drawRect(c.onSurface, androidx.compose.ui.geometry.Offset(0f, size.height - t), androidx.compose.ui.geometry.Size(size.width, t))
                     } else Modifier
                 )
+            }
+        }
+    }
+}
+
+
+/**
+ * v73: literal port of Moalem28 AppRoot.CompactBar (240×320 keypad phones): 46dp, icon + «۱ خانه» style label with its
+ * number key, solid highlight on the current tab, focus ring for the D-pad.
+ */
+@Composable
+private fun M28CompactBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(cs.surfaceContainer).navigationBarsPadding().testTag("app_bottom_nav_bar")) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(cs.outline))
+        Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 2.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            M28_TABS.forEachIndexed { i, t ->
+                val sel = selected == t
+                val src = remember { MutableInteractionSource() }
+                val shape = RoundedCornerShape(8.dp)
+                Column(
+                    Modifier.weight(1f).fillMaxHeight()
+                        .then(if (sel) Modifier.focusRequester(com.example.ui.keypad.LocalKeypadNavFocus.current) else Modifier)
+                        .keypadFocusRing(shape)
+                        .clip(shape)
+                        .background(if (sel) cs.primary else androidx.compose.ui.graphics.Color.Transparent)
+                        .clickable(interactionSource = src, indication = ripple(), role = Role.Tab, onClick = { onSelect(t) })
+                        .semantics { this.selected = sel; contentDescription = t.m28Label() }
+                        .testTag("nav_tab_${t.name.lowercase()}"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    val fg = if (sel) cs.onPrimary else cs.onSurface
+                    Icon(t.m28Icon(), contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
+                    Text("${com.example.ui.m28.digitFor('1' + i)} ${t.m28Label()}", color = fg, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
             }
         }
     }

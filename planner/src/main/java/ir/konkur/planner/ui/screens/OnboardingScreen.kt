@@ -49,8 +49,14 @@ fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
     var step by rememberSaveableInt(0)
     val k = LocalK.current
     val wide = LocalConfiguration.current.screenWidthDp >= 700
+    val hostUi = ir.konkur.planner.bridge.LocalPlannerUi.current
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
+        // MyAppCfu v73: inside the app the wizard opens like Moalem28's «تنظیم برنامه‌ریز» (host header with
+        // «مرحله x از n: …» and the step bar under it)
+        if (hostUi != null) {
+            hostUi.Header("تنظیم برنامه‌ریز", "مرحله ${Fa.digits(step + 1)} از ${Fa.digits(STEPS.size)}: ${STEPS[step]}", null) {}
+            hostUi.Progress((step + 1f) / STEPS.size, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), MaterialTheme.colorScheme.primary, 6.dp)
+        } else Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppLogo(36.dp); Spacer(Modifier.width(10.dp))
                 Text(STEPS[step], style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
@@ -60,9 +66,8 @@ fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
             LinearProgressIndicator({ (step + 1f) / STEPS.size }, Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
         }
         Box(Modifier.weight(1f)) {
-            AnimatedContent(step, transitionSpec = {
-                (slideInHorizontally(tween(300)) { if (targetState > initialState) -it / 3 else it / 3 } + fadeIn()) togetherWith fadeOut(tween(150))
-            }, label = "step") { s ->
+            // MyAppCfu v73: fade only (no slide)
+            AnimatedContent(step, transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(90)) }, label = "step") { s ->
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).let { if (wide) it.widthIn(max = 820.dp) else it }) {
                     // v3: no goal question (fixed: کنکور انسانی + فرهنگیان), سرباز معلم cycle and study style are automatic
                     // (editable later in «بیشتر»); only a quick level per subject is asked.

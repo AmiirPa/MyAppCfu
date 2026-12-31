@@ -141,8 +141,19 @@ internal sealed interface RootKeyAction {
  * نگاشت کلیدهای عددی به ترتیب نوار پایین: ۱ امروز، ۲ برنامه‌ریز، ۳ درس‌ها، ۴ تمرین، ۵ من، ۶ حفظ‌کردنی‌ها، ۷ نشان‌شده‌ها،
  * ۸ تنظیمات، ۹ جلسهٔ مطالعهٔ الان (شروع / پایان)، ۰/منو نوار پایین، * و # تب قبلی/بعدی. ← → به فوکوس (D-pad) می‌رسند.
  */
-internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab): RootKeyAction? {
-    val tabs = CalmTab.entries
+internal fun rootKeyAction(k: com.example.ui.keypad.KeypadKey, selected: CalmTab, m28: Boolean = false): RootKeyAction? {
+    val tabs = if (m28) M28_TABS else CalmTab.entries
+    // v73 (Moalem28 bar «۱ خانه ۲ درسنامه ۳ آزمون ۴ بیشتر»): 1–4 follow the four tabs, 5 opens the planner
+    if (m28) when (k) {
+        com.example.ui.keypad.KeypadKey.D1 -> return RootKeyAction.Tab(CalmTab.TODAY)
+        com.example.ui.keypad.KeypadKey.D2 -> return RootKeyAction.Tab(CalmTab.SUBJECTS)
+        com.example.ui.keypad.KeypadKey.D3 -> return RootKeyAction.Tab(CalmTab.PRACTICE)
+        com.example.ui.keypad.KeypadKey.D4 -> return RootKeyAction.Tab(CalmTab.ME)
+        com.example.ui.keypad.KeypadKey.D5 -> return RootKeyAction.Tab(CalmTab.PLANNER)
+        com.example.ui.keypad.KeypadKey.STAR -> return tabs.getOrNull(tabs.indexOf(selected) - 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
+        com.example.ui.keypad.KeypadKey.POUND -> return tabs.getOrNull(tabs.indexOf(selected) + 1)?.let { RootKeyAction.Tab(it) } ?: RootKeyAction.Consumed
+        else -> {}
+    }
     return when (k) {
         com.example.ui.keypad.KeypadKey.D1 -> RootKeyAction.Tab(CalmTab.TODAY)
         com.example.ui.keypad.KeypadKey.D2 -> RootKeyAction.Tab(CalmTab.PLANNER)
@@ -165,7 +176,9 @@ enum class ToolId {
     PLANNER, DAILY_PLAN, ROADMAP, PATH_100, LABS, LEXICON, LIBRARY, COUNSELING,
     ALL_LESSONS, HISTORY_VAULT, PROGRESS_REPORT, DIAGNOSTIC, EXAM_ARCHIVE, ADVANCED_SETTINGS, JARGON,
     /** مسیر مرحله‌ای کنکور ۱۴۰۶ (ایستگاه‌ها) برای ۵ درس کلیدی. */
-    STAGED_PATH
+    STAGED_PATH,
+    /** v73: «تایمر» of the Moalem28 home tiles (focus / Pomodoro timer). */
+    FOCUS_TIMER
 }
 
 sealed interface Route {
@@ -178,7 +191,7 @@ sealed interface Route {
     data class Lesson(val lessonId: String) : Route { override val key get() = "lesson/$lessonId" }
     data object Review : Route { override val key get() = "review" }
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
-    data class Quiz(val subjectId: String?) : Route { override val key get() = "quiz/$subjectId" }
+    data class Quiz(val subjectId: String?, val count: Int = 10) : Route { override val key get() = if (count == 10) "quiz/$subjectId" else "quiz/$subjectId/$count" }
     data class PickSubject(val forQuiz: Boolean) : Route { override val key get() = "pick/$forQuiz" }
     data object Saved : Route { override val key get() = "saved" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
@@ -505,7 +518,9 @@ private fun CalmAppRootBody(
     }
 
     val top = nav.stack.lastOrNull()
-    val immersive = top.isImmersive()
+    // v73: Moalem28 shell (default look): four tabs, no swiping between them, the planner is a page without the bar
+    val m28Shell = LocalLookSkin.current == null
+    val immersive = top.isImmersive() || (m28Shell && top == null && tab == CalmTab.PLANNER && jumpTarget == null)
     val screen = ScreenKey(top, nav.stack.size)
     val allowFullWidth = top is Route.Tool && top.tool in setOf(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
@@ -529,7 +544,7 @@ private fun CalmAppRootBody(
         rtl = keyRtl,
         typing = { runCatching { keyImm?.isAcceptingText == true }.getOrDefault(false) }
     ) { k ->
-        when (val action = rootKeyAction(k, selectedTab)) {
+        when (val action = rootKeyAction(k, selectedTab, m28 = m28Shell)) {
             null -> false
             is RootKeyAction.Tab -> {
                 // ۱ تا ۵ = تب‌ها به ترتیب نوار پایین
@@ -613,7 +628,7 @@ private fun CalmAppRootBody(
                             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            CalmTab.entries.forEach { t ->
+                            (if (m28Shell) M28_TABS else CalmTab.entries).forEach { t ->
                                 val selected = t == selectedTab
                                 NavigationRailItem(
                                     selected = selected,
@@ -627,7 +642,7 @@ private fun CalmAppRootBody(
                                     },
                                     label = {
                                         Text(
-                                            text = t.label,
+                                            text = if (m28Shell) t.m28Label() else t.label,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 1,
@@ -718,7 +733,7 @@ private fun CalmAppRootBody(
                                         key = { CalmTab.entries[it].name },
                                         // «حالت هانوفر» (۲ گیگ رم) و حالت عادی: تب‌های کناری پیش‌ساخته نمی‌شوند
                                         beyondViewportPageCount = 0,
-                                        userScrollEnabled = !homeList,
+                                        userScrollEnabled = !homeList && !m28Shell,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .graphicsLayer { alpha = tabFade.value }
@@ -828,7 +843,7 @@ internal fun RouteContent(
         }
         is Route.Review -> ReviewScreen(viewModel, uiState, nav)
         is Route.Flashcards -> FlashcardScreen(route.subjectId, viewModel, uiState, nav)
-        is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
+        is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav, count = route.count)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav, viewModel)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
