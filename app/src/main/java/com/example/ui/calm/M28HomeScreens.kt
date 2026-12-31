@@ -144,6 +144,8 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
         }
     }
     val dayName = remember { m28WeekdayName() }
+    val extras = rememberM28Extras()
+    val tip = remember(extras) { tipOfToday(extras?.tips.orEmpty()) }
     val tiles = remember(nav) {
         listOf<Triple<String, () -> androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>>(
             Triple("درسنامه", { AppIcons.Notes }) { nav.goToSubjectsRoot() },
@@ -211,6 +213,12 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
             item(key = "rings_t", contentType = "section") { SectionTitle("پیشرفت درس‌های من") }
             item(key = "rings", contentType = "rings") { M28SubjectRings(rings) { id -> nav.push(Route.Subject(id)) } }
         }
+        // v74: Moalem28 «مشاوره: ماده ۲۸ یا فرهنگیان؟» card (data copied from Moalem28 into m28_extras.json)
+        // v75: Moalem28 «اپ‌های قبول شو» card → MyAppCfu's exam archive (Qabulsho apps not copied: 43 MB)
+        item(key = "qabulsho", contentType = "advice") { M28QabulHomeCard { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) } }
+        if (extras?.advice?.isNotEmpty() == true) item(key = "advice", contentType = "advice") { M28AdviceHomeCard { nav.push(Route.Tool(ToolId.COUNSELING, "m28advice")) } }
+        // v75: Moalem28 «دروس مشترک همه رشته‌ها» strip (فارسی، عربی، دین و زندگی، انگلیسی)
+        m28CommonStrip(M28_COMMON_SUBJECTS.mapNotNull { id -> uiState.subjects.firstOrNull { it.id == id }?.let { id to it.title } }, nav)
         item(key = "today_t", contentType = "section") { SectionTitle("امروز، $dayName") }
         item(key = "today", contentType = "today") {
             FancyCard(onClick = { nav.openPlan() }, accent = cs.secondary, modifier = Modifier.testTag("m28_home_today_card")) {
@@ -225,6 +233,7 @@ internal fun M28HomeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState,
                 }
             }
         }
+        if (tip.isNotBlank()) item(key = "tip", contentType = "tip") { M28TipCard(tip) }
     }
     }
 }

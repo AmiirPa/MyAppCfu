@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Quiz
@@ -51,6 +52,7 @@ fun StartLevelOnboarding(
     onChoose: (StartLevel) -> Unit,
     onLevelCheck: () -> Unit
 ) {
+    if (m28Look()) { M28StartPick(hasFromZeroLessons, onChoose, onLevelCheck); return }
     val c = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -162,6 +164,37 @@ private fun ChoiceCard(
                     color = if (emphasized) c.onPrimaryContainer.copy(alpha = 0.85f) else c.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+
+/**
+ * v75: first run in the Moalem28 look = literal port of Moalem28 AppRoot.JobPick (centred scrolling Column, padding 24,
+ * width ≤ 640dp, headlineSmall bold question + bodyMedium line, one tertiary FancyCard for the side question
+ * («مدرک روانشناسی داری؟» → «مطمئن نیستم؟» level check), then one FancyCard with a titleMedium bold title per choice).
+ * MyAppCfu has no jobs: the choices are its start levels.
+ */
+@Composable
+private fun M28StartPick(hasFromZeroLessons: Boolean, onChoose: (StartLevel) -> Unit, onLevelCheck: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxSize().background(cs.background).safeDrawingPadding().verticalScroll(rememberScrollState())
+            .padding(24.dp).wrapContentWidth().widthIn(max = 640.dp).testTag("start_level_onboarding"),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Text("از کجا شروع می‌کنی؟", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Text("مسیر مطالعه و درس‌های «امروز» بر اساس همین انتخاب چیده می‌شود. بعداً از «ظاهر و تنظیمات» قابل تغییر است.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+        com.example.ui.m28.FancyCard(modifier = Modifier.testTag("onboarding_level_check"), onClick = onLevelCheck, accent = cs.tertiary) {
+            androidx.compose.material3.Text("مطمئن نیستی؟", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = cs.tertiary)
+            androidx.compose.material3.Text("با چند پرسش کوتاه ببین از کجا شروع کنی", style = MaterialTheme.typography.bodySmall)
+        }
+        Spacer(Modifier.size(10.dp))
+        com.example.ui.m28.FancyCard(modifier = Modifier.testTag("onboarding_from_zero"), onClick = { onChoose(StartLevel.FROM_ZERO) }) {
+            androidx.compose.material3.Text(if (hasFromZeroLessons) StartLevel.FROM_ZERO.title else "از پایه‌های لازم شروع می‌کنم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        com.example.ui.m28.FancyCard(modifier = Modifier.testTag("onboarding_knows_basics"), onClick = { onChoose(StartLevel.KNOWS_BASICS) }) {
+            androidx.compose.material3.Text(StartLevel.KNOWS_BASICS.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }

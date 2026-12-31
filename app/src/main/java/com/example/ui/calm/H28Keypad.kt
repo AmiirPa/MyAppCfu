@@ -458,6 +458,8 @@ internal fun HHome(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             Triple(Triple("ظاهر و تنظیمات", { AppIcons.Theme }, "h_settings"), "حالت شب، اندازه متن") { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
         )
     }
+    val extras = rememberM28Extras()
+    val tip = remember(extras) { tipOfToday(extras?.tips.orEmpty()) }
     HLayer {
         val h = H.c; val t = H.t
         Box(Modifier.fillMaxSize().testTag("calm_today_screen")) {
@@ -493,6 +495,9 @@ internal fun HHome(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         HWeekBars(w.minutes, w.today, if (f) h.onMark else h.textFor(band), if (f) h.onMark else h.line)
                         Text("زنجیره $streak روز • ${w.lessons} درس • ${w.quizzes} آزمون".fa(), style = t.small, color = if (f) h.onMark else h.ink2)
                     }
+                }
+                if (tip.isNotBlank()) item(key = "tip") {
+                    HBox("نکته امروز", h.tip) { Text(com.example.ui.m28.fs.stripInline(tip).fa(), style = t.small, color = h.ink) }
                 }
             }
         }

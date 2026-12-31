@@ -102,6 +102,10 @@ fun ToolHost(
         )
         return
     }
+    if (route.tool == ToolId.COUNSELING && route.arg == "m28advice") {
+        M28AdviceScreen(nav)
+        return
+    }
     if (route.tool == ToolId.FOCUS_TIMER) {
         M28FocusTimerScreen(viewModel, nav)
         return
@@ -164,7 +168,7 @@ fun ToolHost(
                     initialMode = if (route.arg == "lexicon") 3 else 0
                 )
                 ToolId.COUNSELING -> CounselingAndMentorshipScreen(uiState = uiState, onNavigateTab = navigateOldTab)
-                ToolId.ALL_LESSONS -> AddedLessonsScreen(uiState = uiState, onOpenLesson = openLesson)
+                ToolId.ALL_LESSONS -> if (m28Look()) M28DomainsScreen(uiState, nav) else AddedLessonsScreen(uiState = uiState, onOpenLesson = openLesson)
                 ToolId.PROGRESS_REPORT -> ProgressDashboardScreen(viewModel = viewModel)
                 ToolId.DIAGNOSTIC -> DiagnosticFlowScreen(viewModel = viewModel, uiState = uiState, onOpenLesson = openLesson)
                 ToolId.EXAM_ARCHIVE -> PracticeLeitnerAndQuizScreen(

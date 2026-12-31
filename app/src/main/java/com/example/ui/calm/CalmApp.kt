@@ -626,7 +626,34 @@ private fun CalmAppRootBody(
                     .consumeWindowInsets(padding)
                     .imePadding()
             ) {
-                if (useNavigationRail && !immersive && !homeList) {
+                if (useNavigationRail && !immersive && !homeList && m28Shell) {
+                    // v75: literal Moalem28 AppRoot NavigationRail (surfaceContainerLow, centred items, TabIcon pop,
+                    // primaryContainer indicator, labelMedium capped at font 1.3).
+                    val cs = MaterialTheme.colorScheme
+                    val fsc = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val railLabel = MaterialTheme.typography.labelMedium.let { it.copy(fontSize = it.fontSize * (minOf(fsc, 1.3f) / fsc)) }
+                    NavigationRail(
+                        containerColor = cs.surfaceContainerLow,
+                        windowInsets = WindowInsets(0, 0, 0, 0),
+                        modifier = Modifier.fillMaxHeight().testTag("app_navigation_rail"),
+                    ) {
+                        Spacer(Modifier.weight(1f))
+                        M28_TABS.forEach { t ->
+                            val selected = t == selectedTab
+                            NavigationRailItem(
+                                selected = selected, onClick = { selectTab(t) },
+                                icon = { M28TabIcon(t, selected) },
+                                label = { Text(t.m28Label(), style = railLabel, maxLines = 1) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    indicatorColor = cs.primaryContainer, selectedIconColor = cs.onPrimaryContainer, selectedTextColor = cs.primary,
+                                    unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                                ),
+                                modifier = Modifier.testTag("nav_tab_${t.name.lowercase()}"),
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                    }
+                } else if (useNavigationRail && !immersive && !homeList) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface,
                         windowInsets = WindowInsets(0, 0, 0, 0),
@@ -862,14 +889,14 @@ internal fun RouteContent(
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
         is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
-        is Route.Resources -> StudyResourcesScreen(nav)
+        is Route.Resources -> if (m28Look()) M28BooksScreen(nav) else StudyResourcesScreen(nav)
         is Route.SubjectTools -> StudyResourcesScreen(nav) // مسیر قدیمی؛ ورودی جدا ندارد
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
         is Route.MemoBook -> MemoBookScreen(route.subjectId, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
-        is Route.Progress -> SubjectsProgressScreen(uiState, nav)
+        is Route.Progress -> if (m28Look() && !com.example.ui.m28.Compact.on) M28DomainsScreen(uiState, nav) else SubjectsProgressScreen(uiState, nav)
         is Route.Paths -> PathsScreen(nav)
         is Route.ZeroAcademy -> com.example.ui.zeroacademy.ZeroAcademyScreen(
             initialTrackId = route.initialTrackId,

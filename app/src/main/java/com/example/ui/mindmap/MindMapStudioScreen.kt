@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -659,6 +660,11 @@ private fun MindMapDetailView(
         }
     }
 
+    val m28 = com.example.ui.calm.m28Look()
+    var codesPager by rememberSaveable(map.id) { mutableStateOf(false) }
+    var codesReveal by rememberSaveable(map.id) { mutableStateOf(false) }
+    val m28Root = remember(map.id) { m28MindRoot(map) }
+    val m28Codes = remember(map.id) { map.memoryCodes.map { it to m28Mnemonic(it) } }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -708,7 +714,22 @@ private fun MindMapDetailView(
             }
         }
 
-        if (activeTab == 0) {
+        if (m28 && activeTab == 0) {
+            // v75: Moalem28 lesson «نقشه ذهنی» = components/MindMap.MindMapView (درختی / شعاعی / نمای فهرستی).
+            item(key = "m28_map") {
+                Box(Modifier.fillParentMaxHeight(0.86f).fillMaxWidth()) {
+                    com.example.ui.m28.MindMapView(m28Root, accent, Modifier.fillMaxSize(), icon = com.example.ui.m28.subjectIcon(map.id))
+                }
+            }
+        } else if (m28) {
+            // v75: Moalem28 lesson «کدها» tab = CodeCards (CodesModeBar, CodesPager or RichCodeCard list).
+            item(key = "m28_codes_intro") { Text("کدهای حفظی این درس؛ اول از خودت بپرس «یادت هست؟»، بعد کارت را برگردان.", Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item(key = "m28_codes_bar") { com.example.ui.m28.CodesModeBar(codesPager, { codesPager = it }, codesReveal, { codesReveal = it }, accent) }
+            if (codesPager) item(key = "m28_codes_pager") { com.example.ui.m28.CodesPager(m28Codes.map { (c, m) -> c.bookTag to m }, accent, "mm_${map.id}") }
+            else itemsIndexed(m28Codes, key = { _, it -> "m28c_${it.first.id}" }) { i, (_, m) ->
+                com.example.ui.m28.RichCodeCard(m, com.example.ui.m28.lerpColor(accent, com.example.ui.m28.Vivid[i % com.example.ui.m28.Vivid.size], 0.22f), stateKey = "mm_${map.id}_$i", startRevealed = codesReveal)
+            }
+        } else if (activeTab == 0) {
             item(key = "view_mode_toggle") {
                 Row(
                     modifier = Modifier
@@ -1279,3 +1300,19 @@ private fun FilterPill(
         }
     }
 }
+
+
+/** v75: MyAppCfu subject mind map → Moalem28 MindNode tree (centre → branches → leaves). */
+internal fun m28MindRoot(map: SubjectMindMap): com.example.ui.m28.MindNode = com.example.ui.m28.MindNode(
+    t = map.centerLabel, e = map.centerSubLabel,
+    c = map.branches.map { b -> com.example.ui.m28.MindNode(t = b.title, e = b.keySummary, c = b.leaves.map { com.example.ui.m28.MindNode(t = it) }) },
+)
+
+/** v75: MyAppCfu memory code → Moalem28 Mnemonic (code, cue → term keys, story, exam hint). */
+internal fun m28Mnemonic(c: com.example.data.mindmap.MemoryCodeCard): com.example.ui.m28.Mnemonic = com.example.ui.m28.Mnemonic(
+    title = c.topicTitle, code = c.codeWord,
+    explain = listOf(c.examHint, c.proverbOrRhyme).filter { it.isNotBlank() }.joinToString("\n"),
+    kind = if (c.proverbOrRhyme.isNotBlank()) "قافیه" else "",
+    keys = c.decodedPairs.map { (a, b) -> com.example.ui.m28.CodeKey(a, b) },
+    story = c.storyHook,
+)
