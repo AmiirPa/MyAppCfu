@@ -1,20 +1,9 @@
 package com.example.ui.calm
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.getOrNull
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.normalizedSubjectId
-import com.example.ui.KonkoorUiState
-import com.example.ui.KonkoorViewModel
-import com.example.ui.theme.MyApplicationTheme
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,7 +15,9 @@ import org.robolectric.annotation.Config
  * build and the lesson prepare — against the v78.2 path, where the model is warmed after the catalog loads / on press and
  * the page opens on it in the first frame. A StrictMode-like guard: opening subject pages through the real route never
  * builds the subject model on the main thread (SubjectDetailCache.mainThreadBuilds stays 0).
- * Per-test Robolectric activity with frames pumped by hand (no compose test rule: AppNotIdle in CI).
+ * The route-level guard (subject pages open on the warmed model, no main-thread build) lives in SubjectOpenCrashTest:
+ * opening real subject routes here, early in the shared CI JVM, left the main looper busy for the compose-rule tests
+ * that run after it (HorizontalScrollGestureTest, KeypadShortcutGuardTest: AppNotIdleException).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h2000dp-xhdpi")
@@ -76,49 +67,5 @@ class EntrySmoothnessTest {
         }
         println(out)
         runCatching { java.io.File(System.getProperty("user.dir"), "build/entry-timing.txt").writeText(out.toString()) }
-    }
-
-    private fun findComposeRoot(v: android.view.View): androidx.compose.ui.node.RootForTest? {
-        if (v is androidx.compose.ui.node.RootForTest) return v
-        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findComposeRoot(v.getChildAt(i))?.let { return it }
-        return null
-    }
-
-    private fun collect(node: androidx.compose.ui.semantics.SemanticsNode, out: MutableList<String>) {
-        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.let { out += it }
-        node.children.forEach { collect(it, out) }
-    }
-
-    /** StrictMode-like: subject pages opened through the real route after the warm-up show content in the first frames and never build on main. */
-    @Test
-    fun subjectPagesOpenOnWarmedModel_noMainThreadBuild() {
-        warmUiCaches(all)
-        val before = SubjectDetailCache.mainThreadBuilds
-        val vm = KonkoorViewModel(null, null)
-        val state = KonkoorUiState(allLessons = all, allFlashcards = emptyList(), allQuizQuestions = emptyList())
-        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
-        for (id in sample) {
-            assertNotNull("warmed model must be ready before the first frame ($id)", SubjectDetailCache.ifReady(id, all))
-            val controller = org.robolectric.Robolectric.buildActivity(ComponentActivity::class.java).setup()
-            try {
-                val t0 = System.nanoTime()
-                controller.get().setContent {
-                    MyApplicationTheme { CalmTheme { Box(Modifier.fillMaxSize()) { RouteContent(Route.Subject(id), vm, state, CalmNavigator(), null, null, {}, {}) } } }
-                }
-                var seen: List<String> = emptyList()
-                var frames = 0
-                while (frames < 40) {
-                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-                    looper.idleFor(java.time.Duration.ofMillis(16)); frames++
-                    seen = mutableListOf<String>().also { o -> findComposeRoot(controller.get().window.decorView)?.let { collect(it.semanticsOwner.unmergedRootSemanticsNode, o) } }
-                    if ("subject_detail_screen_$id" in seen) break
-                }
-                println("ENTRY_TIMING subjectRoute=$id firstContentAfterFrames=$frames composeMs=${"%.0f".format(ms(t0))}")
-                assertTrue("subject $id page not composed: ${seen.take(10)}", "subject_detail_screen_$id" in seen)
-            } finally {
-                runCatching { controller.pause().stop().destroy() }
-            }
-        }
-        assertEquals("subject page model built on the main thread", before, SubjectDetailCache.mainThreadBuilds)
     }
 }

@@ -16,6 +16,8 @@ import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -140,4 +142,39 @@ class SubjectOpenCrashTest {
     @Test
     fun everySubjectPage_defaultLook_opens() =
         openSubjectsThroughRoute(AppLook.CALM, SubjectCatalog.subjects.map { it.id }.filter { id -> all.any { it.normalizedSubjectId() == id } })
+
+    // v78.2 (moved from EntrySmoothnessTest)
+    /** StrictMode-like: subject pages opened through the real route after the warm-up show content in the first frames and never build on main. */
+    @Test
+    fun subjectPagesOpenOnWarmedModel_noMainThreadBuild() {
+        val all = FlashcardAndQuizBank.allLessons
+        warmUiCaches(all)
+        val before = SubjectDetailCache.mainThreadBuilds
+        val vm = KonkoorViewModel(null, null)
+        val state = KonkoorUiState(allLessons = all, allFlashcards = emptyList(), allQuizQuestions = emptyList())
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        for (id in listOf("farsi", "arabic", "history")) {
+            assertNotNull("warmed model must be ready before the first frame ($id)", SubjectDetailCache.ifReady(id, all))
+            val controller = org.robolectric.Robolectric.buildActivity(ComponentActivity::class.java).setup()
+            try {
+                val t0 = System.nanoTime()
+                controller.get().setContent {
+                    MyApplicationTheme { CalmTheme { Box(Modifier.fillMaxSize()) { RouteContent(Route.Subject(id), vm, state, CalmNavigator(), null, null, {}, {}) } } }
+                }
+                var seen: List<String> = emptyList()
+                var frames = 0
+                while (frames < 40) {
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                    looper.idleFor(java.time.Duration.ofMillis(16)); frames++
+                    seen = mutableListOf<String>().also { o -> findComposeRoot(controller.get().window.decorView)?.let { collect(it.semanticsOwner.unmergedRootSemanticsNode, o) } }
+                    if ("subject_detail_screen_$id" in seen) break
+                }
+                println("ENTRY_TIMING subjectRoute=$id firstContentAfterFrames=$frames composeMs=${"%.0f".format(((System.nanoTime() - t0) / 1_000_000.0))}")
+                assertTrue("subject $id page not composed: ${seen.take(10)}", "subject_detail_screen_$id" in seen)
+            } finally {
+                runCatching { controller.pause().stop().destroy() }
+            }
+        }
+        assertEquals("subject page model built on the main thread", before, SubjectDetailCache.mainThreadBuilds)
+    }
 }
