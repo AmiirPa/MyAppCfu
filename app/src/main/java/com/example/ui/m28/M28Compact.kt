@@ -44,7 +44,7 @@ object Compact {
     /**
      * Auto rule — only very small, low-resolution screens (Hanofer 5300 4G: 240×320 px = 320dp wide at ldpi;
      * 320×480 px phones): smallest width < 360dp AND a short side of at most 480 px. A regular phone
-     * (e.g. a test phone, 1080 px wide) never qualifies, even with a large «display size» / screen zoom.
+     * (e.g. a 1080 px wide phone) never qualifies, even with a large «display size» / screen zoom.
      */
     fun autoDetect(ctx: android.content.Context): Boolean {
         val cfg = ctx.resources.configuration

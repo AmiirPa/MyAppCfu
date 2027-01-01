@@ -61,7 +61,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /*
- * v15 «امروز» — redesigned from scratch on the user's design kit design system (advanced-modern-ui, condensed Android skill), after
+ * v15 «امروز» — redesigned from scratch on the V14 design system (advanced-modern-ui, condensed Android skill), after
  * «قبلا خیلی بهتر بود، واضح بود همه چی». The screen is now three calm layers, top to bottom:
  *   1. header (greeting, date · days to Konkur, bell) and ONE now/next hero card — the only primary action on the screen;
  *   2. the line to bedtime and «برنامه‌ی امروز» as a clean timeline (time · rail · session) with one progress bar;
@@ -879,7 +879,7 @@ private fun DayEmpty(holiday: String?) {
 }
 
 /** «از اول روز» / «از الان» / «شروع از ساعت…». v9 row 50: the «خودکار / دستی / منعطف» choice is gone — late or early,
- *  the rest of today always shifts itself ([showLayoutMode] kept for old callers, ignored). v15: design kit segmented. */
+ *  the rest of today always shifts itself ([showLayoutMode] kept for old callers, ignored). v15: segmented. */
 @Composable
 fun DayModeBar(vm: MainViewModel, day: Long, @Suppress("UNUSED_PARAMETER") showLayoutMode: Boolean = false) {
     var from by remember(day, vm.planVersion) { mutableStateOf<Int?>(null) }

@@ -377,7 +377,7 @@ object NotifTexts {
 
 
     /**
-     * v10 start card (the user 2026-12-05, shots device-shot + device-shot): line 1 = status, line 2 =
+     * v10 start card (device screenshots): line 1 = status, line 2 =
      * «هم‌اکنون: فیلم پیش‌نیاز ریاضی هفتم از دقیقه‌ی ۰ تا ۱۵ · ۱۶:۰۰ تا ۱۶:۳۰», «بعدی:» row = the next session.
      * [phrase] = the task from the portions ([NotifWork.phrase]); null = converted from [title]. [startClock] null =
      * end − [minutes].
@@ -444,7 +444,7 @@ object NotifTexts {
 
 
 /**
- * v12 (device shots device-shot / device-shot, test phone One UI 7): the chain notification is now the STANDARD template —
+ * v12 (device screenshots, One UI 7): the chain notification is now the STANDARD template —
  * the custom RemoteViews (title + 2–3 wrapped body lines + in-view button pills) overflowed the collapsed height on One
  * UI, so the pills were clipped to thin lines, «تا ۱۷:۴۰» wrapped alone, the task-kind icon floated beside the text and
  * the title was centred. Pure Kotlin so the split is unit-tested on the JVM.

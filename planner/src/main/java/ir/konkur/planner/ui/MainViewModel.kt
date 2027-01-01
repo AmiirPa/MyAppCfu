@@ -135,7 +135,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun holidays(): Map<Long, String> = repo.engine.holidays()
 
     companion object {
-        /** a sample profile's levels (he said: math, Arabic, English, عروض from zero; psychology & economy can reach 100%). */
+        /** sample starting levels (math, Arabic, English, عروض from zero; psychology & economy can reach 100%). */
         fun userDefault(key: String): Level = when (key) {
             "math", "arabic", "english", "aruz" -> Level.ZERO
             "psychology", "economy" -> Level.MEDIUM

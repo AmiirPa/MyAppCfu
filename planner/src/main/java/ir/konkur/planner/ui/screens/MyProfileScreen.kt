@@ -27,7 +27,7 @@ import ir.konkur.planner.ui.theme.LocalK
  *  - name (optional), goal (کنکور / فرهنگیان / هر دو),
  *  - «کلاس‌های شاد»: online school on / off and the class times and lesson of each weekday,
  *  - home city (list of province centres, or typed by hand) → prayer times; one on / off switch (off by default) that keeps them free.
- * Custom design kit components (V14 kit): hairline borders, radius 8–12, one accent, RTL. One save, one re-plan.
+ * Custom components (V14 kit): hairline borders, radius 8–12, one accent, RTL. One save, one re-plan.
  */
 @Composable
 fun MyProfileScreen(vm: MainViewModel, onBack: () -> Unit) {

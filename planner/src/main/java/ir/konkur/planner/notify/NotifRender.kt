@@ -223,7 +223,7 @@ object NotifRender {
                 val nextIcon = kindIcon(R.id.nv_next_icbox, R.id.nv_next_icbg, R.id.nv_next_ic, NotifWork.iconKind(nx, null), ns ?: s.day.accent, ns ?: s.night.accent)
                 if (nextIcon) rv.setViewVisibility(R.id.nv_next_dot, View.GONE)
             }
-            // device shot device-shot (testPhone, One UI 7): the button labels were the last TextViews → system font, and
+            // device screenshot (One UI 7): the button labels were the last TextViews → system font, and
             // «توقف برنامه» was cut to «توقف برن...». They are bitmaps in the title's typeface + weight now, all three at
             // ONE size that fits the narrowest pill (shrunk from 13.5sp down to BTN_MIN_SP, never «…»); the ImageView is
             // centerInside, so a shade narrower than estimated scales the whole label down instead of clipping it.
@@ -330,7 +330,7 @@ object NotifRender {
     /** gap between pills (nv_b2 / nv_b3 layout_marginStart) */
     const val BTN_GAP_DP = 6f
     /**
-     * Android 12+, measured on the user's test phone shot (device-shot, 411dp wide): the shade's custom area next to the
+     * Android 12+, measured on a device screenshot (411dp wide): the shade's custom area next to the
      * app icon column and the large icon is 203dp wide, the button row the same → 208dp of insets in total. The
      * screen-based [TEXT_INSET_BARE_DP] (80dp) over-estimated the pills by ~40dp each, which is how «توقف برنامه» got cut.
      */

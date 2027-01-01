@@ -3,7 +3,7 @@ package ir.konkur.planner.data
 import ir.konkur.engine.Fa
 
 /**
- * v15.1 (the user's phone, 2026-12-08 00:42): the «برنامه‌ی امروز» timeline as rows — sessions, the day's routine blocks
+ * v15.1 (device feedback): the «برنامه‌ی امروز» timeline as rows — sessions, the day's routine blocks
  * (مدرسه / تدریس، کلاس شاد، رفت‌وآمد، ناهار، چرت …) as their own non-study rows, and the gaps that are really left, named
  * honestly («شام» only in the evening). Pure Kotlin (no Android), unit-tested: V151TodayRowsTest.
  */

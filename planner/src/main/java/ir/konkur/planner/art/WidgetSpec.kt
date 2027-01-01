@@ -22,7 +22,7 @@ data class WidgetSpec(
 
         /** v9 row 47/48: «رنگ‌های گوشی» (Material You / One UI palette) — accent value that means «the phone's accent» */
         const val ACCENT_DYNAMIC = 1
-        /** v15.2 (design kit corners 8–12): a widget card is 12dp unless its own style sets a corner (−1 = the launcher's system radius) */
+        /** v15.2 (design-kit corners 8–12): a widget card is 12dp unless its own style sets a corner (−1 = the launcher's system radius) */
         const val DEFAULT_RADIUS = 12
         /** the phone's dynamic palette (Android 12+), null on older phones */
         data class Dyn(val bgLight: Int, val bgDark: Int, val accentLight: Int, val accentDark: Int)

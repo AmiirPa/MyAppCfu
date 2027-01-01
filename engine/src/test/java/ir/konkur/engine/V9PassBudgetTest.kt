@@ -39,7 +39,7 @@ object PassBudget {
         val lessons = r.catalog.filter { it.pass <= 1 && it.kind == TaskKind.READ_TEXTBOOK }.size.coerceAtLeast(1)
         return rv.size.toDouble() / lessons
     }
-    /** a sample profile's levels (memory 2026-11-28): از صفر in math, Arabic, English and عروض; weak elsewhere */
+    /** second sample profile: از صفر in math, Arabic, English and عروض; weak elsewhere */
     fun sampleUser(): UserProfile = V5.prof.copy(levels = V5.d.subjects.associate { it.id to (if (it.id in setOf("math", "arabic", "english")) Level.ZERO else Level.WEAK) },
         zeroTopics = setOf("aroz"))
     fun fullPasses(r: PlanResult, until: Long): Int { var n = 0; for (k in 1..5) { val s = passShare(r, k, until); if (s.isNaN() || s < 0.98) break; n++ }; return n }
@@ -80,7 +80,7 @@ class V9PassBudgetTest {
         }
         sb.appendLine("## Passes that fit\n")
         sb.appendLine("«fit» = the catalog need of passes 1..k (reading, video, tests + analysis) against the planner's capacity for passes (70 % of the day budgets, test-share adjusted) up to the end of the main passes (1406/04/11) / up to the نهایی (finals start). «planned» = share of each pass's reading actually in the plan before the Konkur 1406/05/30.\n")
-        for ((label, prof) in listOf("sample profile (every subject از صفر)" to V5.prof, "user's own levels (از صفر: ریاضی، عربی، انگلیسی، عروض؛ ضعیف: بقیه)" to PassBudget.sampleUser())) {
+        for ((label, prof) in listOf("sample profile (every subject از صفر)" to V5.prof, "second sample profile (از صفر: ریاضی، عربی، انگلیسی، عروض؛ ضعیف: بقیه)" to PassBudget.sampleUser())) {
             sb.appendLine("### $label\n")
             sb.appendLine("| set ′/day | avg planned ′/day | goal | full passes fit by 1406/04/11 | by finals | ′/day needed for 1 / 2 / 3 / 4 passes | planned pass 1 % | 2 % | 3 % | 4 % | lessons fully read | tests/lesson p1 | p2 | p3+ | reviews/lesson |")
             sb.appendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")

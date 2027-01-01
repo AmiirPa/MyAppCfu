@@ -117,7 +117,7 @@ Calculation at 360′/day (Planner.breakdown): home 76041′, in class 0′, cap
 | talim_tarbiat | کنکور | 3 | 0 | 0.0 | 225 | 0 | 0 | 15 | 30 | 23 | 0 | 278 |
 | salamat | نهایی | 14 | 182 | 5.5 | 1005 | 0 | 0 | 0 | 0 | 0 | 420 | 1425 |
 
-### a sample profile's levels (از صفر: ریاضی، عربی، انگلیسی، عروض؛ ضعیف: بقیه)
+### second sample profile (از صفر: ریاضی، عربی، انگلیسی، عروض؛ ضعیف: بقیه)
 
 | set ′/day | avg planned ′/day | goal | full passes fit by 1406/04/11 | by finals | ′/day needed for 1 / 2 / 3 / 4 passes | planned pass 1 % | 2 % | 3 % | 4 % | lessons fully read | tests/lesson p1 | p2 | p3+ | reviews/lesson |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

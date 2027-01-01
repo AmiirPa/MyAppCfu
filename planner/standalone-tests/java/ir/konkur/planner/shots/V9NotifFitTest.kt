@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * v9 (the user's device screenshots, 16:17 + 16:37): notification text never ends in «…». The LONGEST real lesson titles of
+ * v9 (device screenshots): notification text never ends in «…». The LONGEST real lesson titles of
  * books.json, through the notification text builder and the real layouts, at a 360dp-wide phone:
  *  - expanded / heads-up: title 1 line, detail and «بعدی» ≤ 2 lines, every word kept (TextView path and the
  *    Android 12+ bitmap path, measured with StaticLayout at the real column width);

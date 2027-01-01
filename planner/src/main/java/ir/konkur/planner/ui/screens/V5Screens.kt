@@ -87,7 +87,7 @@ fun PauseRow(go: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var st by remember { mutableStateOf(PlanPause.state(ctx)) }
-    // v15: design kit card (hairline, radius 12) + secondary buttons; same choices and actions as before
+    // v15: design-kit card (hairline, radius 12) + secondary buttons; same choices and actions as before
     ir.konkur.planner.ui.components.V14Card(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(if (st != null) Icons.Outlined.PauseCircle else Icons.Outlined.Pause, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
@@ -124,7 +124,7 @@ fun BacklogCards(go: (String) -> Unit) {
     var alerts by remember { mutableStateOf<List<Backlog.Alert>>(emptyList()) }
     LaunchedEffect(Unit) { alerts = withContext(Dispatchers.Default) { runCatching { Backlog.check(KonkurApp.repo) }.getOrDefault(emptyList()) } }
     val k = ir.konkur.planner.ui.theme.LocalK.current
-    // v15: design kit card; the level is a semantic dot + the words (never colour alone)
+    // v15: design-kit card; the level is a semantic dot + the words (never colour alone)
     alerts.take(2).forEach { a ->
         val c = when (a.level) { 3 -> k.danger; 2 -> k.warning; else -> MaterialTheme.colorScheme.primary }
         ir.konkur.planner.ui.components.V14Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {

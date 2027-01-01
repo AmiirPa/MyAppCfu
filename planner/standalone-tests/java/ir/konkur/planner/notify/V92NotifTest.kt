@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * v9.2 (the user's test phone shot, Android 15, phone in English):
+ * v9.2 (device screenshot, Android 15, English system locale):
  *  1. «اعداد فارسی»: no Latin digit anywhere in the notification — header time / Chronometer off (showWhen and
  *     usesChronometer false), the big countdown is plain Persian minutes («۴:۲۱»), re-posted once a minute;
  *     «اعداد انگلیسی» keeps the live Chronometer.

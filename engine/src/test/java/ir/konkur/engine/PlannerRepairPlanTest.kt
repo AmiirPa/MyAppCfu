@@ -5,7 +5,7 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * Planner repair (the user 2026-12-10, Samsung: «برنامه نمی‌سازد»): plan generation exactly as the app sends it (FitAll,
+ * Planner repair (device report: «برنامه نمی‌سازد»): plan generation exactly as the app sends it (FitAll,
  * capacity-first placement, the default Konkur date 1406/04/11 — EngineBridge.input) on the REAL current date, for
  * (a) a fresh student right after onboarding with every target the host can hand over, and
  * (b) migrated data: levels from the host's old weak subjects, the host's weak lessons, and first readings the host's

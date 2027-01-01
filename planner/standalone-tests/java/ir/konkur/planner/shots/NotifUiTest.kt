@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * v10 (the user 2026-12-05, test phone shot device-shot):
+ * v10 (device screenshot):
  *  1. the button labels are bitmaps in the title's typeface (Samsung ignores android:fontFamily), never «…»: every
  *     label of every action set, in every layout family × alignment + heads-up, at 360dp and 411dp screens and at both
  *     the generic content width (screen − 56dp) and the testPhone's measured width (screen − 208dp);
@@ -145,7 +145,7 @@ class NotifUiTest {
     /* ---------------- wording ---------------- */
 
     @Test fun metaWordingIsExplicit() {
-        // the card of the device shots (device-shot, device-shot): the user's «هم‌اکنون:» / «بعدی:» form
+        // the card of the device screenshots: the user's «هم‌اکنون:» / «بعدی:» form
         val v = NotifTexts.start("پیش‌نیاز فیلم آموزشی ریاضی هفتم · دقیقه ۰ تا ۱۵", "۳۰", "۱۶:۳۰", NotifTexts.next("تست ریاضی · ۱۰ تست", "۱۶:۵۵", null, "۱۶:۳۰"), "math")
         assertEquals("هم‌اکنون: فیلم پیش‌نیاز ریاضی هفتم از دقیقه‌ی ۰ تا ۱۵ · ۱۶:۰۰ تا ۱۶:۳۰", v.meta)
         assertEquals("بعدی: ۱۰ تست ریاضی · از ۱۶:۵۵", v.next)

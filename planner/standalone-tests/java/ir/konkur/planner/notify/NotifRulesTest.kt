@@ -99,7 +99,7 @@ class NotifRulesTest {
     @Test fun reviewNotificationWording() {
         val c = NotifTexts.reviewStart(listOf("مرور — عربی یازدهم درس ۳"), 15, "۱۷:۱۵", null, "arabic")
         // X already names the lesson → «درس» is not doubled; a bare subject keeps «مرور درس X»
-        // v10 (the user 2026-12-05, shot device-shot): line 1 = how to review, line 2 = «هم‌اکنون: مرور X · start تا end»
+        // v10 (device screenshot): line 1 = how to review, line 2 = «هم‌اکنون: مرور X · start تا end»
         // (was «مرور X · ۱۵ دقیقه» on line 1 and «… · تا ۱۷:۱۵» on line 2)
         assertEquals(NotifTexts.REVIEW_TITLE, c.headline)
         assertEquals("هم‌اکنون: مرور عربی یازدهم درس ۳ · ۱۷:۰۰ تا ۱۷:۱۵", c.meta)
@@ -148,7 +148,7 @@ class NotifRulesTest {
     /** a long block title never overflows line 1: the « · » part moves to line 2, then the verb goes */
     @Test fun longTitlesAreCompacted() {
         val s = NotifTexts.start("خواندن عربی یازدهم درس ۳ · صفحه ۲۵ تا ۳۲", "۴۵", "۱۷:۱۵", null, "arabic")
-        // v10 (the user 2026-12-05, shots device-shot + device-shot): line 1 is a short status, the whole task goes to line 2
+        // v10 (device screenshots): line 1 is a short status, the whole task goes to line 2
         // as «هم‌اکنون: <book> درس n از صفحه‌ی X تا Y · start تا end» (was «خواندن عربی یازدهم درس ۳» + «صفحه ۲۵ تا ۳۲ — ۴۵ دقیقه تا ۱۷:۱۵»)
         assertEquals(NotifTexts.START_TITLE, s.headline); assertEquals("هم‌اکنون: عربی یازدهم درس ۳ از صفحه‌ی ۲۵ تا ۳۲ · ۱۶:۳۰ تا ۱۷:۱۵", s.meta)
         val r = NotifTexts.running("تست‌زنی علوم و فنون دهم درس ۱ · ۲۰ تست", "تست ۱ تا ۲۰", null, null, 0.2f, 1L)

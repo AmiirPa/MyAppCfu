@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * v78.1 regression: tapping «عربی» in the «درسنامه» tab crashed the app (a test phone, v78.0-b909).
+ * v78.1 regression: tapping «عربی» in the «درسنامه» tab crashed the app (v78.0-b909).
  * Cause: the Arabic «پایه از صفر» lessons (arabic0-00-paye-*) carry grade G10, so the subject page's zero book was built by
  * buildBooks(...).firstOrNull() with key "G10" — the same key as «عربی، زبان قرآن ۱». M28SubjectScreen lists both under
  * «منابع این درس» with LazyColumn key "src_G10" twice → IllegalArgumentException "Key … was already used" → app closed.

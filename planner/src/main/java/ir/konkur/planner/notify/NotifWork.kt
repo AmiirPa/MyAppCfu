@@ -5,7 +5,7 @@ import ir.konkur.engine.Portion
 import ir.konkur.engine.TaskKind
 
 /**
- * v10 (the user 2026-12-05, device shot device-shot: «دقیقه ۰ تا ۱۵ — ۳۰ دقیقه تا ۱۶:۳۰» — what does it mean?):
+ * v10 (device screenshot: «دقیقه ۰ تا ۱۵ — ۳۰ دقیقه تا ۱۶:۳۰» — what does it mean?):
  * every notification must be readable without opening the app. Pure (no Android), unit-tested:
  *  - the session is always a clock range «جلسه ۱۶:۰۰ تا ۱۶:۳۰», never «۳۰ دقیقه تا ۱۶:۳۰»;
  *  - a video range says it is the video's minutes: «فیلم: دقیقه‌ی ۰ تا ۱۵»;
@@ -102,7 +102,7 @@ object NotifWork {
         }
     }
 
-    /* ---------------- v10 (the user's format, shot device-shot): «هم‌اکنون: … · ۱۶:۰۰ تا ۱۶:۳۰» / «بعدی: … · از ۱۶:۵۵» ---------------- */
+    /* ---------------- v10 (device screenshot format): «هم‌اکنون: … · ۱۶:۰۰ تا ۱۶:۳۰» / «بعدی: … · از ۱۶:۵۵» ---------------- */
 
     private val GRADE = mapOf("۷" to "هفتم", "۸" to "هشتم", "۹" to "نهم", "۱۰" to "دهم", "۱۱" to "یازدهم", "۱۲" to "دوازدهم")
 

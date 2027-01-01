@@ -996,7 +996,7 @@ MAIN_APK=/tmp/main-release.apk
 fetch_main_apk() {
   # The release page redirect gives the tag without the REST API (an unauthenticated API call from a shared runner
   # often hits the rate limit and returned nothing in run 48599630275); build-apk names the asset after the tag.
-  local repo="${GITHUB_REPOSITORY:-AmiirPa/MyAppCfu}" tag url json
+  local repo="${GITHUB_REPOSITORY:-$(git config --get remote.origin.url | sed -E 's#^.*github\.com[:/]##; s#\.git$##')}" tag url json
   tag=$(curl -sI --max-time 60 "https://github.com/$repo/releases/latest" | tr -d '\r' | sed -n 's#^[Ll]ocation: .*/releases/tag/##p' | tail -1)
   if [ -n "$tag" ]; then
     url="https://github.com/$repo/releases/download/$tag/Sefr_Ta_Farhangian_$tag.apk"

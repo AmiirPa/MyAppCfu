@@ -95,7 +95,7 @@
 
 ```bash
 # دریافت پروژه و ورود به پوشه:
-git clone https://github.com/AmiirPa/MyApp.git
+git clone https://github.com/<owner>/<repo>.git
 cd MyApp
 
 # ساخت نسخه رسمی و نهایی (Release):

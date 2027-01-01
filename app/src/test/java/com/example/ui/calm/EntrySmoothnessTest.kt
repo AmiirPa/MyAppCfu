@@ -10,7 +10,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * v78.2 «ورود روان به درس و صفحهٔ درس» (a test phone: subject / lesson open stuttered).
+ * v78.2 «ورود روان به درس و صفحهٔ درس» (subject / lesson open stuttered on a phone).
  * JVM timings (printed as ENTRY_TIMING …) of what an entry used to wait for after its first frame — the subject page model
  * build and the lesson prepare — against the v78.2 path, where the model is warmed after the catalog loads / on press and
  * the page opens on it in the first frame. A StrictMode-like guard: opening subject pages through the real route never

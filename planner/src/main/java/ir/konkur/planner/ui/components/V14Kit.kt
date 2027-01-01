@@ -42,7 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import ir.konkur.planner.ui.theme.ink
 
 /**
- * v14 component kit for the new screens, after the user's «advanced-modern-ui» skill (design kit): custom components (no stock
+ * v14 component kit for the new screens, after an «advanced-modern-ui» design guide: custom components (no stock
  * Material look), neutrals + ONE accent (the theme's primary), radius 12 for cards / 10–12 for buttons and inputs / 8 for chips,
  * true 1-physical-pixel hairlines in the border token, spring press feedback (0.55 / 900), toggles 0.62 / 700, numbers by tween.
  * Spacing on the 4-grid only. Every interactive element ≥ 48dp touch.
@@ -320,7 +320,7 @@ fun V14LineChart(values: List<Float>, labels: List<String>, modifier: Modifier =
     }
 }
 
-/* ---------------------------------------------------------------- v15 additions (Today redesign, design kit) */
+/* ---------------------------------------------------------------- v15 additions (Today redesign) */
 
 /** soft track (onSurface 6–8 %) used by segmented controls, progress tracks and skeletons */
 @Composable fun v14Track(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (ir.konkur.planner.ui.theme.LocalK.current.dark) 0.08f else 0.05f)

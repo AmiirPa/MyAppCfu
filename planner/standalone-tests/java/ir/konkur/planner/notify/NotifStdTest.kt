@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** v12: the standard-template split of the chain notification's meta line (device shots device-shot / device-shot) */
+/** v12: the standard-template split of the chain notification's meta line (device screenshots) */
 class NotifStdTest {
     private val LRI = '\u2066'; private val PDI = '\u2069'
 

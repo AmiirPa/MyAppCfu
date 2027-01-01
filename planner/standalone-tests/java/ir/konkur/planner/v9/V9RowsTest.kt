@@ -147,7 +147,7 @@ class V9RowsTest {
         val all = c.headline + " | " + c.meta
         assertFalse("«•» in $all", all.contains('•'))
         assertFalse("garbled «دقیقه • تا» in $all", Regex("دقیقه\\s*[•·،]\\s*تا").containsMatchIn(all))
-        // v10 (the user 2026-12-05, device shot device-shot): «۳۰ دقیقه تا ۱۶:۱۵» next to a video range was unreadable → the
+        // v10 (device screenshot): «۳۰ دقیقه تا ۱۶:۱۵» next to a video range was unreadable → the
         // session is now the explicit clock range «… · ۱۵:۴۵ تا ۱۶:۱۵» in the user's «هم‌اکنون:» line (start clock = end − minutes)
         assertEquals("start meta: $all", "هم‌اکنون: عربی یازدهم درس ۲ · ۱۵:۴۵ تا ۱۶:۱۵", c.meta)
         // Android 12+: no own card / handle bar (the system draws the card)

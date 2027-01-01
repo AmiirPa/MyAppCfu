@@ -100,7 +100,7 @@ fun StaggerIndex(index: Int, content: @Composable () -> Unit) {
  * the item's ordinal (staggered cascade); items that scroll in later appear quickly with no delay.
  */
 fun Modifier.staggerIn(extraDelayMs: Int = 0): Modifier = composed {
-    // v68 (the user on his phone: «پرش داره»): no rise / scale and no cascade any more. Every tab switch re-created the
+    // v68 (device feedback: «پرش داره»): no rise / scale and no cascade any more. Every tab switch re-created the
     // page, and every item slid up again (a visible jump each time), data that arrived later slid in too. Only the very
     // first screen after the app starts fades in (alpha only, 220 ms, no delay), everything else is drawn as is.
     if (Motion.reduce || Compact.on) return@composed this
