@@ -5,13 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.getOrNull
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.SubjectCatalog
@@ -21,7 +17,6 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,9 +31,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h3000dp-xhdpi")
 class SubjectOpenCrashTest {
-
-    @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val appCtx: android.content.Context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext()
     private val all by lazy { FlashcardAndQuizBank.allLessons }
@@ -82,6 +74,24 @@ class SubjectOpenCrashTest {
     /** A text of the subject page's lazy body in [look] (Moalem28 port: «سرفصل‌ها و درس‌ها»; skinned looks: the tools group). */
     private fun bodyText(look: AppLook): String = if (look.skin == null && look != AppLook.TEXT_ONLY) "سرفصل‌ها و درس‌ها" else "کتاب"
 
+    /** Texts and test tags of everything composed under [root] (public semantics API; no Espresso idling). */
+    private fun collect(node: androidx.compose.ui.semantics.SemanticsNode, out: MutableList<String>) {
+        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.let { out += it }
+        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.forEach { out += it.text }
+        node.children.forEach { collect(it, out) }
+    }
+
+    private fun findComposeRoot(v: android.view.View): androidx.compose.ui.node.RootForTest? {
+        if (v is androidx.compose.ui.node.RootForTest) return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findComposeRoot(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    /**
+     * Opens each subject page through [RouteContent] (the «درسنامه» tab pushes Route.Subject) in a Robolectric activity and
+     * pumps frames by hand (like ScreenHarness / LessonOpenTimingTest; a compose test rule hit AppNotIdleException in CI).
+     * A duplicate lazy key throws out of the frame → the test fails. Checks the page body was composed too.
+     */
     private fun openSubjectsThroughRoute(look: AppLook, subjectIds: List<String>) {
         AppLookState.updateLook(appCtx, look)
         val vm = KonkoorViewModel(null, null)
@@ -89,19 +99,34 @@ class SubjectOpenCrashTest {
         // under Robolectric produceState results may not land: build the page data first, like the phone's warm cache
         subjectIds.forEach { id -> SubjectDetailCache.build(id, all, SubjectCatalog.getSubjectById(id).shortTitle) }
         val nav = CalmNavigator()
-        var route by mutableStateOf<Route>(Route.Subject(subjectIds.first()))
-        rule.setContent {
-            MyApplicationTheme { CalmTheme { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                androidx.compose.runtime.key(route) { RouteContent(route, vm, state, nav, null, null, {}, {}) }
-            } } }
-        }
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        // one activity per subject: under Robolectric a composition may not recompose after an effect suspends (ScreenHarness)
         for (id in subjectIds) {
-            route = Route.Subject(id)
-            rule.waitForIdle()
-            rule.waitUntil(30_000) { rule.onAllNodesWithTag("subject_detail_screen_$id", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-            // the page body (books / سرفصل list) must be composed too: that is where the duplicate key threw
-            rule.waitUntil(30_000) { rule.onAllNodesWithText(bodyText(look), substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-            rule.waitForIdle()
+            val controller = org.robolectric.Robolectric.buildActivity(ComponentActivity::class.java).setup()
+            try {
+                controller.get().setContent {
+                    MyApplicationTheme { CalmTheme { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        RouteContent(Route.Subject(id), vm, state, nav, null, null, {}, {})
+                    } } }
+                }
+                val want = bodyText(look)
+                var seen: List<String> = emptyList()
+                val deadline = System.currentTimeMillis() + 30_000
+                while (System.currentTimeMillis() < deadline) {
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                    looper.idleFor(java.time.Duration.ofMillis(32))
+                    seen = mutableListOf<String>().also { out ->
+                        findComposeRoot(controller.get().window.decorView)?.let { collect(it.semanticsOwner.unmergedRootSemanticsNode, out) }
+                    }
+                    if ("subject_detail_screen_$id" in seen && seen.any { it.contains(want) }) break
+                    Thread.sleep(10)
+                }
+                assertTrue("subject $id ($look) page did not compose its body; saw ${seen.take(12)}",
+                    "subject_detail_screen_$id" in seen && seen.any { it.contains(want) })
+                repeat(5) { looper.idleFor(java.time.Duration.ofMillis(16)) }
+            } finally {
+                runCatching { controller.pause().stop().destroy() }
+            }
         }
     }
 
