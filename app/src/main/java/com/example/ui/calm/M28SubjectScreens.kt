@@ -146,9 +146,14 @@ internal fun M28SubjectScreen(
     val tones = subjectTones(subjectId)
     val col = tones.text
     val badgeText = remember(subjectId) { studyBadgesText(subjectStudyBadges(subjectId)) }
-    val books = remember(detail) { m28SubjectBooks(detail) }
-    val otherBooks = remember(detail) { m28OtherBooks(detail) }
-    val topics = remember(detail) { m28SubjectTopics(detail) }
+    // v78.2: the page model is built off the UI thread with the subject data (M28SubjectModelCache); fallback: here
+    val model = remember(detail) { M28SubjectModelCache.get(detail) }
+    val books = remember(detail) { model?.books ?: m28SubjectBooks(detail) }
+    val otherBooks = remember(detail) { model?.otherBooks ?: m28OtherBooks(detail) }
+    val topics = remember(detail) { model?.topics ?: m28SubjectTopics(detail) }
+    // v78.2: pressing a lesson starts its preparation ~100 ms before the click (same job the reader then awaits)
+    val prefetchCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val warm = rememberReadingWarmParams(MaterialTheme.colorScheme.primary)
     val fraction = if (total == 0) 0f else done.toFloat() / total
     Box(Modifier.testTag("subject_detail_screen_$subjectId")) {
         ScreenList(
@@ -200,7 +205,7 @@ internal fun M28SubjectScreen(
             }
             if (books.isNotEmpty()) {
                 item(key = "src_title") { SectionTitle("منابع این درس", color = col) }
-                items(books, key = { "src_${it.key}" }) { b ->
+                items(books, key = { "src_${it.key}" }, contentType = { "book" }) { b ->
                     val bl = remember(b.key, b.lessons) { if (b.grade == Grade.SUB_ZERO) b.lessons else b.lessons.filterNot { it.isFromZeroFoundation() } }
                     val bd = remember(bl, progress) { bl.count { progress[it.id]?.isCompleted == true } }
                     FancyCard(onClick = { nav.push(Route.Book(subjectId, b.key)) }, accent = col, modifier = Modifier.testTag("book_${subjectId}_${b.key}")) {
@@ -233,7 +238,7 @@ internal fun M28SubjectScreen(
             if (topics.isEmpty()) item(key = "topics_empty") {
                 com.example.ui.m28.EmptyState(AppIcons.Notes, "برای این درس سرفصلی ثبت نشده", "از دکمه‌های بالا درسنامه و تست را ببین.", col)
             }
-            items(topics, key = { "topic_${it.key}" }) { t ->
+            items(topics, key = { "topic_${it.key}" }, contentType = { "topic" }) { t ->
                 var open by rememberSaveable(t.key) { mutableStateOf(false) }
                 val checked = remember(t, progress) { t.lessons.all { progress[it.id]?.isCompleted == true } }
                 FancyCard(accent = col) {
@@ -253,7 +258,7 @@ internal fun M28SubjectScreen(
                         Column(Modifier.padding(top = 4.dp)) {
                             t.lessons.forEach { l ->
                                 val ld = progress[l.id]?.isCompleted == true
-                                Box(Modifier.fillMaxWidth().clickable { nav.push(Route.Lesson(l.id)) }) {
+                                Box(Modifier.fillMaxWidth().prefetchLessonOnPress(l, detail?.source, progress, prefetchCtx, warm).clickable { nav.push(Route.Lesson(l.id)) }) {
                                     Bullet(if (ld) "${l.title} ✓" else l.title, col)
                                 }
                             }
@@ -273,6 +278,7 @@ internal fun M28BookNotesScreen(
     book: BookGroup,
     progress: Map<String, CloudLessonProgress>,
     nav: CalmNavigator,
+    allSource: List<com.example.data.curriculum.ZeroLesson>? = null,
 ) {
     val tones = subjectTones(subjectId)
     val col = tones.text
@@ -289,6 +295,8 @@ internal fun M28BookNotesScreen(
         flat.map { (k, tl) -> Triple(k, if (named && !syntheticChapter(tl.first)) tl.first else "", tl.second.map { l -> (n++) to l }) }
     }
     val readShare = remember(lessons, progress) { if (lessons.isEmpty()) 0f else lessons.count { progress[it.id]?.isCompleted == true }.toFloat() / lessons.size }
+    val prefetchCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val warm = rememberReadingWarmParams(MaterialTheme.colorScheme.primary)
     Box(Modifier.testTag("book_screen")) {
         ScreenList(
             title = "درسنامه ${book.title}",
@@ -311,9 +319,9 @@ internal fun M28BookNotesScreen(
             if (lessons.isEmpty()) { item(key = "empty") { com.example.ui.m28.EmptyState(AppIcons.NavLessons, "برای این کتاب هنوز درسنامه نیست", "", col) }; return@ScreenList }
             groups.forEach { (gk, gt, rows) ->
                 if (gt.isNotEmpty()) item(key = "g_$gk") { SectionTitle(gt, color = col) }
-                items(rows, key = { "${it.first}:${it.second.id}" }) { (i, l) ->
+                items(rows, key = { "${it.first}:${it.second.id}" }, contentType = { "lesson_row" }) { (i, l) ->
                     val done = progress[l.id]?.isCompleted == true
-                    FancyCard(onClick = { nav.push(Route.Lesson(l.id)) }, accent = col, modifier = Modifier.testTag("lesson_row_${l.id}")) {
+                    FancyCard(onClick = { nav.push(Route.Lesson(l.id)) }, accent = col, modifier = Modifier.testTag("lesson_row_${l.id}").prefetchLessonOnPress(l, allSource, progress, prefetchCtx, warm)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Moalem28 v2.5: chapter number on a disc in the subject's gradient; a read lesson shows a check instead.
                             Box(

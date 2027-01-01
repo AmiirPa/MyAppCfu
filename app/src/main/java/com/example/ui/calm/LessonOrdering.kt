@@ -18,6 +18,10 @@ import java.util.concurrent.ConcurrentHashMap
 private val orderedCache = ConcurrentHashMap<String, List<ZeroLesson>>()
 
 /** درس‌های یک درس (subject) به ترتیب کتاب درسی و با رعایت پیش‌نیازها. */
+/** v78.2: the cached order of [subjectId] for the global catalog, or null (never sorts; safe on the UI thread). */
+fun subjectLessonsInOrderIfCached(subjectId: String, allLessons: List<ZeroLesson>): List<ZeroLesson>? =
+    if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) orderedCache[subjectId] else null
+
 fun subjectLessonsInOrder(subjectId: String, allLessons: List<ZeroLesson>): List<ZeroLesson> {
     val global = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     if (global) orderedCache[subjectId]?.let { return it }

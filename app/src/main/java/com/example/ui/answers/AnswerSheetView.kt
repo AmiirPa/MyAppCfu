@@ -167,7 +167,7 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
 
 /** ردیف گزینه در مرور: درست سبز با تیک، انتخاب غلط کاربر قرمز با ضربدر؛ بدون زیرخط. */
 @Composable
-fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boolean, modifier: Modifier = Modifier) {
+fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boolean, modifier: Modifier = Modifier, compact: Boolean = false) {
     val c = MaterialTheme.colorScheme
     val green = answerGreen()
     val red = answerRed()
@@ -183,13 +183,13 @@ fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boole
             .clip(RoundedCornerShape(14.dp))
             .background(tone?.copy(alpha = if (c.isDark) 0.28f else 0.16f) ?: c.surfaceContainerLow)
             .border(if (tone != null) 2.dp else 1.dp, tone ?: c.outline.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = if (compact) 6.dp else 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 10.dp)
     ) {
         Box(
             Modifier
-                .size(30.dp)
+                .size(if (compact) 24.dp else 30.dp)
                 .clip(CircleShape)
                 .background(tone ?: c.primary.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
@@ -200,7 +200,7 @@ fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boole
                 else -> Text(AnswerSheetParser.fa(number), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.primary)
             }
         }
-        AnswerText(
+        com.example.ui.quiz.BookletOptionText(
             com.example.data.exam.SourceText.strip(text),
             style = body,
             color = tone ?: c.onSurface,
@@ -215,7 +215,8 @@ fun ReviewOptionRow(number: Int, text: String, isCorrect: Boolean, isMine: Boole
 fun QuestionStem(questionId: String, text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     val split = remember(questionId, text) { com.example.data.exam.QuestionDisplayText.forQuestion(questionId, text) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AnswerText(split.text, style = style, color = color)
+        // v78.2: چیدمان دفترچهٔ کنکور (موردهای الف/ب/ج در سطر خود، بیت‌ها دو مصراع کنار هم)
+        com.example.ui.quiz.BookletQuestionText(split.text, style = style, color = color)
         QuestionFigure(questionId, split.figureDescription)
     }
 }
@@ -295,5 +296,20 @@ private fun VennFigureFigureBody(spec: VennFigures1406.Spec, description: String
                 drawText(m, topLeft = Offset(inset + 6f * k, inset + 4f * k))
             }
         }
+    }
+}
+
+/** v78.2: گزینه‌های مرور/پاسخ‌نامه به چیدمان دفترچه (یک سطر / دو‌در‌دو / زیر هم)؛ رنگ درست/غلط همان [ReviewOptionRow]. */
+@Composable
+fun ReviewOptions(options: List<String>, correctIndex: Int, mineIndex: Int?, modifier: Modifier = Modifier, revealCorrect: Boolean = true, gap: androidx.compose.ui.unit.Dp = 4.dp) {
+    com.example.ui.quiz.BookletOptions(options, modifier, style = MaterialTheme.typography.bodyLarge, overhead = 72.dp, compactOverhead = 50.dp, gap = 6.dp, rowGap = gap) { i, cell, compact ->
+        ReviewOptionRow(
+            number = i + 1,
+            text = options[i],
+            isCorrect = revealCorrect && i == correctIndex,
+            isMine = mineIndex != null && i == mineIndex && mineIndex != correctIndex,
+            modifier = cell,
+            compact = compact,
+        )
     }
 }

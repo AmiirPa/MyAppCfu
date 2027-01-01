@@ -94,3 +94,12 @@ HSPLkotlin/text/StringsKt**;->**(**)**
 HSPLkotlin/text/Regex**;->**(**)**
 HSPLkotlin/collections/CollectionsKt**;->**(**)**
 HSPLkotlinx/serialization/internal/**;->**(**)**
+# v78.2: konkur-booklet question layout (parser + renderer used by every quiz/exam/review screen) and the subject /
+# lesson entry path (SubjectDetailCache prefetch, M28SubjectModelCache, LessonReaderPrepCache in-flight join). All are
+# already inside the com/example/ui/** rule above; listed explicitly so a narrower rule set later keeps them AOT.
+HSPLcom/example/ui/quiz/**;->**(**)**
+Lcom/example/ui/quiz/**;
+HSPLcom/example/ui/calm/SubjectDetailCache;->**(**)**
+HSPLcom/example/ui/calm/M28SubjectModelCache**;->**(**)**
+HSPLcom/example/ui/calm/LessonReaderPrepCache;->**(**)**
+HSPLcom/example/ui/calm/CatalogLoadingKt;->**(**)**

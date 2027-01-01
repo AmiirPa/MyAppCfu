@@ -91,8 +91,30 @@ internal object LessonReaderPrepCache {
         }
     }
 
-    /** آماده‌سازی سبک و ترتیبی روی یک ترد Dispatchers.Default بدون اشغال هم‌زمان چند هسته. */
+    /** v78.2: آماده‌سازی‌های در جریان (پیش‌بارگذاری با لمس ردیف درس + خود خواننده یک کار مشترک را منتظر می‌مانند). */
+    private val inflight = ConcurrentHashMap<String, Deferred<LessonReaderPrep>>()
+
+    /**
+     * آماده‌سازی درس روی IO؛ اگر همان درس (برای همان فهرست) در حال ساخت است — مثلاً با لمس ردیف درس پیش از کلیک
+     * ([prefetchOnPress]) — همان کار منتظر می‌ماند، نه ساخت دوم.
+     */
     suspend fun load(
+        raw: ZeroLesson,
+        all: List<ZeroLesson>,
+        progress: Map<String, com.example.data.firebase.CloudLessonProgress>,
+        context: Context,
+        warm: ReadingWarmParams?
+    ): LessonReaderPrep {
+        ifReady(raw.id, all)?.let { return it }
+        val key = raw.id + "#" + System.identityHashCode(all) + (if (warm != null) "#w" else "")
+        val job = inflight[key] ?: inflight.computeIfAbsent(key) {
+            scope.async { try { build(raw, all, progress, context, warm) } finally { inflight.remove(key) } }
+        }
+        return job.await()
+    }
+
+    /** آماده‌سازی سبک و ترتیبی روی یک ترد Dispatchers.Default بدون اشغال هم‌زمان چند هسته. */
+    private suspend fun build(
         raw: ZeroLesson,
         all: List<ZeroLesson>,
         progress: Map<String, com.example.data.firebase.CloudLessonProgress>,
@@ -142,6 +164,15 @@ internal object LessonReaderPrepCache {
             runCatching { com.example.data.memorization.MemorizedStore.get(context) }
             runCatching { prewarmSectionsText(lesson, prep.sections, warm, glossary, context) }
         }
+    }
+
+    /**
+     * v78.2: پیش‌بارگذاری درس به‌محض پایین آمدن انگشت روی ردیف درس (حدود ۱۰۰ میلی‌ثانیه پیش از کلیک)، تا خواننده
+     * معمولاً در اولین قاب گذار روی محتوای آماده باز شود و محتوا وسط انیمیشن جایگزین اسکلت نشود.
+     */
+    fun prefetchOnPress(lesson: ZeroLesson, all: List<ZeroLesson>, progress: Map<String, com.example.data.firebase.CloudLessonProgress>, context: Context, warm: ReadingWarmParams?) {
+        if (all.isEmpty() || ifReady(lesson.id, all) != null) return
+        scope.launch { runCatching { load(lesson, all, progress, context, warm) } }
     }
 
     /** پیش‌ساخت فقط درس بعدی (نه چند درس هم‌زمان) تا CPU و حافظه درگیر نشوند. */

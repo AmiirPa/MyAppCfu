@@ -63,17 +63,10 @@ private fun KonkoorQuestionRow(lq: KonkoorQuestionLessonMap1406.LinkedQuestion) 
             color = MaterialTheme.colorScheme.primary
         )
         val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
-        ReadingText(stem.text)
+        // v78.2: صورت سؤال و گزینه‌ها به چیدمان دفترچهٔ کنکور
+        com.example.ui.quiz.BookletQuestionText(stem.text, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface) { s, _ -> ReadingText(s) }
         com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
-        q.options.forEachIndexed { idx, opt ->
-            com.example.ui.answers.ReviewOptionRow(
-                number = idx + 1,
-                text = opt,
-                isCorrect = reveal && idx == q.correctOptionIndex,
-                isMine = false,
-                modifier = Modifier.padding(vertical = 2.dp)
-            )
-        }
+        com.example.ui.answers.ReviewOptions(q.options, q.correctOptionIndex, null, Modifier.padding(vertical = 2.dp), revealCorrect = reveal)
         Text(
             if (reveal) "پنهان کردن پاسخ" else "نمایش پاسخ",
             style = MaterialTheme.typography.labelLarge,

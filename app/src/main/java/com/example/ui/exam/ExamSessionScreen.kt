@@ -139,28 +139,29 @@ fun ExamSessionScreen(
                         }
                         ExamQuestionFigure(q.item.id)
                         Gap(14)
-                        q.item.options.forEachIndexed { i, opt ->
+                        // v78.2: گزینه‌ها به چیدمان دفترچه (همه کوتاه → یک سطر، متوسط → دو‌در‌دو، بلند → زیر هم)
+                        com.example.ui.quiz.BookletOptions(q.item.options, style = MaterialTheme.typography.bodyLarge, overhead = 80.dp, compactOverhead = 52.dp, gap = 8.dp) { i, cell, compact ->
+                            val opt = q.item.options[i]
                             val chosen = store.answers[q.number] == i
                             val pc = MaterialTheme.colorScheme.primary
                             val optShape = RoundedCornerShape(14.dp)
                             Row(
-                                Modifier.fillMaxWidth()
-                                    .padding(vertical = 4.dp)
+                                cell
                                     .clip(optShape)
                                     .background(if (chosen) com.example.ui.m28.containerOf(pc) else MaterialTheme.colorScheme.surfaceContainerLow)
                                     .border(if (chosen) 2.dp else 1.dp, if (chosen) pc else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), optShape)
                                     .clickable { store.toggleAnswer(q.number, i) }
-                                    .padding(12.dp),
+                                    .padding(horizontal = if (compact) 6.dp else 12.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    Modifier.size(30.dp).clip(CircleShape).background(if (chosen) pc else pc.copy(alpha = 0.14f)),
+                                    Modifier.size(if (compact) 24.dp else 30.dp).clip(CircleShape).background(if (chosen) pc else pc.copy(alpha = 0.14f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(OPTION_DIGITS[i], fontWeight = FontWeight.Bold, color = if (chosen) MaterialTheme.colorScheme.onPrimary else pc)
                                 }
-                                Spacer(Modifier.width(10.dp))
-                                com.example.ui.answers.AnswerText(com.example.data.exam.SourceText.strip(opt), style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
+                                Spacer(Modifier.width(if (compact) 5.dp else 10.dp))
+                                com.example.ui.quiz.BookletOptionText(com.example.data.exam.SourceText.strip(opt), style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                             }
                         }
                     }

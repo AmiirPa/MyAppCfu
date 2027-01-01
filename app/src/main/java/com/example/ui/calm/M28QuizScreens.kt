@@ -306,7 +306,13 @@ internal fun M28QuizRunScreen(
                     item(key = "rv_${q.id}_$i", contentType = "review") {
                         val a = answers[i]
                         FancyCard(accent = if (a == null || a == -1) Color.Gray else if (a == q.correctOptionIndex) g else r) {
-                            Text("${(i + 1).fa()}. ${stemOf(q).fa()}", fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("${(i + 1).fa()}.", fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(4.dp))
+                                com.example.ui.quiz.BookletQuestionText(stemOf(q), MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f), fontWeight = FontWeight.Bold, labelColor = tint) { s, m ->
+                                    if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface, m, FontWeight.Bold) else Text(s.fa(), m, fontWeight = FontWeight.Bold)
+                                }
+                            }
                             Spacer(Modifier.height(4.dp))
                             Text("پاسخ درست: ${com.example.data.exam.SourceText.strip(q.options[q.correctOptionIndex]).fa()}", color = g, fontWeight = FontWeight.Bold)
                             if (a != null && a != -1 && a != q.correctOptionIndex && a in q.options.indices) Text("پاسخ تو: ${com.example.data.exam.SourceText.strip(q.options[a]).fa()}", color = r)
@@ -343,17 +349,9 @@ internal fun M28QuizRunScreen(
             },
         ) {
             item(key = "q_$index", contentType = "question") {
-                Column {
-                    FancyCard(accent = tint, modifier = Modifier.testTag("quiz_question_card")) {
-                        Text(stemOf(q).fa(), style = MaterialTheme.typography.titleMedium, lineHeight = MaterialTheme.typography.titleMedium.lineHeight * 1.2f)
-                        if (past) com.example.ui.exam.ExamQuestionFigure(q.id)
-                    }
-                    q.options.forEachIndexed { oi, opt ->
-                        M28OptionRow(oi, opt, chosen, q.correctOptionIndex, g, r, tint) {
-                            times[q.id] = ((SystemClock.elapsedRealtime() - startMs) / 1000L).toInt().coerceIn(1, 600)
-                            answers[index] = oi
-                        }
-                    }
+                M28QuestionBlock(q, past, chosen, tint, g, r) { oi ->
+                    times[q.id] = ((SystemClock.elapsedRealtime() - startMs) / 1000L).toInt().coerceIn(1, 600)
+                    answers[index] = oi
                 }
             }
             item(key = "fb") {
@@ -384,6 +382,28 @@ internal fun M28QuizRunScreen(
     }
 }
 
+/**
+ * v78.2: کارت سؤال + گزینه‌های آزمونک «معلم ۲۸» به چیدمان دفترچهٔ کنکور (صورت سؤال: موردها در سطر خود و بیت‌ها
+ * دو مصراع کنار هم؛ گزینه‌ها: یک سطر / دو‌در‌دو / زیر هم). جدا شده تا تست تصویری همین را بکشد.
+ */
+@Composable
+internal fun M28QuestionBlock(q: QuizQuestionItem, past: Boolean, chosen: Int?, tint: Color, g: Color, r: Color, onPick: (Int) -> Unit) {
+    Column {
+        FancyCard(accent = tint, modifier = Modifier.testTag("quiz_question_card")) {
+            val stemStyle = MaterialTheme.typography.titleMedium.let { it.copy(lineHeight = it.lineHeight * 1.2f) }
+            val ink = MaterialTheme.colorScheme.onSurface
+            com.example.ui.quiz.BookletQuestionText(stemOf(q), stemStyle, ink, labelColor = tint) { s, m ->
+                // v78.2: LaTeX (\( … \)) through the app math engine instead of raw text
+                if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, stemStyle, ink, m) else Text(s.fa(), m, style = stemStyle)
+            }
+            if (past) com.example.ui.exam.ExamQuestionFigure(q.id)
+        }
+        com.example.ui.quiz.BookletOptions(q.options, Modifier.padding(horizontal = 16.dp, vertical = 5.dp), style = MaterialTheme.typography.bodyLarge, overhead = 70.dp, compactOverhead = 52.dp, gap = 8.dp, rowGap = 10.dp) { oi, cell, compact ->
+            M28OptionRow(oi, q.options[oi], chosen, q.correctOptionIndex, g, r, tint, cell, compact) { onPick(oi) }
+        }
+    }
+}
+
 private fun stemOf(q: QuizQuestionItem): String =
     runCatching { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText).text }.getOrDefault(q.questionText)
 
@@ -392,7 +412,7 @@ private fun explainOf(q: QuizQuestionItem): String? =
 
 /** Moalem28 OptionRow: number square in the subject colour; after the pick the right one turns green ✓, the wrong red ✗ (colour fade only). */
 @Composable
-private fun M28OptionRow(oi: Int, text: String, sel: Int?, answer: Int, g: Color, r: Color, tint: Color, onPick: () -> Unit) {
+private fun M28OptionRow(oi: Int, text: String, sel: Int?, answer: Int, g: Color, r: Color, tint: Color, cell: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth(), compact: Boolean = false, onPick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val revealed = sel != null && sel != -1
     val isRight = revealed && oi == answer
@@ -404,23 +424,25 @@ private fun M28OptionRow(oi: Int, text: String, sel: Int?, answer: Int, g: Color
     val bd by animateColorAsState(when { isRight -> g; isWrong -> r; else -> cs.outline.copy(alpha = 0.45f) }, tween(300), label = "obd")
     val badge = when { isRight -> g; isWrong -> r; else -> tint }
     Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()
+        cell
             .clip(RoundedCornerShape(14.dp))
             .background(bg).border(if (isRight || isWrong) 2.dp else 1.dp, bd, RoundedCornerShape(14.dp))
             .clickable(enabled = !revealed, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onPick)
-            .padding(12.dp)
+            .padding(horizontal = if (compact) 6.dp else 12.dp, vertical = 12.dp)
             .testTag("quiz_option_$oi"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(badge.copy(alpha = if (isRight || isWrong) 1f else 0.14f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (compact) 24.dp else 30.dp).clip(CircleShape).background(badge.copy(alpha = if (isRight || isWrong) 1f else 0.14f)), contentAlignment = Alignment.Center) {
             when {
                 isRight -> Icon(Icons.Rounded.CheckCircle, null, tint = Color.White, modifier = Modifier.size(20.dp))
                 isWrong -> Icon(Icons.Rounded.Cancel, null, tint = Color.White, modifier = Modifier.size(20.dp))
                 else -> Text((oi + 1).fa(), fontWeight = FontWeight.Bold, color = badge)
             }
         }
-        Spacer(Modifier.width(10.dp))
-        Text(com.example.data.exam.SourceText.strip(text).fa(), Modifier.weight(1f))
+        Spacer(Modifier.width(if (compact) 5.dp else 10.dp))
+        com.example.ui.quiz.BookletOptionText(com.example.data.exam.SourceText.strip(text), MaterialTheme.typography.bodyLarge, Color.Unspecified, Modifier.weight(1f)) { s, m ->
+            if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, MaterialTheme.typography.bodyLarge, Color.Unspecified, m) else Text(s.fa(), m)
+        }
     }
 }
 

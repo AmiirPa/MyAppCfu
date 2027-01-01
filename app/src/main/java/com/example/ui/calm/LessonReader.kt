@@ -202,7 +202,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             null
         } ?: value
     }
-    val prep = prepState?.takeIf { it.lessonId == raw.id }
+    // v78.2 smoothness: a prep ready in the first frame (pressed-row prefetch / cache) opens at once; one that lands while
+    // the open cross-fade runs waits for it to settle, so the reader body never replaces the skeleton mid-animation.
+    val prep = rememberHeldUntilSettled(prepState?.takeIf { it.lessonId == raw.id })
     if (prep == null && prepError) {
         OpenErrorPage(raw.title, nav)
         return
@@ -258,8 +260,17 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     }
     val inPath = pathInfo?.first == true
     val siblingSource = rememberSubjectLessonsSource(raw.normalizedSubjectId(), uiState.allLessons)
-    val siblings = remember(lesson.id, siblingSource) {
-        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, siblingSource)
+    // v78.2 smoothness: sibling order (subject sort + topological order) off the UI thread unless already cached
+    val siblings by androidx.compose.runtime.produceState(
+        remember(lesson.id, siblingSource) { if (isOptional) null else subjectLessonsInOrderIfCached(raw.normalizedSubjectId(), siblingSource) } ?: emptyList(),
+        lesson.id, siblingSource
+    ) {
+        if (value.isNotEmpty()) return@produceState
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, siblingSource)
+            }.getOrDefault(emptyList())
+        }
     }
     val siblingNext = remember(siblings, lesson.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
@@ -2175,13 +2186,18 @@ private fun FlatDivider() {
 internal fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
     SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
-    LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") { ReadingText(q.question); NotInBookFor(q.question) }
+    LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") {
+        // v78.2: چیدمان دفترچهٔ کنکور برای سؤال کوتاه درس هم
+        com.example.ui.quiz.BookletQuestionText(q.question, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface) { s, _ -> ReadingText(s) }
+        NotInBookFor(q.question)
+    }
     Spacer(Modifier.height(18.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        q.options.forEachIndexed { i, opt ->
-            Box(Modifier.fillMaxWidth().focusUnit()) {
+    com.example.ui.quiz.BookletOptions(q.options, gap = 8.dp, rowGap = 10.dp, overhead = 84.dp, compactOverhead = 56.dp) { i, cell, compact ->
+            val opt = q.options[i]
+            Box(cell.focusUnit()) {
             OptionCard(
                 text = opt,
+                compact = compact,
                 optionNumber = i + 1,
                 state = when {
                     chosen == -1 -> OptionState.IDLE
@@ -2192,7 +2208,6 @@ internal fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Un
                 onClick = { onChoose(i) }
             )
             }
-        }
     }
     val reduceMotionCheck = com.example.ui.calm.art.reduceMotion()
     AnimatedVisibility(
@@ -2222,6 +2237,8 @@ fun OptionCard(
     text: String,
     state: OptionState,
     optionNumber: Int? = null,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    compact: Boolean = false,
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
@@ -2248,14 +2265,14 @@ fun OptionCard(
         shape = if (m28Look()) RoundedCornerShape(14.dp) else MaterialTheme.shapes.medium,
         color = containerColor,
         border = border,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(horizontal = if (compact) 6.dp else 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 12.dp)
         ) {
             if (optionNumber != null || state == OptionState.CORRECT || state == OptionState.WRONG) {
                 Surface(
@@ -2265,7 +2282,7 @@ fun OptionCard(
                         OptionState.WRONG -> c.error
                         else -> if (m28Look()) c.primary.copy(alpha = 0.14f) else c.surfaceVariant
                     },
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(if (compact) 24.dp else 30.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         when (state) {
@@ -2291,6 +2308,7 @@ fun OptionCard(
                     }
                 }
             }
+            val optionVerse = remember(text) { com.example.ui.quiz.QuestionLayout.verseOf(text) }
             val formulaOnly = remember(text) {
                 com.example.ui.math.MathEngine.blocks(text).singleOrNull() as? com.example.ui.math.MathEngine.MathBlock.Display
             }
@@ -2302,6 +2320,9 @@ fun OptionCard(
                     fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                     color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
                 )
+            } else if (optionVerse != null) {
+                // v78.2: گزینهٔ بیت → دو مصراع (کنار هم یا پلکانی)
+                com.example.ui.quiz.VerseLines(optionVerse, MaterialTheme.typography.bodyLarge, if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface, Modifier.weight(1f), compact = true)
             } else
             Box(
                 modifier = Modifier.weight(1f),

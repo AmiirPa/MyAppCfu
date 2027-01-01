@@ -673,7 +673,12 @@ internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewMode
                     val q = pool[i]; val a = answers[i]
                     val frame = if (a == null || a == -1) h.line else if (a == q.correctOptionIndex) h.ok else h.bad
                     HFrame(Modifier.padding(horizontal = HPadH, vertical = 3.dp).fillMaxWidth(), onClick = null, frame = frame, frameWidth = 2.dp) { f ->
-                        Text("${(i + 1).fa()}. ${q.questionText.fa()}", style = t.bodyBold, color = if (f) h.onMark else h.ink)
+                        val qInk = if (f) h.onMark else h.ink
+                        Row(verticalAlignment = Alignment.Top) {
+                            Text("${(i + 1).fa()}.", style = t.bodyBold, color = qInk)
+                            Spacer(Modifier.width(3.dp))
+                            com.example.ui.quiz.BookletQuestionText(q.questionText, t.bodyBold, qInk, Modifier.weight(1f), labelColor = qInk, compact = true) { s, m -> if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, t.bodyBold, qInk, m) else Text(s.fa(), m, style = t.bodyBold, color = qInk) }
+                        }
                         Text("پاسخ درست: ${q.options[q.correctOptionIndex].fa()}", style = t.small, color = if (f) h.onMark else if (h.dark) Color(0xFF7DD87F) else h.ok)
                         if (a != null && a != -1 && a != q.correctOptionIndex && a in q.options.indices) Text("پاسخ تو: ${q.options[a].fa()}", style = t.small, color = if (f) h.onMark else if (h.dark) Color(0xFFFF8A80) else h.bad)
                     }
@@ -706,12 +711,8 @@ internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewMode
         }) {
             HScreen(title = title, subtitle = "سؤال ${(index + 1).fa()} از ${pool.size.fa()} • تألیفی", band = band, onBack = { nav.pop() }) {
                 item(key = "prog") { HProgress((index + 1f) / pool.size, band, Modifier.padding(horizontal = HPadH, vertical = 2.dp)) }
-                item(key = "q$index") {
-                    Column(Modifier.padding(horizontal = HPadH, vertical = 4.dp).fillMaxWidth().clip(HShape).border(2.dp, band, HShape).padding(horizontal = 8.dp, vertical = 6.dp).testTag("quiz_question_card")) {
-                        Text(q.questionText.fa(), style = t.bodyBold, color = h.ink)
-                    }
-                }
-                items(q.options.size, key = { "o${index}_$it" }) { oi -> HOption(oi, q.options[oi], chosen, q.correctOptionIndex, band) { pick(oi) } }
+                item(key = "q$index") { HQuestionCard(q, band) }
+                item(key = "o$index") { HQuestionOptions(q, chosen, band, pick) }
                 if (chosen != null && chosen != -1) item(key = "v$index") {
                     val ok = chosen == q.correctOptionIndex
                     val col = if (ok) h.ok else h.bad
@@ -741,25 +742,45 @@ internal fun HQuizRun(subjectId: String?, count: Int, viewModel: KonkoorViewMode
     }
 }
 
+/** v78.2: صورت سؤال لایهٔ صفحه‌کلیدی به چیدمان دفترچه (فشرده: بیت‌ها در ۲۴۰dp پلکانی زیر هم). */
 @Composable
-private fun HOption(oi: Int, text: String, sel: Int?, answer: Int, band: Color, onPick: () -> Unit) {
+internal fun HQuestionCard(q: QuizQuestionItem, band: Color) {
+    val h = H.c; val t = H.t
+    Column(Modifier.padding(horizontal = HPadH, vertical = 4.dp).fillMaxWidth().clip(HShape).border(2.dp, band, HShape).padding(horizontal = 8.dp, vertical = 6.dp).testTag("quiz_question_card")) {
+        com.example.ui.quiz.BookletQuestionText(q.questionText, t.bodyBold, h.ink, labelColor = band, compact = true) { s, m -> if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, t.bodyBold, h.ink, m) else Text(s.fa(), m, style = t.bodyBold, color = h.ink) }
+    }
+}
+
+/** v78.2: گزینه‌های لایهٔ صفحه‌کلیدی (یک سطر / دو‌در‌دو / زیر هم؛ کلیدهای ۱ تا ۴ همان قبلی). */
+@Composable
+internal fun HQuestionOptions(q: QuizQuestionItem, chosen: Int?, band: Color, pick: (Int) -> Unit) {
+    val t = H.t
+    com.example.ui.quiz.BookletOptions(q.options, Modifier.padding(horizontal = HPadH, vertical = 3.dp), style = t.body, overhead = 56.dp, compactOverhead = 46.dp, gap = 4.dp, rowGap = 6.dp) { oi, cell, compact ->
+        HOption(oi, q.options[oi], chosen, q.correctOptionIndex, band, cell, compact) { pick(oi) }
+    }
+}
+
+@Composable
+private fun HOption(oi: Int, text: String, sel: Int?, answer: Int, band: Color, cell: Modifier = Modifier.padding(horizontal = HPadH, vertical = 3.dp).fillMaxWidth(), compact: Boolean = false, onPick: () -> Unit) {
     val h = H.c; val t = H.t
     val revealed = sel != null && sel != -1
     val right = revealed && oi == answer
     val wrong = revealed && oi == sel && oi != answer
     val fill = when { right -> h.ok; wrong -> h.bad; else -> h.card }
     HFrame(
-        Modifier.padding(horizontal = HPadH, vertical = 3.dp).fillMaxWidth().testTag("quiz_option_$oi"), onClick = if (revealed) null else onPick,
+        cell.testTag("quiz_option_$oi"), onClick = if (revealed) null else onPick,
         frame = when { right -> h.ok; wrong -> h.bad; else -> band }, bg = fill, frameWidth = 2.dp, role = Role.RadioButton,
+        padding = if (compact) PaddingValues(horizontal = 4.dp, vertical = 6.dp) else PaddingValues(horizontal = 8.dp, vertical = 6.dp),
     ) { f ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
                 right -> Icon(Icons.Rounded.CheckCircle, "درست", tint = h.onOkBad, modifier = Modifier.size(24.dp))
                 wrong -> Icon(Icons.Rounded.Cancel, "نادرست", tint = h.onOkBad, modifier = Modifier.size(24.dp))
-                else -> HSquare(band, text = (oi + 1).toString(), size = 26.dp)
+                else -> HSquare(band, text = (oi + 1).toString(), size = if (compact) 22.dp else 26.dp)
             }
-            Spacer(Modifier.width(8.dp))
-            Text(text.fa(), Modifier.weight(1f), style = t.body, color = if (f) h.onMark else if (right || wrong) h.onOkBad else h.ink)
+            Spacer(Modifier.width(if (compact) 4.dp else 8.dp))
+            val ink = if (f) h.onMark else if (right || wrong) h.onOkBad else h.ink
+            com.example.ui.quiz.BookletOptionText(text, t.body, ink, Modifier.weight(1f)) { s, m -> if ('\\' in s) com.example.ui.quiz.BookletPlainText(s, t.body, ink, m) else Text(s.fa(), m, style = t.body, color = ink) }
         }
     }
 }

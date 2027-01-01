@@ -628,11 +628,10 @@ private fun KonkoorQuizEngineView(
                             )
                         }
 
-                        BiDiText(
-                            text = q.questionText,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+                        // v78.2: چیدمان دفترچهٔ کنکور
+                        com.example.ui.quiz.BookletQuestionText(q.questionText, MaterialTheme.typography.titleSmall, MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) { s, m ->
+                            BiDiText(text = s, modifier = m, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        }
 
                         q.options.forEachIndexed { idx, opt ->
                             val answered = selectedOption != -1
@@ -2004,11 +2003,10 @@ private fun KonkoorPastExamsArchiveView(
                                     )
                                 }
 
-                                BiDiText(
-                                    text = q.questionText,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                // v78.2: چیدمان دفترچهٔ کنکور
+                                com.example.ui.quiz.BookletQuestionText(q.questionText, MaterialTheme.typography.titleSmall, MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) { s, m ->
+                                    BiDiText(text = s, modifier = m, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                }
 
                                 // 4 Options
                                 q.options.forEachIndexed { optIdx, optText ->
@@ -2291,11 +2289,10 @@ private fun KonkoorPastExamsArchiveView(
                                     )
                                 }
 
-                                BiDiText(
-                                    text = q.questionText,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                // v78.2: چیدمان دفترچهٔ کنکور
+                                com.example.ui.quiz.BookletQuestionText(q.questionText, MaterialTheme.typography.titleSmall, MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) { s, m ->
+                                    BiDiText(text = s, modifier = m, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                }
 
                                 // Options (simulation mode): answering only records the
                                 // choice. Correctness is NEVER shown while the exam is
@@ -4063,11 +4060,10 @@ private fun NahaeeExamsAndTarmimView() {
                                 color = MaterialTheme.colorScheme.primary
                             )
 
-                            BiDiText(
-                                text = q.questionText,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            // v78.2: چیدمان دفترچهٔ کنکور
+                            com.example.ui.quiz.BookletQuestionText(q.questionText, MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), MaterialTheme.colorScheme.onSurface, fontWeight = null) { s, m ->
+                                BiDiText(text = s, modifier = m, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+                            }
 
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 

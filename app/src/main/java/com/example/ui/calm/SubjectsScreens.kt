@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -589,7 +590,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     // page shows its header and the same loading card as while the catalog loads.
     // v78.1: a data error while building the page is logged and shown as an error state, never rethrown on the UI thread.
     var detailError by remember(subjectId) { mutableStateOf(false) }
-    val detailData by androidx.compose.runtime.produceState(
+    val detailDataRaw by androidx.compose.runtime.produceState(
         SubjectDetailCache.ifReady(subjectId, source), subjectId, source
     ) {
         if (value != null) return@produceState
@@ -603,10 +604,13 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         }
         if (value == null) detailError = true
     }
-    if (detailError && detailData == null) {
+    if (detailError && detailDataRaw == null) {
         OpenErrorPage(meta.shortTitle, nav)
         return
     }
+    // v78.2 smoothness: data ready in the first frame (warmed / prefetched) shows at once; data that arrives while the
+    // open cross-fade is running waits until it has settled, so the full page never replaces the skeleton mid-animation.
+    val detailData = rememberHeldUntilSettled(detailDataRaw)
     val loadingLessons = isSubjectLoading(subjectId, source) || detailData == null
     val lessons = detailData?.lessons ?: emptyList()
     val zeroLessons = detailData?.zeroLessons ?: emptyList()
@@ -1074,7 +1078,11 @@ private fun BookFeatureCard(
 fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
-    val book = remember(subjectId, bookKey, source) { runCatching {
+    // v78.2 smoothness: the book comes from the subject page model (built off the UI thread, warmed after the catalog
+    // loads and on press); only when that is not ready yet is it sorted/built here as before.
+    val book = remember(subjectId, bookKey, source) { SubjectDetailCache.ifReady(subjectId, source)?.let { d ->
+        (listOfNotNull(d.zeroBook) + d.nonZeroBooks).firstOrNull { it.key == bookKey }
+    } ?: runCatching {
         val lessons = subjectLessonsInOrder(subjectId, source)
         if (bookKey == com.example.data.curriculum.Grade.SUB_ZERO.name) {
             val zLessons = lessons.filter { it.isFromZeroFoundation() }
@@ -1095,7 +1103,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
     val m28Book = m28Look()
     if (m28SubjectPort() && book != null) {
         // v72: literal port of Moalem28's NotesSubjectScreen (درسنامه list), lessons grouped by سرفصل.
-        M28BookNotesScreen(subjectId, meta.shortTitle, book, uiState.lessonProgressMap, nav)
+        M28BookNotesScreen(subjectId, meta.shortTitle, book, uiState.lessonProgressMap, nav, allSource = uiState.allLessons.ifEmpty { null })
         return
     }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -1769,8 +1777,32 @@ internal object SubjectDetailCache {
     fun ifReady(subjectId: String, source: List<ZeroLesson>): SubjectDetailData? =
         cache[subjectId]?.takeIf { it.source === source }
 
+    /** v78.2 (شبیه StrictMode): چند بار مدل صفحهٔ درس روی ترد UI ساخته شد؛ باید ۰ بماند (EntrySmoothnessTest). */
+    @Volatile var mainThreadBuilds: Int = 0
+        private set
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private val inflight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * v78.2: ساخت مدل صفحهٔ درس در پس‌زمینه پیش از ورود (لمس کارت درس در «درس‌ها»، گرم‌کردن پس از آماده شدن فهرست)،
+     * تا صفحه در اولین قاب گذار روی محتوای آماده باز شود و محتوا وسط انیمیشن جای اسکلت را نگیرد.
+     */
+    /** The global catalog instance (set by warmUiCaches): the source the subject page uses once the catalog is loaded. */
+    @Volatile var globalSource: List<ZeroLesson>? = null
+
+    fun prefetch(subjectId: String, source: List<ZeroLesson>? = null) {
+        val src = source ?: globalSource ?: com.example.data.curriculum.FlashcardAndQuizBank.lessonsForSubjectIfReady(subjectId) ?: return
+        if (src.isEmpty() || ifReady(subjectId, src) != null || !inflight.add(subjectId)) return
+        scope.launch {
+            try { runCatching { build(subjectId, src, com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).shortTitle) } }
+            finally { inflight.remove(subjectId) }
+        }
+    }
+
     fun build(subjectId: String, source: List<ZeroLesson>, shortTitle: String): SubjectDetailData {
         ifReady(subjectId, source)?.let { return it }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) mainThreadBuilds++
         val lessons = subjectLessonsInOrder(subjectId, source)
         val books = buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source))
         val zeroLessons = lessons.filter { it.isFromZeroFoundation() }
@@ -1790,10 +1822,25 @@ internal object SubjectDetailCache {
             )
         val nonZeroBooks = books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
         val tracks = runCatching { com.example.ui.zeroacademy.zeroTracksForSubject(subjectId) }.getOrDefault(emptyList())
-        return SubjectDetailData(source, lessons, zeroLessons, zeroBook, nonZeroBooks, tracks).also { cache[subjectId] = it }
+        return SubjectDetailData(source, lessons, zeroLessons, zeroBook, nonZeroBooks, tracks).also { d ->
+            // v78.2: the Moalem28 page model (books / other books / topics) is built here too, off the UI thread
+            runCatching { M28SubjectModelCache.put(d) }
+            cache[subjectId] = d
+        }
     }
 }
 
+
+/**
+ * v78.2 smoothness: the Moalem28 subject page model (books / other books / topics), built next to [SubjectDetailCache]
+ * off the UI thread; [M28SubjectScreen] reads it (falls back to building it when absent).
+ */
+internal object M28SubjectModelCache {
+    class Model(val books: List<BookGroup>, val otherBooks: List<BookGroup>, val topics: List<M28Topic>)
+    private val byDetail = java.util.Collections.synchronizedMap(java.util.WeakHashMap<SubjectDetailData, Model>())
+    fun put(d: SubjectDetailData) { byDetail[d] = Model(m28SubjectBooks(d), m28OtherBooks(d), m28SubjectTopics(d)) }
+    fun get(d: SubjectDetailData?): Model? = d?.let { byDetail[it] }
+}
 
 /* ───────────── v78.1: opening a subject / book / lesson never closes the app on a data error ───────────── */
 

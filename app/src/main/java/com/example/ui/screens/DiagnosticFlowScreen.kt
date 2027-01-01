@@ -348,12 +348,11 @@ private fun DiagnosticQuestionView(
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(8.dp))
-        com.example.ui.math.MathAwareText(
-            text = question.questionText,
-            style = MaterialTheme.typography.bodyLarge
-        )
+        // v78.2: چیدمان دفترچهٔ کنکور
+        com.example.ui.quiz.BookletQuestionText(question.questionText, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface)
         Spacer(modifier = Modifier.height(12.dp))
-        question.options.forEachIndexed { idx, option ->
+        com.example.ui.quiz.BookletOptions(question.options, style = MaterialTheme.typography.bodyMedium, overhead = 32.dp, compactOverhead = 28.dp, gap = 8.dp, rowGap = 0.dp) { idx, cell, _ ->
+            val option = question.options[idx]
             val isChosen = selectedOption == idx
             val isCorrect = idx == question.correctIndex
             val containerColor = when {
@@ -362,18 +361,13 @@ private fun DiagnosticQuestionView(
                 else -> MaterialTheme.colorScheme.surfaceVariant
             }
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = cell
                     .padding(vertical = 4.dp)
                     .clickable(enabled = !answered) { onSelectOption(idx) },
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(containerColor = containerColor)
             ) {
-                com.example.ui.math.MathAwareText(
-                    text = option,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(12.dp)
-                )
+                com.example.ui.quiz.BookletOptionText(option, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurface, Modifier.padding(12.dp))
             }
         }
         if (answered) {

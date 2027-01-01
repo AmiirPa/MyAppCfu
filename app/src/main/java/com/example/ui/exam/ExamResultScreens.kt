@@ -236,16 +236,8 @@ fun ExamReviewScreen(
                     com.example.ui.answers.QuestionStem(q.item.id, q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
                     ExamQuestionFigure(q.item.id)
                     Gap(8)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        q.item.options.forEachIndexed { i, opt ->
-                            com.example.ui.answers.ReviewOptionRow(
-                                number = i + 1,
-                                text = opt,
-                                isCorrect = i == q.item.correctOptionIndex,
-                                isMine = i == a && a != q.item.correctOptionIndex
-                            )
-                        }
-                    }
+                    // v78.2: گزینه‌ها به چیدمان دفترچه (یک سطر / دو‌در‌دو / زیر هم)
+                    com.example.ui.answers.ReviewOptions(q.item.options, q.item.correctOptionIndex, a)
                     Gap(8)
                     HorizontalDivider(color = t.hairline)
                     Gap(8)

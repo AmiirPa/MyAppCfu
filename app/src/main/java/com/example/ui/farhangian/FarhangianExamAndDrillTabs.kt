@@ -263,10 +263,13 @@ internal fun FarhangianMockExamTab(
         CalmCard(accentBorder = colors.primary.copy(alpha = 0.35f), contentPadding = PaddingValues(16.dp)) {
             StatusPill(text = "${faDigits(currentIdx + 1)}) ${q.section.label}", color = colors.tertiary)
             Spacer(Modifier.height(10.dp))
-            Text(q.prompt, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            // v78.2: چیدمان دفترچهٔ کنکور
+            com.example.ui.quiz.BookletQuestionText(q.prompt, MaterialTheme.typography.titleMedium, colors.onSurface, fontWeight = FontWeight.Bold) { s, m ->
+                Text(s, m, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            }
             Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                q.options.forEachIndexed { optIdx, text ->
+            com.example.ui.quiz.BookletOptions(q.options, style = MaterialTheme.typography.bodyMedium, overhead = 52.dp, compactOverhead = 40.dp, gap = 8.dp) { optIdx, cell, _ ->
+                    val text = q.options[optIdx]
                     val picked = answers[currentIdx] == optIdx
                     Surface(
                         onClick = {
@@ -275,7 +278,7 @@ internal fun FarhangianMockExamTab(
                         shape = RoundedCornerShape(12.dp),
                         color = if (picked) colors.primaryContainer else colors.surfaceContainerLow,
                         border = BorderStroke(if (picked) 2.dp else hairline(), if (picked) colors.primary else colors.outlineVariant.copy(alpha = 0.6f)),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        modifier = cell.heightIn(min = 48.dp)
                     ) {
                         Text(
                             text = "${faDigits(optIdx + 1)}) $text",
@@ -285,7 +288,6 @@ internal fun FarhangianMockExamTab(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                         )
                     }
-                }
             }
             Spacer(Modifier.height(14.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

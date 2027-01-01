@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -58,15 +61,32 @@ fun PrefetchSubjectWhenVisible(subjectId: String) {
     }
 }
 
-/** پیش‌بارگذاری درس [subjectId] به‌محض پایین آمدن انگشت (پیش از کلیک)؛ رویداد را مصرف نمی‌کند. */
+/**
+ * پیش‌بارگذاری درس [subjectId] به‌محض پایین آمدن انگشت (پیش از کلیک)؛ رویداد را مصرف نمی‌کند.
+ * v78.2: مدل صفحهٔ درس (کتاب‌ها، سرفصل‌ها) هم همان لحظه در پس‌زمینه ساخته می‌شود.
+ */
 fun Modifier.prefetchSubjectOnPress(subjectId: String): Modifier {
-    if (FlashcardAndQuizBank.lessonsForSubjectIfReady(subjectId) != null) return this
     return pointerInput(subjectId) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             FlashcardAndQuizBank.prefetchSubject(subjectId)
+            SubjectDetailCache.prefetch(subjectId)
         }
     }
+}
+
+/**
+ * v78.2 smoothness: [value] از همان قاب اول اگر آماده بود؛ اگر وسط گذار (محوشدن ورود صفحه) رسید، تا نشستن گذار
+ * (LocalArtMotionActive = navSettled) نگه داشته می‌شود تا ساخت سنگین صفحه وسط انیمیشن نیفتد. حداکثر ۴۰۰ میلی‌ثانیه.
+ */
+@Composable
+fun <T> rememberHeldUntilSettled(value: T?): T? {
+    val settled = com.example.ui.calm.art.LocalArtMotionActive.current
+    val readyAtFirstFrame = remember { value != null }
+    var released by remember { mutableStateOf(readyAtFirstFrame || settled) }
+    LaunchedEffect(settled) { if (settled) released = true }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); released = true }
+    return if (released) value else null
 }
 
 /** شمار کارت‌های یک درس، بدون ساخت روی ترد اصلی. */
@@ -167,7 +187,15 @@ fun warmUiCaches(all: List<ZeroLesson>) {
     if (all.isEmpty()) return
     runCatching { lessonTitleMap(all) }
     if (!FlashcardAndQuizBank.isGlobalCatalog(all)) return
+    SubjectDetailCache.globalSource = all
     runCatching { FlashcardAndQuizBank.lessonsBySubjectSorted }
+    // v78.2 smoothness: every subject page model (ordering, books, chapters, zero book, Moalem28 topics) is built here on
+    // the warm-up thread, so «درس‌ها» → subject opens on its content in the first frame (no skeleton→content swap).
+    runCatching {
+        com.example.data.curriculum.SubjectCatalog.subjects.forEach { meta ->
+            runCatching { SubjectDetailCache.build(meta.id, all, meta.shortTitle) }
+        }
+    }
     runCatching {
         val subjects = com.example.data.curriculum.SubjectCatalog.subjects
         val emptyProgress = emptyMap<String, com.example.data.firebase.CloudLessonProgress>()
@@ -218,4 +246,25 @@ fun <T> rememberComputedOffMain(memoKey: String, vararg keys: Any?, compute: () 
         }
     }
     return state.value
+}
+
+/**
+ * v78.2 smoothness: پیش‌بارگذاری خوانندهٔ درس به‌محض پایین آمدن انگشت روی ردیف درس (رویداد مصرف نمی‌شود)؛
+ * خواننده همان کار را منتظر می‌ماند ([LessonReaderPrepCache.load])، پس معمولاً روی محتوای آماده باز می‌شود.
+ * [all] باید همان فهرستی باشد که خواننده با آن کش را می‌خواند (uiState.allLessons)؛ null = کاری نکن.
+ */
+internal fun Modifier.prefetchLessonOnPress(
+    lesson: ZeroLesson,
+    all: List<ZeroLesson>?,
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress>,
+    context: android.content.Context,
+    warm: ReadingWarmParams?,
+): Modifier {
+    if (all.isNullOrEmpty()) return this
+    return pointerInput(lesson.id, all) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            LessonReaderPrepCache.prefetchOnPress(lesson, all, progress, context, warm)
+        }
+    }
 }

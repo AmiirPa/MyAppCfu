@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -142,10 +144,14 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                     }
                     q.parts.forEachIndexed { i, p ->
                         Gap(8)
-                        com.example.ui.math.MathAwareText(
-                            (if (p.label.isNotBlank()) "${p.label}) " else "") + p.prompt,
-                            style = MaterialTheme.typography.bodyLarge, color = t.ink
-                        )
+                        // v78.2: چیدمان دفترچه (موردها و بیت‌های داخل سؤال تشریحی)
+                        Row(verticalAlignment = Alignment.Top) {
+                            if (p.label.isNotBlank()) {
+                                Text("${p.label})", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = t.accent)
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            com.example.ui.quiz.BookletQuestionText(p.prompt, MaterialTheme.typography.bodyLarge, t.ink, Modifier.weight(1f), labelColor = t.accent)
+                        }
                         p.options.forEachIndexed { oi, o ->
                             com.example.ui.math.MathAwareText("${OPTION_DIGITS[oi]}) $o", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
                         }

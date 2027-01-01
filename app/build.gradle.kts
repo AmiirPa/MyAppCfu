@@ -21,16 +21,16 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 781
-        versionName = "78.1"
+        versionCode = 782
+        versionName = "78.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // CI build number: every CI build gets a higher versionCode and a visible build tag,
     // kept outside defaultConfig so simple Gradle parsers always read the literal values above.
     System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-        defaultConfig.versionCode = 781000 + build
-        defaultConfig.versionName = "78.1-b$build"
+        defaultConfig.versionCode = 782000 + build
+        defaultConfig.versionName = "78.2-b$build"
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

@@ -673,7 +673,8 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             Spacer(Modifier.height(14.dp))
             LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") {
                 val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
-                ReadingText(stem.text, accent = accent)
+                // v78.2: چیدمان دفترچهٔ کنکور (موردها در سطر خود، بیت‌ها دو مصراع کنار هم)
+                com.example.ui.quiz.BookletQuestionText(stem.text, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface, labelColor = accent) { s, _ -> ReadingText(s, accent = accent) }
                 com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
             }
             Spacer(Modifier.height(10.dp))
@@ -691,10 +692,12 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 )
             }
             Spacer(Modifier.height(18.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                q.options.forEachIndexed { i, opt ->
+            com.example.ui.quiz.BookletOptions(q.options, gap = 8.dp, rowGap = 10.dp, overhead = 84.dp, compactOverhead = 56.dp) { i, cell, compact ->
+                    val opt = q.options[i]
                     OptionCard(
                         text = opt,
+                        modifier = cell,
+                        compact = compact,
                         optionNumber = i + 1,
                         state = when {
                             chosen == -1 -> OptionState.IDLE
@@ -711,7 +714,6 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                             }
                         }
                     )
-                }
             }
             if (chosen != -1 && (q.zeroLevelSolution.isNotBlank() || q.shortcutTechnique.isNotBlank())) {
                 Spacer(Modifier.height(18.dp))
@@ -942,7 +944,7 @@ private fun QuizQuestionBody(
         Spacer(Modifier.height(14.dp))
         LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") {
             val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
-            ReadingText(stem.text, accent = accent)
+            com.example.ui.quiz.BookletQuestionText(stem.text, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface, labelColor = accent) { s, _ -> ReadingText(s, accent = accent) }
             com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
         }
         Spacer(Modifier.height(10.dp))
@@ -960,10 +962,11 @@ private fun QuizQuestionBody(
             )
         }
         Spacer(Modifier.height(18.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            q.options.forEachIndexed { i, opt ->
+        com.example.ui.quiz.BookletOptions(q.options, gap = 8.dp, rowGap = 10.dp, overhead = 84.dp, compactOverhead = 56.dp) { i, cell, compact ->
                 OptionCard(
-                    text = opt,
+                    text = q.options[i],
+                    modifier = cell,
+                    compact = compact,
                     optionNumber = i + 1,
                     state = when {
                         chosen == -1 -> OptionState.IDLE
@@ -973,7 +976,6 @@ private fun QuizQuestionBody(
                     },
                     onClick = { onChoose(i) }
                 )
-            }
         }
         if (chosen != -1 && (q.zeroLevelSolution.isNotBlank() || q.shortcutTechnique.isNotBlank())) {
             Spacer(Modifier.height(18.dp))
