@@ -223,7 +223,7 @@ internal fun M28SubjectScreen(
                         val chev by animateFloatAsState(if (open) 180f else 0f, Motion.tw(260), label = "chev")
                         IconButton(onClick = { open = !open }, modifier = Modifier.testTag("subject_other_books")) { Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = chev }) }
                     }
-                    AnimatedVisibility(open, enter = fadeIn(tween(Motion.ms(140))), exit = fadeOut(tween(Motion.ms(90)))) {
+                    AnimatedVisibility(open, enter = Motion.expandEnter(), exit = Motion.collapseExit()) {
                         Column(Modifier.padding(top = 4.dp)) {
                             otherBooks.forEach { b ->
                                 Box(Modifier.fillMaxWidth().clickable { nav.push(Route.Book(subjectId, b.key)) }.testTag("book_${subjectId}_${b.key}")) {
@@ -253,8 +253,8 @@ internal fun M28SubjectScreen(
                         val chev by animateFloatAsState(if (open) 180f else 0f, Motion.tw(260), label = "chev")
                         IconButton(onClick = { open = !open }) { Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = chev }) }
                     }
-                    // Moalem28 expands with expandVertically; v70+ smoothness rule: fade only.
-                    AnimatedVisibility(open, enter = fadeIn(tween(Motion.ms(140))), exit = fadeOut(tween(Motion.ms(90)))) {
+                    // Moalem28 expands with expandVertically; v78.4: so does this (emphasized curve, instant with reduced motion).
+                    AnimatedVisibility(open, enter = Motion.expandEnter(), exit = Motion.collapseExit()) {
                         Column(Modifier.padding(top = 4.dp)) {
                             t.lessons.forEach { l ->
                                 val ld = progress[l.id]?.isCompleted == true

@@ -453,6 +453,8 @@ private fun CalmAppRootBody(
     val homeList = AppLookState.navMode == AppNavMode.HOME_LIST
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
     val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
+    // v78.4: pages under the top one and visited tabs stay composed (not on the keypad phone / low-RAM devices)
+    val keepAlive = navKeepAliveAllowed()
 
     // perf-jank: the tab a tap is moving to, while the pager jumps there (the bar never shows the page in between)
     var jumpTarget by remember { mutableStateOf<CalmTab?>(null) }
@@ -467,10 +469,13 @@ private fun CalmAppRootBody(
         // heavy tab mid-animation). The tab switches at once and the new page fades in quickly (alpha only, one layer).
         if (pagerState.currentPage != t.ordinal || hadStack) {
             pagerState.requestScrollToPage(t.ordinal)
-            if (!reduceMotion && !hadStack) scope.launch {
-                tabFade.snapTo(0.35f)
-                tabFade.animateTo(1f, androidx.compose.animation.core.tween(170, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
-            }
+            // v78.4: the fade starts after the new tab's first frame (the clock used to start inside that heavy frame, so
+            // most of the fade was lost and the switch looked like a jump); alpha + an 8 dp rise, emphasized-decelerate.
+            if (!reduceMotion && !hadStack) scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                tabFade.snapTo(0f)
+                SmoothMotion.awaitFrames(2)
+                tabFade.animateTo(1f, androidx.compose.animation.core.tween(SmoothMotion.TAB_ENTER_MS, easing = SmoothMotion.EmphasizedDecelerate))
+            } else if (tabFade.value < 1f) scope.launch { tabFade.snapTo(1f) }
         }
     }
     nav.onTabSelect = { t -> selectTab(t) }
@@ -543,12 +548,13 @@ private fun CalmAppRootBody(
     // v73: Moalem28 shell (default look): four tabs, no swiping between them, the planner is a page without the bar
     val m28Shell = LocalLookSkin.current == null
     val immersive = top.isImmersive() || (m28Shell && top == null && tab == CalmTab.PLANNER && jumpTarget == null)
-    val screen = ScreenKey(top, nav.stack.size)
     val allowFullWidth = top is Route.Tool && top.tool in setOf(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
     )
+    // v78.4: Moalem28 shell (no swiping between tabs): visited tabs are kept composed instead of the pager
+    val keepAliveTabs = keepAlive && m28Shell && !homeList
     val selectedTab = if (nav.stack.isEmpty()) {
-        jumpTarget ?: CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
+        jumpTarget ?: if (keepAliveTabs) tab else CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
     } else tab
 
     // ── «حالت هانوفر»: میان‌برهای کلیدی به همان مقصدهای فعلی (نه وقتی در حال تایپ است؛ داخل درس، خواننده کلیدهای خودش را دارد) ──
@@ -744,40 +750,54 @@ private fun CalmAppRootBody(
                             )
                             .fillMaxSize()
                     ) {
-                        // crash-jank-fix: لایهٔ «عنصر مشترک» (SharedTransitionLayout) برداشته شد. کل درخت ناوبری را
-                        // در هر فریم گذار دوبار اندازه‌گیری می‌کرد (lookahead) و کلید یکسان مدال درس در صفحه‌های
-                        // پیش‌ساختهٔ صفحه‌گردان (Compose 1.7) خطرِ خرابی داشت. گذار حالا ارزان است: محوشدن + لغزش کوتاه
-                        // (۲۲۰ میلی‌ثانیه، بدون scale که لایهٔ تمام‌صفحه می‌خواست) و بدون انیمیشن اندازه.
-                        AnimatedContent(
-                            targetState = screen,
-                            contentKey = { it.key },
-                            transitionSpec = {
-                                if (reduceMotion) {
-                                    (EnterTransition.None togetherWith ExitTransition.None).using(null)
-                                } else {
-                                    // v70 smoothness: every screen change is one short cross-fade (150 ms in / 90 ms out), no
-                                    // slides — the slide + fade of the heavy lesson/subject pages was the «broken animation» on
-                                    // real phones (both pages composed and moved every frame). None under reduced motion.
-                                    (fadeIn(tween(NAV_ENTER_MS)) togetherWith fadeOut(tween(NAV_EXIT_MS))).using(null)
-                                }
-                            },
-                            label = "calmNav"
-                        ) { s ->
-                          // crash-jank-fix: حلقه‌های تزئینی (صحنه‌ها، هنر متحرک) در طول گذار متوقف می‌مانند تا
-                          // فریم‌های گذار فقط صرف جابه‌جایی صفحه شوند؛ پس از نشستن صفحه از همان فاز ادامه می‌دهند.
-                          val navSettled = transition.currentState == transition.targetState &&
-                              transition.targetState == androidx.compose.animation.EnterExitState.Visible
+                        // v78.4 smoothness: SmoothNavHost replaces AnimatedContent. Pages fade + slide slightly (280 ms in,
+                        // 200 ms out, emphasized easing) and the animation starts after the new page's first frame, so the
+                        // heavy first frame no longer eats the transition. Pages under the top one (and visited tabs) stay
+                        // composed but hidden, so «back» shows the previous page at once instead of building it again.
+                        // Reduced motion / system animations off / keypad phone: instant switch, nothing kept alive there.
+                        val navTargets = buildList {
+                            add("tabs#0" to ScreenKey(null, 0))
+                            nav.stack.forEachIndexed { i, r -> add(r.key + "#" + (i + 1) to ScreenKey(r, i + 1)) }
+                        }
+                        SmoothNavHost(
+                            targets = navTargets,
+                            keepAliveBelow = if (keepAlive) 3 else 0,
+                            animate = !reduceMotion,
+                            layerBackground = MaterialTheme.colorScheme.background,
+                        ) { s, isTop, navSettled ->
                           val contentMaxW = (windowMaxWidth - (if (useNavigationRail && !immersive && !homeList) 80.dp else 0.dp)).value.toInt()
                               .let { w -> if (maxReadableWidth != Dp.Unspecified) minOf(w, maxReadableWidth.value.toInt()) else w }
                           androidx.compose.runtime.CompositionLocalProvider(
-                            com.example.ui.calm.art.LocalNavAnimatedScope provides this,
                             com.example.ui.calm.art.LocalArtMotionActive provides navSettled,
                             LocalScreenWidthDp provides contentMaxW
                           ) {
                             val route = s.route
                             if (route == null) {
                                 saveableHolder.SaveableStateProvider("tabs") {
-                                    HorizontalPager(
+                                    if (keepAliveTabs) {
+                                        KeepAliveTabs(
+                                            current = tab,
+                                            fade = tabFade,
+                                            neverKeep = setOf(CalmTab.PLANNER),
+                                            modifier = Modifier.testTag("main_tabs_pager")
+                                        ) { t, vis ->
+                                            val pageVisible = vis && isTop
+                                            androidx.compose.runtime.CompositionLocalProvider(
+                                                com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled),
+                                                LocalHomeSections provides null,
+                                                LocalTabPageVisible provides pageVisible
+                                            ) {
+                                                CalmTabPage(
+                                                    tab = t,
+                                                    viewModel = viewModel,
+                                                    uiState = uiState,
+                                                    nav = nav,
+                                                    currentUserId = currentUserId,
+                                                    isCurrentPage = pageVisible
+                                                )
+                                            }
+                                        }
+                                    } else HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
                                         // «حالت هانوفر» (۲ گیگ رم) و حالت عادی: تب‌های کناری پیش‌ساخته نمی‌شوند
@@ -785,7 +805,11 @@ private fun CalmAppRootBody(
                                         userScrollEnabled = !homeList && !m28Shell,
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .graphicsLayer { alpha = tabFade.value }
+                                            .graphicsLayer {
+                                                val a = tabFade.value
+                                                alpha = a
+                                                translationY = (1f - a) * SmoothMotion.TAB_RISE_DP.dp.toPx()
+                                            }
                                             .testTag("main_tabs_pager")
                                     ) { page ->
                                         // perf: فقط صفحهٔ دیده‌شده (یا در حال کشیدن به سمتش) تصاویر متحرکش را اجرا می‌کند؛
@@ -798,7 +822,7 @@ private fun CalmAppRootBody(
                                         androidx.compose.runtime.CompositionLocalProvider(
                                             com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled),
                                             LocalHomeSections provides (if (homeList) selectTab else null),
-                                            LocalTabPageVisible provides pageVisible
+                                            LocalTabPageVisible provides (pageVisible && isTop)
                                         ) {
                                             HomeListFrame(
                                                 tab = CalmTab.entries[page],
@@ -812,7 +836,7 @@ private fun CalmAppRootBody(
                                                     uiState = uiState,
                                                     nav = nav,
                                                     currentUserId = currentUserId,
-                                                    isCurrentPage = pageVisible
+                                                    isCurrentPage = pageVisible && isTop
                                                 )
                                             }
                                         }
@@ -820,7 +844,7 @@ private fun CalmAppRootBody(
                                 }
                             } else {
                                 val screenStateKey = route.key + "#" + s.depth
-                                androidx.compose.runtime.SideEffect {
+                                if (isTop) androidx.compose.runtime.SideEffect {
                                     // most recently shown last (see screenStateKeys)
                                     if (screenStateKeys.lastOrNull() != screenStateKey) { screenStateKeys.remove(screenStateKey); screenStateKeys.add(screenStateKey) }
                                 }
@@ -942,6 +966,3 @@ internal fun CalmTabPage(
     }
 }
 
-/** گذار ناوبری: سریع، تیز و بی‌درنگ. */
-private const val NAV_ENTER_MS = 150
-private const val NAV_EXIT_MS = 90

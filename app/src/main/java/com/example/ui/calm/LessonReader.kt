@@ -2042,7 +2042,7 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     }
     AnimatedVisibility(
         visible = show,
-        enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(150))
+        enter = if (reduceMotion) fadeIn(tween(0)) else com.example.ui.m28.Motion.expandEnter()
     ) {
         Column {
             LessonPartCard(LessonPart.SOLUTION, "راه‌حل قدم‌به‌قدم", tag = "lesson_example_solution") {
@@ -2212,7 +2212,7 @@ internal fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Un
     val reduceMotionCheck = com.example.ui.calm.art.reduceMotion()
     AnimatedVisibility(
         visible = chosen != -1,
-        enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(150))
+        enter = if (reduceMotionCheck) fadeIn(tween(0)) else com.example.ui.m28.Motion.expandEnter()
     ) {
         Column {
             Spacer(Modifier.height(18.dp))

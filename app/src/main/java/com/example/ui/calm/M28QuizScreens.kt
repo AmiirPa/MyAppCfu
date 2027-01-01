@@ -355,7 +355,7 @@ internal fun M28QuizRunScreen(
                 }
             }
             item(key = "fb") {
-                AnimatedVisibility(chosen != null && chosen != -1, enter = fadeIn(tween(150)), exit = fadeOut(tween(120))) {
+                AnimatedVisibility(chosen != null && chosen != -1, enter = com.example.ui.m28.Motion.expandEnter(), exit = com.example.ui.m28.Motion.collapseExit()) {
                     val ok = chosen == q.correctOptionIndex
                     val col = if (ok) g else r
                     FancyCard(accent = col) {

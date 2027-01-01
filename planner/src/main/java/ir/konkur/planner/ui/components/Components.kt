@@ -351,9 +351,10 @@ fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifie
         // v9 row 57: colored disc, white glyph, slow float (static with «حذف انیمیشن‌ها»)
         val hue = IconHues.of(icon.name)
         val still = reduceMotion()
-        val float = if (still) 0f else androidx.compose.animation.core.rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f,
-            androidx.compose.animation.core.infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "f").value
-        Box(Modifier.size(84.dp).graphicsLayer { translationY = -6.dp.toPx() * float }.clip(CircleShape)
+        // v78.4: the float is read in the draw phase only (it recomposed the whole empty state every frame)
+        val float = if (still) null else androidx.compose.animation.core.rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f,
+            androidx.compose.animation.core.infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "f")
+        Box(Modifier.size(84.dp).graphicsLayer { translationY = -6.dp.toPx() * (float?.value ?: 0f) }.clip(CircleShape)
             .background(Brush.linearGradient(listOf(hue, Color(IconHues.deep(hue.toArgb()))))), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(40.dp), tint = Color.White)
         }
@@ -519,12 +520,13 @@ fun MotionIcon(icon: ImageVector, active: Boolean, tint: Color = LocalContentCol
     val sc by animateFloatAsState(if (active) 1.12f else 1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow), label = "mi")
     // perf-2: the breathing loop runs only while [pulse]; before, every MotionIcon (e.g. each favourite in a list) kept an
     // infinite 1→1 transition that asked for a new frame forever.
-    val br = if (pulse && !reduceMotion()) {
+    // v78.4: the breathing value is read in the draw phase only (no recomposition per frame)
+    val brState = if (pulse && !reduceMotion()) {
         val inf = rememberInfiniteTransition(label = "mp")
-        inf.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b").value
-    } else 1f
+        inf.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
+    } else null
     val rot by animateFloatAsState(if (active) 0f else -8f, spring(dampingRatio = 0.5f), label = "r")
-    Icon(icon, contentDescription, Modifier.size(size).graphicsLayer { scaleX = sc * br; scaleY = sc * br; rotationZ = if (active) 0f else rot * 0f }, tint = tint)
+    Icon(icon, contentDescription, Modifier.size(size).graphicsLayer { val br = brState?.value ?: 1f; scaleX = sc * br; scaleY = sc * br; rotationZ = if (active) 0f else rot * 0f }, tint = tint)
 }
 
 /** Animated vector drawable (Material motion) from res/drawable avd_*. */

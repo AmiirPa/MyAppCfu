@@ -79,6 +79,24 @@ object Motion {
     fun <T> tw(ms: Int, easing: androidx.compose.animation.core.Easing = FastOutSlowInEasing): AnimationSpec<T> =
         if (reduce) snap() else tween(ms, easing = easing)
 
+    /**
+     * v78.4: content that opens in place (a سرفصل's lessons, details, an answer's explanation) grows open with the
+     * Material «emphasized» curve and fades in, instead of popping in at full height (everything below jumped).
+     * Instant when motion is reduced (setting, the phone's «حذف انیمیشن‌ها», keypad phone, low-RAM).
+     */
+    fun expandEnter(): androidx.compose.animation.EnterTransition =
+        if (reduce) androidx.compose.animation.EnterTransition.None
+        else androidx.compose.animation.expandVertically(tween(260, easing = EmphasizedEase), expandFrom = Alignment.Top) +
+            androidx.compose.animation.fadeIn(tween(200, delayMillis = 50, easing = LinearOutSlowInEasing))
+
+    fun collapseExit(): androidx.compose.animation.ExitTransition =
+        if (reduce) androidx.compose.animation.ExitTransition.None
+        else androidx.compose.animation.shrinkVertically(tween(200, easing = EmphasizedEase), shrinkTowards = Alignment.Top) +
+            androidx.compose.animation.fadeOut(tween(120))
+
+    /** Material 3 «emphasized» curve. */
+    val EmphasizedEase = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
     fun <T> bouncy(): AnimationSpec<T> =
         if (reduce) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
 }
@@ -99,7 +117,12 @@ fun StaggerIndex(index: Int, content: @Composable () -> Unit) {
  * Entrance: fade + rise + slight scale. During the first ~600 ms of a screen the delay grows with
  * the item's ordinal (staggered cascade); items that scroll in later appear quickly with no delay.
  */
-fun Modifier.staggerIn(extraDelayMs: Int = 0): Modifier = composed {
+fun Modifier.staggerIn(extraDelayMs: Int = 0): Modifier =
+    // v78.4: after the first 1.5 s nothing fades in any more; skip the composed{} wrapper (it was materialised for every
+    // card on every recomposition just to return `this`).
+    if (Motion.reduce || Compact.on || System.currentTimeMillis() - Motion.processStart >= 1500) this else staggerInFresh()
+
+private fun Modifier.staggerInFresh(): Modifier = composed {
     // v68 (device feedback: «پرش داره»): no rise / scale and no cascade any more. Every tab switch re-created the
     // page, and every item slid up again (a visible jump each time), data that arrived later slid in too. Only the very
     // first screen after the app starts fades in (alpha only, 220 ms, no delay), everything else is drawn as is.

@@ -314,7 +314,7 @@ internal fun M28DomainsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         Spacer(Modifier.width(6.dp))
                         Text(if (open) "بستن" else "جزئیات", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = dcol)
                     }
-                    AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) {
+                    AnimatedVisibility(open, enter = com.example.ui.m28.Motion.expandEnter(), exit = com.example.ui.m28.Motion.collapseExit()) {
                         Box(Modifier.padding(top = 6.dp)) { FactSheet(desc, dcol, style = MaterialTheme.typography.bodySmall) }
                     }
                     Spacer(Modifier.height(10.dp))
