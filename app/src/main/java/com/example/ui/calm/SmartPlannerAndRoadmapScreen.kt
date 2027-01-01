@@ -119,7 +119,8 @@ fun SmartPlannerAndRoadmapScreen(
     // plan is only read (once) to seed the new one
     if (m28SubjectPort()) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("smart_planner_roadmap_screen")) {
-            com.example.ui.m28.planner.M28PlannerTab(viewModel, uiState, nav)
+            // v78.5: the full-pass exam planner; the previous hourly planner opens from its settings
+            com.example.ui.fullpass.PassPlannerTab(viewModel, uiState, nav)
         }
         return
     }

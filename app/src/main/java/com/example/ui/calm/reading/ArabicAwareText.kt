@@ -46,6 +46,8 @@ fun ArabicAwareText(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
+    // v78.5: lone / doubled vowel marks get a base (tatweel) / are collapsed before shaping
+    @Suppress("NAME_SHADOWING") val text = remember(text) { ArabicMarkFix.fix(text) }
     if (text.isEmpty()) {
         M3Text(
             text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
@@ -95,9 +97,11 @@ fun ArabicAwareText(
 ) {
     val spec = currentArabicFont()
     val styled = remember(text, spec) {
+        // v78.5: plain annotated text (no spans) gets the same vowel-mark repair as a String
+        val t = if (text.spanStyles.isEmpty() && text.paragraphStyles.isEmpty() && ArabicMarkFix.needsFix(text.text)) AnnotatedString(ArabicMarkFix.fix(text.text)) else text
         // متنی که خودش قبلاً فونت گرفته (مثل متن درس) دست نمی‌خورد
-        if (!ArabicFastPath.mayHaveArabic(text.text) || text.spanStyles.any { it.item.fontFamily != null }) text
-        else arabicStyled(text, spec, true)
+        if (!ArabicFastPath.mayHaveArabic(t.text) || t.spanStyles.any { it.item.fontFamily != null }) t
+        else arabicStyled(t, spec, true)
     }
     M3Text(
 text = styled, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, inlineContent = inlineContent, onTextLayout = onTextLayout, style = style

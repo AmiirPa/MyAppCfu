@@ -318,13 +318,7 @@ object ArabicTextProcessor {
                 continue
             }
 
-            if (ch == SUPERSCRIPT_ALEF && sb.isNotEmpty()) {
-                val lastBase = findLastNonDiacriticChar(sb)
-                if (lastBase == PERSIAN_YEH) {
-                    i++
-                    continue
-                }
-            }
+            // v78.5: the superscript alef after ی/ى (عَلیٰ، موسیٰ، هُدیٰ) is part of the word's i'rab; it used to be dropped here
 
             if ((ch == ZWNJ || ch == ZWJ) && i + 1 < n && isArabicDiacritic(input[i + 1])) {
                 i++

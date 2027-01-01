@@ -72,9 +72,16 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
         val builtIn = if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice
         // «همان فونت برنامه» با «فونت گوشی»: عربیِ حرکت‌دار با قلم نسخ خود اندروید (حرف و حرکت در یک قلم)
-        if (builtIn == ArabicFontChoice.FOLLOW_APP) return if (appFamily == FontFamily.Default) SystemArabicFont.family else appFamily
+        // v78.5 (اعراب): «خودکار» — the app's own Persian UI fonts (Vazirmatn, Estedad, Shabnam, Noon, phone font) set
+        // vowel marks small and crowded and have no proper Naskh mark positioning; since v76 made Vazirmatn the app
+        // default, vocalised Arabic was drawn in it. Arabic runs now take the bundled Noto Naskh Arabic (letters and marks
+        // from one Naskh font). Only a font the user imported for the whole app is still followed.
+        if (builtIn == ArabicFontChoice.FOLLOW_APP) return if (isBuiltInAppFont(appFamily)) SystemArabicFont.family else appFamily
         return builtInFamily(builtIn)
     }
+
+    private fun isBuiltInAppFont(f: FontFamily): Boolean =
+        f == FontFamily.Default || appFontFamilies.any { it == f }
 
     /**
      * رنگ جدای حرکات فقط با قلم‌های عربیِ مخصوص (داخلی یا دلخواه) که حرف و حرکت را با هم شکل می‌دهند.
@@ -202,6 +209,11 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         }
 
         private val families = HashMap<ArabicFontChoice, FontFamily>()
+
+        /** The app's built-in Persian UI fonts (regular and bold variants of every preset). */
+        internal val appFontFamilies: List<FontFamily> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            com.example.ui.theme.BuiltInFontPreset.entries.flatMap { listOf(it.toFontFamily(false), it.toFontFamily(true)) }
+        }
 
         fun builtInFamily(choice: ArabicFontChoice): FontFamily = synchronized(families) {
             families.getOrPut(choice) {

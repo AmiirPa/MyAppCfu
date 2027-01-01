@@ -1,0 +1,378 @@
+{
+ "version": 1,
+ "generated": "2027-01-01 (1405-10-11)",
+ "source": "سنجش و مرکز ارزشیابی آموزش‌وپرورش (اطلاعیه‌ها و برنامهٔ سال‌های قبل)",
+ "konkur": {
+  "date": "1406/04/11",
+  "status": "estimated",
+  "note": "تاریخ کنکور ۱۴۰۶ هنوز اعلام نشده؛ این یک برآورد محتاطانه است (کنکور ۱۴۰۵ از تیر به ۳۰ مرداد منتقل شد). هر وقت اعلام شد، تاریخ را اینجا عوض کن."
+ },
+ "finals": [
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "دین و زندگی ۳",
+   "subjectId": "dini",
+   "date": "1405/10/26",
+   "status": "official",
+   "farje": null
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "تاریخ ۳",
+   "subjectId": "history",
+   "date": "1405/10/27",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "عربی ۳ (زبان تخصصی رشته)",
+   "subjectId": "arabic",
+   "date": "1405/10/28",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "ریاضی و آمار ۳",
+   "subjectId": "math",
+   "date": "1405/10/29",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "جغرافیا ۳",
+   "subjectId": "geography",
+   "date": "1405/10/30",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "جامعه‌شناسی ۳",
+   "subjectId": "sociology",
+   "date": "1405/11/01",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "فارسی ۳",
+   "subjectId": "farsi",
+   "date": "1405/11/03",
+   "status": "official",
+   "farje": 1
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "علوم و فنون ادبی ۳",
+   "subjectId": "fonoon",
+   "date": "1405/11/05",
+   "status": "official",
+   "farje": 1
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "زبان انگلیسی ۳",
+   "subjectId": "english",
+   "date": "1405/11/06",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "سلامت و بهداشت",
+   "subjectId": null,
+   "date": "1405/11/07",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "dey",
+   "grade": 12,
+   "title": "فلسفه ۲",
+   "subjectId": "philosophy",
+   "date": "1405/11/08",
+   "status": "official",
+   "farje": 0
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "تعلیمات دینی ۲",
+   "subjectId": "dini",
+   "date": "1406/03/01",
+   "status": "estimated",
+   "farje": null
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "تاریخ ۲",
+   "subjectId": "history",
+   "date": "1406/03/03",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "جامعه‌شناسی ۲",
+   "subjectId": "sociology",
+   "date": "1406/03/08",
+   "status": "estimated",
+   "farje": 4
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "انسان و محیط زیست",
+   "subjectId": null,
+   "date": "1406/03/10",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "فارسی ۲",
+   "subjectId": "farsi",
+   "date": "1406/03/12",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "علوم و فنون ادبی ۲",
+   "subjectId": "fonoon",
+   "date": "1406/03/15",
+   "status": "estimated",
+   "farje": 2
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "زبان خارجی ۲",
+   "subjectId": "english",
+   "date": "1406/03/17",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "جغرافیا ۲",
+   "subjectId": "geography",
+   "date": "1406/03/19",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "ریاضی و آمار ۲",
+   "subjectId": "math",
+   "date": "1406/03/22",
+   "status": "estimated",
+   "farje": 2
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "عربی ۲ (زبان تخصصی رشته)",
+   "subjectId": "arabic",
+   "date": "1406/03/24",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "روان‌شناسی",
+   "subjectId": "psychology",
+   "date": "1406/03/26",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 11,
+   "title": "فلسفه ۱",
+   "subjectId": "philosophy",
+   "date": "1406/03/29",
+   "status": "estimated",
+   "farje": 2
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "تعلیمات دینی ۳",
+   "subjectId": "dini",
+   "date": "1406/03/02",
+   "status": "estimated",
+   "farje": null
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "فارسی ۳",
+   "subjectId": "farsi",
+   "date": "1406/03/04",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "ریاضی و آمار ۳",
+   "subjectId": "math",
+   "date": "1406/03/09",
+   "status": "estimated",
+   "farje": 4
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "عربی ۳ (زبان تخصصی رشته)",
+   "subjectId": "arabic",
+   "date": "1406/03/11",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "جغرافیا ۳",
+   "subjectId": "geography",
+   "date": "1406/03/16",
+   "status": "estimated",
+   "farje": 4
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "زبان خارجی ۳",
+   "subjectId": "english",
+   "date": "1406/03/18",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "جامعه‌شناسی ۳",
+   "subjectId": "sociology",
+   "date": "1406/03/20",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "تاریخ ۳",
+   "subjectId": "history",
+   "date": "1406/03/23",
+   "status": "estimated",
+   "farje": 2
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "سلامت و بهداشت",
+   "subjectId": null,
+   "date": "1406/03/25",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "علوم و فنون ادبی ۳",
+   "subjectId": "fonoon",
+   "date": "1406/03/27",
+   "status": "estimated",
+   "farje": 1
+  },
+  {
+   "session": "khordad",
+   "grade": 12,
+   "title": "فلسفه ۲",
+   "subjectId": "philosophy",
+   "date": "1406/03/30",
+   "status": "estimated",
+   "farje": 2
+  }
+ ],
+ "konkurCoefficients": {
+  "fonoon": 8,
+  "math": 6,
+  "arabic": 5,
+  "history": 5,
+  "geography": 5,
+  "sociology": 5,
+  "philosophy": 5,
+  "economics": 2,
+  "psychology": 2
+ },
+ "recordsCoefficients": {
+  "farsi": {
+   "12": 11.09,
+   "11": 5.95
+  },
+  "fonoon": {
+   "12": 8.68
+  },
+  "dini": {
+   "12": 8.47,
+   "11": 4.78
+  },
+  "math": {
+   "12": 7.71
+  },
+  "geography": {
+   "12": 7.71
+  },
+  "english": {
+   "12": 6.05,
+   "11": 3.32
+  },
+  "philosophy": {
+   "12": 5.55
+  },
+  "history": {
+   "12": 5.38,
+   "11": 5.24
+  },
+  "sociology": {
+   "12": 4.96,
+   "11": 4.82
+  },
+  "arabic": {
+   "12": 4.3,
+   "11": 4.23
+  }
+ },
+ "records": {
+  "grade11": 17,
+  "grade12": 43,
+  "konkur": 40,
+  "status": "official"
+ },
+ "notes": [
+  "کنکور انسانی ۱۴۰۶ فقط دروس اختصاصی دارد؛ دروس عمومی فقط از راه سوابق تحصیلی (امتحان نهایی) اثر دارند.",
+  "امتحان‌های خرداد ۱۴۰۶ هنوز اعلام نشده‌اند؛ تاریخ‌ها از برنامهٔ خرداد ۱۴۰۵ برآورد شده‌اند.",
+  "امتحان‌های دی ۱۴۰۵ فقط برای داوطلبان آزاد، بزرگسالان و جاماندگان است."
+ ]
+}

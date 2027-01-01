@@ -8,7 +8,7 @@ package com.example.ui.calm.reading
 
 enum class ArabicFontChoice(val id: String, val title: String, val note: String) {
     /** همان قلم برنامه (پیش‌فرض «فونت گوشی»)؛ اگر قلم برنامه عوض شود، عبارت‌های عربی هم با آن عوض می‌شوند. */
-    FOLLOW_APP("follow_app", "همان فونت برنامه", "پیش‌فرض؛ وزیرمتن، یا هر فونتی که برای برنامه انتخاب کنی"),
+    FOLLOW_APP("follow_app", "خودکار (نسخ)", "پیش‌فرض؛ عبارت حرکت‌دار با قلم نسخ تا اعراب دقیق و خوانا باشد"),
     SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "حرکات درشت و جدا (SIL)"),
     AMIRI("amiri", "امیری", "نسخ کتابی کلاسیک، شبیه کتاب درسی"),
     NOTO_NASKH("noto_naskh", "نوتو نسخ عربی", "نسخ استاندارد و تمیز گوگل؛ حرکات دقیق"),

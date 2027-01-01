@@ -33,7 +33,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -339,7 +339,8 @@ internal fun lessonMarks(accent: Color): InlineMarks {
 
 /** Moalem28 styledInline: **bold**, ==highlight==, __underline__ (exact two-char markers; an unpaired last one stays). */
 internal fun styledInline(t0: String, marks: InlineMarks): AnnotatedString {
-    val t = t0.replace("<br>", "\n").replace("<br/>", "\n")
+    // v78.5: lone / doubled vowel marks repaired before the inline marks are laid out (positions stay consistent)
+    val t = com.example.ui.calm.reading.ArabicMarkFix.fix(t0.replace("<br>", "\n").replace("<br/>", "\n"))
     if (!t.contains("**") && !t.contains("==") && !t.contains("__")) return AnnotatedString(t)
     val pos = ArrayList<Int>(); val kind = ArrayList<Int>()
     var i = 0

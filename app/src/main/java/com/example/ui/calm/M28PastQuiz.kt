@@ -13,8 +13,10 @@ import com.example.data.exam.ExamCatalog1406
  */
 internal object M28PastQuiz {
     const val ALL = "pastall"
+    /** v78.5: the real konkur questions linked to one lesson (planner «تست بعد از درس»): «plesson:<lessonId>». */
+    const val LESSON = "plesson:"
 
-    fun isPast(source: String?): Boolean = source != null && (source == ALL || source.startsWith("past:") || source.startsWith("pastsec:"))
+    fun isPast(source: String?): Boolean = source != null && (source == ALL || source.startsWith("past:") || source.startsWith("pastsec:") || source.startsWith(LESSON))
 
     private fun usable(q: QuizQuestionItem) = q.options.size >= 2 && q.correctOptionIndex in q.options.indices
 
@@ -30,6 +32,7 @@ internal object M28PastQuiz {
                 val sec = run?.booklet?.sections?.getOrNull(p.getOrNull(2)?.toIntOrNull() ?: -1)
                 if (run == null || sec == null) emptyList() else run.questions.filter { it.section == sec }.map { it.item }
             }
+            source.startsWith(LESSON) -> com.example.data.curriculum.KonkoorQuestionLessonMap1406.questionsForLesson(source.removePrefix(LESSON)).map { it.question }
             else -> emptyList()
         }.filter(::usable).distinctBy { it.id }
     }.getOrDefault(emptyList())
@@ -45,6 +48,7 @@ internal object M28PastQuiz {
                 val sec = set?.booklets?.firstOrNull { it.booklet.number == p.getOrNull(1)?.toIntOrNull() }?.booklet?.sections?.getOrNull(p.getOrNull(2)?.toIntOrNull() ?: -1)
                 listOfNotNull(sec?.title, set?.title).joinToString(" — ").ifBlank { "دفترچهٔ ادوار" }
             }
+            source.startsWith(LESSON) -> "تست این درس (سؤال‌های کنکور)"
             else -> "ادوار"
         }
     }.getOrDefault("ادوار")
